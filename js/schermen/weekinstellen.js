@@ -18,6 +18,7 @@
     const oud = plan;
     const extraKoken = new Set(); // gekookte porties die je toch wilt houden
     const plek = weekmenu.lunchplek(b.ctx.profiel);
+    let wegVraag = false;
     const vorige = weekmenu.lees(b.stand, datum.verschuif(b.week, -7));
 
     function voorbij(id) { return W.datumVan(b.week, id) < b.vandaag; }
@@ -80,7 +81,10 @@
         vorige ? knop('Neem vorige week over', 'tekst', async function () {
           w.sluit();
           if (await v.bewaar(Object.assign({}, vorige, { week: b.week, momenten: Object.assign({}, leeg(plan), vorige.momenten) }), { standen: weekmenu.standen(b.stand, vorige.week), tekst: null })) toast('Vorige week overgenomen, ook je prioriteiten', 'Ongedaan maken', v.ongedaan);
-        }) : null
+        }) : null,
+        b.plan ? (wegVraag ? el('div', { class: 'kader waarschuwing' }, el('p', null, 'Het weekmenu van week ' + datum.weeknummer(b.week).week + ' verdwijnt, ook op je andere gekoppelde apparaten. Je voorraad, budget en eigen boodschappen blijven.'),
+          el('div', { class: 'knoppen' }, knop('Ja, verwijder', 'hoofd', function () { w.sluit(); v.verwijder(); }), knop('Nee, bewaar', '', function () { wegVraag = false; w.teken(); })))
+          : knop('Verwijder dit weekmenu', 'tekst', function () { wegVraag = true; w.teken(); }, { 'data-focus': 'weg' })) : null
       ] };
     }, { klasse: 'breed' });
     function leeg(p) { return Object.keys(p.momenten).reduce(function (u, id) { u[id] = Object.assign({}, W.LEEG); return u; }, {}); }

@@ -33,8 +33,8 @@
     FE.gegevens.recepten.RECEPTEN.concat(eigen(stand)).forEach(function (r) { const al = uit.get(r.id); if (!al || al.versie < r.versie) uit.set(r.id, r); });
     return Array.from(uit.values());
   }
-  function eigen(stand) {
-    return levend(stand, 'eigenrecept').reduce(function (uit, r) {
+  function eigen(stand, ookWeg) {
+    return Array.from(stand.records.values()).filter(function (r) { return r.recordType === 'eigenrecept' && r.velden.versies && (ookWeg || !r.verwijderd); }).reduce(function (uit, r) {
       return uit.concat(r.velden.versies.map(function (v) {
         return Object.assign({ familie: r.recordId, keuken: null, gerecht: 'eigen', bereiding: 'koken', smaken: [], pit: 0, mee: false, porties: 1, stappen: [], snijwerk: 0, techniek: 0,
           pitten: 0, spullen: [], handig: [], afwas: [], bewaren: 0, koud: null, koelkast: null, vooraf: null, varianten: [], beeld: { vorm: 'kom', vulling: '#efe3c2', stukjes: ['#c9a25a', '#a9cf8e'], strooi: '#9a6538' },
@@ -42,8 +42,9 @@
       }));
     }, []);
   }
+  /** Vindt ook een eigen recept dat je hebt verwijderd: weken waarin het al stond, blijven kloppen. */
   function zoeker(stand) {
-    const alle = new Map(FE.gegevens.recepten.RECEPTEN.concat(eigen(stand)).map(function (r) { return [r.id + '@' + r.versie, r]; }));
+    const alle = new Map(FE.gegevens.recepten.RECEPTEN.concat(eigen(stand, true)).map(function (r) { return [r.id + '@' + r.versie, r]; }));
     return function (id, versie, variant) { const r = alle.get(id + '@' + versie); return r ? recept.maak(r, variant) : null; };
   }
 
@@ -182,6 +183,8 @@
     const recordId = id || FE.kern.schema.nieuwId('eigenrecept');
     return { recordId: recordId, versie: versie, wijzigingen: invullen.zet(stand, 'eigenrecept', recordId, { versies: oud.concat(Object.assign({}, f, { versie: versie })) }) };
   }
+  /** Alles van je eetprofiel dat verwijderd kan worden: wensen, smaak en keukenspullen. Eigen recepten niet. */
+  function profielRecords(stand) { return Array.from(stand.records.values()).filter(function (r) { return !r.verwijderd && ['eetprofiel', 'smaak', 'keukenspullen'].indexOf(r.recordType) !== -1; }); }
   function zetVinkje(stand, week, regel, aantal) {
     return invullen.zet(stand, 'menuvinkje', soorten.menuvinkjeId(week, regel.productId), { week: week, productId: regel.productId, naam: regel.naam, winkel: regel.winkel, aantal: aantal });
   }
@@ -216,5 +219,5 @@
     }, []);
   });
 
-  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, winkellijsten };
+  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, profielRecords, winkellijsten };
 })(FE);

@@ -99,7 +99,8 @@
       const delen = [el('div', { class: 'voorstel-kop' }, el('h2', null, koppen[a.soort] || 'Voorstel'), el('p', { class: 'voorstel-bedrag' }, el('strong', { id: 'voorstel-bedrag' }, bedrag), b.cijfers.eetmomenten !== 0 && b.cijfers.volledig ? el('span', null, 'nu ' + geld.alsEuro(b.cijfers.cent)) : null))];
       if (!a.cijfers.volledig) delen.push(el('p', { class: 'let' }, 'Van ' + telwoord(a.uitkomst.manden.vrij ? a.uitkomst.manden.vrij.ontbreekt.length : 0, 'product', 'producten') + ' is de prijs nog niet bekend. Dit is dus geen totaal.'));
       if (a.status === 'te-duur') {
-        delen.push(el('p', { class: 'let' }, 'Geen passend menu gevonden binnen ' + geld.alsEuro(b.ctx.budget) + '. Dit is het voordeligste complete menu dat we vonden, ' + geld.alsEuro(a.tekort) + ' boven je budget.'));
+        const vullen = a.soort === 'vullen';
+        delen.push(el('p', { class: 'let' }, 'Geen passend menu gevonden binnen ' + geld.alsEuro(b.ctx.budget) + '. ' + (vullen ? 'Met de gerechten die je al had, kom je ' + geld.alsEuro(a.tekort) + ' boven je budget. Ook andere gerechten laten wisselen kan goedkoper zijn.' : 'Dit is het voordeligste complete menu dat we vonden, ' + geld.alsEuro(a.tekort) + ' boven je budget.')));
         if (a.ideeen) delen.push(el('div', null, el('h3', null, 'Dit zou helpen'), el('ul', { class: 'punten' }, a.ideeen.slice(0, 4).map(function (i) { return el('li', null, i.tekst, i.past ? '' : ' Dat is nog te veel.'); }))));
       }
       if (!a.wissels.length) delen.push(el('p', null, a.soort === 'goedkoopste' ? 'Je hebt de goedkoopste gevonden week al.' : 'Je huidige menu blijft ook met deze prioriteiten het beste dat we vonden.'));
@@ -109,6 +110,7 @@
       delen.push(el('div', { class: 'knoppen' },
         geldig ? knop('Toepassen', 'hoofd', function () { paneel.klap(); v.toepassen(); }, { 'data-focus': 'voorstel-toepassen' })
           : standenAnders ? knop('Bewaar deze prioriteiten', 'hoofd', function () { paneel.klap(); v.bewaarStanden(); }, { 'data-focus': 'voorstel-toepassen' }) : null,
+        a.soort === 'vullen' ? knop('Optimaliseer de hele week', '', v.optimaliseer, { 'data-focus': 'hele-week' }) : null,
         terug(), geldig ? knop(kijk === 'nu' ? 'Laat het voorstel zien' : 'Laat mijn huidige menu zien', 'tekst', function () { kijk = kijk === 'nu' ? 'voorstel' : 'nu'; toon(); }, { 'data-focus': 'voorstel-kijk' }) : null));
       vakVoorstel.replaceChildren(el('section', { class: 'voorstel', 'aria-label': 'Voorstel' }, delen.flat(3).filter(Boolean)));
     }

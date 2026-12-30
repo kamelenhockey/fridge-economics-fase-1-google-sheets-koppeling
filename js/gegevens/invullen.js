@@ -13,7 +13,10 @@
     const anders = {};
     Object.keys(velden).forEach(function (n) { if (ids.stabiel(velden[n]) !== ids.stabiel(record.velden[n])) anders[n] = velden[n]; });
     const namen = Object.keys(anders);
-    return namen.length ? [{ recordType: record.recordType, recordId: record.recordId, velden: anders, basis: samenvoegen.basisVoor(record, namen) }] : [];
+    if (!namen.length) return [];
+    // Zijn alle velden nieuw, zoals een maaltijd erbij in een bestaande week, dan bouwt de wijziging voort op het hele record.
+    const basis = samenvoegen.basisVoor(record, namen);
+    return [{ recordType: record.recordType, recordId: record.recordId, velden: anders, basis: basis.length ? basis : samenvoegen.basisVoor(record, Object.keys(record.koppen)) }];
   }
   function weg(record) {
     const v = {}; v[schema.VERWIJDERD] = true;

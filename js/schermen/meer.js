@@ -26,7 +26,33 @@
         }),
         regel('Reservekopie terugzetten', 'Voegt toe wat hier ontbreekt en verdubbelt niets', naar(function () { kiesKopie(app); })),
         regel('Herstelkopieën', 'Automatisch gemaakt vóór samenvoegen of herlezen', naar(function () { toonHerstel(app); })),
+        regel('Gegevens verwijderen', 'Op dit apparaat, op al je apparaten, of je spreadsheet', naar(function () { toonVerwijderen(app); })),
         el('p', { class: 'klein' }, 'Versie ' + FE.versie + ', fase ' + FE.fase + ' van 7'));
+    });
+  }
+
+  /** Drie verschillende dingen, die de app nooit door elkaar haalt. */
+  function toonVerwijderen(app) {
+    const { invullen, weekmenu } = FE.gegevens;
+    let vraag = false;
+    FE.schermen.velden.levend(function (w) {
+      const stand = app.blad().stand;
+      const n = weekmenu.profielRecords(stand).length;
+      const gekoppeld = app.eigen.werkruimte && app.eigen.werkruimte.gekoppeld;
+      return { titel: 'Gegevens verwijderen', delen: [
+        el('section', null, el('h3', null, 'Stoppen op dit apparaat'),
+          el('p', null, gekoppeld ? 'Ontkoppel dit apparaat. Je spreadsheet en je andere apparaten blijven zoals ze zijn.' : 'Dit apparaat is niet gekoppeld. Je gegevens staan alleen hier.'),
+          gekoppeld ? knop('Naar Google Sheets om te ontkoppelen', '', function () { w.sluit(); app.naarEigen(); FE.schermen.google.open(app); }) : null),
+        el('section', null, el('h3', null, 'Iets verwijderen op al je apparaten'),
+          el('p', null, 'Een boodschap, voorraad of eigen ontbijt verwijder je op de plek waar je die wijzigt. Een heel weekmenu verwijder je bij Week instellen. In de spreadsheet blijft in de geschiedenis staan dat het er was.'),
+          vraag ? el('div', { class: 'kader waarschuwing' }, el('p', null, 'Je smaak, dieet, grenzen, standaard prioriteiten en keukenspullen verdwijnen. Je weekmenu’s blijven staan.'), el('div', { class: 'knoppen' },
+            knop('Ja, verwijder mijn eetprofiel', 'hoofd', async function () {
+              if (await app.wijzig(function (blad) { return blad.voerUit(weekmenu.profielRecords(blad.stand).map(invullen.weg)); })) { vraag = false; toast('Eetprofiel verwijderd'); w.teken(); }
+            }), knop('Nee, bewaar', '', function () { vraag = false; w.teken(); })))
+            : knop(n ? 'Verwijder mijn eetprofiel' : 'Je hebt nog geen eigen eetprofiel', '', function () { vraag = true; w.teken(); }, { disabled: !n })),
+        el('section', null, el('h3', null, 'De spreadsheet zelf'),
+          el('p', null, 'Die verwijder je zelf in Google Drive. De app gooit je bestand nooit weg. Ontkoppel eerst je apparaten, dan blijven je gegevens daar bruikbaar.'))
+      ] };
     });
   }
 

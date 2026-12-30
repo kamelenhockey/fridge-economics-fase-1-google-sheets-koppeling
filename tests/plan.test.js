@@ -235,6 +235,16 @@
     t.gelijk([kies(nul({ kosten: 100, gezond: 40 }), 3000), kies(nul({ kosten: 40, gezond: 100 }), 3000), kies(nul({ kosten: 40, gezond: 100 }), 2500)], ['A', 'B', 'A']);
   });
 
+  test('T23b', 'Gelijke score: eerst de laagste prijs, dan het minste dat bederft, dan een vaste volgorde. Onvolledig staat altijd achteraan', async function (t) {
+    const k = function (sleutel, cent, bederf, volledig) { return { sleutel: sleutel, cent: volledig === false ? null : cent, bekendCent: cent, volledig: volledig !== false, ontbreekt: volledig === false ? 1 : 0, bederf: bederf, waarden: { gezond: 0.5, kookwerk: 0.5, afwas: 0.5, variatie: 0.5, voorraad: 0.5, smaak: 0.5 } }; };
+    const lijst = [k('e', 1, 0, false), k('d', 2500, 0), k('a', 2400, 2), k('c', 2400, 1), k('b', 2400, 1)];
+    const maat = rangschik.maatVan(lijst, 3000);
+    [nul(), nul({ kosten: 100 }), nul({ smaak: 100 }), wensen.BEGIN].forEach(function (s) {
+      const volg = function (l) { return l.slice().sort(function (x, y) { return rangschik.vergelijk(x, y, s, maat); }).map(function (x) { return x.sleutel; }).join(''); };
+      t.gelijk([volg(lijst), volg(lijst.slice().reverse())], ['bcade', 'bcade']);
+    });
+  });
+
   test('T24', 'Alles op nul kiest de laagste kassaprijs. Alleen variatie omhoog laat de rest, uitsluitingen en het vaste ontbijt staan', async function (t) {
     const ctx = omgeving({ budget: 6000, profiel: { ontbijt: { ritme: 'zelfde' }, voorkeur: { ingredient: { 'ingredient:zalmfilet': 'nooit' } } } });
     const p = plan(Object.assign(voor('ma di wo do vr', 'ontbijt', function () { return kook('havermout-appel', { vast: true }); }), voor('ma di wo do vr', 'diner', function () { return kook(null); })));
@@ -472,5 +482,73 @@
     const zin = uitleg.verschillen(n, s).map(function (v) { return v.tekst; }).join('|');
     if (n.cent !== s.cent) t.waar(zin.indexOf(FE.kern.geld.alsEuro(Math.abs(n.cent - s.cent)) + (n.cent < s.cent ? ' goedkoper' : ' duurder')) !== -1, zin);
     t.gelijk(uitleg.verschillen(s, s), [], 'zonder verschil zegt de app niets');
+  });
+
+  // ---------- Dagelijks gebruik ----------
+
+  test('Z09', 'Verplaatsen ruilt twee gerechten. Eters horen bij de dag, een restje volgt zijn gerecht, te vroeg geeft een melding', async function (t) {
+    const ctx = omgeving();
+    const p = plan({ 'ma-diner': kook('penne-tomaat', { eters: 2, vast: true }), 'do-diner': kook('groentecurry', { eters: 3 }), 'wo-lunch': Object.assign({}, W.LEEG, { wat: 'rest', van: 'ma-diner' }) });
+    const q = W.wissel(p, 'ma-diner', 'do-diner', ctx);
+    const g = function (x, id) { const m = W.moment(x, id); return [m.recept.id.slice(7), m.eters, m.vast]; };
+    t.gelijk([g(q, 'ma-diner'), g(q, 'do-diner')], [['groentecurry', 2, false], ['penne-tomaat', 3, true]]);
+    t.gelijk(W.moment(q, 'wo-lunch').van, 'do-diner', 'het restje blijft bij de penne');
+    t.gelijk(W.controles(q, ctx.zoek, ctx).map(function (f) { return f.id; }), ['wo-lunch'], 'donderdag koken is te laat voor woensdag');
+    t.gelijk(W.controles(p, ctx.zoek, ctx), []);
+    const terug = W.wissel(q, 'ma-diner', 'do-diner', ctx);
+    t.gelijk([g(terug, 'ma-diner'), g(terug, 'do-diner'), W.moment(terug, 'wo-lunch').van], [g(p, 'ma-diner'), g(p, 'do-diner'), 'ma-diner'], 'heen en terug');
+  });
+
+  test('Z10', 'Per dag staat er wat je klaarmaakt, bewaart of meeneemt', async function (t) {
+    const ctx = omgeving({ profiel: { vooraf: true } });
+    const taken = uitleg.dagtaken(plan({
+      'ma-diner': kook('penne-tomaat'), 'di-ontbijt': kook('overnight-oats', { vooraf: true }),
+      'di-lunch': Object.assign({}, W.LEEG, { wat: 'rest', van: 'ma-diner', eters: 2, plek: 'mee' })
+    }), ctx);
+    t.gelijk(Object.keys(taken).sort(), ['2027-01-04', '2027-01-05']);
+    t.gelijk(taken['2027-01-04'].map(function (x) { return x.code; }).sort(), ['restje', 'vooraf']);
+    t.waar(/2 porties voor dinsdag lunch/.test(taken['2027-01-04'].map(function (x) { return x.tekst; }).join()), 'aantal porties');
+    t.gelijk(taken['2027-01-05'].map(function (x) { return x.code; }), ['mee']);
+  });
+
+  test('Z11', 'Koelkast per dag: na inkopen vol, daarna steeds minder, nooit onder nul en zonder houdbare voorraad', async function (t) {
+    const ctx = omgeving({ voorraad: [['Penne', 500]] });
+    const p = plan({ 'di-ontbijt': kook('havermout-appel', { eters: 2 }), 'do-ontbijt': kook('havermout-appel', { eters: 2 }) });
+    const u = bon(p, ctx);
+    const melk = function (dag) { return uitleg.koelkast(u, dag, ctx).filter(function (x) { return /melk/i.test(x.naam); }).reduce(function (n, x) { return n + x.aantal; }, 0); };
+    t.waar(melk('2027-01-04') > melk('2027-01-05') && melk('2027-01-05') > melk('2027-01-07') && melk('2027-01-07') >= 0, [melk('2027-01-04'), melk('2027-01-05'), melk('2027-01-07')].join());
+    t.gelijk(melk('2027-01-05'), melk('2027-01-06'), 'woensdag gebeurt er niets');
+    t.waar(!uitleg.koelkast(u, '2027-01-04', ctx).some(function (x) { return x.naam === 'Penne'; }), 'pasta staat niet in de koelkast');
+  });
+
+  test('Z12', 'Vanavond maken: alleen wat nog vrij is telt. Wat donderdag nodig is, blijft liggen', async function (t) {
+    const voorraad = [['Penne', 100], ['Passata', 1000], ['Uien', 1000], ['Knoflook', 100], ['Geraspte kaas', 500], ['Olijfolie', 500]];
+    const ctx = omgeving({ voorraad: voorraad });
+    const penne = function (p) { return FE.plan.vanavond(p, ctx).gerechten.find(function (x) { return x.r.id === 'recept:penne-tomaat'; }); };
+    t.gelijk([FE.plan.vanavond(plan({}), ctx).id, penne(plan({})).mist, penne(plan({})).extraCent], ['ma-diner', [], 0], 'alles in huis');
+    const bezet = penne(plan({ 'do-diner': kook('penne-tomaat') }));
+    t.gelijk(bezet.mist.map(function (m) { return [m.ingredientId, m.aantal]; }), [[ing('Penne'), 100]], 'de penne is al van donderdag');
+    t.waar(bezet.extraCent > 0, 'bijkopen kost iets');
+    const eerst = FE.plan.vanavond(plan({}), ctx).gerechten;
+    t.waar(eerst.every(function (x, i) { return !i || eerst[i - 1].mist.length <= x.mist.length; }), 'wat je hebt staat bovenaan');
+    ctx.profiel = wensen.profiel({});
+    ctx.profiel.voorkeur.ingredient[ing('Penne')] = 'nooit';
+    t.waar(!penne(plan({})) || !FE.plan.recept.hoeveelheden(penne(plan({})).r, 1).some(function (h) { return h.ingredientId === ing('Penne'); }), 'uitgesloten blijft weg');
+  });
+
+  test('Z13', 'Te duur: elke genoemde aanpassing is echt doorgerekend en goedkoper', async function (t) {
+    const ctx = omgeving({ budget: 500 });
+    const p = plan({ 'ma-diner': kook('zalm-broccoli', { vast: true }), 'di-diner': kook('penne-tomaat') });
+    const pl = planner.maak(p, ctx, wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    const k = pl.kies(wensen.BEGIN);
+    t.gelijk(k.status, 'te-duur');
+    const cent = bon(k.plan, ctx).manden.vrij.cent;
+    t.gelijk(k.beste.cent, cent, 'het tekort klopt met de bon');
+    const ideeen = zoeken.ineens(FE.plan.aanpassen.bijTeDuur(p, ctx, k.plan, cent));
+    t.gelijk(ideeen[ideeen.length - 1].code, 'budget', 'meer budget staat onderaan');
+    t.waar(ideeen.some(function (i) { return i.code === 'vast'; }), 'losmaken');
+    ideeen.forEach(function (i) { t.waar(i.code === 'budget' ? i.cent === cent : i.cent < cent && i.past === (i.cent <= 500), i.tekst); });
+    t.gelijk(W.moment(p, 'ma-diner').vast, true, 'er verandert niets aan je week');
   });
 })();

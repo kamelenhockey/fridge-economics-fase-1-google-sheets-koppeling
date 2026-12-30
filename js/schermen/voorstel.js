@@ -6,7 +6,7 @@
   'use strict';
 
   const { ids, schema } = FE.kern;
-  const { week: W, wensen, planner, uitleg, rangschik, aanpassen } = FE.plan;
+  const { week: W, planner, uitleg, rangschik, aanpassen } = FE.plan;
   const { weekmenu, keuken, invullen } = FE.gegevens;
   const { toast } = FE.schermen.dom;
   const RUST = 220; // zo lang stil met slepen en we zoeken verder
@@ -40,7 +40,7 @@
       };
       b.cijfers = plan ? uitleg.samenvat(plan, ctx, b.uitkomst) : null;
       gelezen = b;
-      if (sessie && sessie.sleutel !== b.sleutel) { // de week is veranderd, hier of op een ander apparaat
+      if ((sessie && sessie.sleutel !== b.sleutel) || (v.actief && v.actief.sleutel !== b.sleutel)) { // de week is veranderd, hier of op een ander apparaat
         const had = !!v.actief;
         stop();
         if (had) toast('Je week is veranderd. Het voorstel is vervallen.');
@@ -73,7 +73,7 @@
     function voorstel(soort, plan, standen, k) {
       const b = v.basis();
       const u = weekmenu.maakBon(b.stand, plan, b.vandaag, app.levering());
-      v.actief = { soort: soort, status: k ? k.status : 'gevonden', tekort: k ? k.tekort : 0, plan: plan, standen: standen, uitkomst: u.uitkomst, cijfers: uitleg.samenvat(plan, b.ctx, u.uitkomst),
+      v.actief = { soort: soort, sleutel: b.sleutel, status: k ? k.status : 'gevonden', tekort: k ? k.tekort : 0, plan: plan, standen: standen, uitkomst: u.uitkomst, cijfers: uitleg.samenvat(plan, b.ctx, u.uitkomst),
         wissels: uitleg.wissels(plan, b.plan, b.ctx.zoek), goedkoopste: k && k.goedkoopste ? k.goedkoopste.cent : null, ideeen: null };
       return v.actief;
     }
@@ -81,7 +81,7 @@
       const k = sessie.pl.kies(standen);
       if (!k.beste) {
         const b = v.basis();
-        v.actief = { soort: soort, status: 'geen', plan: null, standen: standen, wissels: [], leeg: k.leeg.map(function (id) { return Object.assign({ id: id }, uitleg.waaromLeeg(b.plan, id, b.ctx)); }),
+        v.actief = { soort: soort, sleutel: b.sleutel, status: 'geen', plan: null, standen: standen, wissels: [], leeg: k.leeg.map(function (id) { return Object.assign({ id: id }, uitleg.waaromLeeg(b.plan, id, b.ctx)); }),
           klem: aanpassen.afwisselingKlem(b.plan, b.ctx, sessie.pl.zoek) };
         return;
       }
@@ -141,7 +141,7 @@
       loper.start(pl.bereid(), function () {
         const k = pl.kies(b.standen);
         v.bezig = false;
-        if (v.basis() !== b) return;
+        if (v.basis().sleutel !== b.sleutel) { teken(); return; }
         if (!k.beste) { metVerzameling(function () { toonKeuze(b.standen, 'zoek'); teken(); }); return; }
         const plan = W.IDS.reduce(function (p, id) { const m = W.moment(p, id); if (m.wat !== 'maken' || m.recept) return p; const n = W.moment(k.plan, id); return W.zet(p, id, { wat: n.wat, van: n.van, recept: n.recept, vooraf: n.vooraf }); }, b.plan);
         voorstel('vullen', plan, b.standen, k);
@@ -191,6 +191,17 @@
       app.toon();
       if (extra.tekst !== null) toast(extra.tekst || 'Weekmenu bijgewerkt', 'Ongedaan maken', v.ongedaan);
       return true;
+    };
+    /** Haalt het hele weekmenu weg, op al je gekoppelde apparaten. Voorraad, budget en eigen boodschappen blijven. */
+    v.verwijder = async function () {
+      const b = v.basis();
+      if (!b.plan) return;
+      const voor = { week: b.week, plan: b.plan, standen: b.standen, budget: null, metBudget: false, demo: app.demoOpen };
+      if (!(await app.wijzig(function (blad) { return blad.voerUit([invullen.weg(blad.stand.records.get(FE.kern.soorten.weekplanId(b.week)))]); }))) return;
+      voor.na = ids.stabiel([null, weekmenu.standen(app.blad().stand, b.week)]);
+      v.terugweg = voor;
+      app.toon();
+      toast('Weekmenu verwijderd', 'Ongedaan maken', v.ongedaan);
     };
     v.toepassen = async function () {
       const a = v.actief;

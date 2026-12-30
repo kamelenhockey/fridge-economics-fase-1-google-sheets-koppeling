@@ -158,6 +158,8 @@ input::placeholder { color: #66766b; opacity: 1; }
   color: #fff;
 }
 .toast:empty { display: none; }
+/* Op de telefoon staat het invoerformulier onderaan open: de melding komt daarboven */
+@media (max-width: 859px) { body:has(.toevoegen:focus-within) .toast { bottom: calc(10.25rem + var(--veilig-onder)); } }
 .toast > span:last-child { padding-right: .6rem; }
 .toast .knop { border-color: transparent; color: var(--boter); }
 

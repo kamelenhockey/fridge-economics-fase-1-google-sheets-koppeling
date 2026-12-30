@@ -90,7 +90,8 @@
       const maxX = Math.ceil(eind / 100) * 100;
       const minY = Math.max(0, Math.floor(laagste / 100) * 100 - 100);
       const maxY = Math.ceil(Math.max.apply(null, st.map(function (s) { return s.kandidaat.cent; })) / 100) * 100 + 100;
-      const B = Math.min(640, Math.max(300, innerWidth - 40)); const H = 230; const L = 54; // op een telefoon smaller getekend, zodat de tekst leesbaar blijft const R = 16; const T = 22; const O = 40;
+      // Op een telefoon smaller getekend, zodat de tekst leesbaar blijft.
+      const B = Math.min(640, Math.max(300, innerWidth - 40)); const H = 230; const L = 54; const R = 16; const T = 22; const O = 40;
       const x = function (c) { return L + (c - minX) / (maxX - minX) * (B - L - R); };
       const y = function (c) { return H - O - (c - minY) / (maxY - minY) * (H - T - O); };
       const svg = vorm('svg', { viewBox: '0 0 ' + B + ' ' + H, class: 'verloop', role: 'group', 'aria-label': 'Prijsverloop: het gevonden totaal bij elk budget' });
@@ -106,21 +107,35 @@
       svg.append(vorm('path', { d: pad, class: 'lijn' }));
       if (budget >= minX && budget <= maxX) { const rechts = x(budget) > B - 150; svg.append(vorm('line', { x1: x(budget), x2: x(budget), y1: T, y2: H - O, class: 'grens' }), tekst(x(budget) + (rechts ? -6 : 6), T + 8, (eigen ? 'Jouw budget ' : 'Vanaf ') + geld.alsEuro(budget), { 'text-anchor': rechts ? 'end' : 'start' })); }
       const wijs = el('p', { class: 'verloop-tip', 'aria-hidden': 'true' });
+      const vertel = function (s) { wijs.textContent = s ? 'Vanaf ' + geld.alsEuro(s.vanaf) + ' budget: een menu van ' + geld.alsEuro(s.kandidaat.cent) + '.' : uitlegzin(st); };
       const kies = function (s) { gekozen = { budget: s.vanaf, k: s.kandidaat, stap: true }; w.teken(); };
       st.forEach(function (s, i) {
         const aan = !!gekozen && gekozen.k.sleutel === s.kandidaat.sleutel;
         const naam = 'Vanaf ' + geld.alsEuro(s.vanaf) + ' budget: een menu van ' + geld.alsEuro(s.kandidaat.cent);
         const g = vorm('g', { class: 'punt' + (aan ? ' aan' : ''), tabindex: '0', role: 'button', 'aria-pressed': String(aan), 'aria-label': naam, 'data-focus': 'punt-' + i, 'data-vanaf': s.vanaf });
         g.append(vorm('circle', { cx: x(s.vanaf), cy: y(s.kandidaat.cent), r: 15, class: 'raak' }), vorm('circle', { cx: x(s.vanaf), cy: y(s.kandidaat.cent), r: aan ? 8 : 6, class: 'stip' }));
-        g.addEventListener('click', function () { kies(s); });
         g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kies(s); } });
-        const toon = function () { wijs.textContent = naam + '.'; };
-        const weg = function () { wijs.textContent = uitlegzin(st); };
-        g.addEventListener('pointerenter', toon); g.addEventListener('focus', toon); g.addEventListener('pointerleave', weg); g.addEventListener('blur', weg);
+        g.addEventListener('focus', function () { vertel(s); }); g.addEventListener('blur', function () { vertel(null); });
         svg.append(g);
       });
-      wijs.textContent = uitlegzin(st);
-      return el('figure', { class: 'verloop-vak' }, el('figcaption', null, el('h3', null, 'Zo verandert het menu als je budget groeit')), svg, wijs,
+      // Stippen kunnen vlak naast elkaar staan. Een tik of klik kiest daarom de dichtstbijzijnde.
+      const dichtbij = function (e) {
+        const r = svg.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width * B; const py = (e.clientY - r.top) / r.height * H;
+        const ver = function (s) { return Math.hypot(x(s.vanaf) - px, y(s.kandidaat.cent) - py); };
+        const s = st.reduce(function (a, z) { return ver(z) < ver(a) ? z : a; });
+        return ver(s) <= 26 ? s : null;
+      };
+      svg.addEventListener('click', function (e) { const s = dichtbij(e); if (s) kies(s); });
+      svg.addEventListener('pointermove', function (e) { vertel(dichtbij(e)); });
+      svg.addEventListener('pointerleave', function () { vertel(null); });
+      vertel(null);
+      const nu = gekozen ? st.findIndex(function (s) { return s.kandidaat.sleutel === gekozen.k.sleutel; }) : -1;
+      const terug = nu !== -1 ? st[nu - 1] : st.filter(function (s) { return gekozen && s.vanaf < gekozen.k.cent; }).pop();
+      const verder = nu !== -1 ? st[nu + 1] : st.find(function (s) { return !gekozen || s.vanaf > gekozen.k.cent; });
+      const blader = function (naam, teken, s, focus) { return el('button', { type: 'button', class: 'knop rond', 'aria-label': naam, 'data-focus': focus, disabled: !s, onclick: function () { kies(s); } }, teken); };
+      return el('figure', { class: 'verloop-vak' }, el('figcaption', null, el('h3', null, 'Zo verandert het menu als je budget groeit')), svg,
+        st.length > 1 ? el('div', { class: 'verloop-stap' }, blader('Goedkoper menu', '‹', terug, 'stip-terug'), wijs, blader('Duurder menu', '›', verder, 'stip-verder')) : wijs,
         el('details', null, el('summary', { 'data-focus': 'verloop-tabel' }, 'Bekijk als tabel'), el('table', { class: 'eten-tabel' }, el('thead', null, el('tr', null, el('th', { scope: 'col' }, 'Vanaf budget'), el('th', { scope: 'col' }, 'Gevonden totaal'))),
           el('tbody', null, st.map(function (s) { return el('tr', null, el('th', { scope: 'row' }, geld.alsEuro(s.vanaf)), el('td', null, geld.alsEuro(s.kandidaat.cent))); })))));
     }

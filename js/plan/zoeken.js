@@ -10,7 +10,7 @@
 (function (FE) {
   'use strict';
 
-  const { week, geschikt, meten, rangschik, recept, wensen } = FE.plan;
+  const { week, meten, rangschik, recept, wensen } = FE.plan;
   const { datum } = FE.kern;
 
   const BREEDTE = 32;      // zoveel halve menu's houden we per stap over

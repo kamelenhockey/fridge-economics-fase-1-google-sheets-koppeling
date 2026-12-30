@@ -146,7 +146,9 @@
           schakel('Ik neem mijn ontbijt mee', p.ontbijt.mee, function (x) { zetIn('ontbijt', { mee: x }); }, 'omee'),
           getal('Zoveel werk ’s ochtends', p.tijd.ochtend, { max: 240, eenheid: 'min', leeg: 'geen grens' }, function (n) { zetIn('tijd', { ochtend: n }); }, 'otijd'),
           el('h3', null, 'Mijn eigen vaste ontbijt'),
-          eigen.map(function (r) { return el('div', { class: 'rij-tussen' }, el('span', null, r.naam), el('span', { class: 'knoppen' }, knop('Wijzig', '', function () { ontbijtje = formulier(r); w.teken(); }, { 'aria-label': r.naam + ' wijzigen' }), knop('Zet in deze week', '', function () { toepassen(r); }))); }),
+          eigen.map(function (r) { return el('div', { class: 'rij-tussen' }, el('span', null, r.naam), el('span', { class: 'knoppen' }, knop('Wijzig', '', function () { ontbijtje = formulier(r); w.teken(); }, { 'aria-label': r.naam + ' wijzigen' }), knop('Zet in deze week', '', function () { toepassen(r); }), knop('Verwijder', 'tekst', async function () {
+              if (await app.wijzig(function (blad) { return blad.voerUit([invullen.weg(blad.stand.records.get(r.id))]); })) { toast(r.naam + ' is verwijderd. Weken waarin het al stond, blijven zo.'); w.teken(); }
+            }, { 'aria-label': r.naam + ' verwijderen' }))); }),
           ontbijtje ? ontbijtformulier() : knop(eigen.length ? 'Nog een ontbijt vastleggen' : 'Leg mijn ontbijt vast', '', function () { ontbijtje = formulier(null); w.teken(); }, { 'data-focus': 'nieuw-ontbijt' })];
       }
       function formulier(r) {

@@ -262,4 +262,50 @@
     t.gelijk([b.volledig, b.cent, b.regels], [false, null, []], 'zonder eigen prijzen is er geen bedrag');
     t.waar(b.ontbreekt.length > 5 && !/demo|voorbeeld/.test(JSON.stringify(await a.opslag.exporteer('lokaal'))));
   });
+
+  test('O11', 'Alleen een maaltijd toevoegen aan een bestaande week wordt bewaard en gedeeld, ook als de bon gelijk blijft', async function (t) {
+    const p = await paar();
+    await bewaar(p.laptop, plan({ 'ma-diner': kook('penne-tomaat') }));
+    await sync(p.laptop, p.telefoon);
+    const lijst = weekmenu.bewaar(p.telefoon.blad.stand, W.zet(lees(p.telefoon), 'za-lunch', { wat: 'maken' }), null, VANDAAG, L);
+    t.gelijk([lijst.length, Object.keys(lijst[0].velden), lijst[0].basis.length > 0], [1, ['za-lunch'], true]);
+    await doe(p.telefoon, lijst);
+    await sync(p.telefoon, p.laptop);
+    t.gelijk([W.moment(lees(p.laptop), 'za-lunch').wat, W.moment(lees(p.laptop), 'ma-diner').recept.id, p.laptop.blad.stand.verschillen.length], ['maken', 'recept:penne-tomaat', 0]);
+  });
+
+  test('O12', 'Een weekmenu verwijderen geldt op beide apparaten. Voorraad, budget en eigen boodschappen blijven, terugzetten kan', async function (t) {
+    const p = await paar();
+    await bewaar(p.laptop, plan(VIER), wensen.PROFIELEN[2].standen);
+    await p.laptop.blad.zetBudget(WEEK, 3500);
+    await p.laptop.blad.voegBoodschapToe(WEEK, 'Zout', null);
+    await sync(p.laptop, p.telefoon);
+    const id = soorten.weekplanId(WEEK);
+    await doe(p.telefoon, [invullen.weg(p.telefoon.blad.stand.records.get(id))]);
+    await sync(p.telefoon, p.laptop);
+    [p.laptop, p.telefoon].forEach(function (a) {
+      const w = samenvoegen.week(a.blad.stand, WEEK);
+      t.gelijk([lees(a), weekmenu.bon(a.blad.stand, WEEK), w.budgetCent, w.regels.length, a.blad.stand.verschillen.length], [null, null, 3500, 1, 0]);
+    });
+    await bewaar(p.laptop, plan(VIER), wensen.PROFIELEN[2].standen);
+    await sync(p.laptop, p.telefoon);
+    t.gelijk(ids.stabiel(lees(p.telefoon)), ids.stabiel(lees(p.laptop)));
+    t.gelijk(W.telling(lees(p.telefoon)).eetmomenten, 4);
+  });
+
+  test('O13', 'Een eigen ontbijt verwijderen haalt het uit de keuzes. Een week waarin het staat, houdt naam en bon', async function (t) {
+    const a = await maakApparaat(null, 'laptop');
+    const r = weekmenu.zetEigenRecept(a.blad.stand, null, { naam: 'Mijn vaste yoghurt', gerecht: 'eigen', soorten: ['ontbijt'], porties: 1, ingredienten: [{ ingredientId: 'ingredient:halfvolle-yoghurt', aantal: 200, eenheid: 'g' }], tijd: { actief: 2, totaal: 2, extra: 0 } });
+    await doe(a, r.wijzigingen);
+    const eigen = weekmenu.zoeker(a.blad.stand)(r.recordId, 1, null);
+    t.gelijk(eigen.gerecht, ['eigen'], 'soort gerecht is een gewone lijst');
+    await bewaar(a, plan({ 'di-ontbijt': Object.assign({}, W.LEEG, { wat: 'maken', vast: true, recept: { id: r.recordId, versie: 1, variant: null, naam: eigen.naam } }) }));
+    const voor = weekmenu.huidigeBon(a.blad.stand, WEEK, VANDAAG, L).bon;
+    await doe(a, [invullen.weg(a.blad.stand.records.get(r.recordId))]);
+    const s = a.blad.stand;
+    t.gelijk(weekmenu.recepten(s).filter(function (x) { return x.id === r.recordId; }).length, 0);
+    const na = weekmenu.huidigeBon(s, WEEK, VANDAAG, L);
+    t.gelijk([na.actueel, na.bon.cent], [true, voor.cent]);
+    t.gelijk(W.controles(lees(a), weekmenu.zoeker(s), weekmenu.context(s, WEEK, VANDAAG, L)), []);
+  });
 })();

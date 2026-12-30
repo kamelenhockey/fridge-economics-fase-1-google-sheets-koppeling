@@ -2,6 +2,10 @@
 (function () {
   'use strict';
   const EXTERN = [
+    ['Fase 3, T57', 'Echte laptop en iPhone: zelfde weekmenu, zeven prioriteiten en restjeslunch via je eigen Google Sheet', 'nog niet uitgevoerd'],
+    ['Fase 3, T57', 'Echte laptop en iPhone: een schuifregelaar slepen of annuleren verandert niets op het andere apparaat', 'nog niet uitgevoerd'],
+    ['Fase 3', 'Voorbeeldweek op een echte iPhone: schuifregelaars met je vinger, budgetgrafiek en maaltijdvenster', 'nog niet uitgevoerd'],
+    ['Fase 3', 'Van versie 2 naar versie 3 op je eigen apparaten: lijst, budget, voorraad en koppeling staan er nog', 'nog niet uitgevoerd'],
     ['Fase 2', 'Echte laptop en iPhone: hoeveelheid op het ene apparaat wijzigen, dezelfde bon op het andere', 'nog niet uitgevoerd'],
     ['Fase 2', 'Voorbeeld op een echte iPhone: € 5,90, € 4,30 en € 7,30', 'nog niet uitgevoerd'],
     ['T52', 'Echte apparaten: verschil in budget kiezen', 'nog niet uitgevoerd'],

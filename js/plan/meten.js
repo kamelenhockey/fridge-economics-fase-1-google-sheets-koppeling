@@ -50,7 +50,7 @@
     s += Math.min(plus, 0.3) - Math.min(min, 0.4);
     const groep = function (kaart, ids, stap, namen) {
       ids.forEach(function (id) {
-        if (kaart[id] === 'favoriet') { s += stap; redenen.push(namen[id].toLowerCase()); }
+        if (kaart[id] === 'favoriet') { s += stap; redenen.push(namen === wensen.KEUKENS ? namen[id] : namen[id].toLowerCase()); }
         if (kaart[id] === 'liever') s -= stap;
       });
     };

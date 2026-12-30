@@ -55,7 +55,7 @@
       if (ctx.keuze.kaarten[k]) continue;
       const kaarten = Object.assign({}, ctx.keuze.kaarten);
       kaarten[k] = true;
-      zeg('kaart', 'Met een ' + KAARTEN[k].naam + ' kost dit menu ' + geld.alsEuro(reken(beste, ctx, kaarten)) + '.', reken(beste, ctx, kaarten));
+      zeg('kaart', 'Met ' + KAARTEN[k].naam + ' kost dit menu ' + geld.alsEuro(reken(beste, ctx, kaarten)) + '.', reken(beste, ctx, kaarten));
       yield;
     }
     return uit.sort(function (a, b) { return (a.code === 'budget' ? 1 : 0) - (b.code === 'budget' ? 1 : 0) || a.cent - b.cent; });
