@@ -80,7 +80,19 @@
         totaal: x ? x.totaal : null, deels: !!(x && x.deels), fout: (x && x.fout) || null, wachtTot: x && x.wachtTot && x.wachtTot > nu() ? new Date(x.wachtTot) : null, bronvermelding: (x && x.bronvermelding) || null, bezig: !!bezig };
     }
 
-    async function zoek(term) { await open(); return o.bron.zoek(term, stand.codes); }
+    /** Eén product gericht opzoeken, alleen na een tik. Vraagt de winkelcodes één keer op als we ze nog niet hebben. */
+    async function zoek(term) {
+      await open();
+      const wacht = Math.max.apply(null, [stand.zoekWacht || 0].concat(WINKELS.map(function (x) { return (stand[x] && stand[x].wachtTot) || 0; })));
+      if (wacht > nu()) throw new FE.prijzen.koopwizer.Bronfout('limiet', 'KoopWizer vraagt om even te wachten.');
+      try {
+        if (!Object.keys(stand.codes).length) { stand.codes = await o.bron.winkels(); stand.codesOp = nu(); await bewaar(); }
+        return await o.bron.zoek(term, stand.codes);
+      } catch (e) {
+        if (e.wacht) { stand.zoekWacht = nu() + e.wacht * 1000; await bewaar(); }
+        throw e;
+      }
+    }
 
     return { open: open, ververs: ververs, status: status, zoek: zoek, verouderd: function () { return WINKELS.some(verouderd); }, bezig: function () { return !!bezig; } };
   }

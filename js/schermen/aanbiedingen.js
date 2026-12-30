@@ -15,6 +15,7 @@
   const ACTIES = [['geen', 'Geen aanbieding'], ['1+1', '1+1 gratis'], ['2+1', '2+1 gratis'], ['tweede-halve-prijs', 'Tweede halve prijs'], ['x-voor-y', 'Meer stuks voor één bedrag'],
     ['vaste-prijs', 'Tijdelijk een lagere prijs'], ['percentage', 'Korting in procenten'], ['verkoop', 'De prijs hierboven is al de actieprijs']];
   const PER = { kg: 'g', l: 'ml', stuk: 'stuks' };
+  const BEDRAG = ['prijs', 'actieprijs', 'procent', 'stuks']; // verander je dit, dan is het jouw prijs en blijft die staan
   let teller = 0;
 
   function kaartVan(winkel) { return Object.keys(KAARTEN).find(function (k) { return KAARTEN[k].winkel === winkel; }); }
@@ -90,7 +91,7 @@
     const lijstId = 'producten-' + (++teller);
     const i = alle.find(function (x) { return x.id === soorten.ingredientId(f.product.trim()); });
     const v = function (tekst, naam, extra, uitleg) {
-      const inv = el('input', Object.assign({ value: f[naam], autocomplete: 'off', 'data-focus': naam + '-' + n, oninput: function () { f[naam] = inv.value; f.fout = ''; } }, extra));
+      const inv = el('input', Object.assign({ value: f[naam], autocomplete: 'off', 'data-focus': naam + '-' + n, oninput: function () { f[naam] = inv.value; f.fout = ''; if (f.herkomst === 'koopwizer' && BEDRAG.indexOf(naam) !== -1) f.herkomst = 'zelf'; } }, extra));
       return el('label', { class: 'veld' }, tekst, inv, uitleg ? el('small', null, uitleg) : null);
     };
     const acties = ACTIES.some(function (a) { return a[0] === f.actie; }) ? ACTIES : [[f.actie, f.actie + ' gratis']].concat(ACTIES);
@@ -204,12 +205,43 @@
     open();
   }
 
+  /**
+   * Eén product opzoeken bij de prijsbron. Alleen dit zoekwoord gaat mee, en pas na een tik.
+   * wat() geeft { naam, winkel }. kies(r) krijgt { winkel, naam, cent, inhoud: { aantal, eenheid } | null, link }.
+   */
+  function zoekhulp(app, wat, kies) {
+    if (app.demoOpen || !app.prijzen) return null;
+    const vak = el('div', { class: 'zoekhulp', role: 'status' });
+    const start = knop('Zoek op KoopWizer', '', async function () {
+      const w = wat();
+      if (String(w.naam || '').trim().length < 2) { vak.replaceChildren(el('p', { class: 'klein' }, 'Vul eerst in welk product je zoekt.')); return; }
+      start.disabled = true;
+      vak.replaceChildren(el('p', { class: 'klein' }, 'We zoeken ' + w.naam.trim().toLowerCase() + '…'));
+      try {
+        const l = (await app.prijzen.zoek(w.naam)).filter(function (r) { return !w.winkel || r.winkel === w.winkel; }).slice(0, 6);
+        vak.replaceChildren.apply(vak, l.length ? [el('ul', { class: 'zoekresultaat' }, l.map(function (r) {
+          const g = r.inhoud ? lezen.inhoudVan(r.inhoud) : null;
+          const h = g ? g.inhoud : null;
+          return el('li', null, el('button', { type: 'button', onclick: function () { vak.replaceChildren(el('p', { class: 'klein' }, 'Overgenomen van KoopWizer. Kijk na of het klopt en bewaar het.')); kies(Object.assign({}, r, { inhoud: h })); } },
+            el('span', null, el('strong', null, r.naam), el('small', null, WINKELS[r.winkel].naam + ', ' + (h ? hoeveelheid.alsTekst(h) : 'inhoud onbekend'))), el('span', null, geld.alsEuro(r.cent))));
+        })), el('p', { class: 'klein' }, 'Bron: KoopWizer. Prijzen kunnen een dag oud zijn.')] : [el('p', { class: 'klein' }, 'KoopWizer vond niets' + (w.winkel ? ' bij ' + WINKELS[w.winkel].naam : '') + '. Vul de prijs zelf in.')]);
+      } catch (e) { vak.replaceChildren(el('p', { class: 'klein' }, (e.code ? e.message : 'Zoeken lukte niet.') + ' Vul de prijs zelf in.')); }
+      start.disabled = false;
+    }, { 'data-focus': 'zoek-online' });
+    return el('div', { class: 'zoekblok' }, start, vak);
+  }
+
   /** Het korte formulier voor één product of een persoonlijke aanbieding. */
   function een(app, winkel, product) {
     const f = velden({ leeg: true, bron: '', naam: '', ingredient: product || null, zeker: true, mist: [] }, { winkel: winkel || '', van: app.vandaag(), tm: datum.verschuif(datum.maandagVan(app.vandaag()), 6) });
     let bezig = false;
+    const hulp = zoekhulp(app, function () { return { naam: f.product || f.naam, winkel: f.winkel }; }, function (r) {
+      Object.assign(f, { winkel: r.winkel, naam: r.naam, prijs: geld.alsInvoer(r.cent), per: 'verpakking', herkomst: 'koopwizer', link: r.link, fout: '' });
+      if (r.inhoud) { f.inhoud = hoeveelheid.getal(r.inhoud.aantal); f.eenheid = r.inhoud.eenheid; }
+      w.teken();
+    });
     const w = levend(function () {
-      return { titel: 'Prijs of aanbieding', delen: [regelvelden(f, 0, app, function () { w.teken(); }), el('p', { class: 'fout', role: 'alert' }, f.fout),
+      return { titel: 'Prijs of aanbieding', delen: [regelvelden(f, 0, app, function () { w.teken(); }), hulp, el('p', { class: 'fout', role: 'alert' }, f.fout),
         el('div', { class: 'knoppen plakkend' }, knop('Bewaar', 'hoofd', async function () {
           if (bezig) return;
           const r = rijVan(f, app.blad().stand);
@@ -293,5 +325,5 @@
       el('p', { class: 'klein' }, bron ? ['Bron: ', extern(bron.link, bron.naam.replace(/^bron:?\s+/i, '')), '. Prijzen kunnen een dag oud zijn. In de winkel kan een andere prijs gelden.'] : 'We vragen alleen de aanbiedingen op bij KoopWizer. Je voorraad, budget en menu gaan niet mee.'));
   }
 
-  FE.schermen.aanbiedingen = { blok, plakken, een, mijn, opgehaald, velden, rijVan, samengevat, statustekst, extern, PAGINA };
+  FE.schermen.aanbiedingen = { zoekhulp, blok, plakken, een, mijn, opgehaald, velden, rijVan, samengevat, statustekst, extern, PAGINA };
 })(FE);

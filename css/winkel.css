@@ -191,3 +191,12 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
   .druk-menu th[scope="col"], .druk-menu th[scope="row"] { font-weight: 700; }
   .druk-menu td { width: 28%; }
 }
+
+/* Eén product opzoeken bij de prijsbron */
+.zoekblok { display: grid; gap: .5rem; justify-items: start; }
+.zoekhulp { width: 100%; }
+.zoekhulp:empty { display: none; }
+.zoekresultaat { margin: 0; padding: 0; list-style: none; border-top: 1px solid #dfe6dc; }
+.zoekresultaat li { border-bottom: 1px solid #dfe6dc; }
+.zoekresultaat button { display: grid; grid-template-columns: 1fr auto; gap: .75rem; align-items: center; width: 100%; min-height: 44px; padding: .5rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.zoekresultaat small { display: block; color: var(--inkt-zacht); }

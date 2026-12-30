@@ -364,6 +364,47 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await a.c.close();
     });
 
+    await stap('P07 Eén product zonder prijs opzoeken bij KoopWizer: overnemen, zelf verbeteren, en lukt het niet dan vul je het zelf in', async function () {
+      const b = breid(await apparaat('zoeken', telefoon));
+      const gewoon = bron({ ah: 'goed', jumbo: 'goed' });
+      let kapot = false;
+      b.prijsbron = function (url) {
+        if (!/products\/search/.test(url.pathname)) return gewoon(url);
+        if (kapot) return { status: 503, json: {} };
+        return { json: { data: [{ name: 'AH Penne', unitSize: '500 g', prices: [{ retailer: 'ah', priceCents: 119 }] }, { name: 'Jumbo Penne', unitSize: '1 kg', prices: [{ retailer: 'jumbo', priceCents: 189 }] }], meta: {} } };
+      };
+      await b.eigen('Voorraad');
+      await b.zaai({ eet: [{ naam: 'Pasta', dagen: 1, ingredienten: [['Penne', 500, 'g']] }], menu: {}, budget: 2000 });
+      const n = b.bronvragen.length;
+      await b.p.getByRole('button', { name: 'Vul prijs in voor Penne bij AH' }).click();
+      gelijk(b.bronvragen.length, n, 'openen vraagt nog niets op');
+      await b.klik('zoek-online');
+      const rij = b.p.locator('.zoekresultaat button');
+      await rij.first().waitFor();
+      gelijk((await rij.allInnerTexts()).map(recht), ['AH Penne AH, 500 g € 1,19'], 'alleen deze winkel');
+      const v = b.bronvragen.slice(n);
+      gelijk(v.map(function (x) { return x.adres; }), ['/api/v1/products/search?q=Penne&retailers=ah%2Cjumbo&sort=cheapest&limit=20'], 'alleen het zoekwoord');
+      await b.foto('zoeken');
+      await rij.first().click();
+      gelijk([await b.p.getByLabel('Naam op de verpakking').inputValue(), await b.p.getByLabel('Prijs', { exact: true }).inputValue(), await b.p.getByLabel('Inhoud van een pak').inputValue()], ['AH Penne', '1,19', '500'], 'ingevuld, nog niet bewaard');
+      await b.dlg('Bewaar').click();
+      await b.toast('Prijs bewaard');
+      gelijk(cent(await b.tekst('[data-bedrag="ah"]')), 119, 'de bon rekent ermee');
+      eis(/KoopWizer/.test(await b.tekst('.prijs-eigen')), 'de bron staat erbij');
+      // Verander je het bedrag, dan is het jouw prijs.
+      await b.p.getByRole('button', { name: 'Prijs van Penne bij AH wijzigen, 500 g' }).click();
+      await b.p.getByLabel('Prijs', { exact: true }).fill('1,25');
+      await b.dlg('Bewaar').click();
+      await b.p.locator('.prijs-eigen', { hasText: '1,25' }).waitFor(); // de melding van net kan er nog staan
+      eis(!/KoopWizer/.test(await b.tekst('.prijs-eigen')), 'nu een eigen prijs');
+      kapot = true;
+      await b.p.getByRole('button', { name: 'Vul prijs in voor Penne bij Jumbo' }).click();
+      await b.klik('zoek-online');
+      await b.p.locator('.zoekhulp', { hasText: 'KoopWizer heeft een storing. Vul de prijs zelf in.' }).waitFor();
+      await b.sluit();
+      await b.c.close();
+    });
+
     await stap('P06 T30 De browser blokkeert de prijsbron: voorbeeldweek, plakken, bewaarde prijzen, schuiven en plannen werken door', async function () {
       const b = breid(await apparaat('geblokkeerd', LAPTOP)); // prijsbron null: elke vraag wordt afgebroken
       await b.status('Voorbeeld');

@@ -197,9 +197,19 @@
         persoonlijk: aan(persoonlijk), geactiveerd: aan(persoonlijk) && aan(geactiveerd) } };
     }
 
+    let gevonden = null;
+    const hulp = FE.schermen.aanbiedingen.zoekhulp(app, function () { return { naam: i.naam, winkel: winkel }; }, function (g) {
+      gevonden = g;
+      naam.value = g.naam;
+      bedrag.value = geld.alsInvoer(g.cent);
+      per.value = 'verpakking';
+      if (g.inhoud && passend(i.eenheid).indexOf(g.inhoud.eenheid) !== -1) { inhoud.value = hoeveelheid.getal(g.inhoud.aantal); eenheid.value = g.inhoud.eenheid; }
+      (inhoud.value ? bedrag : inhoud).focus();
+    });
+
     formulier(app, {
       titel: i.naam + ' bij ' + WINKELS[winkel].naam,
-      velden: [veld('Naam op de verpakking', naam),
+      velden: [hulp, veld('Naam op de verpakking', naam),
         el('div', { class: 'velden' }, veld('Prijs', bedrag), veld('Geldt', per)), richt,
         el('div', { class: 'velden' }, veld('Inhoud van een pak', inhoud), veld('Eenheid', eenheid)),
         veld('Aanbieding', soort), actievelden,
@@ -215,7 +225,7 @@
         const act = leesActie();
         if (act.fout) return act;
         return { wijzigingen: invullen.prijs(app.blad().stand, { ingredientId: i.id, winkel: winkel, naam: naam.value.trim(), inhoud: h.waarde,
-          prijs: { cent: p.cent, per: per.value, soort: soort.value === 'verkoop' ? 'verkoop' : 'normaal' }, actie: act.actie, bron: aan(richt) ? 'schatting' : 'zelf' }, record, app.vandaag()) };
+          prijs: { cent: p.cent, per: per.value, soort: soort.value === 'verkoop' ? 'verkoop' : 'normaal' }, actie: act.actie, bron: aan(richt) ? 'schatting' : gevonden && gevonden.cent === p.cent && per.value === 'verpakking' ? 'koopwizer' : 'zelf' }, record, app.vandaag()) };
       },
       klaar: 'Prijs bewaard',
       wis: record ? { tekst: 'Verwijder', klaar: 'Prijs verwijderd', wijzigingen: function () { return invullen.wisPrijs(app.blad().stand, record); } } : null

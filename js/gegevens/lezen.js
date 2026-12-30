@@ -187,5 +187,5 @@
   }
   function aanbiedingen(tekst, eigen, vandaag) { return blokken(tekst).map(function (b) { return aanbieding(b, eigen, vandaag); }); }
 
-  FE.gegevens.lezen = { knip, voorraad, voorraadregel, aanbieding, aanbiedingen, actie, periodeVan };
+  FE.gegevens.lezen = { knip, voorraad, voorraadregel, aanbieding, aanbiedingen, actie, periodeVan, inhoudVan };
 })(FE);

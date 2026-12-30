@@ -394,6 +394,29 @@
     t.gelijk([twee.prijs.cent, twee.regel, twee.mist], [160, { soort: 'gratis', betaal: 1, gratis: 1 }, []], 'de korting telt niet twee keer');
   });
 
+  test('W12', 'Eén product gericht opzoeken: alleen het zoekwoord gaat mee, alleen bekende winkels tellen, en na 429 wachten we', async function (t) {
+    let vol = false;
+    const x = await cacheMet(function (pad) {
+      if (pad === '/retailers') return WINKELS;
+      if (vol) return { status: 429, koppen: { 'Retry-After': '60' } };
+      return { json: { data: [
+        { name: 'AH Penne', unitSize: '500 g', prices: [{ retailer: 'albert-heijn', priceCents: 119, url: 'https://www.ah.nl/producten/product/wi1/penne' }, { retailer: 'lidl', priceCents: 79 }] },
+        { name: 'Jumbo Penne', size: '1 kg', retailer: 'jumbo', regularPriceCents: 189, url: 'https://kwaad.example/penne' },
+        { name: 'Zonder prijs', retailer: 'jumbo' }, { name: 'Rare prijs', retailer: 'jumbo', priceCents: '1,19' }, null], meta: {} } };
+    });
+    const r = await x.c.zoek('penne & <b>');
+    t.gelijk(r, [{ winkel: 'ah', naam: 'AH Penne', cent: 119, inhoud: '500 g', link: 'https://www.ah.nl/producten/product/wi1/penne' }, { winkel: 'jumbo', naam: 'Jumbo Penne', cent: 189, inhoud: '1 kg', link: null }]);
+    t.gelijk(x.n.gevraagd, ['/retailers', '/products/search?q=penne%20%26%20b&retailers=albert-heijn%2Cjumbo&sort=cheapest&limit=20'], 'niets anders in het adres');
+    vol = true;
+    const code = async function () { try { await x.c.zoek('rijst'); return 'goed'; } catch (e) { return e.code; } };
+    t.gelijk(await code(), 'limiet');
+    const n = x.n.gevraagd.length;
+    vol = false;
+    t.gelijk([await code(), x.n.gevraagd.length], ['limiet', n], 'binnen de wachttijd vragen we niets');
+    x.klok.t += 61000;
+    t.gelijk(await code(), 'goed');
+  });
+
   test('W08', 'Verversen laat je eigen verbeteringen staan', async function (t) {
     const a = await alleen();
     const online = function (cent) { return rijen('AH | Penne | 500 g | normaal €' + cent + ' | 1+1 gratis', DEZE, 'koopwizer'); };
