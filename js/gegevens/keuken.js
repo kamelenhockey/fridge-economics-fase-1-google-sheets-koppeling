@@ -28,7 +28,7 @@
           artikelen: producten.map(function (r) {
             const v = r.velden;
             return { id: r.recordId, ingredientId: v.ingredientId, koppeling: 'bevestigd', winkel: v.winkel, naam: v.naam, variant: v.variant || null,
-              inhoud: v.inhoud, prijs: v.prijs, artikelnummer: v.artikelnummer || null, bronnummer: v.bronnummer || null, herkomst: herkomst(v) };
+              inhoud: v.inhoud, prijs: v.prijs, artikelnummer: v.artikelnummer || null, bronnummer: v.bronnummer || null, productlink: v.productlink || null, geldig: v.geldig || null, herkomst: herkomst(v) };
           }),
           aanbiedingen: levend(stand, 'aanbieding').map(function (r) {
             const v = r.velden;

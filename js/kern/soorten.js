@@ -35,6 +35,7 @@
   function object(w) { return !!w && typeof w === 'object' && !Array.isArray(w); }
   /** Een prijs van nul of een half ingevulde prijs komt er niet in. */
   function prijs(w) { return object(w) && geld.isCent(w.cent) && w.cent > 0 && tekst(20)(w.per) && tekst(20)(w.soort); }
+  const link = schema.TYPES.boodschap.velden.productlink;
   function periode(w) { return object(w) && datum.isDatum(w.van) && datum.isDatum(w.tm) && w.van <= w.tm; }
 
   // ---------- Soorten ----------
@@ -92,7 +93,8 @@
     velden: {
       ingredientId: verwijzing, winkel: tekst(40), naam: tekst(120), variant: ofLeeg(tekst(120)),
       inhoud: function (w) { return w !== null && hoeveelheid.isGeldig(w); }, prijs: ofLeeg(prijs),
-      artikelnummer: ofLeeg(tekst(80)), bronnummer: ofLeeg(tekst(80)), bron: tekst(80), gecontroleerd: datum.isDatum
+      artikelnummer: ofLeeg(tekst(80)), bronnummer: ofLeeg(tekst(80)), bron: tekst(80), gecontroleerd: datum.isDatum,
+      geldig: ofLeeg(periode), productlink: ofLeeg(link) // een tijdelijke prijs vervalt buiten deze dagen
     },
     verplicht: ['ingredientId', 'winkel', 'naam', 'inhoud', 'prijs'],
     hoogste: ['gecontroleerd'],
@@ -160,6 +162,7 @@
   function dag(w) { return w == null ? 'Geen datum' : datum.lang(w); }
 
   const VELDEN = {
+    geldig: ['geldig', function (w) { return w ? datum.kort(w.van) + ' t/m ' + datum.kort(w.tm) : 'Altijd'; }], productlink: ['link'],
     naam: ['naam'], eenheid: ['eenheid'], bederfelijk: ['bederfelijk', jaNee], ingredientId: ['ingrediënt'],
     begin: ['hoeveelheid', voorraadtekst], inhoud: ['inhoud', hoeveelheid.alsTekst], plaats: ['plek', function (w) { return PLAATSEN[w] || w; }],
     gebruikVoor: ['gebruiksdag', dag], datum: ['dag', dag],

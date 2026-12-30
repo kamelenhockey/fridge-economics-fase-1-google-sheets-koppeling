@@ -33,6 +33,7 @@
       const inhoud = inhoudfout(p.inhoud) ? null : naarBasis(p.inhoud, ingredienten.get(p.ingredientId));
       if (!inhoud) { meld(uit.controles, 'Controle nodig: de inhoud van de verpakking is onduidelijk'); return; }
       const los = verpakking(p);
+      if (p.geldig && (keuze.datum < p.geldig.van || keuze.datum > p.geldig.tm)) { meld(uit.ongeprijsd, 'de actieprijs geldt van ' + FE.kern.datum.kort(p.geldig.van) + ' t/m ' + FE.kern.datum.kort(p.geldig.tm)); return; }
       if (los == null) { meld(uit.ongeprijsd, prijsfout(p.prijs) || 'de prijs is niet om te rekenen'); return; }
       const k = { product: p, id: p.id, winkel: p.winkel, ingredientId: p.ingredientId, inhoud: inhoud, los: los, acties: [], groep: null };
       aanbiedingen.forEach(function (a) {

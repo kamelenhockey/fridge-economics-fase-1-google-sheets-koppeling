@@ -44,6 +44,7 @@
     if (product.winkel !== actie.winkel) return nee('hoort bij een andere winkel');
     if (!Array.isArray(actie.productIds)) return twijfel('welke producten meedoen is onbekend');
     if (actie.productIds.indexOf(product.id) === -1) return nee('dit product doet niet mee');
+    if (actie.status === 'uit') return nee('je hebt deze actie uitgezet');
     if (actie.alleenOnline) return nee('geldt alleen online');
     if (!isRegel(actie.regel)) return twijfel('de voorwaarden zijn onduidelijk');
     if (!datum.isDatum(actie.van) || !datum.isDatum(actie.tm) || actie.van > actie.tm) return twijfel('de geldigheid is onbekend');
