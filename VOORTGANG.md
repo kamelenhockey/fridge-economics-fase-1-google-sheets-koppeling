@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 2.0.0, fase 2 van 7. Status: gebouwd en getest met de testbron. Nog niet online gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+**Versie 2.0.0, fase 2 van 7. Status: gebouwd, getest met de testbron en op 30 december 2026 online gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
 
 ## Wat werkt
 
@@ -16,12 +16,12 @@ Uit fase 1, onveranderd: weekbudget en boodschappenlijst, koppelen met Google Sh
 
 ## Waar het project staat
 
-De ZIP van fase 2 bevat de volledige app. Online en op de branch `main` staat nog versie 1.0.0, want alles op `main` wordt meteen gepubliceerd. Zodra de gebruiker akkoord geeft, komt fase 2 op `main`.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De ZIP van fase 2 bevat dezelfde app. Een volgende fase begint met deze repository.
 
 ## Hoe je het opent
 
 - Direct: pak de ZIP uit en dubbelklik op `index.html` (zonder Google).
-- Met Google en op je iPhone: via je website, zodra deze versie daar staat. Je client-ID staat al in `config.js`.
+- Met Google en op je iPhone: via je website. Je client-ID staat al in `config.js`.
 
 ## Tests
 
