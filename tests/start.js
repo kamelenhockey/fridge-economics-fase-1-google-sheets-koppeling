@@ -2,10 +2,15 @@
 (function () {
   'use strict';
   const EXTERN = [
+    ['T30', 'Je echte website: aanbiedingen verversen, het adres verversen en de opslag na sluiten (stap A, B en C)', 'nog niet uitgevoerd'],
+    ['T58', 'Echte laptop en iPhone: kopen zonder verbinding en koken op het andere apparaat, via je eigen Google Sheet', 'nog niet uitgevoerd'],
+    ['T61, T64', 'Echte iPhone: AH-lijst kopiëren en Jumbo-lijst delen', 'nog niet uitgevoerd'],
+    ['T63', 'Echte iPhone: de twee winkellinks openen. Rechtstreeks op je winkellijst zetten is niet beschikbaar', 'nog niet uitgevoerd'],
+    ['T12', 'Afdrukken op papier of als PDF', 'nog niet uitgevoerd'],
+    ['Fase 4', 'Van versie 3 naar versie 4 op je eigen apparaten: alles staat er nog', 'nog niet uitgevoerd'],
     ['Fase 3, T57', 'Echte laptop en iPhone: zelfde weekmenu, zeven prioriteiten en restjeslunch via je eigen Google Sheet', 'nog niet uitgevoerd'],
     ['Fase 3, T57', 'Echte laptop en iPhone: een schuifregelaar slepen of annuleren verandert niets op het andere apparaat', 'nog niet uitgevoerd'],
     ['Fase 3', 'Voorbeeldweek op een echte iPhone: schuifregelaars met je vinger, budgetgrafiek en maaltijdvenster', 'nog niet uitgevoerd'],
-    ['Fase 3', 'Van versie 2 naar versie 3 op je eigen apparaten: lijst, budget, voorraad en koppeling staan er nog', 'nog niet uitgevoerd'],
     ['Fase 2', 'Echte laptop en iPhone: hoeveelheid op het ene apparaat wijzigen, dezelfde bon op het andere', 'nog niet uitgevoerd'],
     ['Fase 2', 'Voorbeeld op een echte iPhone: € 5,90, € 4,30 en € 7,30', 'nog niet uitgevoerd'],
     ['T52', 'Echte apparaten: verschil in budget kiezen', 'nog niet uitgevoerd'],

@@ -1,99 +1,122 @@
 # Voortgang
 
-**Versie 3.0.0, fase 3 van 7. Status: stap A (weekplanner) en stap B (prioriteiten en budget) zijn gebouwd, getest met de testbron en op 30 december 2026 op `main` gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+**Versie 4.0.0, fase 4 van 7. Status: gebouwd en getest met de testbron. Nog niet online: op `main` staat versie 3.0.0. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
 
 ## Wat werkt
 
-Nieuw in fase 3:
+Nieuw in fase 4:
 
-- Een weekmenu met ontbijt, lunch en avondeten per dag. Per maaltijd kies je het aantal personen, zet je iets vast, wissel je, versleep of verplaats je, of zet je hem op buiten de deur.
-- Vijftien recepten: drie ontbijten, vier lunches en acht avondmaaltijden, met stappen, tijd, afwas en hoeveelheden die meeschalen. Je eigen vaste ontbijt voeg je zelf toe.
-- Restjes: één keer koken, later opeten. De boodschappen tellen één keer. Haal je het avondeten weg, dan meldt de app dat je lunch vervalt.
-- Je eetprofiel: smaak, dieet, wat je nooit eet, doelen, afwisseling, moeite, meeneemlunch en je pannen en apparaten. Wat niet kan of mag, valt af en krijgt een reden.
-- Zeven losse schuifregelaars, vijf snelle weekprofielen naast je standaard, en prioriteiten per week.
-- **Optimaliseer mijn week** toont eerst een voorstel naast je echte bon. Bij een te laag budget staat er eerlijk hoeveel je tekortkomt en wat zou helpen.
-- **Vergelijk budgetten** met een grafiek, en uitleg bij "Waarom deze week?" en "Waar gaat het geld heen?".
-- "Wat kan ik vanavond al maken?", winkellijsten voor AH en Jumbo die uit de bon komen, en wat er per dag in je koelkast ligt.
-- **Gegevens verwijderen** in **Meer** legt het verschil uit tussen stoppen op dit apparaat, iets op al je apparaten verwijderen, en de spreadsheet zelf. Dat laatste doet de app nooit.
+- **Voorraad**: typ meerdere producten tegelijk, kijk ze na en bewaar ze. Losse verpakkingen met eigen datum en plek, plus en min, eerst opmaken en opzijzetten. Een onbekende of geschatte hoeveelheid blijft als onzeker staan.
+- **Korte voorraadcontrole** vóór je boodschappen doet: hooguit drie vragen, de duurste eerst, met wat het scheelt. **Later** voegt nooit een aantal toe.
+- **Aanbiedingen**: ophalen bij KoopWizer, één product opzoeken, plakken uit de site van de winkel, of zelf invullen. AH en Jumbo staan los van elkaar. Van elke prijs zie je waar die vandaan komt.
+- **Boodschappenlijst** per winkel en afdeling. Elke regel kun je narekenen, en je ziet voor welke maaltijden hij is. Kopiëren, delen en afdrukken met je menu erbij.
+- **Open je boodschappenlijstje** met de twee vaste links naar AH en Jumbo.
+- **Aankoop bevestigen**, **Gekookt** en **Gegeten**: voorraad en budget veranderen precies één keer. Alles is terug te draaien.
+- **Mijn plannen zijn veranderd**: elders eten, gasten, minder tijd, iets opgemaakt of verplaatsen, ook samen. Eerst voor en na, dan in één keer toepassen of terugdraaien.
+- **Mijn weken**: wat je echt betaalde, kookte en opmaakte, per week, maand, drie maanden of eigen periode.
+- **Restjes**: per product dat overblijft één gerecht, met wat je er nog bij koopt.
+- Bewaart je browser niets, dan zegt de app dat en werkt ze die keer gewoon door, met een reservekopie.
+- Acht extra recepten. Het zijn er nu 23.
 
-Uit fase 1 en 2, onveranderd: weekbudget en boodschappenlijst, voorraad, eigen prijzen en aanbiedingen, drie bonnen, koppelen met Google Sheets, wachtrij, verschillen kiezen, offline werken, installeren, reservekopie en herstelkopie. Het kleine pastavoorbeeld van fase 2 vind je via **Meer**, **Klein rekenvoorbeeld**.
+Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelijken, eetprofiel, de drie bonnen, koppelen met Google Sheets, wachtrij, verschillen kiezen, offline werken, installeren en reservekopie. De voorbeeldweek geeft nog steeds € 29,42 en het pastavoorbeeld € 5,90, € 4,30 en € 7,30.
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De ZIP van fase 3 bevat dezelfde app. Een volgende fase begint met deze versie.
+Versie 4.0.0 zit in `fridge-economics-fase-4.zip`. Op `main` in de GitHub-repository staat nog versie 3.0.0. Alles op `main` wordt meteen gepubliceerd. Een volgende fase begint met versie 4.0.0.
 
 ## Hoe je het opent
 
 - Direct: pak de ZIP uit en dubbelklik op `index.html` (zonder Google).
-- Met Google en op je iPhone: via je website. Je client-ID staat al in `config.js`.
+- Met Google en op je iPhone: via je website, nadat deze versie online staat. Je client-ID staat al in `config.js`.
 
 ## Tests
+
+"Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer is in de tests nagebouwd, met vaste voorbeeldantwoorden. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
 
 ### Echt uitgevoerd in deze fase
 
 | Wat | Uitkomst | Bron |
 |---|---|---|
-| Tests van fase 1 en 2 vóór de eerste wijziging | 98 van 98, schermtests 19 van 19 en 13 van 13 | Testbron, Chromium |
-| `tests/index.html`: 145 tests, in twee tijdzones (New York en Tokyo) | 145 geslaagd | Testbron, Chromium |
-| `tests/e2e/week.js menu`: voorbeeldweek, maaltijden, restjes, keuken, winkellijst | 18 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/week.js keuze`: schuifregelaars, voorstel en budgetten | 13 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/week.js samen`: weekmenu op twee apparaten | 10 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/run.js`: schermtests van fase 1 herhaald | 19 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| Zelfde script met de echte wachttijd van 30 seconden | 7 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/bon.js`: schermtests van fase 2 herhaald | 13 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| Fase 2 echt gebruiken, daarna fase 3 op hetzelfde adres zetten | Gegevens, ID's, bon en koppeling precies gelijk. Openen schrijft niets in de Sheet. Nieuw weekmenu komt in hetzelfde bestand | Testbron, Chromium |
-| 35 bewust ingebouwde fouten: merken de tests ze? | alle 35 gemerkt. Eén pas nadat test T23b erbij kwam | Node en Chromium |
-| Acht keer 45 seconden willekeurig tikken en schuiven, 2770 handelingen | geen scriptfouten, niets buiten beeld | Chromium |
-| De eerste zes stappen van "Controle van fase 3" uit `README.md` | kloppen op laptop- en iPhone-formaat | Chromium met iPhone-emulatie |
-| 1389 aanvragen uit de tests vergeleken met de officiële API-beschrijving van Google (Drive en Sheets) | geen afwijkingen | Officiële beschrijving |
+| Tests van fase 1 tot en met 3 vóór de eerste wijziging | alles geslaagd | Testbron, Chromium |
+| `tests/index.html`: 169 tests, ook met de klok van New York en Tokyo | 169 geslaagd | Testbron, Chromium |
+| `tests/e2e/winkel.js kopen`: kopen, koken, terugdraaien, Mijn weken, toetsenbord | 7 van 7 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/winkel.js prijzen`: prijsbron, één product opzoeken, plakken, offline, geblokkeerd | 8 van 8 geslaagd | Vaste voorbeeldantwoorden, Chromium |
+| `tests/e2e/winkel.js voorraad`: invoer, voorraadcontrole, plannen veranderd, restjes, browser zonder opslag | 6 van 6 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/winkel.js lijst`: winkellijsten, kopiëren, delen, afdrukken | 9 van 9 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/winkel.js samen`: kopen en koken op twee apparaten | 6 van 6 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| Schermtests van fase 1, 2 en 3 herhaald (`run.js`, `bon.js`, `week.js`) | 19 en 7, 13, en 18, 13 en 10 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| Fase 3 echt gebruiken, daarna fase 4 op hetzelfde adres zetten | Gegevens, ID's, menu, budget en koppeling gelijk. Openen schrijft niets in de Sheet. De eerste aankoop komt in hetzelfde bestand | Testbron, Chromium |
+| 20 bewust ingebouwde fouten in de nieuwe rekenbestanden | 18 gemerkt, waarvan vier pas nadat de tests strenger waren gemaakt. De andere twee veranderden niets aan de uitkomst, omdat een tweede controle ze opving | Chromium |
+| Drie keer 45 seconden willekeurig tikken en schuiven, 984 handelingen | geen scriptfouten, niets buiten beeld | Chromium |
+| De eerste vijf stappen van "Controle van fase 4" uit `README.md` | kloppen op iPhone-formaat | Chromium met iPhone-emulatie |
+| 1134 aanvragen uit de tests vergeleken met de officiële API-beschrijving van Google (Drive en Sheets) | geen afwijkingen | Officiële beschrijving |
 
 Fouten die tijdens het testen boven kwamen en zijn hersteld:
 
-- Een open voorstel bleef staan als je naar een andere week ging, en gaf in een nieuwe week een scriptfout (nu test S12).
-- Alleen een maaltijd toevoegen aan een bestaande week werd niet bewaard (nu test O11).
-- Stippen in de budgetgrafiek die bijna gelijk lagen, waren niet aan te tikken (nu test S08).
-- Vensters staken op een scherm van 320 pixels een stukje uit (nu test W16).
-
-De uitkomsten hierboven komen uit de uitgepakte ZIP, behalve de ingebouwde fouten en het willekeurig tikken. Die draaiden op de projectmap.
+- Typte je een bedrag en tikte je meteen op een knop, dan ging die tik verloren (nu tests K04, V01 en V03).
+- **Ongedaan maken** was niet aan te tikken als er nog een venster openstond (nu test K02).
+- "Gekopieerd" bleef staan terwijl een volgende keer kopiëren was geweigerd (nu test L03).
+- De tabel **Je voorraad en je plan** was op een telefoon niet te lezen.
+- "Kies gerechten" stond er nog als alles al gekocht en gekookt was.
 
 ### Uitkomst per opdracht
 
-In `tests/index.html`: T01–T08, T31, T32, R en D zijn de rekenregels van fase 2, V, K, O en T49–T56 de opslag en koppeling, Z01–Z13 de planner. In de schermtests staat W voor het weekmenu, S voor schuiven en kiezen, en G voor samen op twee apparaten.
+In `tests/index.html` staan T-nummers en W01 tot en met W12. In de schermtests staat K voor kopen en koken, P voor prijzen, V voor voorraad en plannen, L voor de lijst en S voor samen op twee apparaten.
 
 | Nr | Automatisch | Wat via het scherm is bediend |
 |---|---|---|
-| T08 goedkoopste combinatie, ook bij € 0,01 en bij elke sliderstand | geslaagd (T08, T08b) | niet uitgevoerd |
-| T09 woensdag vast, te laag budget, onbekende prijs | geslaagd (T09a, T09b) | geslaagd (S07, G02): vastzetten, budget 20 en 5, optimaliseren, week zonder prijzen |
-| T13 vier diners en acht porties, negen en zestien, terug | geslaagd | geslaagd (W02): dagen, eters en maaltijden kiezen |
-| T14 350 g havermout, één pak, 250 g over | geslaagd | niet uitgevoerd |
-| T15 één brood, vier sneetjes over, filter | geslaagd | geslaagd (W03): alleen de filterknoppen |
-| T16 drie porties, één bereiding, waarschuwing | geslaagd | geslaagd (W04): "Maak morgen mijn lunch" en diner weghalen |
-| T17 lunch zonder magnetron, ontbijt de avond ervoor | geslaagd | geslaagd (W05) |
-| T18 oven uit, één pit, airfryer in rondes | geslaagd | geslaagd (W06): oven en pitten. Airfryer niet via het scherm |
-| T19 10 en 20 minuten, daarna 50 | geslaagd | geslaagd (W07) |
-| T20 favoriet en uitsluiting | geslaagd | geslaagd (W08): "nooit" instellen. Favoriet niet via het scherm |
-| T21 gezond op 100 en 10, onbekende waarde | geslaagd | niet uitgevoerd |
-| T23 vaste formule met A en B, ook bij € 25 | geslaagd | weekprofielen geslaagd (S03) |
-| T24 alles op nul, daarna alleen variatie | geslaagd | geslaagd (S04) |
-| T25 kookwerk tegenover afwas | geslaagd | niet uitgevoerd |
-| T26 twee weken los, herladen, annuleren, snel slepen, jaarwisseling | geslaagd (T26a–c) | geslaagd (S05, S06), ook week 53 |
-| T33 € 1,70 extra, grens € 31,10, plateau, annuleren | geslaagd | geslaagd (S08): vergelijken, stip kiezen en annuleren |
-| T57 weekmenu en zeven prioriteiten op twee apparaten | geslaagd | geslaagd (G02–G06) |
-| T01–T07, T31, T32 en het voorbeeld van € 5,90, € 4,30 en € 7,30 | geslaagd | geslaagd (B01–B12) |
-| T49–T56 | geslaagd | geslaagd (E01–E19) |
+| T10 plannen, kopen, koken, verversen, ongedaan maken | geslaagd | geslaagd (K01, K02, K03) |
+| T11 één winkel uit, vier regels plakken, offline, verlopen | geslaagd | geslaagd (P01, P04, P05). Offline is nagebootst |
+| T12 regels, totaal, kopie en afdruk gelijk; voorbeeld apart | geslaagd | geslaagd (L07). De afdruk is bekeken, niet op papier gezet |
+| T30 prijsbron geblokkeerd | geslaagd | geslaagd (P06), lokaal. Op GitHub Pages: externe controle nodig |
+| T36 grensvraag over twee eieren | geslaagd | geslaagd (V02) |
+| T37 diner met lunch afgezegd, € 12 en € 18 | geslaagd | geslaagd (V03) |
+| T39 € 3 korting en apart € 1 | geslaagd | geslaagd (K05) |
+| T58 kopen zonder verbinding, koken op het andere apparaat | geslaagd | geslaagd (S01, S02, S03), met de testbron |
+| T61 pastaproef als winkellijst | geslaagd | geslaagd (L01, L04) |
+| T62 één winkel, beide of geen; deels gekocht; zonder winkel | geslaagd | geslaagd (L05, S04) |
+| T63 rechtstreeks toevoegen | geslaagd als simulatie | geslaagd als simulatie (L06). Bewijst geen echte import |
+| T64 exacte teksten, delen, weigeren, offline | geslaagd | geslaagd (L02, L03, S05). Het deelmenu en het klembord zijn nagebootst |
+| T01 tot en met T09, T13 tot en met T26, T31 tot en met T33, T49 tot en met T57 | geslaagd, voor zover ze in fase 1 tot en met 3 bestonden | geslaagd, zoals in fase 3 |
 
-De snelle prijsberekening van de planner geeft voor 200 willekeurige weekmenu's dezelfde centen als de gewone (Z02). Bij een kleine week vindt het zoeken hetzelfde als alles uitproberen (Z03). Met 21 maaltijden is het zoeken hier in ongeveer 2,3 seconden klaar en stond het scherm hooguit 50 milliseconden stil (S11). Op een telefoon kan dat langer duren.
+### De prijsbron: is er echt iets opgehaald?
+
+| Winkel | Omgeving | Uitkomst |
+|---|---|---|
+| AH | KoopWizer, vanaf de computer van de bouwer, 30 december 2026 | Niet bereikt. De netwerkinstelling van die computer liet de site niet toe |
+| Jumbo | KoopWizer, vanaf de computer van de bouwer, 30 december 2026 | Niet bereikt, om dezelfde reden |
+| AH en Jumbo | Lokale test met vaste voorbeeldantwoorden | Werkt: ophalen, één winkel uit, 429, traag antwoord, offline en geblokkeerd |
+| AH en Jumbo | GitHub Pages, laptop en iPhone | Nog niet uitgevoerd, externe controle nodig (stap A) |
+
+### Naar de winkel: wat werkt per winkel en apparaat
+
+Testdatum: 30 december 2026.
+
+| Winkel en apparaat | Kopiëren en delen | Link naar de winkel | Rechtstreeks toevoegen |
+|---|---|---|---|
+| AH, laptop (Chromium) | Tekst gekopieerd, klopt exact (T61, T64) | Adres klopt en opent in een nieuw tabblad. De echte pagina is niet geopend | Niet beschikbaar |
+| AH, telefoon (iPhone-emulatie) | Tekst gekopieerd. Delen is een simulatie | Zelfde. Winkelapp niet geopend | Niet beschikbaar |
+| Jumbo, laptop (Chromium) | Tekst gekopieerd, klopt exact (T61, T64) | Adres klopt en opent in een nieuw tabblad. De echte pagina is niet geopend | Niet beschikbaar |
+| Jumbo, telefoon (iPhone-emulatie) | Tekst gekopieerd. Delen is een simulatie | Zelfde. Winkelapp niet geopend | Niet beschikbaar |
+| Echte iPhone, beide winkels | niet uitgevoerd | niet uitgevoerd | Niet beschikbaar |
+
+- In geen van de winkelapps is een lijst bekeken. Dat is stap 8 en 9 uit `README.md`.
+- **Waarom niet rechtstreeks?** Er is geen openbare, officiële beschrijving gevonden waarmee deze website producten op een lijst mag zetten. Wat er wel is, is een knop voor grote receptensites, en die loopt via afspraken met de winkel.
+- Voor beide winkels geldt daarom de tweede route: kopiëren of delen en de vaste link. Krijgt een winkel later een officiële koppeling, dan komt die in `AANGESLOTEN` in `js/prijzen/winkelkoppeling.js`. Het scherm en de tests zijn daar klaar voor.
 
 ### Externe controle nodig
 
-Niet uitgevoerd door de bouwer, want daarvoor is jouw account of toestel nodig. De stappen met verwachte uitkomst staan in `README.md`.
+Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of website nodig. De stappen met verwachte uitkomst staan in `README.md`.
 
 | Controle | Status |
 |---|---|
-| Van versie 2 naar 3 op je eigen apparaten: alles staat er nog (fase 3, stap 7) | nog niet uitgevoerd |
-| Weekmenu, restje en prioriteiten gelijk op echte laptop en iPhone via de echte Google Sheet (T57, stap 8 tot en met 11) | nog niet uitgevoerd |
-| Schuiven met je vinger en de budgetgrafiek op een echte iPhone (stap 1 tot en met 6) | nog niet uitgevoerd |
-| Eigen bon van fase 2 gelijk op echte laptop en iPhone | nog niet gemeld |
+| GitHub Pages: prijsbron, verversen van het adres met map erachter, en opslag (T30, stap A tot en met C) | nog niet uitgevoerd |
+| Van versie 3 naar 4 op je eigen apparaten: alles staat er nog (fase 4, stap 6) | nog niet uitgevoerd |
+| Kopen en koken op echte laptop en iPhone via de echte Google Sheet (T58, stap 10 tot en met 12) | nog niet uitgevoerd |
+| Kopiëren, delen en de winkellinks op een echte iPhone (T61, T63, T64, stap 8 en 9) | nog niet uitgevoerd |
+| Afdrukken op papier of als PDF op een echt apparaat (T12, stap 4) | nog niet uitgevoerd |
+| Fase 3: weekmenu en prioriteiten gelijk op echte apparaten (T57) | nog niet gemeld |
+| Fase 2: eigen bon gelijk op echte apparaten | nog niet gemeld |
 | Verschil kiezen (T52), bestand hernoemen (T49), toegang verlopen of geweigerd (T53) met echte apparaten | nog niet gemeld |
 
 ### Gemeld door de gebruiker over versie 1.0.0, 30 december 2026
@@ -107,17 +130,47 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account of toestel nodig. 
 
 ## Open punten
 
-1. **Geen echte winkelprijzen.** De app rekent met wat je invult. In je eigen week kost het dus werk om alle prijzen in te vullen. De online prijsbron komt later.
-2. **Voorraad verandert niet vanzelf na koken of kopen.** Dat hoort bij fase 4.
-3. **Het zoeken is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
-4. **Voedingswaarden zijn afgeronde schattingen** bij de recepten. Heb je een allergie, lees dan het etiket.
-5. **Na het koken je oordeel geven** en een recept beoordelen komt in fase 6. Smaak stel je nu zelf in.
-6. **Een eigen recept toevoegen** kan alleen voor een vast ontbijt. Je eigen ingrediënten daarin hebben geen voedingswaarde.
-7. **Mixacties en acties die alleen online gelden** kent de rekenmotor wel, het invulvenster nog niet.
+1. **Rechtstreeks op de lijst van AH of Jumbo zetten is niet bewezen** en staat daarom uit. Kopiëren, delen en de links werken wel.
+2. **Of KoopWizer deze website toelaat, is nog niet bekend.** De veldnamen komen uit de beschrijving die via een zoekmachine te vinden is. Wijkt de echte site af, dan zegt de app dat ophalen niet lukte en rekent ze gewoon door met je bewaarde prijzen.
+3. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
+4. **Voedingswaarden zijn afgeronde schattingen.** Heb je een allergie, lees dan het etiket.
+5. **De begeleide kookstand en je oordeel na het koken** komen in fase 5 en 6. De knop **Gekookt** werkt al.
+6. **Eén week exporteren** komt in fase 7. De volledige reservekopie werkt.
+7. **Mixacties** kent de rekenmotor wel, het invulvenster nog niet.
 8. **Toegang geldt ongeveer een uur.** Daarna is één tik op "Opnieuw verbinden" nodig.
 9. Safari en Firefox zijn niet door de bouwer getest. De iPhone-tests zijn een emulatie in Chromium.
 
 ## Voor de volgende fase
+
+### Aankopen, koken en historie
+
+Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten hetzelfde, dan ontstaat er één gebeurtenis. Wat die met voorraad en budget doet, wordt altijd uitgerekend en nergens dubbel bewaard. Terugdraaien is de gebeurtenis verwijderen.
+
+| Soort | Tabblad | Vaste ID |
+|---|---|---|
+| `aankoop` | Boodschappen | `aankoop:<maandag>:<product>:<volgnummer>` |
+| `ronde` | Historie | `ronde:<maandag>:<controlegetal>`, de vergelijking op het moment van afrekenen |
+| `bereiding` | Historie | `bereiding:<maandag>:<maaltijd>` |
+| `gegeten` | Historie | `gegeten:<maandag>:<maaltijd>` |
+| `verbruik` | Voorraad | nieuw per keer |
+| `basisproduct` | Voorkeuren | `basisproduct:<ingrediënt>` |
+
+- Bestaande soorten kregen extra velden: `voorraadpartij` (eerst opmaken, gereserveerd, aankoop, schatting) en `winkelproduct` (geldig, link). De schemaversie blijft 1. Een app van fase 3 bewaart alles zonder het te tonen.
+- `js/gegevens/administratie.js` maakt de lijst voor `blad.voerUit(lijst)`. Eén bevestiging is één handeling. `js/gegevens/historie.js` rekent **Mijn weken** uit. Actiekorting en winkels combineren worden nooit opgeteld.
+- Een nieuwe telling vervangt eerdere afschrijvingen en noemt ze in `begin.verwerkt`. Zo blijft een telling staan als je het koken later terugdraait.
+
+### Prijzen en winkels
+
+- `js/prijzen/koopwizer.js` leest de bron en vertrouwt niets: alleen bekende velden, alleen links naar de juiste site, hooguit twaalf seconden wachten. `js/prijzen/cache.js` bewaart per winkel, alleen op dit apparaat. Na zes uur of op een nieuwe dag is de cache oud. Bij 429 wacht de app zo lang als de bron vraagt.
+- Een opgehaalde aanbieding komt pas in je gegevens als je hem kiest (`js/gegevens/aanbiedingen.js`). Wat je zelf verbeterde, blijft staan.
+- `js/gegevens/lezen.js` leest geplakte regels, `js/gegevens/woorden.js` herkent producten.
+- De twee winkellinks staan op één plek: `LINKS` in `js/gegevens/overdracht.js`.
+- `js/reken/grens.js` bepaalt welke voorraadvraag geld scheelt. `js/plan/veranderd.js` past een lopende week aan, `js/plan/restgerecht.js` kiest een gerecht bij wat overblijft.
+
+### Schermen
+
+- `levend` in `js/schermen/velden.js` tekent een venster opnieuw en houdt je plek en selectie vast. `naLoslaten` in `js/schermen/dom.js` wacht met tekenen tot je de knop loslaat. Teken daarom nooit rechtstreeks bij `change`.
+- `js/schermen/afdruk.js` bouwt de afdruk in `#afdruk`. Op het scherm is die verborgen.
 
 ### De planner
 
@@ -136,7 +189,7 @@ Alles staat in `js/plan/`, zonder scherm, opslag of klok. `FE.reken.bereken` bli
 - Een voorstel leeft alleen in het schermgeheugen (`js/schermen/voorstel.js`) en hoort bij één week. Pas **Toepassen** bewaart het, samen met de bon.
 - Wijzigt een recept, maak dan een nieuwe versie in `js/gegevens/recepten.js` en laat de oude staan. Een bewaarde week noemt de versie.
 
-### Nieuwe soorten in fase 3 (schemaversie blijft 1)
+### Soorten uit fase 3 (schemaversie blijft 1)
 
 | Soort | Tabblad | Vaste ID |
 |---|---|---|
@@ -206,27 +259,29 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 
 | Bestand | Waarvoor |
 |---|---|
-| `js/plan/` week, recept, geschikt, wensen, meten, rangschik, prijzer, zoeken, planner, uitleg, kosten, aanpassen, vanavond | De weekplanner |
-| `js/kern/plansoorten.js` | De nieuwe soorten gegevens |
-| `js/gegevens/` ingredienten, recepten, spullen, weekmenu, weekdemo | Recepten, keukenspullen, je weekmenu en de voorbeeldweek |
-| `js/schermen/` weekmenu, maaltijd, weekinstellen, prioriteiten, voorstel, budgetten, cijfers, profiel, inventaris, vanavond, velden, plaatjes | De nieuwe schermen |
-| `css/plan.css` | Uiterlijk van het weekmenu |
-| `tests/plan.test.js`, `tests/weekmenu.test.js`, `tests/e2e/week.js` | Nieuwe tests |
+| `js/prijzen/` koopwizer, cache, winkelkoppeling | Aanbiedingen ophalen en bewaren, en de plek voor een latere winkelkoppeling |
+| `js/gegevens/` administratie, historie, aanbiedingen, lezen, woorden, overdracht | Kopen, koken, Mijn weken, plakken en de winkellijsten |
+| `js/kern/winkelsoorten.js`, `js/opslag/geheugen.js` | De nieuwe soorten gegevens, en doorwerken als de browser niets bewaart |
+| `js/reken/grens.js`, `js/plan/veranderd.js`, `js/plan/restgerecht.js` | Voorraadvraag, week aanpassen en restjes |
+| `js/schermen/` aankoop, aanbiedingen, afdruk, controle, invoer, lijst, overdracht, overzicht, veranderd, weken | De nieuwe schermen |
+| `css/winkel.css` | Uiterlijk van lijst, aankoop, historie en afdruk |
+| `tests/winkel.test.js`, `tests/e2e/winkel.js`, `tests/e2e/zaai.js` | Nieuwe tests |
 
 **Gewijzigd**
 
 | Bestand | Wat |
 |---|---|
-| `index.html`, `sw.js`, `js/naamruimte.js`, `js/app.js` | Versie 3.0.0, scherm Weekmenu, nieuwe bestanden |
-| `js/gegevens/` demo, keuken, invullen | Voorbeeldweek, weekmenu telt mee op de bon, betere basis bij nieuwe velden |
-| `js/kern/samenvoegen.js`, `js/schermen/google.js` | Weekmenu's meetellen bij koppelen |
-| `js/schermen/` week, tafel, keuken, kassabon, vragen, meer | Winkellijsten uit de bon, klein rekenvoorbeeld, eetprofiel en gegevens verwijderen in **Meer** |
-| `css/` basis, tafel, vensters | Kleine uitlijning, vensters passen op smalle schermen |
-| `tests/index.html`, `tests/start.js`, `tests/e2e/` run, bon, opzet | Nieuwe tests laden, lijst met externe controles, starten op het juiste scherm |
+| `index.html`, `sw.js`, `js/naamruimte.js`, `js/app.js` | Versie 4.0.0, nieuwe bestanden, prijzen ophalen bij je eigen week |
+| `js/gegevens/` ingredienten, recepten, invullen, keuken, weekdemo, weekmenu | Acht recepten erbij, afdelingen, voorraad na kopen en koken |
+| `js/kern/` geld, soorten en `js/opslag/db.js` | Geschatte voorraad, extra velden, werken zonder opslag |
+| `js/reken/` acties, mand, voorraad, winkels | Geschatte voorraad en de grens daarvan. De uitkomsten van fase 2 zijn gelijk |
+| `js/plan/` prijzer, uitleg, week, zoeken | Wat al gekookt is, blijft staan. Betaald bedrag telt mee in het budget |
+| `js/schermen/` balk, budgetten, dom, keuken, maaltijd, meer, velden, voorraad, voorstel, vragen, week, weekmenu | Nieuwe knoppen en vensters, en tikken na typen gaat niet meer verloren |
+| `tests/index.html`, `tests/start.js`, `tests/raamwerk.js`, `tests/kern.test.js`, `tests/plan.test.js`, `tests/e2e/` opzet, bon, week | Nieuwe tests laden en bestaande tests bij de nieuwe schermen |
 | `README.md`, `VOORTGANG.md` | Bijgewerkt |
 
-Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmanifest`, `js/reken/`, `js/opslag/`, `js/google/` en `js/sync/`.
+Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmanifest`, `js/google/` en `js/sync/`.
 
 ## Eerstvolgende stap
 
-Doe de controle van fase 3 uit `README.md`. Daarna kan fase 4 beginnen: voorraadmutaties na kopen en koken, en prijzen importeren.
+Zet versie 4.0.0 online als je dat wilt, en doe daarna de controle van fase 4 en "Na het online zetten" uit `README.md`. Daarna kan fase 5 beginnen.

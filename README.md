@@ -36,9 +36,9 @@ Tik bij **Voorraad en bon** op **Zet in voorraad** en typ gewoon wat je hebt: `2
 
 Je eigen week begint zonder prijzen. Die krijg je op drie manieren, bij **Voorraad en bon**:
 
-1. **Aanbiedingen verversen** haalt aanbiedingen van AH en Jumbo op bij KoopWizer. Ze doen pas mee als jij ze kiest. Alleen de naam van de winkel gaat mee in de vraag, nooit je voorraad, budget of menu.
+1. **Aanbiedingen verversen** haalt aanbiedingen van AH en Jumbo op bij KoopWizer. Ze doen pas mee als jij ze kiest. Alleen de naam van de winkel of het product gaat mee in de vraag, nooit je voorraad, budget of menu.
 2. **Plak aanbiedingen**: kopieer regels van de site van de winkel, bijvoorbeeld `AH | Penne | 500 g | normaal €1,60 | 1+1 gratis`. Wat niet duidelijk is, krijgt "Controle nodig" en telt niet mee.
-3. Tik in de tabel op een prijs om hem zelf in te vullen of te verbeteren.
+3. Tik in de tabel op **Vul prijs in**. Met **Zoek op KoopWizer** zoek je dat ene product op, of je typt de prijs zelf.
 
 Ontbreekt er een prijs, dan staat er "Niet compleet" en nooit een te laag bedrag. "Laagste prijs" betekent altijd: volgens de prijzen die nu bekend zijn. Prijzen van KoopWizer kunnen een dag oud zijn.
 
@@ -91,7 +91,7 @@ Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Googl
 | 2 (T10) | **Weekmenu**: tik op het avondeten van maandag, dan op **Gekookt** en nog eens op **Gekookt**. Ververs de pagina en kijk bij **Voorraad en bon** | Penne ging van 200 g naar 100 g. Na verversen nog steeds 100 g | |
 | 3 (T10) | Tik weer op het avondeten van maandag en op **Draai terug** | Penne staat weer op 200 g. Al betaald blijft € 29,42 | |
 | 4 (T12) | Herstel het voorbeeld. Tik bij **Boodschappen** op **Afdrukken** en kijk in het voorbeeld van de printer. Annuleer daarna | Lijst per winkel met samen € 29,42 en een menu met ontbijt, lunch en avondeten. Geen knoppen | |
-| 5 (T37) | **Weekmenu**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Bekijk het verschil**. Pas toe en tik daarna op **Ongedaan maken** | Voor en na met alleen wat verandert. Na ongedaan maken staat alles er weer | |
+| 5 (T37) | **Weekmenu**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Laat zien wat er verandert**. Tik op **Toepassen** en daarna op **Ongedaan maken** | Voor en na: weektotaal van € 29,42 naar € 24,09, zonder couscous en kipfilet. Na ongedaan maken staat alles er weer | |
 | 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.0.0, fase 4 van 7" | |
 | 7 (T11) | Eigen week, **Voorraad en bon**, **Plak aanbiedingen**. Plak de vier regels onder deze tabel, vul de dagen van deze week in, lees en bewaar | Vier prijzen. Staat het product in je menu, dan verandert de bon | |
 | 8 (T61, T64) | iPhone, **Boodschappen**: tik op **Kopieer AH-lijst** en plak in Notities. Doe hetzelfde met **Deel Jumbo-lijst** | Alleen de producten van die winkel. Het gedeelde bericht eindigt met de link naar Jumbo | |
@@ -119,7 +119,7 @@ Deze drie dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adre
 | B (T30), adres | Open je adres met de map erachter, zoals `https://jouwnaam.github.io/fridge-economics/`, en ververs. Zet daarna het internet uit en ververs nog eens | Drie keer dezelfde app, zonder lege pagina of "404" | |
 | C (T30), opslag | Zet iets op je lijst, sluit de browser helemaal en open je adres opnieuw | Het staat er nog. Boven in beeld staat niet "Je browser bewaart hier niets" | |
 
-**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en vaste voorbeeldantwoorden van KoopWizer. Dat geldt voor alle tests van de prijsbron, het herladen, de opslag en de winkelknoppen. @@LIVE@@ In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
+**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en vaste voorbeeldantwoorden van KoopWizer. Dat geldt voor alle tests van de prijsbron, het herladen, de opslag en de winkelknoppen. Echte aanbiedingen zijn nog nooit ontvangen: de computer van de bouwer mocht de site van KoopWizer niet bereiken. In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
 
 ## Controle van fase 3
 
