@@ -32,9 +32,12 @@ const server = http.createServer(function (q, a) {
 });
 
 const uitslag = [];
+const paginas = new Set();
 async function stap(naam, doe) {
   try { await doe(); uitslag.push([naam, null]); console.log('geslaagd ', naam); }
-  catch (e) { uitslag.push([naam, e]); console.log('MISLUKT  ', naam, '\n   ', e.message.split('\n').slice(0, 6).join('\n    ')); }
+  catch (e) {
+    let n = 0;
+    if (FOTO) for (const p of paginas) if (!p.isClosed()) await p.screenshot({ path: path.join(FOTO, 'MISLUKT-' + naam.slice(0, 3) + '-' + n++ + '.png'), timeout: 3000 }).catch(function () {}); uitslag.push([naam, e]); console.log('MISLUKT  ', naam, '\n   ', e.message.split('\n').slice(0, 14).join('\n    ')); }
 }
 function eis(w, tekst) { if (!w) throw new Error(tekst); }
 
@@ -80,6 +83,7 @@ async function begin() {
     });
     a.open = async function () {
       const p = await c.newPage();
+      paginas.add(p);
       p.on('pageerror', function (e) { fouten.push(naam + ': ' + e.message); });
       p.on('console', function (m) { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fouten.push(naam + ': ' + m.text()); });
       await p.goto(basis);

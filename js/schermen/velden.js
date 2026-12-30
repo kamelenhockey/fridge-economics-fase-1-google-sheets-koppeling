@@ -2,7 +2,7 @@
 (function (FE) {
   'use strict';
 
-  const { el, knop, venster } = FE.schermen.dom;
+  const { el, knop, venster, naLoslaten, onthoudFocus } = FE.schermen.dom;
 
   /** Plus en min, of typ het getal. op(getal) */
   function stapper(naam, waarde, min, max, op, focus) {
@@ -50,16 +50,16 @@
       w.el = v.el;
       if (o && o.klasse) v.el.classList.add(o.klasse);
       w.sluit = v.sluit;
-      w.teken = function (naarBoven) {
+      w.teken = function (naarBoven) { naLoslaten(w, function () { teken(naarBoven); }); };
+      const teken = function (naarBoven) {
         if (!v.open) return;
-        const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.focus : null;
+        const terug = onthoudFocus();
         const plek = v.el.scrollTop;
         const r = bouw(w);
         if (!r) { v.sluit(); return; }
         v.toon(r.titel, r.delen);
         v.el.scrollTop = naarBoven ? 0 : plek;
-        const terug = focus && v.el.querySelector('[data-focus="' + CSS.escape(focus) + '"]:not([disabled])');
-        if (terug) terug.focus({ preventScroll: true }); else if (v.el.open) v.el.querySelector('h2').focus({ preventScroll: true });
+        if (!terug(v.el) && v.el.open) v.el.querySelector('h2').focus({ preventScroll: true });
       };
       w.teken();
     }, o && o.bijSluiten);

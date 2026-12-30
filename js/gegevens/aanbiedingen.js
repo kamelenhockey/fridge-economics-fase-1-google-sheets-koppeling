@@ -17,14 +17,15 @@
   function productId(stand, r) {
     const id = kenmerk(r.winkel, r.ingredientId, r.inhoud);
     const al = waarde(stand, id);
-    if (!al || woorden.normaal(al.naam) === woorden.normaal(r.naam) || al.bron === 'schatting') return id;
+    const naam = function (x) { return woorden.normaal(woorden.kaal(x)); };
+    if (!al || naam(al.naam) === naam(r.naam) || al.bron === 'schatting') return id;
     return (id + '-' + woorden.normaal(r.naam).replace(/[^a-z0-9]+/g, '-')).slice(0, 118).replace(/-+$/, '');
   }
 
   /** Een opgehaalde deal in dezelfde vorm als een geplakte regel, met alles wat nog onduidelijk is. */
   function vanDeal(d, eigen, vandaag) {
     const r = lezen.aanbieding([d.naam, d.inhoud].filter(Boolean).join(' | '), eigen, vandaag);
-    r.winkel = d.winkel; r.naam = d.naam; r.bron = 'koopwizer'; r.nummer = d.nummer; r.link = d.link;
+    r.winkel = d.winkel; r.naam = d.inhoud ? woorden.zonderInhoud(d.naam) || d.naam : d.naam; r.bron = 'koopwizer'; r.nummer = d.nummer; r.link = d.link;
     const g = woorden.zoek(d.naam, eigen) || (r.ingredient ? { ingredient: r.ingredient, zeker: false } : null);
     r.ingredient = g ? g.ingredient : null; r.zeker = !!g && g.zeker;
     r.voorwaarde = d.voorwaarde;

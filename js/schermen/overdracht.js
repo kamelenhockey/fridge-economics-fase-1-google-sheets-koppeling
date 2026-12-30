@@ -38,6 +38,7 @@
 
   /** De tekst in een vak, voor als de browser kopiëren of delen niet toelaat. */
   function zelfKopieren(tekst, uitleg, winkels) {
+    toast(''); // een eerder "Gekopieerd" hoort hier niet bij
     const vak = el('textarea', { readonly: true, rows: String(Math.min(12, tekst.split('\n').length + 1)), 'aria-label': 'Je lijst als tekst', 'data-focus': 'tekst' });
     vak.value = tekst;
     venster('Kopieer je lijst', function () {

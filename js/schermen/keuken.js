@@ -193,7 +193,7 @@
 
       const uitkomst = FE.reken.bereken(invoer);
       const namen = new Map(invoer.ingredienten.map(function (i) { return [i.id, i]; }));
-      const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.focus : null;
+      const terug = FE.schermen.dom.onthoudFocus();
       const zet = function (vak, delen) { vak.replaceChildren.apply(vak, delen.flat(3).filter(Boolean)); };
       zet(vakken.voorraad, toonVoorraad(stand, invoer, namen, vandaag));
       zet(vakken.eten, toonEten(stand, uitkomst, namen, vandaag));
@@ -201,8 +201,7 @@
       bon.toon(uitkomst, uitkomst.behoefte.length || uitkomst.problemen.length ? null
         : eten.length || FE.gegevens.weekmenu.lees(stand, app.maandag) ? 'Kies eerst gerechten, of voeg bij je eetmoment toe wat je nodig hebt. Dan zie je hier wat het kost.'
           : 'Voeg een eetmoment toe. Dan zie je hier wat je moet kopen en wat het kost.');
-      const terug = focus && document.querySelector('[data-focus="' + CSS.escape(focus) + '"]');
-      if (terug) terug.focus({ preventScroll: true });
+      terug(document);
     }
 
     return {

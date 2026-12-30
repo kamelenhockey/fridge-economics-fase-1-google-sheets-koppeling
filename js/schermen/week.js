@@ -52,7 +52,7 @@
         budgetBasis = samenvoegen.basisVoor(w.budget, ['week', 'budgetCent']);
       }
 
-      const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.focus : null;
+      const terug = FE.schermen.dom.onthoudFocus();
       const zet = function (id, delen) { $(id).replaceChildren.apply($(id), [delen].flat(3).filter(Boolean)); };
       const { lijst, controle, overdracht, aankoop } = FE.schermen;
       // Wat je al kocht, staat bij "Al gekocht" en niet meer op je lijst.
@@ -76,10 +76,7 @@
         teKoop ? knop('Afdrukken', '', function () { FE.schermen.afdruk.druk(app); }, { 'data-focus': 'afdrukken' }) : null,
         knop('Mijn weken', '', function () { FE.schermen.weken.open(app); }, { 'data-focus': 'mijn-weken' }))]);
       zet('meenemen', overdracht.blok(app));
-      if (focus) {
-        const terug = document.querySelector('[data-focus="' + CSS.escape(focus) + '"]');
-        if (terug) terug.focus({ preventScroll: true });
-      }
+      terug(document);
     }
 
     /** In de winkel wil je alleen die winkel zien. De keuze blijft bewaard als je even weggaat. */

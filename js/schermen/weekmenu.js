@@ -274,7 +274,7 @@
 
     function toon() {
       if (houder.children.length !== alles.length) houder.replaceChildren.apply(houder, alles);
-      const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.focus : null;
+      const terug = FE.schermen.dom.onthoudFocus();
       const b = v.basis();
       if (!v.actief) kijk = 'voorstel';
       titel.textContent = 'Week ' + datum.weeknummer(b.week).week;
@@ -287,8 +287,7 @@
       toonKnoppen(b);
       toonRaster(b);
       toonBon(b);
-      const terug = focus && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.focus === focus) && houder.querySelector('[data-focus="' + CSS.escape(focus) + '"]');
-      if (terug) terug.focus({ preventScroll: true });
+      terug(houder);
     }
 
     return { toon: toon, verberg: function () { houder.replaceChildren(); }, vergeet: function () { paneel.klap(); v.stop(); v.terugweg = null; budgetGetoond = veld.value; budgetFout.textContent = ''; } };

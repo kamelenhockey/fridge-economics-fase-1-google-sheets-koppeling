@@ -3,7 +3,7 @@
   'use strict';
 
   const { datum, samenvoegen } = FE.kern;
-  const { toast } = FE.schermen.dom;
+  const { toast, naLoslaten } = FE.schermen.dom;
 
   const SCHERMEN = { menu: true, lijst: true, bon: true };
 
@@ -21,7 +21,8 @@
     vandaag: function () { return app.demoOpen ? FE.gegevens.weekdemo.VANDAAG : datum.vandaag(); },
     levering: function () { return app.demoOpen ? FE.gegevens.weekdemo.levering() : undefined; },
 
-    toon: function () {
+    toon: function () { naLoslaten('scherm', app.teken); },
+    teken: function () {
       Object.keys(SCHERMEN).forEach(function (naam) {
         const aan = naam === app.scherm;
         const tab = document.getElementById('naar-' + naam);

@@ -363,7 +363,9 @@
     }
     // Een opgehaalde aanbieding die niet compleet is, vraagt precies wat er ontbreekt.
     const r = AB.vanDeal({ winkel: 'ah', naam: 'AH Penne rigate', actieCent: 99, normaalCent: 149, van: null, tm: '2027-01-03', inhoud: null, voorwaarde: null, regel: null }, [], VANDAAG);
-    t.gelijk([r.ingredient.naam, r.mist], ['Penne', ['koppeling', 'inhoud', 'voorwaarde']]);
+    t.gelijk([r.ingredient.naam, r.mist], ['Penne', ['inhoud', 'voorwaarde']], 'huismerk ervoor, verder precies onze naam');
+    const half = AB.vanDeal({ winkel: 'ah', naam: 'Barilla Penne integrale', actieCent: 99, normaalCent: 149, van: null, tm: '2027-01-03', inhoud: null, voorwaarde: null, regel: null }, [], VANDAAG);
+    t.gelijk([half.ingredient.naam, half.mist], ['Penne', ['koppeling', 'inhoud', 'voorwaarde']]);
     const twee = AB.vanDeal({ winkel: 'ah', naam: 'Penne', actieCent: 80, normaalCent: 160, van: null, tm: '2027-01-03', inhoud: '500 g', voorwaarde: '1+1 gratis', regel: { soort: 'gratis', betaal: 1, gratis: 1 } }, [], VANDAAG);
     t.gelijk([twee.prijs.cent, twee.regel, twee.mist], [160, { soort: 'gratis', betaal: 1, gratis: 1 }, []], 'de korting telt niet twee keer');
   });

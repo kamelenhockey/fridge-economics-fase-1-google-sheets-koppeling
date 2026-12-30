@@ -39,6 +39,10 @@
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘`´]/g, '').replace(/[^a-z0-9%+&.,/ -]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[-.,]+|[-.,]+$/g, '').trim();
   }
 
+  function zonderInhoud(s) { return String(s || '').replace(/[ ,]+\d+([.,]\d+)? ?(g|gram|kg|ml|cl|l|liter|st|stuks?)$/i, '').trim(); }
+  /** "AH Kikkererwten" en "Jumbo Spinazie 450 g": het huismerk en de inhoud veranderen niet wat het is. */
+  function kaal(s) { return zonderInhoud(s).replace(/^(ah|albert heijn|jumbo) +/i, ''); }
+
   const WOORD = new Map(); // genormaliseerd woord → ingrediënt
   FE.gegevens.ingredienten.LIJST.forEach(function (i) {
     [i.naam].concat((ANDERE[i.naam] || '').split('|').filter(Boolean)).forEach(function (w) { if (!WOORD.has(normaal(w))) WOORD.set(normaal(w), i); });
@@ -54,6 +58,8 @@
     const e = (eigen || []).find(function (i) { return normaal(i.naam) === n; });
     if (e) return { ingredient: e, zeker: true };
     if (WOORD.has(n)) return { ingredient: WOORD.get(n), zeker: true };
+    const kort = normaal(kaal(naam));
+    if (kort !== n && WOORD.has(kort)) return { ingredient: WOORD.get(kort), zeker: true };
     const woorden = n.split(/[ -]/);
     if (woorden.some(function (w) { return ANDER_PRODUCT.some(function (x) { return w === x || (x.length > 4 && w.length > x.length && w.slice(-x.length) === x); }) || /saus$|soep$|salade$/.test(w); })) return null;
     // De langste naam die er als los woord in staat.
@@ -73,5 +79,5 @@
     return Array.from(uit.values()).sort(function (a, b) { return a.p - b.p || (a.i.naam < b.i.naam ? -1 : 1); }).slice(0, aantal || 6).map(function (x) { return x.i; });
   }
 
-  FE.gegevens.woorden = { normaal, zoek, vulAan, TELWOORD, BREUK, VAAG, MAAT, VERPAKKING, GEWICHT };
+  FE.gegevens.woorden = { normaal, zoek, vulAan, TELWOORD, BREUK, VAAG, MAAT, VERPAKKING, GEWICHT, kaal, zonderInhoud };
 })(FE);
