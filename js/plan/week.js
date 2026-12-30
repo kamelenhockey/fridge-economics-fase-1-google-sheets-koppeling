@@ -12,6 +12,7 @@
             plek: 'thuis' | 'mee', lunchplek: { koelkast, magnetron, koud } | null,
             kookzin, grenzen }        alleen als dit moment afwijkt
   Een plek die niet is ingevuld telt als overgeslagen.
+  klaar { 'ma-diner': true } zegt wat je al hebt gekookt of gegeten. Dat vraagt niets meer van je voorraad en verandert niet meer.
 */
 (function (FE) {
   'use strict';
@@ -62,9 +63,10 @@
   function lijst(plan) {
     return IDS.map(function (id) {
       const m = moment(plan, id);
-      return Object.assign(m, { id: id, soort: soortVan(id), datum: datumVan(plan.week, id), eten: eters(plan, m), standaardEters: m.eters == null, resten: restenVan(plan, id) });
+      return Object.assign(m, { id: id, soort: soortVan(id), datum: datumVan(plan.week, id), eten: eters(plan, m), standaardEters: m.eters == null, resten: restenVan(plan, id), klaar: isKlaar(plan, id) });
     });
   }
+  function isKlaar(plan, id) { return !!(plan.klaar && plan.klaar[id]); }
   /** De momenten die een restje van dit moment eten. */
   function restenVan(plan, id) {
     return IDS.filter(function (x) { const m = plan.momenten[x]; return m && m.wat === 'rest' && m.van === id; });
@@ -98,7 +100,7 @@
   function eetmomenten(plan, zoek) {
     const uit = { eetmomenten: [], onbekend: [] };
     lijst(plan).forEach(function (m) {
-      if (m.wat !== 'maken' || !m.recept) return;
+      if (m.wat !== 'maken' || !m.recept || m.klaar) return;
       const r = zoek(m.recept.id, m.recept.versie, m.recept.variant);
       if (!r) { uit.onbekend.push(m); return; }
       const n = porties(plan, m.id);
@@ -136,7 +138,7 @@
     const uit = [];
     const alle = lijst(plan);
     alle.forEach(function (m) {
-      if (m.datum < ctx.vandaag) return;
+      if (m.datum < ctx.vandaag || m.klaar) return;
       if (m.wat === 'rest') {
         const bron = m.van && alle.find(function (x) { return x.id === m.van; });
         if (!bron || bron.wat !== 'maken' || !bron.recept) {
@@ -166,7 +168,7 @@
     return alle.filter(function (m) { return m.soort === soort && (m.wat === 'maken' || m.wat === 'rest'); }).map(function (m) {
       const bron = m.wat === 'rest' ? alle.find(function (x) { return x.id === m.van && x.wat === 'maken'; }) : m;
       const r = bron && bron.recept ? zoek(bron.recept.id, bron.recept.versie, bron.recept.variant) : null;
-      return { id: m.id, vast: m.vast || m.wat === 'rest', familie: r ? r.familie : null, naam: r ? r.naam : null, r: r };
+      return { id: m.id, vast: m.vast || m.klaar || m.wat === 'rest', familie: r ? r.familie : null, naam: r ? r.naam : null, r: r };
     });
   }
   /** De harde eisen voor afwisseling per soort maaltijd: { maxKeer, minUniek, zelfde, hooguit, wissel } */
@@ -190,5 +192,5 @@
     return uit;
   }
 
-  FE.plan.week = { DAGEN, SOORTEN, SOORTNAAM, IDS, LEEG, dagVan, soortVan, datumVan, moment, eters, zet, kies, wissel, lijst, restenVan, porties, telling, eetmomenten, planId, beoordeel, controles, families, variatie, naamVan };
+  FE.plan.week = { DAGEN, SOORTEN, SOORTNAAM, IDS, LEEG, dagVan, soortVan, datumVan, moment, eters, isKlaar, zet, kies, wissel, lijst, restenVan, porties, telling, eetmomenten, planId, beoordeel, controles, families, variatie, naamVan };
 })(FE);

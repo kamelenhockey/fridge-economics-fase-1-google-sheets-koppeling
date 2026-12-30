@@ -20,7 +20,18 @@
   function janee(w) { return typeof w === 'boolean'; }
   function verwijzing(w) { return typeof w === 'string' && /^[\w:.-]{3,120}$/.test(w); }
   function personen(w) { return w === null || (Number.isInteger(w) && w >= 0 && w <= 50); }
-  function voorraad(w) { return hoeveelheid.isGeldig(w) ? w !== null : !!w && w.aantal === 0 && hoeveelheid.EENHEDEN.indexOf(w.eenheid) !== -1; }
+  /** schatting: { tot } is de bovengrens, null als je het niet weet. verwerkt: gebeurtenissen die al in deze telling zitten. */
+  function voorraad(w) {
+    if (!(hoeveelheid.isGeldig(w) ? w !== null : !!w && w.aantal === 0 && hoeveelheid.EENHEDEN.indexOf(w.eenheid) !== -1)) return false;
+    if (w.schatting != null && !(object(w.schatting) && (w.schatting.tot === null || (Number.isFinite(w.schatting.tot) && w.schatting.tot >= w.aantal && w.schatting.tot <= 100000)))) return false;
+    return w.verwerkt == null || (Array.isArray(w.verwerkt) && w.verwerkt.length <= 500 && w.verwerkt.every(verwijzing));
+  }
+  function voorraadtekst(w) {
+    if (!w || !w.schatting) return hoeveelheid.alsTekst(w);
+    if (w.schatting.tot === null) return w.aantal ? 'minstens ' + hoeveelheid.alsTekst(w) : 'weet ik niet';
+    return hoeveelheid.getal(w.aantal) + ' tot ' + hoeveelheid.alsTekst({ aantal: w.schatting.tot, eenheid: w.eenheid });
+  }
+  function reservering(w) { return object(w) && Number.isFinite(w.aantal) && w.aantal > 0 && hoeveelheid.EENHEDEN.indexOf(w.eenheid) !== -1 && tekst(80)(w.voor); }
   function object(w) { return !!w && typeof w === 'object' && !Array.isArray(w); }
   /** Een prijs van nul of een half ingevulde prijs komt er niet in. */
   function prijs(w) { return object(w) && geld.isCent(w.cent) && w.cent > 0 && tekst(20)(w.per) && tekst(20)(w.soort); }
@@ -44,12 +55,14 @@
 
   schema.registreerType('voorraadpartij', {
     tab: 'Voorraad',
-    velden: { ingredientId: verwijzing, begin: voorraad, plaats: tekst(40), gebruikVoor: ofLeeg(datum.isDatum), bevestigdOp: datum.isDatum },
+    velden: { ingredientId: verwijzing, begin: voorraad, plaats: tekst(40), gebruikVoor: ofLeeg(datum.isDatum), bevestigdOp: datum.isDatum,
+      eerstOp: janee, gereserveerd: ofLeeg(reservering), aankoopId: ofLeeg(verwijzing) },
     verplicht: ['ingredientId', 'begin', 'plaats'],
     hoogste: ['bevestigdOp'],
     leesbaar: function (v, standVan) {
       return Object.assign({ Datum: v.bevestigdOp, Product: naamVan(standVan, v.ingredientId), Locatie: PLAATSEN[v.plaats] || v.plaats,
-        'Uiterste gebruiksdag': v.gebruikVoor, Toelichting: 'Beginvoorraad' }, aantalKolommen(v.begin));
+        Gereserveerd: v.gereserveerd ? hoeveelheid.alsTekst(v.gereserveerd) + ' voor ' + v.gereserveerd.voor : null, 'Uiterste gebruiksdag': v.gebruikVoor,
+        Toelichting: [v.aankoopId ? 'Gekocht' : 'Beginvoorraad', v.begin && v.begin.schatting ? 'geschat: ' + voorraadtekst(v.begin) : null, v.eerstOp ? 'eerst opmaken' : null].filter(Boolean).join(', ') }, aantalKolommen(v.begin));
     },
     omschrijf: function (v, standVan) { return naamVan(standVan, v.ingredientId) + ' in huis'; }
   });
@@ -148,7 +161,7 @@
 
   const VELDEN = {
     naam: ['naam'], eenheid: ['eenheid'], bederfelijk: ['bederfelijk', jaNee], ingredientId: ['ingrediënt'],
-    begin: ['hoeveelheid', hoeveelheid.alsTekst], inhoud: ['inhoud', hoeveelheid.alsTekst], plaats: ['plek', function (w) { return PLAATSEN[w] || w; }],
+    begin: ['hoeveelheid', voorraadtekst], inhoud: ['inhoud', hoeveelheid.alsTekst], plaats: ['plek', function (w) { return PLAATSEN[w] || w; }],
     gebruikVoor: ['gebruiksdag', dag], datum: ['dag', dag],
     porties: ['porties'], eters: ['aantal eters'], winkel: ['winkel', function (w) { return WINKELNAAM[w] || w || 'Leeg'; }], variant: ['variant'],
     prijs: ['prijs', function (w) { return w ? geld.alsEuro(w.cent) + ' ' + prijsuitleg(w) : 'Geen prijs'; }],
@@ -161,6 +174,6 @@
   };
 
   FE.kern.soorten = {
-    WINKELNAAM, KAARTNAAM, PLAATSEN, VELDEN, prijsuitleg, ingredientId, behoefteId, aanbiedingId, boodschappendagId, klantkaartId
+    WINKELNAAM, KAARTNAAM, PLAATSEN, VELDEN, prijsuitleg, voorraadtekst, kort, ingredientId, behoefteId, aanbiedingId, boodschappendagId, klantkaartId
   };
 })(FE);

@@ -19,8 +19,17 @@
     return null;
   }
 
-  /** Eerst opmaken wat het eerst weg moet. */
+  /** De bovengrens van een schatting: hoeveel er hooguit ligt. Infinity als je het niet weet. */
+  function hooguit(partij) {
+    if (partij.tot === undefined) return aanwezig(partij);
+    if (partij.tot === null) return Infinity;
+    return Math.max(0, rond((partij.mutaties || []).reduce(function (s, m) { return s + m.aantal; }, partij.tot)));
+  }
+
+  /** Eerst wat jij als eerste wilt opmaken, dan wat het eerst weg moet. Een basisproduct is altijd de laatste keus. */
   function opGebruiksdag(a, b) {
+    if (!!a.basis !== !!b.basis) return a.basis ? 1 : -1;
+    if (!!a.eerstOp !== !!b.eerstOp) return a.eerstOp ? -1 : 1;
     const x = a.gebruikVoor || '9999-12-31';
     const y = b.gebruikVoor || '9999-12-31';
     return x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -28,7 +37,8 @@
 
   /**
    * regels: uitkomst van behoefte.bepaal, op datum
-   * partij: { id, ingredientId, begin, mutaties: [{ aantal }], gebruikVoor, reserveringen: [{ eetmomentId, aantal }] }
+   * partij: { id, ingredientId, begin, mutaties: [{ aantal }], gebruikVoor, reserveringen: [{ eetmomentId, aantal }], tot, eerstOp, basis }
+   * Een schatting telt voor de ondergrens. basis: true is een basisproduct dat je altijd in huis hebt.
    * Een reservering is alleen voor dat eetmoment. Zonder eetmoment is ze voor iets buiten de planning.
    * → { toewijzingen, tekorten, over: Map(partijId → aantal na dit menu) }
    */
@@ -71,5 +81,5 @@
     return { toewijzingen, tekorten, over: new Map(stand.map(function (s) { return [s.p.id, s.over]; })) };
   }
 
-  FE.reken.voorraad = { aanwezig, fout, verdeel };
+  FE.reken.voorraad = { aanwezig, hooguit, fout, opGebruiksdag, verdeel };
 })(FE);

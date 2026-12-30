@@ -108,7 +108,8 @@
 
   async function draai() {
     const uit = [];
-    for (const x of tests) {
+    const alleen = new URLSearchParams(location.search).get('alleen'); // ?alleen=T1|K0 draait een deel
+    for (const x of tests.filter(function (y) { return !alleen || new RegExp('^(' + alleen + ')').test(y.nr); })) {
       const begin = performance.now();
       let fout = null;
       try { await x.doe(t); } catch (e) { fout = e; }

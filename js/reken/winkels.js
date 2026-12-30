@@ -90,10 +90,12 @@
   function restVoorraad(partijen, over, regels) {
     const laatste = regels.reduce(function (d, r) { return r.datum > d ? r.datum : d; }, '');
     const m = new Map();
+    const basis = new Set(partijen.filter(function (p) { return p.basis; }).map(function (p) { return p.ingredientId; })); // altijd in huis: geen restant
     partijen.forEach(function (p) {
+      if (p.basis) return;
       if (!p.gebruikVoor || p.gebruikVoor >= laatste) m.set(p.ingredientId, rond((m.get(p.ingredientId) || 0) + over.get(p.id)));
     });
-    return { over: m, nodig: Array.from(new Set(regels.map(function (r) { return r.ingredientId; }))) };
+    return { over: m, nodig: Array.from(new Set(regels.map(function (r) { return r.ingredientId; }))).filter(function (id) { return !basis.has(id); }) };
   }
 
   /**

@@ -123,7 +123,7 @@
   });
 
   test('K09', 'Onbekende gegevenssoort van een nieuwere app blijft bewaard zonder fout', function (t) {
-    const w = b({ iets: 1 }, [], { recordType: 'aankoop', recordId: 'aankoop:1' });
+    const w = b({ iets: 1 }, [], { recordType: 'nogniet', recordId: 'nogniet:1' });
     t.gelijk(schema.controleerBewerking(w), null);
     const s = samenvoegen.leidAf([w]);
     t.gelijk([s.records.size, s.onbekend], [0, 1]);

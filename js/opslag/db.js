@@ -10,22 +10,46 @@
 
   const DB_VERSIE = 1;
 
+  // De indeling staat één keer hier. Ook de noodopslag in het geheugen gebruikt haar.
+  const INDELING = {
+    instellingen: { keyPath: 'sleutel' },
+    werkruimten: { keyPath: 'id' },
+    bewerkingen: { keyPath: ['wr', 'operationId'], indexen: { wr: 'wr', record: ['wr', 'recordId'] } },
+    wachtrij: { keyPath: ['wr', 'transactieId'], indexen: { wr: 'wr' } },
+    onvolledig: { keyPath: ['wr', 'transactieId', 'deel'], indexen: { wr: 'wr' } },
+    herstelkopieen: { keyPath: 'id', autoIncrement: true }
+  };
   const MIGRATIES = {
     1: function (db) {
-      db.createObjectStore('instellingen', { keyPath: 'sleutel' });
-      db.createObjectStore('werkruimten', { keyPath: 'id' });
-      const b = db.createObjectStore('bewerkingen', { keyPath: ['wr', 'operationId'] });
-      b.createIndex('wr', 'wr');
-      b.createIndex('record', ['wr', 'recordId']);
-      const w = db.createObjectStore('wachtrij', { keyPath: ['wr', 'transactieId'] });
-      w.createIndex('wr', 'wr');
-      const d = db.createObjectStore('onvolledig', { keyPath: ['wr', 'transactieId', 'deel'] });
-      d.createIndex('wr', 'wr');
-      db.createObjectStore('herstelkopieen', { keyPath: 'id', autoIncrement: true });
+      Object.keys(INDELING).forEach(function (n) {
+        const i = INDELING[n];
+        const s = db.createObjectStore(n, { keyPath: i.keyPath, autoIncrement: !!i.autoIncrement });
+        Object.keys(i.indexen || {}).forEach(function (x) { s.createIndex(x, i.indexen[x]); });
+      });
     }
   };
 
-  function open(naam) {
+  // Bij deze fouten mag de app helemaal niets bewaren. Andere fouten (zoals een nieuwere database) melden we gewoon.
+  const GEBLOKKEERD = ['SecurityError', 'InvalidStateError', 'UnknownError', 'NotAllowedError', 'NotSupportedError'];
+  const tijdelijk = new Map();
+
+  /** Mag de browser niets bewaren, dan werkt de sessie verder in het geheugen. api.tijdelijk zegt dat dan. */
+  async function open(naam) {
+    if (tijdelijk.has(naam)) return tijdelijk.get(naam);
+    try {
+      return await openEcht(naam);
+    } catch (e) {
+      if (!ontbreekt() && GEBLOKKEERD.indexOf(e && e.name) === -1) throw e;
+      const db = FE.opslag.geheugen.maak(INDELING);
+      tijdelijk.set(naam, db);
+      api.tijdelijk = true;
+      return db;
+    }
+  }
+
+  function ontbreekt() { try { return typeof indexedDB === 'undefined' || !indexedDB; } catch (e) { return true; } }
+
+  function openEcht(naam) {
     return new Promise(function (ok, fout) {
       const v = indexedDB.open(naam, DB_VERSIE);
       v.onupgradeneeded = function (e) {
@@ -54,6 +78,7 @@
    * werk(stores) mag alleen wachten op vraag(...) en niet op netwerk of timers.
    */
   async function transactie(db, namen, wijze, werk) {
+    if (db.geheugen) return db.transactie(namen, werk);
     let tx;
     try {
       tx = db.transaction(namen, wijze);
@@ -80,6 +105,7 @@
   }
 
   function verwijder(naam) {
+    if (tijdelijk.delete(naam)) return Promise.resolve();
     return new Promise(function (ok, fout) {
       const v = indexedDB.deleteDatabase(naam);
       v.onsuccess = v.onblocked = function () { ok(); };
@@ -87,5 +113,6 @@
     });
   }
 
-  FE.opslag.db = { open, vraag, transactie, verwijder, DB_VERSIE };
+  const api = { open, vraag, transactie, verwijder, DB_VERSIE, tijdelijk: false };
+  FE.opslag.db = api;
 })(FE);

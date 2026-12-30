@@ -38,7 +38,7 @@
     const profiel = ctx.profiel;
     const alle = week.lijst(plan);
     const doet = alle.filter(function (m) { return (m.wat === 'maken' || m.wat === 'rest') && m.datum >= ctx.vandaag; });
-    const klaar = function (m) { return m.vooraf && datum.verschuif(m.datum, -1) < ctx.vandaag; }; // gisteravond al gemaakt
+    const klaar = function (m) { return m.klaar || (m.vooraf && datum.verschuif(m.datum, -1) < ctx.vandaag); }; // al gekookt, of gisteravond al gemaakt
     const open = doet.filter(function (m) { return m.wat === 'maken' && !m.vast && !klaar(m); });
     const plekVan = new Map(open.map(function (m, i) { return [m.id, i]; }));
     const prijzer = FE.plan.prijzer.maak({ ingredienten: ctx.ingredienten, partijen: ctx.partijen, levering: ctx.levering, keuze: ctx.keuze, andere: ctx.andere, week: plan.week });

@@ -107,8 +107,17 @@
     return [weg(record)].concat(a && !a.verwijderd ? weg(a) : []);
   }
 
+  /** Wat je altijd in huis hebt, telt niet mee op je lijst. Dat geldt alleen voor wat je hier zelf aanvinkt. lijst: [{ naam, aanwezig }] */
+  function basisproducten(stand, lijst) {
+    return lijst.reduce(function (uit, x) {
+      const id = soorten.ingredientId(x.naam);
+      const r = stand.records.get(soorten.basisproductId(id));
+      return !r && !x.aanwezig ? uit : uit.concat(zet(stand, 'basisproduct', soorten.basisproductId(id), { ingredientId: id, naam: x.naam, aanwezig: x.aanwezig }));
+    }, []);
+  }
+
   function kaart(stand, naam, actief) { return zet(stand, 'klantkaart', soorten.klantkaartId(naam), { kaart: naam, actief: actief }); }
   function boodschappendag(stand, week, dag) { return zet(stand, 'boodschappendag', soorten.boodschappendagId(week), { week: week, datum: dag }); }
 
-  FE.gegevens.invullen = { weg, zet, gewijzigd, ingredient, voorraad, eetmoment, wisEetmoment, behoefte, prijs, wisPrijs, kaart, boodschappendag };
+  FE.gegevens.invullen = { weg, zet, gewijzigd, ingredient, voorraad, eetmoment, wisEetmoment, behoefte, prijs, wisPrijs, basisproducten, kaart, boodschappendag };
 })(FE);

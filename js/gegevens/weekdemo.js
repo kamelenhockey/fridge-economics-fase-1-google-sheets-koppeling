@@ -56,7 +56,15 @@
     'Kipfilet': [['ah', 300, 345], ['ah', 600, 649], ['jumbo', 320, 349]],
     'Shoarmakruiden': [['ah', 30, 99], ['jumbo', 30, 95]],
     'Zalmfilet': [['ah', 250, 475], ['jumbo', 240, 449]],
-    'Broccoli': [['ah', 400, 119], ['jumbo', 500, 135]]
+    'Broccoli': [['ah', 400, 119], ['jumbo', 500, 135]],
+    'Magere kwark': [['ah', 500, 135], ['jumbo', 500, 129], ['jumbo', 1000, 219]],
+    'Muesli': [['ah', 500, 235], ['jumbo', 750, 299]],
+    'Spaghetti': [['ah', 500, 125], ['jumbo', 500, 115]],
+    'Rundergehakt': [['ah', 300, 379], ['ah', 500, 589], ['jumbo', 300, 369]],
+    'Tomatenblokjes': [['ah', 400, 79, 'blik'], ['jumbo', 400, 75, 'blik']],
+    'Noedels': [['ah', 250, 125], ['jumbo', 250, 119]],
+    'Tofu': [['ah', 375, 249], ['jumbo', 375, 239]],
+    'Courgette': [['ah', 1, 95, 'los'], ['jumbo', 1, 89, 'los']]
   };
   // winkel, naam, regel, ingrediënten, kaart, hooguit zo vaak, t/m welke dag van de week
   const ACTIES = [

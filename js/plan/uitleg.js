@@ -102,8 +102,8 @@
   function smaakredenen(r, ctx) { return meten.smaak(r, ctx.profiel, ctx.ingredienten).redenen.filter(function (x) { return !/^(liever|dit wil)/.test(x); }); }
   function opmaken(r, ctx) {
     const zondag = ctx.zondag || '9999-12-31';
-    const p = ctx.partijen.filter(function (x) { return x.gebruikVoor && x.gebruikVoor <= zondag && x.gebruikVoor >= ctx.vandaag && r.ingredienten.some(function (y) { return y.ingredientId === x.ingredientId; }); })
-      .sort(function (a, b) { return a.gebruikVoor < b.gebruikVoor ? -1 : 1; })[0];
+    const p = ctx.partijen.filter(function (x) { return !x.basis && FE.reken.voorraad.aanwezig(x) > 0 && (x.eerstOp || (x.gebruikVoor && x.gebruikVoor <= zondag)) && (!x.gebruikVoor || x.gebruikVoor >= ctx.vandaag) && r.ingredienten.some(function (y) { return y.ingredientId === x.ingredientId; }); })
+      .sort(FE.reken.voorraad.opGebruiksdag)[0];
     return p ? ctx.ingredienten.get(p.ingredientId).naam.toLowerCase() : null;
   }
 
@@ -152,7 +152,7 @@
   function koelkast(uitkomst, dag, ctx) {
     const per = new Map();
     const doe = function (id, n) { per.set(id, (per.get(id) || 0) + n); };
-    ctx.partijen.forEach(function (p) { if (!p.gebruikVoor || p.gebruikVoor >= dag) doe(p.ingredientId, p.begin || 0); });
+    ctx.partijen.forEach(function (p) { if (!p.basis && (!p.gebruikVoor || p.gebruikVoor >= dag)) doe(p.ingredientId, FE.reken.voorraad.aanwezig(p)); });
     if (ctx.koopdatum <= dag) (uitkomst.manden.vrij ? uitkomst.manden.vrij.regels : []).forEach(function (r) { doe(r.ingredientId, r.hoeveelheid); });
     const verlopen = new Set(ctx.partijen.filter(function (p) { return p.gebruikVoor && p.gebruikVoor < dag; }).map(function (p) { return p.id; }));
     const weg = new Map();

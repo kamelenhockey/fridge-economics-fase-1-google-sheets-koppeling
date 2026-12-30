@@ -36,7 +36,7 @@
       if (!basis.ingredienten.has(p.ingredientId) || FE.reken.voorraad.fout(p)) { fout = true; return; }
       const heeft = FE.reken.voorraad.aanwezig(p);
       const i = basis.ingredienten.get(p.ingredientId);
-      per[nummer(p.ingredientId)].partijen.push({ p: p, heeft: heeft, gewicht: heeft <= 0 ? 0 : p.gebruikVoor && p.gebruikVoor <= zondag ? 3 : i.bederfelijk ? 2 : 1 });
+      per[nummer(p.ingredientId)].partijen.push({ p: p, heeft: heeft, gewicht: heeft <= 0 || p.basis ? 0 : p.eerstOp || (p.gebruikVoor && p.gebruikVoor <= zondag) ? 3 : i.bederfelijk ? 2 : 1 });
     });
     const metAndere = per.filter(function (x) { return x.regels.length; }).map(function (x) { return nummers.get(x.id); });
 
@@ -136,7 +136,7 @@
     function haalbaar(meest) {
       let som = 0;
       per.forEach(function (x, i) {
-        const heeft = x.partijen.reduce(function (n, p) { return n + p.heeft; }, 0);
+        const heeft = x.partijen.reduce(function (n, p) { return n + (p.p.basis ? 0 : p.heeft); }, 0);
         const nodig = (meest.get(i) || 0) + x.regels.reduce(function (n, r) { return n + r.nodig; }, 0);
         const deel = heeft ? Math.min(1, nodig / heeft) : 0;
         x.partijen.forEach(function (p) { som += p.gewicht * deel; });

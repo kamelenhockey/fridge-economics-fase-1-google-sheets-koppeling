@@ -1,5 +1,5 @@
 /*
-  De recepten: drie ontbijten, vier lunches en acht diners. Elk recept heeft een vast ID en een versienummer.
+  De recepten: vijf ontbijten, zes lunches en twaalf diners. Elk recept heeft een vast ID en een versienummer.
   Verandert een recept, maak dan een nieuwe versie en laat de oude staan. Een bewaarde week noemt namelijk de versie.
 
   porties       waarvoor de hoeveelheden gelden
@@ -49,6 +49,24 @@
       afwas: ['koekenpan', 'spatel', 'mes', 'snijplank'], bewaren: 0, koud: false, koelkast: true, vooraf: null,
       beeld: { vorm: 'plank', vulling: '#c98f4e', stukjes: ['#fffdf4', '#f1b52e'], strooi: '#c8452f' }, varianten: []
     },
+    {
+      id: 'recept:kwark-muesli', versie: 1, familie: 'kwark-muesli', naam: 'Kwark met muesli en appel', soorten: ['ontbijt'],
+      keuken: 'nederlands', gerecht: 'pap', hoofd: 'kwark', bereiding: 'koud', smaken: ['fris', 'knapperig', 'zoet'], pit: 0, mee: true,
+      porties: 1, ingredienten: [['Magere kwark', 200, 'g'], ['Muesli', 40, 'g'], ['Appels', 1, 'stuks']],
+      stappen: ['Snijd {Appels} in blokjes.', 'Schep {Magere kwark} in een kom en verdeel de appel en {Muesli} erover.'],
+      tijd: { actief: 4, totaal: 4, extra: 1 }, snijwerk: 1, techniek: 0, pitten: 0, spullen: [['mes', 1], ['snijplank', 1]], handig: ['weegschaal'],
+      afwas: ['mes', 'snijplank'], bewaren: 0, koud: true, koelkast: true, vooraf: null,
+      beeld: { vorm: 'kom', vulling: '#fbf8ef', stukjes: ['#c8452f', '#d9a95b'], strooi: '#9a6538' }, varianten: []
+    },
+    {
+      id: 'recept:bananenpannenkoekjes', versie: 1, familie: 'pannenkoekjes', naam: 'Bananenpannenkoekjes met yoghurt', soorten: ['ontbijt'],
+      keuken: 'amerikaans', gerecht: 'pap', hoofd: 'banaan', bereiding: 'bakken', smaken: ['zoet', 'romig'], pit: 0, mee: false,
+      porties: 1, ingredienten: [['Bananen', 1, 'stuks'], ['Eieren', 1, 'stuks', 'heel'], ['Havermout', 30, 'g'], ['Halfvolle yoghurt', 75, 'g'], ['Olijfolie', 5, 'ml']],
+      stappen: ['Prak {Bananen} en klop er {Eieren} en {Havermout} door.', 'Verhit {Olijfolie} in een koekenpan en bak kleine pannenkoekjes, twee minuten per kant.', 'Serveer met {Halfvolle yoghurt}.'],
+      tijd: { actief: 11, totaal: 12, extra: 3 }, snijwerk: 0, techniek: 1, pitten: 1, spullen: [['koekenpan', 1]], handig: ['garde', 'weegschaal'],
+      afwas: ['koekenpan', 'schaal', 'spatel', 'vork'], bewaren: 1, koud: false, koelkast: true, vooraf: null,
+      beeld: { vorm: 'bord', vulling: '#dca75c', stukjes: ['#f2d675', '#c98f4e'], strooi: '#fffaf0' }, varianten: []
+    },
 
     // ---------- Lunch ----------
     {
@@ -86,6 +104,24 @@
       tijd: { actief: 8, totaal: 8, extra: 3 }, snijwerk: 2, techniek: 0, pitten: 0, spullen: [['mes', 1], ['snijplank', 1], ['rasp', 1]], handig: [],
       afwas: ['mes', 'snijplank', 'rasp'], bewaren: 1, koud: true, koelkast: true, vooraf: { moet: false, ochtend: 0 },
       beeld: { vorm: 'wrap', vulling: '#ecd3a0', stukjes: ['#e8843a', '#a9cf8e'], strooi: '#d8bd86' }, varianten: []
+    },
+    {
+      id: 'recept:tosti-tomaat', versie: 1, familie: 'tosti', naam: 'Tosti’s met kaas en tomaat', soorten: ['lunch'],
+      keuken: 'nederlands', gerecht: 'brood', hoofd: 'brood', bereiding: 'bakken', smaken: ['hartig', 'knapperig'], pit: 0, mee: false,
+      porties: 1, ingredienten: [['Brood', 4, 'stuks', 'heel'], ['Belegen kaas', 60, 'g'], ['Tomaten', 80, 'g']],
+      stappen: ['Snijd {Tomaten} en {Belegen kaas} in plakken.', 'Beleg {Brood} en klap dicht.', 'Bak de tosti’s in een droge koekenpan drie minuten per kant en druk ze af en toe aan.'],
+      tijd: { actief: 9, totaal: 10, extra: 3 }, snijwerk: 1, techniek: 1, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], handig: ['tosti-ijzer'],
+      afwas: ['koekenpan', 'spatel', 'mes', 'snijplank'], bewaren: 0, koud: false, koelkast: true, vooraf: null,
+      beeld: { vorm: 'plank', vulling: '#b9773c', stukjes: ['#f0c75e', '#c8452f'], strooi: '#c98f4e' }, varianten: []
+    },
+    {
+      id: 'recept:bonensalade', versie: 1, familie: 'bonensalade', naam: 'Bonensalade met maïs en paprika', soorten: ['lunch'],
+      keuken: 'mexicaans', gerecht: 'salade', hoofd: 'bonen', bereiding: 'koud', smaken: ['fris', 'knapperig', 'hartig'], pit: 0, mee: true,
+      porties: 1, ingredienten: [['Kidneybonen', 120, 'g'], ['Maïs', 70, 'g'], ['Paprika', 0.5, 'stuks'], ['Tomaten', 80, 'g'], ['Olijfolie', 10, 'ml'], ['Brood', 1, 'stuks', 'heel']],
+      stappen: ['Spoel {Kidneybonen} en {Maïs} af.', 'Snijd {Paprika} en {Tomaten} klein en schep alles om met {Olijfolie}.', 'Eet er {Brood} bij.'],
+      tijd: { actief: 9, totaal: 9, extra: 2 }, snijwerk: 2, techniek: 0, pitten: 0, spullen: [['mes', 1], ['snijplank', 1]], handig: ['vergiet'],
+      afwas: ['schaal', 'mes', 'snijplank', 'lepel'], bewaren: 2, koud: true, koelkast: true, vooraf: { moet: false, ochtend: 0 },
+      beeld: { vorm: 'kom', vulling: '#efe3c2', stukjes: ['#8f2f22', '#f0c840'], strooi: '#c8452f' }, varianten: []
     },
 
     // ---------- Avondeten ----------
@@ -194,6 +230,47 @@
       tijd: { actief: 15, totaal: 27, extra: 2 }, snijwerk: 2, techniek: 1, pitten: 2, spullen: [['kookpan', 1], ['koekenpan', 1], ['mes', 1], ['snijplank', 1]], handig: ['vergiet'],
       afwas: ['kookpan', 'koekenpan', 'spatel', 'mes', 'snijplank'], bewaren: 1, koud: false, koelkast: true, vooraf: null,
       beeld: { vorm: 'bord', vulling: '#f2ead2', stukjes: ['#4f7d3a', '#ecd58c'], strooi: '#ee8f6a' }, varianten: []
+    },
+    {
+      id: 'recept:spaghetti-bolognese', versie: 1, familie: 'bolognese', naam: 'Spaghetti bolognese', soorten: ['diner'],
+      keuken: 'italiaans', gerecht: 'pasta', hoofd: 'gehakt', bereiding: 'stoven', smaken: ['hartig', 'kruidig'], pit: 0, mee: true,
+      porties: 1, ingredienten: [['Spaghetti', 100, 'g'], ['Rundergehakt', 100, 'g'], ['Tomatenblokjes', 200, 'g'], ['Uien', 50, 'g'], ['Wortels', 60, 'g'], ['Knoflook', 4, 'g'], ['Olijfolie', 5, 'ml']],
+      stappen: ['Snijd {Uien}, {Wortels} en {Knoflook} fijn en bak ze in {Olijfolie}.', 'Bak {Rundergehakt} rul en goed gaar.', 'Doe {Tomatenblokjes} erbij en laat een kwartier pruttelen.', 'Kook {Spaghetti} gaar, giet af en serveer met de saus.'],
+      tijd: { actief: 16, totaal: 32, extra: 1.5 }, snijwerk: 2, techniek: 1, pitten: 2, spullen: [['kookpan', 1], ['hapjespan', 1], ['vergiet', 1], ['mes', 1], ['snijplank', 1]], handig: ['weegschaal'],
+      afwas: ['kookpan', 'hapjespan', 'vergiet', 'mes', 'snijplank', 'lepel'], bewaren: 2, koud: false, koelkast: true, vooraf: null,
+      beeld: { vorm: 'bord', vulling: '#eec56b', stukjes: ['#a3422c', '#cf4f2c'], strooi: '#fff6dc' },
+      varianten: [
+        { id: 'linzen', soort: 'ingredient', naam: 'Spaghetti met linzenbolognese', hoofd: 'linzen', wissel: { Rundergehakt: ['Rode linzen', 60, 'g'] },
+          stappen: ['Snijd {Uien}, {Wortels} en {Knoflook} fijn en bak ze in {Olijfolie}.', 'Doe {Rode linzen}, {Tomatenblokjes} en 100 ml water per persoon erbij en laat twintig minuten pruttelen.', 'Kook {Spaghetti} gaar, giet af en serveer met de saus.'],
+          tijd: { actief: 14, totaal: 34, extra: 1.5 } }
+      ]
+    },
+    {
+      id: 'recept:linzendahl', versie: 1, familie: 'dahl', naam: 'Linzendahl met rijst', soorten: ['diner'],
+      keuken: 'indiaas', gerecht: 'curry', ookGerecht: ['rijst'], hoofd: 'linzen', bereiding: 'stoven', smaken: ['kruidig', 'romig'], pit: 1, mee: true,
+      porties: 1, ingredienten: [['Rode linzen', 75, 'g'], ['Tomatenblokjes', 130, 'g'], ['Kokosmelk', 80, 'ml'], ['Currypasta', 15, 'g'], ['Uien', 50, 'g'], ['Rijst', 75, 'g'], ['Olijfolie', 5, 'ml']],
+      stappen: ['Kook {Rijst} gaar.', 'Snijd {Uien} en bak ze met {Currypasta} in {Olijfolie}.', 'Doe {Rode linzen}, {Tomatenblokjes}, {Kokosmelk} en 150 ml water per persoon erbij en laat twintig minuten pruttelen. Roer af en toe.'],
+      tijd: { actief: 11, totaal: 30, extra: 1 }, snijwerk: 1, techniek: 1, pitten: 2, spullen: [['kookpan', 1], ['hapjespan', 1], ['mes', 1], ['snijplank', 1]], handig: ['rijstkoker', 'maatbeker'],
+      afwas: ['kookpan', 'hapjespan', 'mes', 'snijplank', 'lepel'], bewaren: 3, koud: false, koelkast: true, vooraf: null,
+      beeld: { vorm: 'bord', vulling: '#e2963a', stukjes: ['#cf4f2c', '#e9cf97'], strooi: '#fffaf0' }, varianten: []
+    },
+    {
+      id: 'recept:noedels-tofu', versie: 1, familie: 'noedels', naam: 'Noedels met tofu en wokgroente', soorten: ['diner'],
+      keuken: 'oost-aziatisch', gerecht: 'pasta', hoofd: 'tofu', bereiding: 'wokken', smaken: ['hartig', 'knapperig'], pit: 1, mee: true,
+      porties: 1, ingredienten: [['Noedels', 75, 'g'], ['Tofu', 125, 'g'], ['Wokgroente', 200, 'g'], ['Sojasaus', 20, 'ml'], ['Olijfolie', 10, 'ml']],
+      stappen: ['Kook {Noedels} volgens de verpakking en giet af.', 'Snijd {Tofu} in blokjes en bak ze goudbruin in {Olijfolie}.', 'Wok {Wokgroente} vier minuten mee. Schep de noedels en {Sojasaus} erdoor.'],
+      tijd: { actief: 14, totaal: 18, extra: 1 }, snijwerk: 1, techniek: 1, pitten: 2, spullen: [['kookpan', 1], ['wok', 1], ['vergiet', 1], ['mes', 1], ['snijplank', 1]], handig: [],
+      afwas: ['kookpan', 'wok', 'vergiet', 'spatel', 'mes', 'snijplank'], bewaren: 1, koud: true, koelkast: true, vooraf: null,
+      beeld: { vorm: 'kom', vulling: '#e6c98a', stukjes: ['#6f9a57', '#f4e7c4'], strooi: '#e8843a' }, varianten: []
+    },
+    {
+      id: 'recept:tortilla-courgette', versie: 1, familie: 'tortilla', naam: 'Spaanse tortilla met courgette', soorten: ['diner'],
+      keuken: 'mediterraan', gerecht: 'aardappel', ookGerecht: ['eenpans'], hoofd: 'ei', bereiding: 'eenpans', smaken: ['hartig'], pit: 0, mee: true,
+      porties: 1, ingredienten: [['Aardappelen', 200, 'g'], ['Courgette', 0.5, 'stuks'], ['Eieren', 2, 'stuks', 'heel'], ['Uien', 50, 'g'], ['Olijfolie', 10, 'ml']],
+      stappen: ['Schil {Aardappelen} en snijd ze met {Courgette} en {Uien} in dunne plakjes.', 'Bak alles in {Olijfolie} een kwartier op laag vuur gaar met een deksel op de pan.', 'Klop {Eieren} los, giet ze erover en laat in acht minuten stollen. Keer halverwege met een bord.'],
+      tijd: { actief: 17, totaal: 34, extra: 2 }, snijwerk: 2, techniek: 2, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], handig: ['garde'],
+      afwas: ['koekenpan', 'spatel', 'schaal', 'mes', 'snijplank'], bewaren: 2, koud: true, koelkast: true, vooraf: null,
+      beeld: { vorm: 'bord', vulling: '#f0cb5a', stukjes: ['#a9cf8e', '#e8dcae'], strooi: '#6f9a57' }, varianten: []
     }
   ];
 

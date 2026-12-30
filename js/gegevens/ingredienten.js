@@ -55,12 +55,34 @@
     ['Kipfilet', G, 'koelkast', true, [110, 23, 0], { weegt: 150, dier: ['vlees'], staat: 'rauw' }],
     ['Shoarmakruiden', G, 'voorraadkast', false, [280, 10, null], {}],
     ['Zalmfilet', G, 'koelkast', true, [205, 20, 0], { weegt: 125, dier: ['vis'], staat: 'rauw' }],
-    ['Broccoli', G, 'koelkast', true, [30, 3, 2.7], { weegt: 400, telt: 'groente' }]
+    ['Broccoli', G, 'koelkast', true, [30, 3, 2.7], { weegt: 400, telt: 'groente' }],
+    ['Magere kwark', G, 'koelkast', true, [55, 9, 0], { dier: ['zuivel'] }],
+    ['Muesli', G, 'voorraadkast', false, [370, 10, 8], { volkoren: true, controle: ['zuivel'] }],
+    ['Spaghetti', G, 'voorraadkast', false, [355, 12.5, 3], { staat: 'droog' }],
+    ['Rundergehakt', G, 'koelkast', true, [205, 20, 0], { dier: ['vlees'], staat: 'rauw' }],
+    ['Tomatenblokjes', G, 'voorraadkast', false, [22, 1.1, 1.2], { telt: 'groente' }],
+    ['Noedels', G, 'voorraadkast', false, [350, 11, 3], { staat: 'droog', controle: ['ei'] }],
+    ['Tofu', G, 'koelkast', true, [125, 13, 1], {}],
+    ['Courgette', 'stuks', 'koelkast', true, [20, 1.3, 1.1], { telt: 'groente', weegt: 300, stuk: ['courgette', 'courgettes'] }]
   ];
+
+  // Waar vind je het in de winkel? Zo staat ook je lijst op volgorde.
+  const AFDELINGEN = ['Groente en fruit', 'Vlees, vis en vega', 'Zuivel en eieren', 'Brood', 'Voorraadkast', 'Diepvries', 'Overig'];
+  const ANDERS = { 'Wokgroente': 0, 'Uien': 0, 'Knoflook': 0, 'Aardappelen': 0, 'Appels': 0, 'Bananen': 0, 'Hummus': 1, 'Tofu': 1, 'Currypasta': 4, 'Brood': 3, 'Wraps': 3 };
+  function afdeling(naam, plaats, x) {
+    if (naam in ANDERS) return AFDELINGEN[ANDERS[naam]];
+    if (plaats === 'vriezer') return AFDELINGEN[5];
+    if (plaats === 'voorraadkast') return AFDELINGEN[4];
+    const dier = x.dier || [];
+    return AFDELINGEN[x.telt ? 0 : dier.indexOf('vlees') !== -1 || dier.indexOf('vis') !== -1 ? 1 : dier.length ? 2 : 6];
+  }
+  /** Ook voor een zelf verzonnen ingrediënt. Weten we het niet, dan staat het onderaan bij Overig. */
+  function afdelingVan(id) { const i = PER_ID.get(id); return i ? i.afdeling : 'Overig'; }
 
   const LIJST = RIJEN.map(function (r) {
     const x = r[5];
     return {
+      afdeling: afdeling(r[0], r[2], x),
       id: FE.kern.soorten.ingredientId(r[0]), naam: r[0], eenheid: r[1], plaats: r[2], bederfelijk: r[3],
       omrekening: x.weegt ? (r[1] === 'stuks' ? null : { stuks: x.weegt }) : null,
       weegt: x.weegt || null, stuk: x.stuk || null, staat: x.staat || null,
@@ -90,5 +112,5 @@
     return Array.from(uit.values());
   }
 
-  FE.gegevens.ingredienten = { LIJST, PER_ID, metEigen };
+  FE.gegevens.ingredienten = { LIJST, PER_ID, AFDELINGEN, afdelingVan, metEigen };
 })(FE);

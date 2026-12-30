@@ -368,7 +368,7 @@
     const u = bon(p, ctx);
     t.gelijk([W.telling(p).eetmomenten, W.telling(p).porties, W.controles(p, ctx.zoek, ctx)], [15, 15, []]);
     t.waar(u.manden.vrij.volledig && u.manden.ah.volledig && u.manden.jumbo.volledig && u.manden.vrij.cent <= D.BUDGET, 'binnen budget: ' + u.manden.vrij.cent);
-    t.gelijk([RECEPTEN.length, W.SOORTEN.map(function (s) { return RECEPTEN.filter(function (r) { return r.soorten[0] === s; }).length; })], [15, [3, 4, 8]]);
+    t.gelijk([RECEPTEN.length, W.SOORTEN.map(function (s) { return RECEPTEN.filter(function (r) { return r.soorten[0] === s; }).length; })], [23, [5, 6, 12]]);
     const bekend = Object.keys(D.CATALOGUS).map(ing);
     RECEPTEN.forEach(function (r) {
       recept.manieren(r).forEach(function (x) {
@@ -411,15 +411,16 @@
     t.gelijk(pl.kies(wensen.BEGIN).beste.sleutel, beste.sleutel, 'en de beste bij de beginstanden');
   });
 
-  test('Z04', 'Harde afwisseling: hooguit één keer hetzelfde lukt met vijf avonden, vijf verschillende ontbijten niet', async function (t) {
-    const zoek = function (soort, profiel) {
-      const pl = planner.maak(plan(voor('ma di wo do vr', soort, function () { return kook(null); })), omgeving({ profiel: profiel, vandaag: '2027-01-03' }), wensen.BEGIN);
+  test('Z04', 'Harde afwisseling: hooguit één keer hetzelfde lukt met vijf avonden, zes verschillende ontbijten niet', async function (t) {
+    const zoek = function (soort, profiel, dagen) {
+      const pl = planner.maak(plan(voor(dagen || 'ma di wo do vr', soort, function () { return kook(null); })), omgeving({ profiel: profiel, vandaag: '2027-01-03' }), wensen.BEGIN);
       zoeken.ineens(pl.bereid());
       return pl.kies(nul({ kosten: 100 }));
     };
     const vijf = zoek('diner', { variatie: { diner: { maxKeer: 1 } } });
     t.gelijk([vijf.status, new Set(W.lijst(vijf.plan).filter(function (m) { return m.recept; }).map(function (m) { return m.recept.id; })).size], ['gevonden', 5]);
-    t.gelijk(zoek('ontbijt', { ontbijt: { ritme: 'anders' } }).status, 'geen', 'er zijn maar drie ontbijten');
+    t.gelijk(zoek('ontbijt', { ontbijt: { ritme: 'anders' } }).status, 'gevonden', 'vijf ontbijten voor vijf dagen');
+    t.gelijk(zoek('ontbijt', { ontbijt: { ritme: 'anders' } }, 'ma di wo do vr za').status, 'geen', 'er zijn maar vijf ontbijten');
     const zelfde = zoek('ontbijt', { ontbijt: { ritme: 'zelfde' } });
     t.gelijk(new Set(W.lijst(zelfde.plan).filter(function (m) { return m.recept; }).map(function (m) { return m.recept.id; })).size, 1);
     const twee = W.lijst(zoek('ontbijt', { ontbijt: { ritme: 'twee' } }).plan).filter(function (m) { return m.recept; }).map(function (m) { return m.recept.id; });

@@ -55,7 +55,11 @@
     if (!r || r.verwijderd) return null;
     const momenten = {};
     plansoorten.PLEKKEN.forEach(function (p) { if (r.velden[p]) momenten[p] = r.velden[p]; });
-    return { week: week, eters: r.velden.eters, kookzin: r.velden.kookzin || null, momenten: momenten };
+    const plan = { week: week, eters: r.velden.eters, kookzin: r.velden.kookzin || null, momenten: momenten };
+    const klaar = {};
+    plansoorten.PLEKKEN.forEach(function (p) { if (waarde(stand, soorten.bereidingId(week, p)) || waarde(stand, soorten.gegetenId(week, p))) klaar[p] = true; });
+    if (Object.keys(klaar).length) plan.klaar = klaar;
+    return plan;
   }
   function nieuw(stand, week) { return { week: week, eters: profiel(stand).eters, kookzin: null, momenten: {} }; }
   /** Neem je je lunch meestal mee, dan begint een nieuwe lunch met die plek. */
@@ -84,13 +88,16 @@
     const inv = keuken.invoer(stand, week, vandaag, levering, null);
     const ing = new Map(inv.ingredienten.map(function (i) { return [i.id, i]; }));
     const b = waarde(stand, FE.kern.schema.weekbudgetId(week));
+    const betaald = levend(stand, 'aankoop').reduce(function (n, r) { return n + (r.velden.week === week ? r.velden.betaaldCent || 0 : 0); }, 0);
     return {
       profiel: profiel(stand), recepten: recepten(stand), zoek: zoeker(stand), ingredienten: ing, vandaag: vandaag, koopdatum: inv.keuze.datum, zondag: datum.verschuif(week, 6),
-      partijen: inv.partijen, levering: inv.levering, keuze: inv.keuze, andere: inv.eetmomenten, budget: b ? b.budgetCent : null,
+      partijen: inv.partijen, levering: inv.levering, keuze: inv.keuze, andere: inv.eetmomenten,
+      // Wat je al betaalde is op. De planner verdeelt alleen wat er van je weekbudget over is.
+      weekbudget: b ? b.budgetCent : null, betaald: betaald, budget: b && b.budgetCent != null ? Math.max(0, b.budgetCent - betaald) : null,
       inHuis: function (r, porties, dag) {
         return recept.hoeveelheden(r, porties).every(function (h) {
           const n = FE.reken.eenheden.naarBasis(h.hoeveelheid, ing.get(h.ingredientId));
-          return n != null && inv.partijen.reduce(function (s, p) { return s + (p.ingredientId === h.ingredientId && (!p.gebruikVoor || p.gebruikVoor >= dag) ? p.begin || 0 : 0); }, 0) >= n;
+          return n != null && inv.partijen.reduce(function (s, p) { return s + (p.ingredientId === h.ingredientId && (!p.gebruikVoor || p.gebruikVoor >= dag) ? FE.reken.voorraad.aanwezig(p) : 0); }, 0) >= n;
         });
       }
     };
@@ -102,7 +109,10 @@
   function vinger(inv) {
     return ids.controlegetal(ids.stabiel([
       inv.eetmomenten.map(function (m) { return [m.id, m.datum, m.porties, m.eters, !!m.alleenVoorraad, m.ingredienten.map(function (x) { return [x.ingredientId, x.hoeveelheid]; })]; }),
-      inv.partijen.map(function (p) { return [p.id, p.ingredientId, p.begin, p.gebruikVoor]; }),
+      inv.partijen.map(function (p) {
+        const extra = [p.eerstOp ? 1 : 0, p.basis ? 1 : 0, p.reserveringen.map(function (r) { return r.aantal; })];
+        return [p.id, p.ingredientId, p.begin == null ? null : FE.reken.voorraad.aanwezig(p), p.gebruikVoor].concat(extra[0] || extra[1] || extra[2].length ? [extra] : []);
+      }),
       inv.levering.artikelen.map(function (p) { return [p.id, p.inhoud, p.prijs]; }),
       inv.levering.aanbiedingen.map(function (a) { return [a.id, a.regel, a.van, a.tm, a.kaart, a.maxKeer, a.persoonlijk, a.geactiveerd, a.status, a.productIds]; }), inv.keuze]));
   }

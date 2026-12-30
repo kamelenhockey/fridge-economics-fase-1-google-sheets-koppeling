@@ -62,16 +62,45 @@
       const m = per.get(r.velden.eetmomentId); // hoort het bij een verwijderd eetmoment, dan telt het niet mee
       if (m) m.ingredienten.push({ ingredientId: r.velden.ingredientId, hoeveelheid: r.velden.hoeveelheid, record: r });
     });
+    per.forEach(function (m) { m.klaar = !!waarde(stand, soorten.bereidingId(m.week, m.id)); }); // al gekookt
     return Array.from(per.values()).sort(FE.reken.behoefte.opDatum);
   }
 
+  const gelezen = new WeakMap();
+  /** Wat er van elke partij af ging door koken of los verbruik. → Map(partijId → [{ id, aantal, eenheid, datum }]) met aantallen onder nul */
+  function mutaties(stand) {
+    let uit = gelezen.get(stand);
+    if (uit) return uit;
+    gelezen.set(stand, uit = new Map());
+    const zet = function (id, r, aantal, eenheid) {
+      if (!id) return;
+      if (!uit.has(id)) uit.set(id, []);
+      uit.get(id).push({ id: r.recordId, aantal: -aantal, eenheid: eenheid, datum: r.velden.datum });
+    };
+    levend(stand, 'bereiding').forEach(function (r) { r.velden.gebruikt.forEach(function (g) { zet(g.partijId, r, g.aantal, g.eenheid); }); });
+    levend(stand, 'verbruik').forEach(function (r) { zet(r.velden.partijId, r, r.velden.aantal, r.velden.eenheid); });
+    return uit;
+  }
+
+  /** Je echte voorraad. Wat je altijd in huis zegt te hebben, komt er als onbeperkte partij bij. */
   function partijen(stand, alle) {
     const soort = new Map(alle.map(function (i) { return [i.id, i]; }));
-    return levend(stand, 'voorraadpartij').map(function (r) {
+    const af = mutaties(stand);
+    const uit = levend(stand, 'voorraadpartij').map(function (r) {
       const v = r.velden;
-      return { id: r.recordId, ingredientId: v.ingredientId, plaats: v.plaats, begin: naarBasis(v.begin, soort.get(v.ingredientId)),
-        mutaties: [], reserveringen: [], gebruikVoor: v.gebruikVoor || null, record: r };
+      const i = soort.get(v.ingredientId);
+      const b = v.begin || {};
+      const p = { id: r.recordId, ingredientId: v.ingredientId, plaats: v.plaats, begin: naarBasis(b, i),
+        mutaties: (af.get(r.recordId) || []).filter(function (m) { return (b.verwerkt || []).indexOf(m.id) === -1; }).map(function (m) { return { id: m.id, aantal: naarBasis({ aantal: m.aantal, eenheid: m.eenheid }, i) || 0 }; }),
+        reserveringen: v.gereserveerd ? [{ eetmomentId: null, aantal: naarBasis(v.gereserveerd, i) || 0, voor: v.gereserveerd.voor }] : [], gebruikVoor: v.gebruikVoor || null, record: r };
+      if (b.schatting) p.tot = b.schatting.tot === null ? null : naarBasis({ aantal: b.schatting.tot, eenheid: b.eenheid }, i);
+      if (v.eerstOp) p.eerstOp = true;
+      return p;
     });
+    levend(stand, 'basisproduct').forEach(function (r) {
+      if (r.velden.aanwezig && soort.has(r.velden.ingredientId)) uit.push({ id: 'basis:' + r.velden.ingredientId, ingredientId: r.velden.ingredientId, plaats: 'basis', begin: 1e6, mutaties: [], reserveringen: [], gebruikVoor: null, basis: true, record: r });
+    });
+    return uit;
   }
 
   /** De gekozen boodschappendag van deze week. Zonder keuze: vandaag, of de maandag van een latere week. */
@@ -95,7 +124,7 @@
   function invoer(stand, week, vandaag, levering, plan) {
     const alle = ingredienten(stand);
     const eten = eetmomenten(stand).concat(FE.gegevens.weekmenu.eetmomenten(stand, week, plan))
-      .filter(function (m) { return m.datum >= vandaag && m.week <= week; });
+      .filter(function (m) { return m.datum >= vandaag && m.week <= week && !m.klaar; });
     return {
       ingredienten: alle, partijen: partijen(stand, alle),
       eetmomenten: eten.map(function (m) { return Object.assign({ alleenVoorraad: m.week < week }, m); }),
@@ -104,5 +133,5 @@
     };
   }
 
-  FE.gegevens.keuken = { levend, waarde, bron, ingredienten, eigenIngredienten, eetmomenten, partijen, boodschappendag, kaarten, invoer };
+  FE.gegevens.keuken = { levend, waarde, bron, ingredienten, eigenIngredienten, eetmomenten, mutaties, partijen, boodschappendag, kaarten, invoer };
 })(FE);
