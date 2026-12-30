@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 4.0.0, fase 4 van 7. Status: gebouwd en getest met de testbron. Nog niet online: op `main` staat versie 3.0.0. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+**Versie 4.0.0, fase 4 van 7. Status: gebouwd, getest met de testbron en op 30 december 2026 op `main` gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
 
 ## Wat werkt
 
@@ -22,12 +22,12 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-Versie 4.0.0 zit in `fridge-economics-fase-4.zip`. Op `main` in de GitHub-repository staat nog versie 3.0.0. Alles op `main` wordt meteen gepubliceerd. Een volgende fase begint met versie 4.0.0.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De ZIP van fase 4 bevat dezelfde app. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
 - Direct: pak de ZIP uit en dubbelklik op `index.html` (zonder Google).
-- Met Google en op je iPhone: via je website, nadat deze versie online staat. Je client-ID staat al in `config.js`.
+- Met Google en op je iPhone: via je website. Je client-ID staat al in `config.js`.
 
 ## Tests
 
@@ -286,4 +286,4 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-Zet versie 4.0.0 online als je dat wilt, en doe daarna de controle van fase 4 en "Na het online zetten" uit `README.md`. Daarna kan fase 5 beginnen.
+Doe de controle van fase 4 en "Na het online zetten" uit `README.md`. Daarna kan fase 5 beginnen.
