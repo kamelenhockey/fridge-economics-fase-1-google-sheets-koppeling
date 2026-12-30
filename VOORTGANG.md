@@ -103,7 +103,7 @@ Testdatum: 30 december 2026.
 | Echte iPhone, beide winkels | niet uitgevoerd | niet uitgevoerd | Niet beschikbaar |
 
 - In geen van de winkelapps is een lijst bekeken. Dat is stap 8 en 9 uit `README.md`.
-- **Partnervoorwaarden.** Er is geen openbare, officiële beschrijving gevonden waarmee deze website producten op een lijst mag zetten. AH heeft een widget voor receptensites en Jumbo begon in 2021 een proef met een bestelknop op tien foodblogs, via softwarebedrijf Food Influencers United. Beide lopen via een partner of afspraak. De pagina over de Jumbo-proef is gelezen (MarketingTribune, 8 juni 2021). De eigen pagina's van AH en Jumbo waren vanaf de computer van de bouwer niet te openen, dus de huidige voorwaarden zijn niet bevestigd.
+- **Partnervoorwaarden.** Er is geen openbare, officiële beschrijving gevonden waarmee deze website producten op een lijst mag zetten. Jumbo begon in 2021 een proef met een bestelknop op tien foodblogs, via softwarebedrijf Food Influencers United. Dat artikel is gelezen (MarketingTribune, 8 juni 2021). AH heeft een nieuwsbericht over een widget voor receptensites, maar dat bericht was vanaf de computer van de bouwer niet te openen. Ook de andere pagina's van AH en Jumbo openden daar niet. Of deze routes nu nog bestaan en onder welke voorwaarden, is dus niet bevestigd.
 - Voor beide winkels geldt daarom de tweede route: kopiëren of delen en de vaste link. Krijgt een winkel later een officiële koppeling, dan komt die in `AANGESLOTEN` in `js/prijzen/winkelkoppeling.js`. Het scherm en de tests zijn daar klaar voor.
 
 ### Externe controle nodig
