@@ -285,12 +285,12 @@
       el('dl', { class: 'bronstatus' }, st.map(function (s) {
         const t = aanbiedingen.telling(stand, s.winkel, app.vandaag());
         const eigen = [t.acties ? t.acties + (t.acties === 1 ? ' actie doet mee' : ' acties doen mee') : null, t.uit ? t.uit + ' uitgezet' : null, t.verlopen ? t.verlopen + ' verlopen' : null, t.prijzen ? t.prijzen + (t.prijzen === 1 ? ' eigen prijs' : ' eigen prijzen') : null, t.richtprijzen ? t.richtprijzen + (t.richtprijzen === 1 ? ' richtprijs' : ' richtprijzen') : null].filter(Boolean);
-        return el('div', { 'data-bron': s.winkel, 'data-soort': s.soort }, el('dt', null, WINKELS[s.winkel].naam), el('dd', null, statustekst(s), el('small', null, 'Op je bon: ' + (eigen.length ? eigen.join(', ') : 'nog niets') + '.'), extern(PAGINA[s.winkel].url, PAGINA[s.winkel].titel)));
+        return el('div', { 'data-bron': s.winkel, 'data-soort': s.soort }, el('dt', null, WINKELS[s.winkel].naam), el('dd', null, statustekst(s), el('small', null, 'Door jou bewaard: ' + (eigen.length ? eigen.join(', ') : 'nog niets') + '.'), extern(PAGINA[s.winkel].url, PAGINA[s.winkel].titel)));
       })),
       el('div', { class: 'knoppen' }, n ? knop('Kies uit ' + n + ' opgehaalde', 'hoofd', function () { opgehaald(app); }, { 'data-focus': 'opgehaald' }) : null,
         knop(app.prijzen.bezig() ? 'Bezig met ophalen…' : 'Aanbiedingen verversen', '', function () { app.prijzen.ververs(true).then(function (x) { if (!x) toast('De aanbiedingen zijn net al opgehaald.'); }); }, { disabled: app.prijzen.bezig(), 'data-focus': 'ververs' }),
         knop('Plak aanbiedingen', n ? '' : 'hoofd', function () { plakken(app); }, { 'data-focus': 'plak' }), knop('Eén product invoeren', '', function () { een(app); }, { 'data-focus': 'een' }), knop('Mijn acties', '', function () { mijn(app); }, { 'data-focus': 'mijn' })),
-      el('p', { class: 'klein' }, bron ? ['Bron: ', extern(bron.link, bron.naam), '. Prijzen kunnen een dag oud zijn. In de winkel kan een andere prijs gelden.'] : 'We vragen alleen de aanbiedingen op bij KoopWizer. Je voorraad, budget en menu gaan niet mee.'));
+      el('p', { class: 'klein' }, bron ? ['Bron: ', extern(bron.link, bron.naam.replace(/^bron:?\s+/i, '')), '. Prijzen kunnen een dag oud zijn. In de winkel kan een andere prijs gelden.'] : 'We vragen alleen de aanbiedingen op bij KoopWizer. Je voorraad, budget en menu gaan niet mee.'));
   }
 
   FE.schermen.aanbiedingen = { blok, plakken, een, mijn, opgehaald, velden, rijVan, samengevat, statustekst, extern, PAGINA };

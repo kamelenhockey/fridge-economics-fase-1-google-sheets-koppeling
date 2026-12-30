@@ -10,7 +10,7 @@
   const { soorten, datum } = FE.kern;
   const { invullen, keuken, lezen, woorden } = FE.gegevens;
   const { waarde, levend } = keuken;
-  const BRON = { zelf: 'zelf ingevuld', geplakt: 'geplakt en nagekeken', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', test: 'testprijs' };
+  const BRON = { zelf: 'zelf ingevuld', geplakt: 'geplakt en nagekeken', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', voorbeeld: 'verzonnen voorbeeldprijs', test: 'testprijs' };
 
   function kenmerk(winkel, ingredientId, inhoud) { return 'winkelproduct:' + winkel + '-' + ingredientId.replace(/^ingredient:/, '') + '-' + String(inhoud.aantal).replace('.', '_') + inhoud.eenheid; }
   /** Een ander merk met dezelfde inhoud krijgt een eigen, vast kenmerk. */

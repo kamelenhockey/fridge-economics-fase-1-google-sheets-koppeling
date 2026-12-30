@@ -6,7 +6,7 @@
   const { el, knop } = FE.schermen.dom;
   const { alsTekst } = FE.reken.eenheden;
   const { WINKELS, KAARTEN } = FE.reken.structuur;
-  const { keuken, invullen, administratie, aanbiedingen } = FE.gegevens;
+  const { keuken, invullen, administratie } = FE.gegevens;
   const { voorraadtekst } = FE.kern.soorten;
   const voorraad = FE.reken.voorraad;
 
@@ -24,18 +24,23 @@
 
     const tikken = new Map(); // partij → het aantal dat je nu aantikt. Pas na een korte stilte wordt het één wijziging.
 
-    /** Hoeveel er ligt, in de woorden waarin jij het invoerde. */
-    function hoeveel(p, i) {
-      if (p.begin == null) return voorraadtekst(p.record.velden.begin);
-      if (tikken.has(p.id)) return tikken.get(p.id).aantal ? alsTekst(tikken.get(p.id).aantal, i.eenheid) : 'op';
-      const er = voorraad.aanwezig(p);
-      if (p.tot !== undefined) return p.mutaties.length ? 'minstens ' + alsTekst(er, i.eenheid) : voorraadtekst(p.record.velden.begin);
-      return er ? alsTekst(er, i.eenheid) : 'op';
+    /** Typte je "2 uien", dan tellen we hier uien en geen grammen. */
+    function maat(p, i) {
+      const e = p.record.velden.begin.eenheid;
+      const per = e !== i.eenheid && e === 'stuks' ? FE.reken.eenheden.naarBasis({ aantal: 1, eenheid: e }, i) : null;
+      const n = tikken.has(p.id) ? tikken.get(p.id).aantal : FE.reken.eenheden.rond(voorraad.aanwezig(p) / (per || 1));
+      return { aantal: n, eenheid: per ? e : i.eenheid };
     }
-    function stapVan(i, er) { return i.eenheid === 'stuks' ? 1 : er > 500 ? 100 : er > 100 ? 50 : 10; }
+    function hoeveel(p, i) {
+      if (p.begin == null || !i) return voorraadtekst(p.record.velden.begin);
+      if (p.tot !== undefined && !tikken.has(p.id)) return p.mutaties.length ? 'minstens ' + alsTekst(voorraad.aanwezig(p), i.eenheid) : voorraadtekst(p.record.velden.begin);
+      const m = maat(p, i);
+      return m.aantal ? hoeveelheid.alsTekst(m) : 'op';
+    }
+    function stapVan(eenheid, er) { return eenheid === 'stuks' ? 1 : er > 500 ? 100 : er > 100 ? 50 : 10; }
     function tik(p, i, richting, vak, min) {
-      const t = tikken.get(p.id) || { aantal: voorraad.aanwezig(p) };
-      const stap = stapVan(i, richting < 0 ? t.aantal - 0.001 : t.aantal);
+      const t = tikken.get(p.id) || maat(p, i);
+      const stap = stapVan(t.eenheid, richting < 0 ? t.aantal - 0.001 : t.aantal);
       t.aantal = Math.max(0, FE.reken.eenheden.rond(richting < 0 ? Math.ceil(t.aantal / stap) * stap - stap : Math.floor(t.aantal / stap) * stap + stap));
       clearTimeout(t.klok);
       t.klok = setTimeout(function () { bewaarTik(p.id); }, 900);
@@ -50,8 +55,7 @@
       await app.wijzig(function (blad) {
         const p = keuken.partijen(blad.stand, keuken.ingredienten(blad.stand)).find(function (x) { return x.id === id; });
         if (!p || p.begin == null) return null;
-        const i = keuken.ingredienten(blad.stand).find(function (x) { return x.id === p.ingredientId; });
-        const l = administratie.tel(blad.stand, p.record, { aantal: t.aantal, eenheid: i.eenheid }, app.vandaag());
+        const l = administratie.tel(blad.stand, p.record, { aantal: t.aantal, eenheid: t.eenheid }, app.vandaag());
         return l.length ? blad.voerUit(l) : null;
       });
       if (tikken.get(id) === t) tikken.delete(id);
@@ -121,7 +125,6 @@
 
     // ---------- Winkel ----------
 
-    function klein(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
     function prijscel(stand, i, w, producten, acties) {
       const lijst = producten.filter(function (r) { return r.velden.ingredientId === i.id && r.velden.winkel === w; });
       const bij = i.naam + ' bij ' + WINKELS[w].naam;
@@ -131,7 +134,7 @@
         const soms = v.naam.toLowerCase() === i.naam.toLowerCase() ? '' : v.naam + ' ';
         return el('span', { class: 'prijs-eigen' },
           link(geld.alsEuro(v.prijs && v.prijs.cent), function () { vraag('prijs')(app, i, w, r); }, 'w-' + r.recordId, 'Prijs van ' + bij + ' wijzigen, ' + hoeveelheid.alsTekst(v.inhoud)),
-          el('small', null, soms + (v.prijs && v.prijs.per !== 'verpakking' ? FE.kern.soorten.prijsuitleg(v.prijs) + ', ' : '') + 'pak van ' + hoeveelheid.alsTekst(v.inhoud) + (v.bron && v.bron !== 'zelf' ? ', ' + klein(aanbiedingen.BRON[v.bron] || v.bron) : '')),
+          el('small', null, soms + (v.prijs && v.prijs.per !== 'verpakking' ? FE.kern.soorten.prijsuitleg(v.prijs) + ', ' : '') + 'pak van ' + hoeveelheid.alsTekst(v.inhoud) + (v.bron && v.bron !== 'zelf' ? ', ' + (FE.schermen.lijst.KORT[v.bron] || v.bron) : '')),
           a ? el('span', { class: 'actielabel' }, FE.reken.acties.tekst(a) + ' t/m ' + datum.kort(a.tm)) : null);
       }), knop(lijst.length ? 'Ander pak' : 'Vul prijs in', lijst.length ? 'tekst klein' : '', function () { vraag('prijs')(app, i, w); },
         { 'data-focus': 'n-' + w + i.id, 'aria-label': (lijst.length ? 'Ander pak erbij voor ' : 'Vul prijs in voor ') + bij }));

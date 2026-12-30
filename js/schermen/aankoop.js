@@ -71,19 +71,21 @@
       const naam = r.naam + (r.inhoud ? ' ' + hoeveelheid.alsTekst(r.inhoud) : '');
       const sleutel = x.regel.id;
       const euro = el('input', { value: x.euro, inputmode: 'decimal', autocomplete: 'off', placeholder: 'onbekend', 'aria-label': 'Betaald voor ' + r.naam, 'data-focus': 'euro-' + sleutel, oninput: function () { x.euro = euro.value; x.zelf = true; }, onchange: function () { const c = geld.leesEuro(x.euro); x.fout = c.ok ? '' : c.fout; if (c.ok) x.euro = geld.alsInvoer(c.cent); w.teken(); } });
-      return el('li', { class: 'kassaregel' + (x.aan ? '' : ' uit') },
+      const tel = x.regel.soort === 'menu' ? stapper('Aantal ' + r.naam, x.aantal, 1, 99, function (n) {
+        x.aantal = n;
+        if (!x.zelf) { const b = administratie.bedrag(k, x.regel, n); x.euro = b ? geld.alsInvoer(b.cent) : ''; }
+        w.teken();
+      }, 'n-' + sleutel) : null;
+      const meer = x.regel.open > 1; // van iets waar je er één van koopt, staat het aantal meteen in beeld
+      return el('li', { class: 'kassaregel' + (x.aan ? '' : ' uit'), 'data-koop': sleutel },
         el('label', { class: 'vink' }, el('input', { type: 'checkbox', checked: x.aan, 'aria-label': r.naam + ' gekocht', 'data-focus': 'koop-' + sleutel, onchange: function (e) { x.aan = e.target.checked; w.teken(); } })),
-        el('div', { class: 'kassatekst' }, el('strong', null, naam), x.regel.open > 1 && x.regel.soort === 'menu' ? el('small', null, 'Op je lijst staan er ' + x.regel.open) : null),
-        x.aan ? el('div', { class: 'kassavelden' },
-          x.regel.soort === 'menu' ? stapper('Aantal ' + r.naam, x.aantal, 1, 99, function (n) {
-            x.aantal = n;
-            if (!x.zelf) { const b = administratie.bedrag(k, x.regel, n); x.euro = b ? geld.alsInvoer(b.cent) : ''; }
-            w.teken();
-          }, 'n-' + sleutel) : null,
-          el('label', { class: 'veld' }, 'Betaald', el('span', { class: 'met-eenheid' }, el('span', { 'aria-hidden': 'true' }, '€'), euro)),
-          el('label', { class: 'veld' }, 'Gebruiken t/m', el('input', { type: 'date', value: x.gebruikVoor, 'data-focus': 'houd-' + sleutel, onchange: function (e) { x.gebruikVoor = e.target.value; } })),
+        el('div', { class: 'kassatekst' }, el('strong', null, naam), meer && tel ? el('small', null, 'Op je lijst staan er ' + x.regel.open) : null),
+        x.aan ? el('span', { class: 'met-eenheid' }, el('span', { 'aria-hidden': 'true' }, '€'), euro) : null,
+        x.aan ? el('div', { class: 'kassavelden' }, meer ? tel : null,
           x.regel.soort === 'los' ? [lijst('Winkel', [['', 'Kies een winkel']].concat(administratie.WINKELS.map(function (z) { return [z, WINKELNAAM[z]]; })), x.winkel, function (z) { x.winkel = z; }, 'winkel-' + sleutel),
             x.hoeveelheid ? schakel('Zet ' + hoeveelheid.alsTekst(x.hoeveelheid) + ' in voorraad', x.voorraad, function (z) { x.voorraad = z; }, 'voorraad-' + sleutel) : null] : null,
+          x.regel.soort === 'menu' || x.voorraad ? el('details', { open: x.open, ontoggle: function (e) { x.open = e.target.open; } }, el('summary', { 'data-focus': 'meer-' + sleutel, 'aria-label': (tel && !meer ? 'Aantal en datum van ' : 'Datum van ') + r.naam }, (tel && !meer ? 'Aantal en datum' : 'Datum') + (x.gebruikVoor ? ', t/m ' + datum.kort(x.gebruikVoor) : '')),
+            el('div', { class: 'kassameer' }, meer ? null : tel, el('label', { class: 'veld' }, 'Gebruiken t/m', el('input', { type: 'date', value: x.gebruikVoor, 'data-focus': 'houd-' + sleutel, onchange: function (e) { x.gebruikVoor = e.target.value; } })))) : null,
           x.fout ? el('p', { class: 'fout', role: 'alert' }, x.fout) : null) : null);
     }
 

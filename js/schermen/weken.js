@@ -5,11 +5,12 @@
   const { geld, datum, hoeveelheid, soorten } = FE.kern;
   const { el, knop } = FE.schermen.dom;
   const { keuzerij, levend } = FE.schermen.velden;
-  const { historie, keuken, weekmenu, aanbiedingen } = FE.gegevens;
+  const { historie, keuken, weekmenu } = FE.gegevens;
   const { WINKELNAAM } = soorten;
   const PERIODES = [['week', 'Deze week'], ['maand', 'Maand'], ['kwartaal', 'Drie maanden'], ['eigen', 'Eigen periode']];
   const stuks = function (n, een, veel) { return n + ' ' + (n === 1 ? een : veel); };
 
+  function hoofd(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function rij(links, rechts, soort) { return el('p', { class: 'bon-rij' + (soort ? ' ' + soort : '') }, el('span', null, links), el('span', null, rechts)); }
   /** "€ 1,00 voordeliger dan alles bij Jumbo" of juist duurder */
   function vergelijktekst(cent, waar) { return cent === 0 ? 'even duur als ' + waar : geld.alsEuro(Math.abs(cent)) + (cent > 0 ? ' voordeliger dan ' : ' duurder dan ') + waar; }
@@ -93,7 +94,7 @@
             x.voorraadCent ? rij('Zonder je voorraad had je meer moeten kopen', geld.alsEuro(x.voorraadCent), 'los') : null) : null,
           x.bereidingen.length || x.gegeten.length ? el('section', { class: 'weekvergelijk' }, el('h3', null, 'Gekookt en gegeten'),
             x.bereidingen.map(function (b) {
-              return el('div', { class: 'gekookt-regel' }, rij(datum.dagnaam(b.datum) + ': ' + b.naam + ', ' + stuks(b.porties, 'portie', 'porties'), b.perPortieCent == null ? 'kosten onbekend' : geld.alsEuro(b.perPortieCent) + ' per portie'),
+              return el('div', { class: 'gekookt-regel' }, rij(hoofd(datum.dagnaam(b.datum)) + ': ' + b.naam + ', ' + stuks(b.porties, 'portie', 'porties'), b.perPortieCent == null ? 'kosten onbekend' : geld.alsEuro(b.perPortieCent) + ' per portie'),
                 b.onbekend.length ? el('p', { class: 'klein' }, 'We weten niet wat je betaalde voor ' + b.onbekend.map(function (id) { return (namen.get(id) || 'iets').toLowerCase(); }).join(', ') + '.') : null,
                 knop('Draai terug', 'tekst klein', function () { FE.schermen.aankoop.terug(app, [b.record.recordId], b.naam + ' staat dan weer op je menu. Wat je gebruikte, komt terug in je voorraad.', b.naam + ' teruggedraaid'); }, { 'aria-label': b.naam + ' terugdraaien', 'data-focus': 'terug-' + b.record.recordId }));
             }),
@@ -104,11 +105,10 @@
     function aankoop(r) {
       const v = r.velden;
       const korting = v.normaalCent != null && v.betaaldCent != null ? v.normaalCent - v.betaaldCent : 0;
-      const som = [v.normaalCent == null ? 'normale prijs onbekend' : 'normaal ' + geld.alsEuro(v.normaalCent), korting > 0 ? 'dat is ' + geld.alsEuro(korting) + ' korting' : null, v.acties && v.acties.length ? v.acties.join(' en ') : null, v.bron ? 'bron: ' + klein(aanbiedingen.BRON[v.bron] || v.bron) : null].filter(Boolean).join(', ');
+      const som = [v.normaalCent == null ? 'normale prijs onbekend' : korting > 0 ? 'normaal ' + geld.alsEuro(v.normaalCent) + ', ' + geld.alsEuro(korting) + ' korting' : 'geen korting', korting > 0 && v.acties && v.acties.length ? v.acties.join(' en ') : null, FE.schermen.lijst.KORT[v.bron]].filter(Boolean).join(', ');
       return el('button', { type: 'button', class: 'aankoopregel', 'data-focus': 'a-' + r.recordId, 'data-aankoop': r.recordId, onclick: function () { FE.schermen.aankoop.corrigeer(app, r.recordId); } },
         el('span', null, (v.aantal > 1 ? v.aantal + ' × ' : '') + v.naam + (v.inhoud ? ' ' + hoeveelheid.alsTekst(v.inhoud) : ''), el('small', null, datum.kort(v.datum) + ', ' + som)), el('span', { class: 'getal' }, v.betaaldCent == null ? 'onbekend' : geld.alsEuro(v.betaaldCent)));
     }
-    function klein(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
 
     // Verbeter je een aankoop vanuit dit venster, dan klopt de bon hier meteen weer.
     const stop = app.blad().luister(function () { w.teken(); });

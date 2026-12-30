@@ -68,7 +68,7 @@
       zet('menu-lijst', menu);
       $('lijst').replaceChildren.apply($('lijst'), los.map(regel));
       $('lijst-titel').textContent = menu.length ? 'Zelf toegevoegd' : 'Boodschappen';
-      $('lijst-leeg').textContent = menu.length ? 'Heb je nog iets anders nodig? Typ het hieronder.' : 'Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.';
+      $('lijst-leeg').textContent = menu.length ? 'Heb je nog iets anders nodig? Typ het hieronder.' : gekocht ? 'Je lijst is leeg. Heb je nog iets nodig? Typ het hieronder.' : 'Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.';
       $('lijst-leeg').hidden = los.length > 0;
       $('lijst-telling').textContent = los.length ? los.filter(function (r) { return r.velden.afgevinkt; }).length + ' van ' + los.length + ' afgevinkt' : '';
       zet('lijst-onder', [bedragen, gekocht, el('div', { class: 'knoppen lijstknoppen' },

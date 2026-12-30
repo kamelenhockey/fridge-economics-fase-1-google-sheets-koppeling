@@ -1,6 +1,6 @@
 /*
   Gedeelde opzet van de schermtests: een webserver op localhost, een nagebouwde Google en gescheiden browsers.
-  Gebruikt door run.js en bon.js.
+  Gebruikt door run.js, bon.js, week.js en winkel.js.
 */
 'use strict';
 const http = require('http');
@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium, devices } = require('playwright');
 const maakTestGoogle = require('../testbron.js');
+const zaai = require('./zaai.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const MAP = '/een-andere-map/'; // bewust niet /fridge-economics/
@@ -46,9 +47,19 @@ async function begin() {
   const tokens = [];
 
   async function apparaat(naam, opties) {
-    const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, opties));
+    const { klok, ...rest } = opties || {};
+    const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, rest));
     c.setDefaultTimeout(9000); // vlot melden als iets ontbreekt
-    const a = { naam, c, google: 'open', offline: false };
+    if (klok) await c.clock.install({ time: new Date(klok) }); // een vaste dag, zodat de week altijd hetzelfde is
+    // prijsbron: null is geblokkeerd, zoals zonder toestemming van de site. Een functie geeft per adres een vast antwoord.
+    const a = { naam, c, google: 'open', offline: false, prijsbron: null, bronvragen: [] };
+    await c.route('https://www.koopwizer.com/**', async function (r) {
+      const url = new URL(r.request().url());
+      a.bronvragen.push({ adres: url.pathname + url.search, methode: r.request().method(), inhoud: r.request().postData(), koppen: await r.request().allHeaders() });
+      const x = a.prijsbron && !a.offline ? await a.prijsbron(url) : null;
+      if (!x) return r.abort('failed');
+      return r.fulfill({ status: x.status || 200, headers: Object.assign({ 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Retry-After' }, x.koppen), body: typeof x.tekst === 'string' ? x.tekst : JSON.stringify(x.json) });
+    });
     // Nagebouwd Google-venster: antwoordt kort na de klik, zoals het echte.
     await c.exposeFunction('testToestemming', function () { const t = google.token(ANNE); tokens.push(t); return t; });
     await c.route('https://accounts.google.com/gsi/client', function (r) {
@@ -82,6 +93,8 @@ async function begin() {
     a.scherm = async function (n) { await a.p.locator('.schermen').getByRole('button', { name: n }).click(); };
     /** Naar je eigen week op het scherm Boodschappen, of een ander scherm. */
     a.eigenWeek = async function (n) { await a.knop('Mijn eigen week').click(); await a.scherm(n || 'Boodschappen'); };
+    /** Verzonnen testgegevens in je eigen week, zie zaai.js. */
+    a.zaai = function (o) { return a.p.evaluate(zaai, o); };
     a.budget = async function (w) { await a.p.fill('#budget-invoer', w); await a.p.press('#budget-invoer', 'Enter'); };
     /** Wacht tot er niets meer in de wachtrij staat. Na veel wijzigingen spaart de app haar verzoeken even op voor de limiet van Google. */
     a.verstuurd = async function () {

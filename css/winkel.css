@@ -1,24 +1,26 @@
 /* Voorraad, winkellijsten, aankopen, aanbiedingen en de afdruk. */
-textarea { width: 100%; min-height: 7.5rem; padding: .7rem .8rem; border: 1.5px solid var(--den); border-radius: 10px; background: var(--papier); color: inherit; font: inherit; line-height: 1.5; resize: vertical; }
+textarea { width: 100%; min-height: 7.5rem; padding: .7rem .8rem; border: 1.5px solid var(--den); border-radius: 10px; background: var(--papier); color: inherit; font: inherit; font-weight: 400; line-height: 1.5; resize: vertical; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .knop.chip { min-height: 44px; padding: .3rem .8rem; border: 1.5px solid var(--emaille-diep); border-radius: 10px; font-weight: 400; background: var(--papier); }
-.link, .prijsbron a { display: inline-flex; align-items: center; min-height: 44px; color: var(--den); font-weight: 600; text-underline-offset: 3px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; color: var(--den); font-weight: 600; text-underline-offset: 3px; }
+.klein a.link { display: inline; min-height: 0; }
 .gelukt { font-weight: 600; }
 .gelukt::before { content: ""; display: inline-block; width: .85rem; height: .45rem; margin: 0 .5rem .2rem .1rem; border-left: 3px solid var(--emaille-diep); border-bottom: 3px solid var(--emaille-diep); transform: rotate(-45deg); }
 
 /* ---------- Voorraad bijhouden ---------- */
 .planken { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.plank.koelkast { max-width: none; margin: 0; } /* het plaatje op het lijstscherm heet ook koelkast */
 .plank li, .op-lijst li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem .6rem; min-height: 52px; padding: .15rem 0; border-top: 1px solid #e3dac3; }
 .plank li:first-child { border-top: 0; }
 .partij-naam { min-width: 0; line-height: 1.25; }
 .partij-naam .knop.tekst { overflow-wrap: anywhere; }
-.partij-naam small { display: block; margin-top: -.3rem; padding-bottom: .3rem; }
-.partij-naam small + small { margin-top: 0; }
+.partij-naam .knop.tekst { line-height: 1.2; }
+.partij-naam small { display: block; padding-bottom: .2rem; }
 .partij-naam .snel { color: var(--inkt); font-weight: 600; }
 .partij-naam .snel::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 2px; background: var(--boter); box-shadow: 0 0 0 1px #c49a1f; }
 .partij-naam .te-laat { color: var(--tomaat); font-weight: 600; }
 .telknoppen { display: grid; grid-template-columns: 44px minmax(4.2rem, auto) 44px; align-items: center; gap: .15rem; }
-.telknoppen .getal { text-align: center; white-space: nowrap; }
+.plank li .telknoppen .getal, .op-lijst .telknoppen .getal { text-align: center; white-space: nowrap; }
 .telknoppen .knop.rond { width: 44px; min-height: 44px; border-color: var(--emaille-diep); background: var(--papier); font-size: 1.35rem; }
 .op-lijst { margin-bottom: .5rem; color: var(--inkt-zacht); }
 .vak-voorraad > div > .knoppen { margin-top: .75rem; }
@@ -49,10 +51,10 @@ textarea { width: 100%; min-height: 7.5rem; padding: .7rem .8rem; border: 1.5px 
 .restjes .plaatje { width: 64px; height: 64px; }
 
 /* ---------- De winkellijst ---------- */
-.winkelkeuze, #winkelkeuze { width: 100%; max-width: 640px; margin: 0 auto; }
-#winkelkeuze:not(:empty) { margin-bottom: 1rem; }
-#winkelkeuze .keuzerij button { background: var(--emaille-licht); border-color: transparent; }
-#winkelkeuze .keuzerij button[aria-pressed="true"] { background: var(--den); }
+#winkelkeuze { width: 100%; max-width: 640px; margin: 0 auto; }
+#winkelkeuze:not(:empty) { padding: 0 1rem .9rem; }
+.winkeldeel + .briefje-kop, #menu-lijst:not(:empty) + .briefje-kop { margin-top: .4rem; padding-top: 1.1rem; border-top: 2px dashed #b9c4b5; }
+.lijstknoppen { padding: .6rem 1rem .75rem; }
 .winkeldeel { padding-bottom: .9rem; }
 .winkeldeel + .winkeldeel { margin-top: .4rem; padding-top: 1.1rem; border-top: 2px dashed #b9c4b5; }
 .winkeldeel .menuregels { margin-bottom: 0; border-bottom: 0; }
@@ -81,18 +83,23 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
 
 /* ---------- Kopen en koken bevestigen ---------- */
 .kassagroep { display: grid; }
-.kassaregel { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: .1rem .5rem; align-items: center; padding: .5rem 0; border-top: 1px solid #dfe6dc; }
-.kassaregel > input[type="checkbox"], .kassaregel .vink input { width: 28px; height: 28px; min-height: 0; margin: 8px; accent-color: var(--den); cursor: pointer; }
+.kassaregel { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 .5rem; align-items: center; padding: .45rem 0 .2rem; border-top: 1px solid #dfe6dc; }
+.kassaregel .vink { display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+.kassaregel .vink input { width: 28px; height: 28px; min-height: 0; margin: 0; accent-color: var(--den); cursor: pointer; }
+.kassaregel.uit { padding-bottom: .45rem; }
 .kassaregel.uit .kassatekst { color: var(--inkt-zacht); }
+.kassatekst { overflow-wrap: anywhere; line-height: 1.3; }
 .kassatekst small { display: block; color: var(--inkt-zacht); font-size: .9375rem; }
-.kassavelden { display: flex; align-items: center; gap: .4rem; }
-.kassavelden input { width: 5.2rem; text-align: right; font-variant-numeric: tabular-nums; }
-.kassavelden input.aantal { width: 3.4rem; }
+.kassaregel > .met-eenheid input { width: 5.4rem; padding-inline: .5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.kassavelden { grid-column: 2 / -1; display: grid; gap: .4rem; justify-items: start; }
+.kassavelden summary { font-weight: 400; color: var(--inkt-zacht); }
+.kassameer { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.25rem; padding-bottom: .6rem; }
 .gebruikt { display: grid; }
 .gebruikt li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .75rem; align-items: center; padding: .45rem 0; border-top: 1px solid #dfe6dc; }
 .gebruikt input { width: 5rem; text-align: right; }
 
 /* ---------- Aanbiedingen ---------- */
+.winkel-keuzes + .klein { margin-bottom: 1rem; }
 .prijsbron { display: grid; gap: .6rem; margin: 1.25rem 0 1.5rem; }
 .prijsbron h3 { font-size: 1.2rem; }
 .bronstatus { display: grid; gap: .6rem; margin: 0; }
@@ -102,7 +109,11 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
 .bronstatus dt { font-weight: 700; }
 .bronstatus dd { margin: 0; }
 .actielijst { display: grid; gap: .75rem; }
-.actieregel { display: grid; gap: .35rem; padding: .8rem 0; border-top: 1px solid #dfe6dc; }
+.actieregel { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 .4rem; padding: .7rem 0 .3rem; border-top: 1px solid #dfe6dc; }
+.actieregel .vink { display: grid; justify-items: center; align-content: start; min-height: 44px; padding-top: 0; cursor: pointer; }
+.actieregel .vink input { width: 28px; height: 28px; min-height: 0; margin: 0; accent-color: var(--den); cursor: pointer; }
+.actieregel > :first-child:last-child, .actieregel.zonder { grid-template-columns: minmax(0, 1fr); }
+.actieregel:has(details[open]) details { margin-left: -48px; }
 .actieregel.zonder { color: var(--inkt-zacht); }
 .winkelnaam { font-weight: 700; }
 .mist { padding: .5rem .8rem; border-radius: 10px; background: #fdf0c0; }
@@ -110,6 +121,9 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
 
 /* ---------- Mijn weken ---------- */
 .weken-samen { padding: .9rem 1rem; border-radius: 12px; background: var(--emaille-licht); }
+.weken-samen .feiten { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.weken-samen dd + dt { margin-top: .5rem; }
+.weekvergelijk .bon-rij span:last-child { white-space: normal; flex: 0 1 auto; max-width: 58%; }
 .weekbon { border-top: 1.5px solid #ddd3b9; }
 .weekbon summary { min-height: 60px; }
 .weekbon summary > span:first-of-type { flex: 1; line-height: 1.25; }
@@ -130,6 +144,8 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
 @media (min-width: 620px) {
   .planken { grid-template-columns: 1fr 1fr; gap: 1.25rem 2rem; }
   .winkellinks { grid-template-columns: 1fr 1fr; }
+  .weken-samen .feiten { grid-template-columns: auto minmax(0, 1fr); gap: .35rem 1.5rem; }
+  .weken-samen dd + dt { margin-top: 0; }
   .voorna li { grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr); }
 }
 @media (min-width: 1120px) {
