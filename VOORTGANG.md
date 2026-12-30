@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 3.0.0, fase 3 van 7. Status: stap A (weekplanner) en stap B (prioriteiten en budget) zijn gebouwd en getest met de testbron. Nog niet online gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+**Versie 3.0.0, fase 3 van 7. Status: stap A (weekplanner) en stap B (prioriteiten en budget) zijn gebouwd, getest met de testbron en op 30 december 2026 op `main` gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
 
 ## Wat werkt
 
@@ -20,12 +20,12 @@ Uit fase 1 en 2, onveranderd: weekbudget en boodschappenlijst, voorraad, eigen p
 
 ## Waar het project staat
 
-Online en op branch `main` van de GitHub-repository staat versie 2.0.0. Alles op `main` wordt meteen gepubliceerd, daarom staat fase 3 daar nog niet. De ZIP van fase 3 bevat de volledige app. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De ZIP van fase 3 bevat dezelfde app. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
 - Direct: pak de ZIP uit en dubbelklik op `index.html` (zonder Google).
-- Met Google en op je iPhone: via je website, nadat fase 3 daar staat. Je client-ID staat al in `config.js`.
+- Met Google en op je iPhone: via je website. Je client-ID staat al in `config.js`.
 
 ## Tests
 
@@ -229,4 +229,4 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-Zet fase 3 online en doe de controle van fase 3 uit `README.md`. Daarna kan fase 4 beginnen: voorraadmutaties na kopen en koken, en prijzen importeren.
+Doe de controle van fase 3 uit `README.md`. Daarna kan fase 4 beginnen: voorraadmutaties na kopen en koken, en prijzen importeren.
