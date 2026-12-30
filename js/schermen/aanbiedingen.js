@@ -321,15 +321,16 @@
     const st = FE.prijzen.cache.WINKELS.map(function (w) { return app.prijzen.status(w); });
     const n = st.reduce(function (s, x) { return s + x.deals.length; }, 0);
     const bronnen = st.filter(function (x) { return x.bronvermelding; });
-    return el('section', { class: 'prijsbron', 'aria-label': 'Aanbiedingen' }, el('h3', null, 'Aanbiedingen'),
+    return el('section', { class: 'prijsbron', 'aria-label': 'Prijzen en aanbiedingen' }, el('h3', null, 'Prijzen'),
+      el('p', null, 'Laat de app de prijzen voor je hele weekmenu opzoeken. Je kunt ze daarna nog veranderen.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app)), el('h3', null, 'Aanbiedingen'),
       el('dl', { class: 'bronstatus' }, st.map(function (s) {
         const t = aanbiedingen.telling(stand, s.winkel, app.vandaag());
         const eigen = [t.acties ? t.acties + (t.acties === 1 ? ' actie doet mee' : ' acties doen mee') : null, t.uit ? t.uit + ' uitgezet' : null, t.verlopen ? t.verlopen + ' verlopen' : null, t.prijzen ? t.prijzen + (t.prijzen === 1 ? ' eigen prijs' : ' eigen prijzen') : null, t.richtprijzen ? t.richtprijzen + (t.richtprijzen === 1 ? ' richtprijs' : ' richtprijzen') : null].filter(Boolean);
         return el('div', { 'data-bron': s.winkel, 'data-soort': s.soort }, el('dt', null, WINKELS[s.winkel].naam), el('dd', null, statustekst(s), el('small', null, 'Door jou bewaard: ' + (eigen.length ? eigen.join(', ') : 'nog niets') + '.'), extern(PAGINA[s.winkel].url, PAGINA[s.winkel].titel)));
       })),
-      el('div', { class: 'knoppen' }, n ? knop('Kies uit ' + n + ' opgehaalde', 'hoofd', function () { opgehaald(app); }, { 'data-focus': 'opgehaald' }) : null,
+      el('div', { class: 'knoppen' }, n ? knop('Kies uit ' + n + ' opgehaalde', '', function () { opgehaald(app); }, { 'data-focus': 'opgehaald' }) : null,
         knop(app.prijzen.bezig() ? 'Bezig met ophalen…' : 'Aanbiedingen verversen', '', function () { app.prijzen.ververs(true).then(function (x) { if (!x) toast('De aanbiedingen zijn net al opgehaald.'); }); }, { disabled: app.prijzen.bezig(), 'data-focus': 'ververs' }),
-        knop('Plak aanbiedingen', n ? '' : 'hoofd', function () { plakken(app); }, { 'data-focus': 'plak' }), knop('Eén product invoeren', '', function () { een(app); }, { 'data-focus': 'een' }), knop('Mijn acties', '', function () { mijn(app); }, { 'data-focus': 'mijn' })),
+        knop('Plak aanbiedingen', '', function () { plakken(app); }, { 'data-focus': 'plak' }), knop('Eén product invoeren', '', function () { een(app); }, { 'data-focus': 'een' }), knop('Mijn acties', '', function () { mijn(app); }, { 'data-focus': 'mijn' })),
       el('p', { class: 'klein' }, bronnen.length ? ['Bron: ', bronnen.map(function (x, i) { return [i ? ' en ' : '', extern(x.bronvermelding.link, x.bronvermelding.naam + ' voor ' + WINKELS[x.winkel].naam)]; }), '. Prijzen kunnen een dag oud zijn. In de winkel kan een andere prijs gelden.'] : 'We vragen alleen de aanbiedingen op bij KoopWizer. Je voorraad, budget en menu gaan niet mee.'));
   }
 

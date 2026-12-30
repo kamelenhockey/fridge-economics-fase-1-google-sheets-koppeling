@@ -5,7 +5,7 @@
 */
 'use strict';
 
-const VERSIE = '4.0.0';
+const VERSIE = '4.1.0';
 const VOORVOEGSEL = 'fridge-economics-app-';
 const CACHE = VOORVOEGSEL + VERSIE;
 const BESTANDEN = [
@@ -32,8 +32,8 @@ const BESTANDEN = [
   'js/schermen/meer.js', 'js/schermen/balk.js',
   'js/kern/winkelsoorten.js', 'js/reken/grens.js', 'js/plan/restgerecht.js', 'js/plan/veranderd.js', 'js/opslag/geheugen.js',
   'js/gegevens/woorden.js', 'js/gegevens/lezen.js', 'js/gegevens/administratie.js', 'js/gegevens/historie.js', 'js/gegevens/overdracht.js',
-  'js/gegevens/aanbiedingen.js', 'js/prijzen/koopwizer.js', 'js/prijzen/cache.js', 'js/prijzen/winkelkoppeling.js', 'js/schermen/invoer.js',
-  'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/overdracht.js',
+  'js/gegevens/aanbiedingen.js', 'js/gegevens/prijszoek.js', 'js/prijzen/koopwizer.js', 'js/prijzen/cache.js', 'js/prijzen/winkelkoppeling.js', 'js/schermen/invoer.js',
+  'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/prijszoeker.js', 'js/schermen/overdracht.js',
   'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js', 'css/winkel.css'
 ];
 

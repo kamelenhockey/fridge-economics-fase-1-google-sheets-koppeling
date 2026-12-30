@@ -12,8 +12,9 @@
 
   function rij(links, rechts, soort) { return el('p', { class: 'bon-rij' + (soort ? ' ' + soort : '') }, el('span', null, links), el('span', null, rechts)); }
 
-  /** Geeft { delen, toon(uitkomst, leeg) }. leeg is de tekst als er nog niets te kopen valt. kort: laat weg wat precies opgaat. */
-  function maak(naam, kort) {
+  /** Geeft { delen, toon(uitkomst, leeg) }. leeg is de tekst als er nog niets te kopen valt. kort: laat weg wat precies opgaat.
+   *  mist(): een knop voor onder een bon waar nog een prijs op ontbreekt. */
+  function maak(naam, kort, mist) {
     let gekozen = 'vrij';
     let laatst = null;
     const bedragen = {};
@@ -48,7 +49,7 @@
       }
       const m = u.manden[gekozen];
       return [kop, m.regels.length || m.ontbreekt.length ? m.winkels.map(function (w) { return winkel(m, w); }) : el('p', { class: 'bon-leeg' }, 'Je hebt alles al in huis.'),
-        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), resten(m, kort), opmerkingen(u, m),
+        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), !m.volledig && mist ? mist() : null, resten(m, kort), opmerkingen(u, m),
         m.regels.length ? knop('Kopieer bon', 'stil', function () { kopieer(bontekst(u, gekozen)); }) : null];
     }
 
@@ -59,7 +60,7 @@
     const regels = m.regels.filter(function (r) { return r.winkel === w; });
     return el('section', { class: 'bon-winkel', 'data-winkel': w }, el('h3', null, WINKELS[w].naam),
       regels.map(function (r) {
-        return [rij(regelnaam(r), geld.alsEuro(r.volCent)),
+        return [rij(r.bron === 'schatting' ? [regelnaam(r), el('small', { class: 'richt' }, ' richtprijs')] : regelnaam(r), geld.alsEuro(r.volCent)),
           r.korting ? rij(r.acties.map(function (a) { return a.tekst; }).join(', '), '−\u00a0' + geld.alsEuro(r.korting), 'korting') : null];
       }),
       rij('Samen bij ' + WINKELS[w].naam, geld.alsEuro(regels.reduce(function (s, r) { return s + r.cent; }, 0)), 'subtotaal'));
@@ -82,7 +83,7 @@
   }
 
   function advies(u, m) {
-    if (!m.volledig) return ['Vul de ontbrekende prijs in om het totaal te zien.'];
+    if (!m.volledig) return [m.ontbreekt.length === 1 ? 'Vul de ontbrekende prijs in om het totaal te zien.' : 'Van ' + m.ontbreekt.length + ' producten ontbreekt nog een prijs. Zonder die prijzen is er geen totaal.'];
     if (!m.regels.length) return ['Voor dit menu hoef je niets te kopen.'];
     if (m.soort !== 'vrij') {
       const duurder = m.cent - u.manden.vrij.cent;
@@ -111,6 +112,8 @@
     u.vervallen.concat(u.controles).forEach(function (x) {
       if (m.soort === 'vrij' || m.soort === x.winkel) zet((x.actieId ? 'Actie op ' : '') + x.naam + ' bij ' + WINKELS[x.winkel].naam + ' telt niet mee: ' + x.reden.charAt(0).toLowerCase() + x.reden.slice(1) + '.');
     });
+    const richt = m.regels.filter(function (r) { return r.bron === 'schatting'; }).length;
+    if (richt) zet((richt === 1 ? 'Eén prijs is een richtprijs' : richt + ' prijzen zijn een richtprijs') + '. Het bedrag in de winkel kan dus anders zijn.');
     if (m.regels.some(function (r) { return r.onzeker; })) zet('De kassa kan door afronding een cent anders uitkomen.');
     if (!u.volledigGezocht) zet('Niet alle combinaties zijn doorgerekend.');
     return uit.length ? el('ul', { class: 'bon-opmerkingen' }, uit.map(function (t) { return el('li', null, t); })) : null;

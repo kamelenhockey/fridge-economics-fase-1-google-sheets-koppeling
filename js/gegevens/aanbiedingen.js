@@ -59,7 +59,7 @@
   }
 
   /**
-   * rijen: [{ winkel, naam, ingredientId | nieuw: { naam, eenheid }, inhoud, prijs: { cent, per, soort }, regel | null, periode, tijdelijk, kaart, persoonlijk, geactiveerd, alleenOnline, maxKeer, combineren, bron, link }]
+   * rijen: [{ winkel, naam, ingredientId | nieuw: { naam, eenheid }, inhoud, prijs: { cent, per, soort }, regel | null, periode, tijdelijk, kaart, persoonlijk, geactiveerd, alleenOnline, maxKeer, combineren, bron, link, gezien: dag waarop de bron de prijs zag }]
    * behoud: true laat records staan die jij zelf hebt ingevuld of verbeterd (bij verversen).
    */
   function bewaar(stand, rijen, vandaag, behoud) {
@@ -80,7 +80,7 @@
       if (behoud && al && al.bron !== 'koopwizer' && al.bron !== 'schatting') return;
       const zonderActie = r.tijdelijk && !r.regel;
       uit = uit.concat(invullen.zet(stand, 'winkelproduct', id, { ingredientId: ing, winkel: r.winkel, naam: r.naam, variant: r.variant || null, inhoud: r.inhoud, prijs: { cent: r.prijs.cent, per: r.prijs.per || 'verpakking', soort: r.prijs.soort || 'normaal' },
-        artikelnummer: r.artikelnummer || null, bronnummer: r.nummer || null, bron: r.bron || 'zelf', gecontroleerd: vandaag, geldig: zonderActie ? { van: r.periode.van, tm: r.periode.tm } : null, productlink: FE.gegevens.overdracht.productlink(r.link, r.winkel) }));
+        artikelnummer: r.artikelnummer || null, bronnummer: r.nummer || null, bron: r.bron || 'zelf', gecontroleerd: r.gezien || vandaag, geldig: zonderActie ? { van: r.periode.van, tm: r.periode.tm } : null, productlink: FE.gegevens.overdracht.productlink(r.link, r.winkel) }));
       const a = soorten.aanbiedingId(id);
       const oud = stand.records.get(a);
       if (!r.regel) { if (oud && !oud.verwijderd) uit = uit.concat(invullen.weg(oud)); return; }

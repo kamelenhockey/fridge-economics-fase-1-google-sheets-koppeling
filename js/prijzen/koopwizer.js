@@ -57,9 +57,9 @@
       van: null, tm: dag(d.validUntil), link: null, nummer: null };
   }
 
-  /** Jumbo zet de inhoud in het adres: …-500-g-714721ZK, …-3-x-500-g-800171STK of …-1,5l-497666PAK */
+  /** Jumbo zet de inhoud in het adres: …-500-g-714721ZK, …-3-x-500-g-800171STK of …-1,5l-497666PAK. Albert Heijn heel soms: …-medium-8-stuks */
   function inhoudUitAdres(link) {
-    const m = /(?:-(\d{1,2})-x)?-(\d+(?:[.,]\d+)?)-?(kg|gram|g|ml|cl|liter|l|stuks)-[^-/]+$/i.exec(link || '');
+    const m = /(?:-(\d{1,2})-x)?-(\d+(?:[.,]\d+)?)-?(kg|gram|g|ml|cl|liter|l|stuks)(?:-(?=[^-/]*\d)[^-/]+)?$/i.exec(link || '');
     return m ? String(Math.round(Number(m[1] || 1) * Number(m[2].replace(',', '.')) * 1000) / 1000).replace('.', ',') + ' ' + m[3].toLowerCase() : null;
   }
   /** Een los zoekresultaat, één keer per winkel die het verkoopt. cent is altijd de gewone prijs. Een actie noemen we er los bij. */
@@ -75,8 +75,8 @@
       const normaal = cent(r.regularPriceCents);
       const link = adres(r.url, HOST[winkel]);
       const actie = r.promo && tekst(r.promo.label, 60);
-      return { winkel: winkel, naam: naam, cent: normaal && normaal > nu ? normaal : nu, nuCent: normaal && normaal > nu ? nu : null, actie: actie, actieTm: r.promo ? dag(r.promo.validUntil) : null,
-        inhoud: tekst(p.sizeLabel, 60) || inhoudUitAdres(link), gezien: dag(r.observedAt), link: link };
+      return { winkel: winkel, naam: naam, merk: merk, cent: normaal && normaal > nu ? normaal : nu, nuCent: normaal && normaal > nu ? nu : null, actie: actie, actieTm: r.promo ? dag(r.promo.validUntil) : null,
+        product: tekst(p.name), inhoud: tekst(p.sizeLabel, 60) || inhoudUitAdres(link), gezien: dag(r.observedAt), link: link };
     }).filter(Boolean);
   }
   /** De pagina bij KoopWizer met dezelfde gegevens. Die noemen we als bron. */
@@ -158,11 +158,11 @@
     }
 
     /** Eén product gericht opzoeken. Alleen de zoekterm gaat mee. */
-    async function zoek(q, codes) {
+    async function zoek(q, codes, sorteer) {
       const term = net(q);
       if (term.length < 2) return [];
       const lijst = Object.keys(codes).map(function (w) { return codes[w]; }).join(',');
-      const r = await vraag('/products/search?q=' + encodeURIComponent(term) + (lijst ? '&retailers=' + encodeURIComponent(lijst) : '') + '&sort=cheapest&limit=20');
+      const r = await vraag('/products/search?q=' + encodeURIComponent(term) + (lijst ? '&retailers=' + encodeURIComponent(lijst) : '') + '&sort=' + (sorteer === 'relevance' ? 'relevance' : 'cheapest') + '&limit=20');
       return r.data.reduce(function (uit, p) { return uit.concat(product(p, codes)); }, []);
     }
 

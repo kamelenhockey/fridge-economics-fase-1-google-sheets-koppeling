@@ -1,8 +1,8 @@
 # Fridge Economics
 
-Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.0.0, fase 4 van 7.
+Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.1.0, fase 4 van 7.
 
-De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. Aanbiedingen haalt de app op bij KoopWizer, een gratis prijssite. Lukt dat niet, dan plak je ze zelf.
+De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. Prijzen en aanbiedingen haalt de app op bij KoopWizer, een gratis prijssite. Lukt dat niet, dan plak je ze zelf.
 
 ## Meteen uitproberen
 
@@ -34,7 +34,21 @@ Tik bij **Voorraad en bon** op **Zet in voorraad** en typ gewoon wat je hebt: `2
 
 ## Prijzen en aanbiedingen
 
-Je eigen week begint zonder prijzen. Die krijg je op drie manieren, bij **Voorraad en bon**:
+Je eigen week begint zonder prijzen. Zo krijg je ze in één keer:
+
+1. Kies eerst je maaltijden bij **Weekmenu**, bijvoorbeeld met **Hele week**.
+2. Tik op **Zoek prijzen**. Die knop staat overal waar een prijs ontbreekt: bij je voorstel, je menu, je lijst en onder de bon.
+3. Kies **Mijn weekmenu** (ongeveer een halve minuut) of **Alle recepten** (ruim een minuut). Met alle recepten kan de app ook goedkopere gerechten voor je zoeken.
+4. Kijk de lijst na, haal het vinkje weg bij wat niet klopt en tik op **Neem … prijzen over**.
+
+Twee dingen om te weten:
+
+- **De prijzen zijn niet van vandaag.** Je ziet erbij op welke dag KoopWizer ze voor het laatst zag. Dat kan weken geleden zijn. De bon is dus een goede schatting, en in de winkel kan het bedrag anders zijn.
+- **Een richtprijs** is een prijs waarbij de app de inhoud van het pak heeft geschat. Dat is vooral bij AH zo, want daar staat de inhoud er meestal niet bij. Op de bon staat er "richtprijs" achter. Wil je dat niet, zet dan **Gebruik ook richtprijzen** uit.
+
+Prijzen die je zelf hebt ingevuld, blijven staan. Zoek je later opnieuw, dan krijgen de andere producten de nieuwe prijs.
+
+Er zijn nog drie manieren, bij **Voorraad en bon**:
 
 1. **Aanbiedingen verversen** haalt aanbiedingen van AH en Jumbo op bij KoopWizer. Ze doen pas mee als jij ze kiest. Alleen de naam van de winkel of het product gaat mee in de vraag, nooit je voorraad, budget of menu.
 2. **Plak aanbiedingen**: kopieer regels van de site van de winkel, bijvoorbeeld `AH | Penne | 500 g | normaal €1,60 | 1+1 gratis`. Wat niet duidelijk is, krijgt "Controle nodig" en telt niet mee.
@@ -94,7 +108,7 @@ Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Googl
 | 3 (T10) | Tik weer op het avondeten van maandag en op **Draai terug** | Penne staat weer op 200 g. Al betaald blijft € 29,42 | |
 | 4 (T12) | Herstel het voorbeeld. Tik bij **Boodschappen** op **Afdrukken** en kijk in het voorbeeld van de printer. Annuleer daarna | Lijst per winkel met samen € 29,42 en een menu met ontbijt, lunch en avondeten. Geen knoppen | |
 | 5 (T37) | **Weekmenu**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Laat zien wat er verandert**. Tik op **Toepassen** en daarna op **Ongedaan maken** | Voor en na: weektotaal van € 29,42 naar € 24,09, zonder couscous en kipfilet. Na ongedaan maken staat alles er weer | |
-| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.0.0, fase 4 van 7" | |
+| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.1.0, fase 4 van 7" | |
 | 7 (T11) | Eigen week, **Voorraad en bon**, **Plak aanbiedingen**. Plak de vier regels onder deze tabel, vul de dagen van deze week in, lees en bewaar | Vier prijzen. Staat het product in je menu, dan verandert de bon | |
 | 8 (T61, T64) | iPhone, **Boodschappen**: tik op **Kopieer AH-lijst** en plak in Notities. Doe hetzelfde met **Deel Jumbo-lijst** | Alleen de producten van die winkel. Het gedeelde bericht eindigt met de link naar Jumbo | |
 | 9 (T63) | iPhone: tik op **Albert Heijn · Mijn lijst** en op **Jumbo · Je lijstjes** | Je lijst bij de winkel, in Safari of in de app. Noteer welke van de twee. In Fridge Economics is niets veranderd | |
@@ -113,11 +127,12 @@ Jumbo | Passata | 500 ml | €1,80 | 2e halve prijs
 
 ### Na het online zetten
 
-Deze drie dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adres, op de laptop en op de iPhone.
+Deze vier dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adres, op de laptop en op de iPhone.
 
 | Nr | Wat je doet | Wat je hoort te zien | Gezien |
 |---|---|---|---|
-| A (T30), prijsbron | Eigen week, **Voorraad en bon**, **Aanbiedingen verversen** | Per winkel "… online opgehaald" met de tijd, of "Ophalen lukte niet" met de reden. Noteer het per winkel en per apparaat. Lukt het niet, dan werkt plakken gewoon | |
+| P (T30), prijzen | Eigen week, **Weekmenu**: kies **Hele week** als je nog geen menu hebt. Tik op **Zoek prijzen**, op **Zoek … producten** en op **Neem … prijzen over** | Bijna elk product heeft een prijs. Daarna staat er een bedrag in plaats van "Nog niet compleet". | |
+| A (T30), aanbiedingen | Eigen week, **Voorraad en bon**, **Aanbiedingen verversen** | Per winkel "… online opgehaald" met de tijd, of "Ophalen lukte niet" met de reden. Noteer het per winkel en per apparaat. Lukt het niet, dan werkt plakken gewoon | |
 | B (T30), adres | Open je adres met de map erachter, zoals `https://jouwnaam.github.io/fridge-economics/`, en ververs. Zet daarna het internet uit en ververs nog eens | Drie keer dezelfde app, zonder lege pagina of "404" | |
 | C (T30), opslag | Zet iets op je lijst, sluit de browser helemaal en open je adres opnieuw | Het staat er nog. Boven in beeld staat niet "Je browser bewaart hier niets" | |
 

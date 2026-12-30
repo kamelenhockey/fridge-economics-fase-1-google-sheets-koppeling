@@ -61,7 +61,7 @@
     });
     if (l.bon && l.bon.ontbreekt.length) {
       const namen = new Map(keuken.ingredienten(stand).map(function (i) { return [i.id, i.naam]; }));
-      uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Nog zonder prijs, dus nog niet bij een winkel: ' + l.bon.ontbreekt.map(function (id) { return (namen.get(id) || '').toLowerCase(); }).join(', ') + '.'), knop('Vul de prijs in', '', function () { app.kiesScherm('bon'); }, { 'data-focus': 'naar-prijzen' })));
+      uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Nog zonder prijs, dus nog niet bij een winkel: ' + l.bon.ontbreekt.map(function (id) { return (namen.get(id) || '').toLowerCase(); }).join(', ') + '.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app), knop('Vul de prijs zelf in', '', function () { app.kiesScherm('bon'); }, { 'data-focus': 'naar-prijzen' }))));
     }
     if (l.over.length) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je vinkte ook af: ' + l.over.map(function (v) { return v.naam; }).join(', ') + '. Dat hoort niet meer bij je menu.')));
     return uit;
@@ -118,7 +118,7 @@
         el('section', null, el('h3', null, 'Zo komt de prijs tot stand'), rij(r.aantal + ' × ' + geld.alsEuro(per) + ' voor ' + hoeveelheid.alsTekst(r.inhoud), geld.alsEuro(r.volCent)),
           korting ? rij(actietekst(r, a, true), '−\u00a0' + geld.alsEuro(korting), 'korting') : r.acties.length ? el('p', { class: 'klein' }, actietekst(r, a, true) + '. Met dit aantal levert dat niets op.') : null,
           rij('Samen bij ' + WINKELNAAM[r.winkel], geld.alsEuro(r.cent), 'subtotaal'),
-          el('p', { class: 'klein' }, 'Bron: ' + bronnaam(r) + (art && art.herkomst && art.herkomst.gecontroleerd ? ', nagekeken op ' + datum.kort(art.herkomst.gecontroleerd) : '') + '.' + (art && art.prijs.per !== 'verpakking' ? ' Berekend uit ' + geld.alsEuro(art.prijs.cent) + ' ' + soorten.prijsuitleg(art.prijs) + '.' : '') + (art && art.prijs.soort === 'verkoop' ? ' Dit is al een actieprijs. De normale prijs weten we niet.' : ''))),
+          el('p', { class: 'klein' }, 'Bron: ' + bronnaam(r) + (art && art.herkomst && art.herkomst.gecontroleerd ? (['koopwizer', 'schatting'].indexOf(r.bron) !== -1 ? ', prijs van ' : ', nagekeken op ') + datum.kort(art.herkomst.gecontroleerd) : '') + '.' + (art && art.prijs.per !== 'verpakking' ? ' Berekend uit ' + geld.alsEuro(art.prijs.cent) + ' ' + soorten.prijsuitleg(art.prijs) + '.' : '') + (art && art.prijs.soort === 'verkoop' ? ' Dit is al een actieprijs. De normale prijs weten we niet.' : ''))),
         el('section', null, el('h3', null, 'Waarom staat dit op je lijst?'), h.rijen.map(function (x) { return rij(datum.dagnaam(x.datum) + ': ' + x.naam, alsTekst(x.aantal, h.eenheid)); }),
           rij('Samen nodig', alsTekst(h.nodig, h.eenheid), 'subtotaal'), h.uit ? rij('Uit je voorraad', '−\u00a0' + alsTekst(h.uit, h.eenheid)) : null, rij('Nog te kopen', alsTekst(h.koop, h.eenheid)),
           h.pakken.length ? el('p', { class: 'klein' }, 'Je koopt hele verpakkingen: ' + h.pakken.map(function (x) { return x.aantal + ' × ' + hoeveelheid.alsTekst(x.inhoud); }).join(' en ') + '.' + (h.over ? ' Na dit menu is er ' + alsTekst(h.over, h.eenheid) + ' over.' : ' Dat gaat precies op.') + (h.rijen.length > 1 ? ' ' + h.rijen.length + ' maaltijden delen dit product.' : '')) : null),

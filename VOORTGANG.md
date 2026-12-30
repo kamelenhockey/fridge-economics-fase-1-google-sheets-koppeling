@@ -1,14 +1,24 @@
 # Voortgang
 
-**Versie 4.0.0, fase 4 van 7. Status: gebouwd, getest met de testbron en op 30 december 2026 op `main` gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+**Versie 4.1.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijsbron. Versie 4.0.0 staat sinds 30 december 2026 op `main`. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+
+## Nieuw in versie 4.1.0
+
+Gemeld door de gebruiker over versie 4.0.0 op de website: "Ik zie nog nergens prijzen staan." Dat klopte: je eigen week begon zonder prijzen, en je kon ze alleen één voor één opzoeken.
+
+- **Zoek prijzen**: één knop die de prijzen voor je hele weekmenu of voor alle recepten opzoekt bij KoopWizer, voor AH en Jumbo. De knop staat bij je voorstel, je menu, je lijst, onder de bon en bij **Voorraad en bon**.
+- Je kijkt de gevonden producten eerst na. Pas na **Neem … prijzen over** tellen ze mee. Stond er een voorstel, dan rekent de app dat opnieuw uit.
+- **Richtprijs**: bij AH staat de inhoud van een pak er meestal niet bij. De app schat die met hetzelfde soort pak bij Jumbo. Dat staat erbij, ook op de bon, en je kunt het uitzetten.
+- Je ziet op welke dag KoopWizer de prijs zag. Is dat langer dan twee weken geleden, dan krijg je een waarschuwing.
+- Eigen prijzen blijven staan. Zoek je later opnieuw, dan krijgt hetzelfde pak de prijs van dat moment.
 
 ## Wat werkt
 
-Nieuw in fase 4:
+In fase 4 gebouwd:
 
 - **Voorraad**: typ meerdere producten tegelijk, kijk ze na en bewaar ze. Losse verpakkingen met eigen datum en plek, plus en min, eerst opmaken en opzijzetten. Een onbekende of geschatte hoeveelheid blijft als onzeker staan.
 - **Korte voorraadcontrole** vóór je boodschappen doet: hooguit drie vragen, de duurste eerst, met wat het scheelt. **Later** voegt nooit een aantal toe.
-- **Aanbiedingen**: ophalen bij KoopWizer, één product opzoeken, plakken uit de site van de winkel, of zelf invullen. AH en Jumbo staan los van elkaar. Van elke prijs zie je waar die vandaan komt.
+- **Prijzen en aanbiedingen**: prijzen zoeken voor je hele menu, aanbiedingen ophalen bij KoopWizer, één product opzoeken, plakken uit de site van de winkel, of zelf invullen. AH en Jumbo staan los van elkaar. Van elke prijs zie je waar die vandaan komt.
 - **Boodschappenlijst** per winkel en afdeling. Elke regel kun je narekenen, en je ziet voor welke maaltijden hij is. Kopiëren, delen en afdrukken met je menu erbij.
 - **Open je boodschappenlijstje** met de twee vaste links naar AH en Jumbo.
 - **Aankoop bevestigen**, **Gekookt** en **Gegeten**: voorraad en budget veranderen precies één keer. Alles is terug te draaien.
@@ -22,7 +32,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De ZIP van fase 4 bevat dezelfde app. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De ZIP bevat versie 4.1.0. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
@@ -33,7 +43,20 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer is in de tests nagebouwd, met verzonnen prijzen in de vorm van de echte antwoorden. Alleen `tests/e2e/live.js` gebruikt de echte KoopWizer. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
 
-### Echt uitgevoerd in deze fase
+### Echt uitgevoerd voor versie 4.1.0, 30 december 2026
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| `tests/index.html`: 173 tests, ook met de klok van New York en Tokyo | 173 geslaagd | Testbron, Chromium |
+| `tests/e2e/winkel.js zoeken`: week zonder prijzen, alle recepten met wachttijd, limiet, geen internet, twee gekoppelde apparaten (nieuw) | 5 van 5 geslaagd | Vaste voorbeeldantwoorden, Chromium met iPhone-emulatie |
+| Alle andere schermtests herhaald: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 36 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js`: de echte KoopWizer, nu ook met **Zoek prijzen**, op laptopformaat en telefoonformaat | 10 van 10, twee keer. Voor 29 van de 29 producten een prijs: 58 prijzen, waarvan 34 richtprijzen. Daarna een voorstel met een bedrag | Echte prijsbron, Chromium |
+| Alle recepten met de echte KoopWizer | 52 van de 52 producten bij beide winkels, 59 zoekvragen, met één keer wachten ongeveer 70 seconden | Echte prijsbron, Chromium |
+| 17 bewust ingebouwde fouten in het zoeken en kiezen | 16 gemerkt, waarvan één nadat de test strenger was gemaakt. De andere veranderde niets aan de uitkomst, omdat een tweede controle hem opving | Chromium |
+
+Niet uitgevoerd: Safari, een echte iPhone, je website en je echte Google Sheet. Dat is stap P in `README.md`.
+
+### Echt uitgevoerd voor versie 4.0.0
 
 | Wat | Uitkomst | Bron |
 |---|---|---|
@@ -63,13 +86,14 @@ Fouten die tijdens het testen boven kwamen en zijn hersteld:
 
 ### Uitkomst per opdracht
 
-In `tests/index.html` staan T-nummers en W01 tot en met W13. In de schermtests staat K voor kopen en koken, P voor prijzen, V voor voorraad en plannen, L voor de lijst en S voor samen op twee apparaten.
+In `tests/index.html` staan T-nummers en W01 tot en met W16. In de schermtests staat K voor kopen en koken, P voor prijzen, V voor voorraad en plannen, L voor de lijst en S voor samen op twee apparaten.
 
 | Nr | Automatisch | Wat via het scherm is bediend |
 |---|---|---|
 | T10 plannen, kopen, koken, verversen, ongedaan maken | geslaagd | geslaagd (K01, K02, K03) |
 | T11 één winkel uit, vier regels plakken, offline, verlopen | geslaagd | geslaagd (P01, P04, P05). Offline is nagebootst |
 | T12 regels, totaal, kopie en afdruk gelijk; voorbeeld apart | geslaagd | geslaagd (L07). De afdruk is bekeken, niet op papier gezet |
+| Prijzen zoeken voor je hele menu | geslaagd (W14, W15, W16) | geslaagd (P08 tot en met P11) |
 | T30 prijsbron geblokkeerd | geslaagd | geslaagd (P06), lokaal. Op GitHub Pages: externe controle nodig |
 | T36 grensvraag over twee eieren | geslaagd | geslaagd (V02) |
 | T37 diner met lunch afgezegd, € 12 en € 18 | geslaagd | geslaagd (V03) |
@@ -88,7 +112,7 @@ In `tests/index.html` staan T-nummers en W01 tot en met W13. In de schermtests s
 | AH | Echte KoopWizer, app geopend op de computer van de bouwer, laptopformaat en telefoonformaat in Chromium, 30 december 2026 | **Ontvangen**: 189 aanbiedingen. Ook losse producten gevonden, met een prijs maar zonder inhoud |
 | Jumbo | Zelfde proef | **Ontvangen**: 406 aanbiedingen. Ook losse producten gevonden, met prijs en inhoud |
 | AH en Jumbo | Lokale test met verzonnen antwoorden | Werkt: ophalen, één winkel uit, 429, traag antwoord, offline en geblokkeerd |
-| AH en Jumbo | GitHub Pages, echte laptop en iPhone | Nog niet uitgevoerd, externe controle nodig (stap A). KoopWizer staat vragen vanaf elke website toe, dus ophalen hoort te werken |
+| AH en Jumbo | GitHub Pages, echte laptop en iPhone | Nog niet uitgevoerd, externe controle nodig (stap P en A). KoopWizer staat vragen vanaf elke website toe, dus ophalen hoort te werken |
 
 ### Naar de winkel: wat werkt per winkel en apparaat
 
@@ -112,7 +136,7 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 
 | Controle | Status |
 |---|---|
-| GitHub Pages: prijsbron, verversen van het adres met map erachter, en opslag (T30, stap A tot en met C) | nog niet uitgevoerd |
+| GitHub Pages: prijsbron, verversen van het adres met map erachter, en opslag (T30, stap P en A tot en met C) | nog niet uitgevoerd |
 | Van versie 3 naar 4 op je eigen apparaten: alles staat er nog (fase 4, stap 6) | nog niet uitgevoerd |
 | Kopen en koken op echte laptop en iPhone via de echte Google Sheet (T58, stap 10 tot en met 12) | nog niet uitgevoerd |
 | Kopiëren, delen en de winkellinks op een echte iPhone (T61, T63, T64, stap 8 en 9) | nog niet uitgevoerd |
@@ -132,15 +156,16 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 
 ## Open punten
 
-1. **Rechtstreeks op de lijst van AH of Jumbo zetten is niet bewezen** en staat daarom uit. Kopiëren, delen en de links werken wel.
-2. **KoopWizer noemt de eigen voorwaarden nog een concept.** Gebruik is nu gratis als je de bron noemt met een link, en dat doet de app. Verandert dat, dan blijven plakken en zelf invullen werken. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
-3. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
-4. **Voedingswaarden zijn afgeronde schattingen.** Heb je een allergie, lees dan het etiket.
-5. **De begeleide kookstand en je oordeel na het koken** komen in fase 5 en 6. De knop **Gekookt** werkt al.
-6. **Eén week exporteren** komt in fase 7. De volledige reservekopie werkt.
-7. **Mixacties** kent de rekenmotor wel, het invulvenster nog niet.
-8. **Toegang geldt ongeveer een uur.** Daarna is één tik op "Opnieuw verbinden" nodig.
-9. Safari en Firefox zijn niet door de bouwer getest. De iPhone-tests zijn een emulatie in Chromium.
+1. **De prijzen van KoopWizer zijn niet van vandaag.** Op 30 december 2026 waren de meeste prijzen van AH gezien op 10 november en die van Jumbo op 6 december. De app zegt dat erbij. Reken de bon dus als een goede schatting, tot je zelf een prijs invult of een bon bevestigt.
+2. **Rechtstreeks op de lijst van AH of Jumbo zetten is niet bewezen** en staat daarom uit. Kopiëren, delen en de links werken wel.
+3. **KoopWizer noemt de eigen voorwaarden nog een concept.** Gebruik is nu gratis als je de bron noemt met een link, en dat doet de app. Verandert dat, dan blijven plakken en zelf invullen werken. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
+4. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
+5. **Voedingswaarden zijn afgeronde schattingen.** Heb je een allergie, lees dan het etiket.
+6. **De begeleide kookstand en je oordeel na het koken** komen in fase 5 en 6. De knop **Gekookt** werkt al.
+7. **Eén week exporteren** komt in fase 7. De volledige reservekopie werkt.
+8. **Mixacties** kent de rekenmotor wel, het invulvenster nog niet.
+9. **Toegang geldt ongeveer een uur.** Daarna is één tik op "Opnieuw verbinden" nodig.
+10. Safari en Firefox zijn niet door de bouwer getest. De iPhone-tests zijn een emulatie in Chromium.
 
 ## Voor de volgende fase
 
@@ -164,6 +189,7 @@ Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten
 ### Prijzen en winkels
 
 - `js/prijzen/koopwizer.js` leest de bron. De velden zijn vergeleken met de echte antwoorden en met `https://www.koopwizer.com/api/v1/openapi.json`. Hij vertrouwt niets: alleen bekende velden, alleen links naar de juiste site, hooguit twaalf seconden wachten. `js/prijzen/cache.js` bewaart per winkel, alleen op dit apparaat. Na zes uur of op een nieuwe dag is de cache oud. Bij 429 wacht de app zo lang als de bron vraagt. Verversen kost ongeveer 14 vragen, de grens is 60 per minuut. De gratis bron geeft bij het zoeken geen inhoud: bij Jumbo lezen we die uit het productadres, bij AH vul je hem zelf in.
+- `js/gegevens/prijszoek.js` heeft per ingrediënt de zoekwoorden, hoe de naam eruit mag zien en welke inhoud gewoon is. Een nieuw ingrediënt krijgt daar een regel, test W14 bewaakt dat. `zoekAlles` in `js/prijzen/cache.js` stelt hooguit 40 vragen per minuut en onthoudt de uitkomst van vandaag, alleen op dit apparaat. Een prijs met geschatte inhoud krijgt bron `schatting`.
 - Een opgehaalde aanbieding komt pas in je gegevens als je hem kiest (`js/gegevens/aanbiedingen.js`). Wat je zelf verbeterde, blijft staan.
 - `js/gegevens/lezen.js` leest geplakte regels, `js/gegevens/woorden.js` herkent producten.
 - De twee winkellinks staan op één plek: `LINKS` in `js/gegevens/overdracht.js`.
@@ -255,6 +281,23 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 
 ## Gewijzigde bestanden
 
+### Van 4.0.0 naar 4.1.0
+
+Vervallen: geen. De gegevens en de spreadsheet zijn niet van vorm veranderd.
+
+| Bestand | Wat |
+|---|---|
+| `js/gegevens/prijszoek.js` (nieuw) | Per ingrediënt: zoekwoorden, wat past en welk pak we kiezen |
+| `js/schermen/prijszoeker.js` (nieuw) | Het venster **Prijzen zoeken** en de knop |
+| `js/prijzen/` koopwizer, cache | Merk en productnaam lezen, veel producten na elkaar zoeken |
+| `js/gegevens/aanbiedingen.js` | Bewaart de dag waarop de prijs is gezien |
+| `js/schermen/` weekmenu, keuken, lijst, aanbiedingen, kassabon en `js/reken/bontekst.js` | De knop, en "richtprijs" op de bon |
+| `css/winkel.css`, `index.html`, `sw.js`, `js/naamruimte.js` | Uiterlijk, nieuwe bestanden, versie 4.1.0 |
+| `tests/winkel.test.js`, `tests/index.html`, `tests/e2e/` winkel, live | Nieuwe tests W14 tot en met W16 en P08 tot en met P11 |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
+
+### Van fase 3 naar 4.0.0
+
 **Vervallen: geen.**
 
 **Nieuw**
@@ -286,4 +329,4 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-Doe de controle van fase 4 en "Na het online zetten" uit `README.md`. Daarna kan fase 5 beginnen.
+Zet versie 4.1.0 online en doe daarna eerst stap P uit "Na het online zetten" in `README.md`. Doe dan de rest van de controle van fase 4. Daarna kan fase 5 beginnen.

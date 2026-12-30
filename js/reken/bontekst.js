@@ -16,7 +16,7 @@
       const regels = m.regels.filter(function (r) { return r.winkel === w; });
       uit.push('', WINKELS[w].naam);
       regels.forEach(function (r) {
-        uit.push(regelnaam(r) + '  ' + geld.alsEuro(r.cent) + (r.acties.length ? '  (' + r.acties.map(function (a) { return a.tekst; }).join(', ') + ')' : ''));
+        uit.push(regelnaam(r) + '  ' + geld.alsEuro(r.cent) + (r.acties.length ? '  (' + r.acties.map(function (a) { return a.tekst; }).join(', ') + ')' : '') + (r.bron === 'schatting' ? '  (richtprijs)' : ''));
       });
       uit.push('Samen ' + geld.alsEuro(regels.reduce(function (s, r) { return s + r.cent; }, 0)));
     });

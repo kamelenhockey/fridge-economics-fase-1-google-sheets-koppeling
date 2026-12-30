@@ -3,7 +3,7 @@
 
   node tests/e2e/live.js [laptop|iphone]
 
-  Stelt ongeveer 15 vragen aan KoopWizer. Draai dit dus niet steeds opnieuw: de bron staat 60 vragen per minuut toe.
+  Stelt ongeveer 50 vragen aan KoopWizer. Wacht daarom een minuut tussen twee keer: de bron staat 60 vragen per minuut toe.
   Er wordt niets gekoppeld, gekocht of naar Google gestuurd. Echte prijzen worden niet in het project bewaard.
 */
 'use strict';
@@ -74,7 +74,23 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   await p.locator('.zoekresultaat button').first().waitFor();
   eis(true, 'Eén product opzoeken', await tekst('.zoekresultaat button'));
 
-  eis(vragen.every(function (v) { return v.host === 'www.koopwizer.com' && v.methode === 'GET' && !v.inhoud && /^\/api\/v1\/(retailers|deals\?retailer=\w+&page=\d+&limit=50|products\/search\?q=Penne&retailers=[\w%]+&sort=cheapest&limit=20)$/.test(v.adres); }), 'Alleen winkel, pagina of zoekwoord gaan mee', vragen.length + ' vragen');
+  // Prijzen zoeken voor een heel weekmenu.
+  await p.locator('dialog').getByRole('button', { name: 'Sluit', exact: true }).click();
+  await p.locator('.schermen').getByRole('button', { name: 'Weekmenu' }).click();
+  await p.getByRole('button', { name: 'Volgende week' }).click();
+  await p.getByRole('button', { name: 'Hele week' }).click();
+  await p.locator('.voorstel [data-focus="zoek-prijzen"]').waitFor({ timeout: 40000 });
+  const zonder = await tekst('#voorstel-bedrag');
+  await p.locator('.voorstel [data-focus="zoek-prijzen"]').click();
+  await p.locator('dialog [data-focus="zoek"]').click();
+  await p.locator('dialog .prijskeuze, dialog [data-focus="opnieuw"]').first().waitFor({ timeout: 90000 });
+  const gevonden = /Voor (\d+) van de (\d+) producten/.exec(await tekst('dialog')) || [0, 0, 1];
+  eis(zonder === 'Nog niet compleet' && gevonden[1] / gevonden[2] >= 0.8, 'Prijzen zoeken voor het weekmenu', gevonden[1] + ' van ' + gevonden[2] + ' producten, ' + await p.locator('.prijskeuze-vak').count() + ' prijzen, waarvan ' + await p.locator('.prijskeuze-vak[data-geschat]').count() + ' richtprijzen');
+  await p.locator('[data-focus="neem-over"]').click();
+  await p.waitForFunction(function () { return /€/.test((document.querySelector('#voorstel-bedrag') || {}).textContent); }, null, { timeout: 40000 }).catch(function () {});
+  eis(/€/.test(await tekst('#voorstel-bedrag')), 'Daarna staat er een bedrag op het voorstel', await tekst('#voorstel-bedrag'));
+
+  eis(vragen.every(function (v) { return v.host === 'www.koopwizer.com' && v.methode === 'GET' && !v.inhoud && /^\/api\/v1\/(retailers|deals\?retailer=\w+&page=\d+&limit=50|products\/search\?q=[^&]+&retailers=[\w%]+&sort=(cheapest|relevance)&limit=20)$/.test(v.adres); }), 'Alleen winkel, pagina of zoekwoord gaan mee', vragen.length + ' vragen');
   eis(!fouten.length, 'Geen scriptfouten', fouten.join(' '));
   console.log(new Date().toISOString() + ', ' + (TELEFOON ? 'telefoonformaat' : 'laptopformaat') + ', Chromium: ' + (mis ? mis + ' mislukt' : 'alles geslaagd'));
   await browser.close();

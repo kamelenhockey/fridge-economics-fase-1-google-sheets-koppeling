@@ -11,7 +11,7 @@
   const voorraad = FE.reken.voorraad;
 
   function maak(app) {
-    const bon = FE.schermen.kassabon.maak('eigen-bon');
+    const bon = FE.schermen.kassabon.maak('eigen-bon', false, function () { return FE.schermen.prijszoeker.startknop(app, '', 'bon-prijzen'); });
     const vakken = { voorraad: el('div'), eten: el('div'), winkel: el('div') };
     const titel = el('h1');
     const periode = el('p');

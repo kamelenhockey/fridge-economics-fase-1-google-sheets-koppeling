@@ -41,6 +41,7 @@ textarea { width: 100%; min-height: 7.5rem; padding: .7rem .8rem; border: 1.5px 
 .controle.rust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; padding: .4rem 1rem; }
 .controlevraag { padding: .7rem 0 .9rem; border-top: 1px solid #b7c8b2; }
 .controlevraag .knoppen { margin-top: .5rem; }
+.menu-let > p + .knoppen { margin-top: .75rem; }
 .controlevraag .knop:not(.hoofd):not(.stil) { background: var(--papier); }
 
 .tabelvak { max-width: 100%; overflow-x: auto; }
@@ -200,3 +201,19 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
 .zoekresultaat li { border-bottom: 1px solid #dfe6dc; }
 .zoekresultaat button { display: grid; grid-template-columns: 1fr auto; gap: .75rem; align-items: center; width: 100%; min-height: 44px; padding: .5rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .zoekresultaat small { display: block; color: var(--inkt-zacht); }
+
+/* Prijzen zoeken voor het hele menu: per product de twee winkels naast elkaar */
+.prijskeuze { margin: 0; padding: 0; list-style: none; border-top: 1px solid #dfe6dc; }
+.prijskeuze > li { padding: .8rem 0 .6rem; border-bottom: 1px solid #dfe6dc; }
+.prijskeuze h3 { margin: 0 0 .2rem; }
+.prijskeuze-winkels { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; align-items: start; }
+.prijskeuze-winkels p { margin: .5rem 0 0; }
+.prijskeuze-vak { display: grid; grid-template-columns: auto 1fr; gap: .6rem; min-height: 44px; padding: .4rem 0; cursor: pointer; overflow-wrap: anywhere; }
+.prijskeuze-vak[data-winkel="ah"] { grid-column: 1; }
+.prijskeuze-vak[data-winkel="jumbo"] { grid-column: 2; }
+.prijskeuze-vak input { width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--den); }
+.prijskeuze-vak strong { font-variant-numeric: tabular-nums; }
+.prijskeuze-vak small { display: block; color: var(--inkt-zacht); line-height: 1.35; }
+.prijskeuze-vak.uit { opacity: .55; cursor: default; }
+dialog progress { width: 100%; height: .75rem; accent-color: var(--den); }
+.bon-rij small.richt { color: var(--inkt-zacht); }
