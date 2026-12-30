@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fridge Economics</title>
+  <meta name="description" content="Je weekbudget en boodschappenlijst, op je laptop en je telefoon.">
+  <meta name="theme-color" content="#eef2ea">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fridge">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/basis.css">
+  <link rel="stylesheet" href="css/week.css">
+  <link rel="stylesheet" href="css/vensters.css">
+
+  <!-- Vaste volgorde. Elk script vult alleen de naamruimte FE. -->
+  <script defer src="config.js"></script>
+  <script defer src="js/naamruimte.js"></script>
+  <script defer src="js/kern/geld.js"></script>
+  <script defer src="js/kern/datum.js"></script>
+  <script defer src="js/kern/ids.js"></script>
+  <script defer src="js/kern/hoeveelheid.js"></script>
+  <script defer src="js/kern/schema.js"></script>
+  <script defer src="js/kern/samenvoegen.js"></script>
+  <script defer src="js/opslag/db.js"></script>
+  <script defer src="js/opslag/opslag.js"></script>
+  <script defer src="js/opslag/werkblad.js"></script>
+  <script defer src="js/google/api.js"></script>
+  <script defer src="js/google/toegang.js"></script>
+  <script defer src="js/google/bestand.js"></script>
+  <script defer src="js/sync/slot.js"></script>
+  <script defer src="js/sync/motor.js"></script>
+  <script defer src="js/sync/koppeling.js"></script>
+  <script defer src="js/sync/planner.js"></script>
+  <script defer src="js/sync/status.js"></script>
+  <script defer src="js/sync/verbinding.js"></script>
+  <script defer src="js/gegevens/demo.js"></script>
+  <script defer src="js/schermen/dom.js"></script>
+  <script defer src="js/schermen/week.js"></script>
+  <script defer src="js/schermen/verschil.js"></script>
+  <script defer src="js/schermen/google.js"></script>
+  <script defer src="js/schermen/meer.js"></script>
+  <script defer src="js/schermen/balk.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <header class="kop">
+    <p class="merk">Fridge Economics</p>
+    <button type="button" class="knop stil" id="meer">Meer</button>
+    <button type="button" class="status" id="status" aria-live="polite">Laden…</button>
+  </header>
+  <div id="balk"></div>
+
+  <main class="week">
+    <section class="keuken" aria-label="Week en budget">
+      <img class="koelkast" src="img/koelkast.svg" alt="" width="260" height="300">
+      <div class="keuken-tekst">
+        <h1 id="week-titel"></h1>
+        <p id="week-periode"></p>
+        <div class="weekkiezer" role="group" aria-label="Week kiezen">
+          <button type="button" class="knop rond" id="week-terug" aria-label="Vorige week">‹</button>
+          <button type="button" class="knop" id="week-nu">Deze week</button>
+          <button type="button" class="knop rond" id="week-verder" aria-label="Volgende week">›</button>
+        </div>
+        <form id="budget" class="budget" novalidate>
+          <label for="budget-invoer">Weekbudget</label>
+          <span class="budget-veld"><span aria-hidden="true">€</span><input id="budget-invoer" inputmode="decimal"
+            autocomplete="off" enterkeyhint="done" placeholder="0,00" aria-describedby="budget-fout"></span>
+          <button type="button" class="knop let-op" id="budget-verschil" hidden></button>
+          <p class="fout" id="budget-fout" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="deur" aria-labelledby="lijst-titel">
+      <div class="briefje">
+        <div class="briefje-kop"><h2 id="lijst-titel">Boodschappen</h2><p id="lijst-telling"></p></div>
+        <ul id="lijst"></ul>
+        <p id="lijst-leeg" hidden>Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.</p>
+      </div>
+      <form id="toevoegen" class="toevoegen" novalidate>
+        <input id="nieuw-naam" aria-label="Wat heb je nodig?" placeholder="Wat heb je nodig?" maxlength="120"
+          autocomplete="off" enterkeyhint="done">
+        <input id="nieuw-aantal" aria-label="Hoeveelheid" placeholder="Aantal" inputmode="decimal" autocomplete="off">
+        <select id="nieuw-eenheid" aria-label="Eenheid"></select>
+        <button class="knop hoofd" id="nieuw-knop">Zet erop</button>
+        <p class="fout" id="nieuw-fout" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <noscript><p class="balk">Zet JavaScript aan om Fridge Economics te gebruiken.</p></noscript>
+</body>
+</html>

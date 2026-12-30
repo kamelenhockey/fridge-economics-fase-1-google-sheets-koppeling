@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tests | Fridge Economics</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1d2e25; background: #eef2ea; }
+    #samenvatting { font-size: 1.3rem; font-weight: 700; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    td, th { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid #dfe6dc; vertical-align: top; }
+    .ja { color: #2c6b34; font-weight: 600; } .nee { color: #b93620; font-weight: 600; } .extern { color: #6b5310; font-weight: 600; }
+  </style>
+  <script defer src="../js/naamruimte.js"></script>
+  <script defer src="../js/kern/geld.js"></script>
+  <script defer src="../js/kern/datum.js"></script>
+  <script defer src="../js/kern/ids.js"></script>
+  <script defer src="../js/kern/hoeveelheid.js"></script>
+  <script defer src="../js/kern/schema.js"></script>
+  <script defer src="../js/kern/samenvoegen.js"></script>
+  <script defer src="../js/opslag/db.js"></script>
+  <script defer src="../js/opslag/opslag.js"></script>
+  <script defer src="../js/opslag/werkblad.js"></script>
+  <script defer src="../js/google/api.js"></script>
+  <script defer src="../js/google/toegang.js"></script>
+  <script defer src="../js/google/bestand.js"></script>
+  <script defer src="../js/sync/slot.js"></script>
+  <script defer src="../js/sync/motor.js"></script>
+  <script defer src="../js/sync/koppeling.js"></script>
+  <script defer src="../js/sync/planner.js"></script>
+  <script defer src="../js/sync/status.js"></script>
+  <script defer src="../js/sync/verbinding.js"></script>
+  <script defer src="testbron.js"></script>
+  <script defer src="raamwerk.js"></script>
+  <script defer src="kern.test.js"></script>
+  <script defer src="opslag.test.js"></script>
+  <script defer src="sync.test.js"></script>
+  <script defer src="start.js"></script>
+</head>
+<body>
+  <h1>Tests van Fridge Economics</h1>
+  <p id="samenvatting" role="status">Bezig met testen…</p>
+  <p>Deze tests gebruiken een nagebouwde Google (de testbron) en tijdelijke testgegevens. Je eigen week wordt niet gelezen of gewijzigd. Een geslaagde test bewijst de logica, niet de echte verbinding met Google.</p>
+  <table><thead><tr><th>Nr</th><th>Test</th><th>Uitkomst</th></tr></thead><tbody id="uitkomsten"></tbody></table>
+  <h2>Externe controle nodig</h2>
+  <p>Dit kan alleen met je eigen Google-account en iPhone. De stappen staan in README.md.</p>
+  <table><tbody id="extern"></tbody></table>
+</body>
+</html>

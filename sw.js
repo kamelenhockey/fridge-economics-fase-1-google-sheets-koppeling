@@ -1,0 +1,65 @@
+/*
+  Bewaart alleen de eigen, vaste bestanden van de app, zodat die offline opent.
+  Google, toegangsgegevens en jouw lijst komen hier nooit langs: die staan in IndexedDB.
+  Verhoog VERSIE bij elke nieuwe versie van de app.
+*/
+'use strict';
+
+const VERSIE = '1.0.0';
+const VOORVOEGSEL = 'fridge-economics-app-';
+const CACHE = VOORVOEGSEL + VERSIE;
+const BESTANDEN = [
+  'index.html', 'config.js', 'manifest.webmanifest',
+  'css/basis.css', 'css/week.css', 'css/vensters.css',
+  'fonts/gabarito.woff2', 'img/koelkast.svg',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'js/naamruimte.js', 'js/app.js',
+  'js/kern/geld.js', 'js/kern/datum.js', 'js/kern/ids.js', 'js/kern/hoeveelheid.js', 'js/kern/schema.js', 'js/kern/samenvoegen.js',
+  'js/opslag/db.js', 'js/opslag/opslag.js', 'js/opslag/werkblad.js',
+  'js/google/api.js', 'js/google/toegang.js', 'js/google/bestand.js',
+  'js/sync/slot.js', 'js/sync/motor.js', 'js/sync/koppeling.js', 'js/sync/planner.js', 'js/sync/status.js', 'js/sync/verbinding.js',
+  'js/gegevens/demo.js',
+  'js/schermen/dom.js', 'js/schermen/week.js', 'js/schermen/verschil.js', 'js/schermen/google.js', 'js/schermen/meer.js', 'js/schermen/balk.js'
+];
+
+const BASIS = new URL('./', self.location).href; // werkt in elke projectmap
+const TOEGESTAAN = new Set(BESTANDEN.map(function (b) { return BASIS + b; }));
+const INDEX = BASIS + 'index.html';
+const CONFIG = BASIS + 'config.js';
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(BESTANDEN.map(function (b) { return new Request(BASIS + b, { cache: 'reload' }); }));
+  }));
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (namen) {
+    return Promise.all(namen.filter(function (n) { return n.indexOf(VOORVOEGSEL) === 0 && n !== CACHE; })
+      .map(function (n) { return caches.delete(n); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+self.addEventListener('message', function (e) { if (e.data === 'activeer') self.skipWaiting(); });
+
+/** config.js komt bij voorkeur vers van de site, zodat een nieuwe client-ID meteen werkt. */
+async function versOfBewaard(verzoek) {
+  const c = await caches.open(CACHE);
+  try {
+    const stop = new AbortController();
+    const klok = setTimeout(function () { stop.abort(); }, 3000);
+    const vers = await fetch(verzoek.url, { cache: 'no-cache', signal: stop.signal });
+    clearTimeout(klok);
+    if (vers.ok) { await c.put(CONFIG, vers.clone()); return vers; }
+  } catch (e) { /* offline of traag: gebruik de bewaarde versie */ }
+  return (await c.match(CONFIG)) || Response.error();
+}
+
+self.addEventListener('fetch', function (e) {
+  if (e.request.method !== 'GET') return;
+  const adres = e.request.url.split(/[?#]/)[0];
+  const doel = adres === BASIS ? INDEX : adres;
+  if (!TOEGESTAAN.has(doel)) return; // al het andere, ook Google, gaat hier ongemoeid voorbij
+  e.respondWith(doel === CONFIG ? versOfBewaard(e.request)
+    : caches.open(CACHE).then(function (c) { return c.match(doel); }).then(function (r) { return r || fetch(e.request); }));
+});
