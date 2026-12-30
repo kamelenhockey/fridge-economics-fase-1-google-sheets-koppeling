@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 4.1.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijsbron. Versie 4.0.0 staat sinds 30 december 2026 op `main`. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+**Versie 4.1.0, fase 4 van 7. Status: gebouwd, getest met de testbron en met de echte prijsbron, en op 30 december 2026 op `main` gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
 
 ## Nieuw in versie 4.1.0
 
@@ -331,4 +331,4 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-Zet versie 4.1.0 online en doe daarna eerst stap P uit "Na het online zetten" in `README.md`. Doe dan de rest van de controle van fase 4. Daarna kan fase 5 beginnen.
+Doe eerst stap P uit "Na het online zetten" in `README.md`. Doe dan de rest van de controle van fase 4. Daarna kan fase 5 beginnen.
