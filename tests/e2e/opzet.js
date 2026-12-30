@@ -56,13 +56,22 @@ async function begin() {
     if (klok) await c.clock.install({ time: new Date(klok) }); // een vaste dag, zodat de week altijd hetzelfde is
     if (zonderOpslag) await c.addInitScript(function () { IDBFactory.prototype.open = function () { throw new DOMException('geblokkeerd', 'SecurityError'); }; Object.defineProperty(window, 'localStorage', { get: function () { throw new DOMException('geblokkeerd', 'SecurityError'); } }); });
     // prijsbron: null is geblokkeerd, zoals zonder toestemming van de site. Een functie geeft per adres een vast antwoord.
-    const a = { naam, c, google: 'open', offline: false, prijsbron: null, bronvragen: [] };
+    const a = { naam, c, google: 'open', offline: false, prijsbron: null, bronvragen: [], prijslijst: null, lijstvragen: [] };
     await c.route('https://www.koopwizer.com/**', async function (r) {
       const url = new URL(r.request().url());
       a.bronvragen.push({ adres: url.pathname + url.search, methode: r.request().method(), inhoud: r.request().postData(), koppen: await r.request().allHeaders() });
       const x = a.prijsbron && !a.offline ? await a.prijsbron(url) : null;
       if (!x) return r.abort('failed');
       return r.fulfill({ status: x.status || 200, headers: Object.assign({ 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Retry-After' }, x.koppen), body: typeof x.tekst === 'string' ? x.tekst : JSON.stringify(x.json) });
+    });
+    // De prijslijst van Jumbo: null is niet te bereiken, een functie geeft { status, json, tekst, ms }.
+    await c.route('https://raw.githubusercontent.com/**', async function (r) {
+      const q = r.request();
+      a.lijstvragen.push({ adres: q.url(), methode: q.method(), inhoud: q.postData(), koppen: await q.allHeaders() });
+      const x = a.prijslijst && !a.offline ? a.prijslijst(a.lijstvragen.length) : null;
+      if (!x) return r.abort('failed');
+      if (x.ms) await new Promise(function (ok) { setTimeout(ok, x.ms); });
+      return r.fulfill({ status: x.status || 200, headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }, body: x.tekst || JSON.stringify(x.json) }).catch(function () {}); // de pagina kan al dicht zijn
     });
     // Nagebouwd Google-venster: antwoordt kort na de klik, zoals het echte.
     await c.exposeFunction('testToestemming', function () { const t = google.token(ANNE); tokens.push(t); return t; });

@@ -11,8 +11,8 @@
 
   // De enige plek met deze adressen. Ze staan ook in de gedeelde tekst.
   const LINKS = {
-    ah: { titel: 'Albert Heijn · Mijn lijst', kop: 'Albert Heijn', kort: 'AH', url: 'https://www.ah.nl/mijnlijst', host: 'www.ah.nl' },
-    jumbo: { titel: 'Jumbo · Je lijstjes', kop: 'Jumbo', kort: 'Jumbo', url: 'https://www.jumbo.com/lijstjes', host: 'www.jumbo.com' }
+    ah: { titel: 'Albert Heijn · Mijn lijst', kop: 'Albert Heijn', kort: 'AH', url: 'https://www.ah.nl/mijnlijst', zoek: 'https://www.ah.nl/zoeken?query=', host: 'www.ah.nl' },
+    jumbo: { titel: 'Jumbo · Je lijstjes', kop: 'Jumbo', kort: 'Jumbo', url: 'https://www.jumbo.com/lijstjes', zoek: 'https://www.jumbo.com/producten/?searchType=keyword&searchTerms=', host: 'www.jumbo.com' }
   };
   const WINKELS = Object.keys(LINKS);
 
@@ -104,5 +104,8 @@
     try { const u = new URL(url); return LINKS[winkel] && u.protocol === 'https:' && u.hostname === LINKS[winkel].host && /^\/producten\//.test(u.pathname) && !u.search && !u.hash ? u.href : null; } catch (e) { return null; }
   }
 
-  FE.gegevens.overdracht = { LINKS, WINKELS, regel, open, uitMand, kopie, bericht, gevuld, kopieBeide, berichtBeide, verschil, productlink };
+  /** De zoekpagina van de winkel voor één product. Die open je zelf. */
+  function zoeklink(winkel, naam) { const n = schoon(naam).slice(0, 60); return LINKS[winkel] && n ? LINKS[winkel].zoek + encodeURIComponent(n) : null; }
+
+  FE.gegevens.overdracht = { LINKS, WINKELS, regel, open, uitMand, kopie, bericht, gevuld, kopieBeide, berichtBeide, verschil, productlink, zoeklink };
 })(FE);

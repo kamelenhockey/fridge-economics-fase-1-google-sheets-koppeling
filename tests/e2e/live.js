@@ -1,9 +1,10 @@
 /*
-  De app met de échte prijsbron. Alle andere tests gebruiken vaste, verzonnen antwoorden.
+  De app met de échte prijslijst en de échte aanbiedingen. Alle andere tests gebruiken vaste, verzonnen antwoorden.
 
-  node tests/e2e/live.js [laptop|iphone]
+  node tests/e2e/live.js [laptop|iphone] [prijslijst.json]
 
-  Stelt ongeveer 50 vragen aan KoopWizer. Wacht daarom een minuut tussen twee keer: de bron staat 60 vragen per minuut toe.
+  Met een tweede woord leest de app die lijst van je eigen computer, bijvoorbeeld een lijst die je net met prijzen/lees-jumbo.mjs hebt gemaakt.
+  Stelt ongeveer 15 vragen aan KoopWizer. Dat staat 60 vragen per minuut toe.
   Er wordt niets gekoppeld, gekocht of naar Google gestuurd. Echte prijzen worden niet in het project bewaard.
 */
 'use strict';
@@ -16,6 +17,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const MAP = '/fridge-economics/';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.png': 'image/png' };
 const TELEFOON = process.argv[2] === 'iphone';
+const LIJST = process.argv[3];
 
 const server = http.createServer(function (q, a) {
   const bestand = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(MAP, '') || 'index.html');
@@ -32,6 +34,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost' } } : {});
   const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, TELEFOON ? devices['iPhone 13'] : { viewport: { width: 1360, height: 900 } }, { defaultBrowserType: undefined }));
   c.setDefaultTimeout(20000);
+  if (LIJST) await c.route('https://raw.githubusercontent.com/**', function (r) { return r.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(LIJST, 'utf8') }); });
   const vragen = [];
   const fouten = [];
   c.on('request', function (r) { const u = new URL(r.url()); if (u.hostname !== 'localhost') vragen.push({ host: u.hostname, adres: u.pathname + u.search, methode: r.method(), inhoud: r.postData() }); });
@@ -66,31 +69,25 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   eis(telling.alles > 0, 'Leesbaar', telling.alles + ' aanbiedingen, ' + telling.herkend + ' lijken op een ingrediënt, ' + telling.samen + ' gelden voor meer pakken samen, ' + telling.controle + ' vragen om controle');
   eis(telling.stil === 0, 'Geen prijs voor meer pakken als prijs voor één pak');
 
-  await p.locator('[data-focus="een"]').click();
-  await p.locator('dialog [data-focus="product-0"]').fill('Penne');
-  await p.keyboard.press('Tab');
-  await p.locator('dialog [data-focus="winkel-0"]').selectOption('jumbo');
-  await p.locator('[data-focus="zoek-online"]').click();
-  await p.locator('.zoekresultaat button').first().waitFor();
-  eis(true, 'Eén product opzoeken', await tekst('.zoekresultaat button'));
-
-  // Prijzen zoeken voor een heel weekmenu.
-  await p.locator('dialog').getByRole('button', { name: 'Sluit', exact: true }).click();
+  // De prijzen van Jumbo voor een heel weekmenu.
   await p.locator('.schermen').getByRole('button', { name: 'Weekmenu' }).click();
   await p.getByRole('button', { name: 'Volgende week' }).click();
   await p.getByRole('button', { name: 'Hele week' }).click();
   await p.locator('.voorstel [data-focus="zoek-prijzen"]').waitFor({ timeout: 40000 });
   const zonder = await tekst('#voorstel-bedrag');
+  const n = vragen.length;
   await p.locator('.voorstel [data-focus="zoek-prijzen"]').click();
-  await p.locator('dialog [data-focus="zoek"]').click();
-  await p.locator('dialog .prijskeuze, dialog [data-focus="opnieuw"]').first().waitFor({ timeout: 90000 });
-  const gevonden = /Voor (\d+) van de (\d+) producten/.exec(await tekst('dialog')) || [0, 0, 1];
-  eis(zonder === 'Nog niet compleet' && gevonden[1] / gevonden[2] >= 0.8, 'Prijzen zoeken voor het weekmenu', gevonden[1] + ' van ' + gevonden[2] + ' producten, ' + await p.locator('.prijskeuze-vak').count() + ' prijzen, waarvan ' + await p.locator('.prijskeuze-vak[data-geschat]').count() + ' richtprijzen');
+  await p.locator('dialog [data-focus="neem-over"], dialog [data-focus="opnieuw"]').first().waitFor();
+  const venster = await tekst('dialog');
+  const pakken = await p.locator('.prijskeuze-vak').count();
+  eis(zonder === 'Nog niet compleet' && pakken >= 80 && !/Niet in de lijst/.test(venster), 'De prijzen van Jumbo' + (LIJST ? ' (lijst van deze computer)' : ''), pakken + ' prijzen. ' + (/Dit zijn de prijzen op Jumbo\.com van [^.]+\./.exec(venster) || [venster.slice(0, 200)])[0]);
+  const lijst = vragen.slice(n).filter(function (v) { return v.host === 'raw.githubusercontent.com'; });
+  eis(lijst.length === 1 && lijst[0].methode === 'GET' && !lijst[0].inhoud && !/\?/.test(lijst[0].adres), 'Eén verzoek voor de hele lijst, zonder iets over jou');
   await p.locator('[data-focus="neem-over"]').click();
   await p.waitForFunction(function () { return /€/.test((document.querySelector('#voorstel-bedrag') || {}).textContent); }, null, { timeout: 40000 }).catch(function () {});
   eis(/€/.test(await tekst('#voorstel-bedrag')), 'Daarna staat er een bedrag op het voorstel', await tekst('#voorstel-bedrag'));
 
-  eis(vragen.every(function (v) { return v.host === 'www.koopwizer.com' && v.methode === 'GET' && !v.inhoud && /^\/api\/v1\/(retailers|deals\?retailer=\w+&page=\d+&limit=50|products\/search\?q=[^&]+&retailers=[\w%]+&sort=(cheapest|relevance)&limit=20)$/.test(v.adres); }), 'Alleen winkel, pagina of zoekwoord gaan mee', vragen.length + ' vragen');
+  eis(vragen.every(function (v) { return lijst.indexOf(v) !== -1 || (v.host === 'www.koopwizer.com' && v.methode === 'GET' && !v.inhoud && /^\/api\/v1\/(retailers|deals\?retailer=\w+&page=\d+&limit=50)$/.test(v.adres)); }), 'Voor aanbiedingen gaan alleen winkel en pagina mee', (vragen.length - lijst.length) + ' vragen');
   eis(!fouten.length, 'Geen scriptfouten', fouten.join(' '));
   console.log(new Date().toISOString() + ', ' + (TELEFOON ? 'telefoonformaat' : 'laptopformaat') + ', Chromium: ' + (mis ? mis + ' mislukt' : 'alles geslaagd'));
   await browser.close();

@@ -90,6 +90,8 @@
       return [duurder ? geld.alsEuro(duurder) + ' duurder dan vrij kiezen.' : 'Dit is ook de voordeligste bon.'];
     }
     const v = u.voordeel;
+    const ander = v && (v.winkel === 'ah' ? 'jumbo' : 'ah');
+    if (v && !v.cent && !u.manden[ander].volledig) return ['Alles komt van ' + WINKELS[v.winkel].naam + '. Van ' + WINKELS[ander].naam + ' ontbreken prijzen, dus vergelijken kan nog niet.'];
     const kop = !v ? 'Geen van beide winkels heeft voor alles een bekende prijs.'
       : v.cent ? geld.alsEuro(v.cent) + ' goedkoper dan alles bij ' + WINKELS[v.winkel].naam + '.'
         : 'Alles bij ' + WINKELS[v.winkel].naam + ' is het voordeligst.';
@@ -114,6 +116,10 @@
     });
     const richt = m.regels.filter(function (r) { return r.bron === 'schatting'; }).length;
     if (richt) zet((richt === 1 ? 'Eén prijs is een richtprijs' : richt + ' prijzen zijn een richtprijs') + '. Het bedrag in de winkel kan dus anders zijn.');
+    // Hoe vers zijn de prijzen? Die van Jumbo krijgen hun dag erbij, die van KoopWizer zijn oud.
+    const jumbo = m.regels.filter(function (r) { return r.bron === 'jumbo' && r.prijsVan; }).map(function (r) { return r.prijsVan; }).sort()[0];
+    if (jumbo) zet('Prijzen van Jumbo.com van ' + datum.lang(jumbo) + '.' + (jumbo < datum.verschuif(datum.vandaag(), -7) ? ' Haal ze opnieuw op voordat je gaat kopen.' : ''));
+    if (m.regels.some(function (r) { return r.bron === 'koopwizer' && !r.acties.length; })) zet('Hier staan nog oude prijzen van KoopWizer bij. Tik bij Prijzen op Haal prijzen op.');
     if (m.regels.some(function (r) { return r.onzeker; })) zet('De kassa kan door afronding een cent anders uitkomen.');
     if (!u.volledigGezocht) zet('Niet alle combinaties zijn doorgerekend.');
     return uit.length ? el('ul', { class: 'bon-opmerkingen' }, uit.map(function (t) { return el('li', null, t); })) : null;

@@ -5,7 +5,7 @@
   const { geld, datum, hoeveelheid, soorten } = FE.kern;
   const { el, knop, toast } = FE.schermen.dom;
   const { keuzerij, schakel, lijst, levend } = FE.schermen.velden;
-  const { keuken, lezen, aanbiedingen, woorden } = FE.gegevens;
+  const { keuken, lezen, aanbiedingen, woorden, overdracht, prijszoek } = FE.gegevens;
   const { WINKELS, KAARTEN } = FE.reken.structuur;
   const { SOORTEN } = FE.reken.acties;
   const { passend, naarBasis } = FE.reken.eenheden;
@@ -140,7 +140,7 @@
       const r = rijVan(f, stand());
       if (r.fout || !r.rij.ingredientId) return null;
       const al = keuken.waarde(stand(), aanbiedingen.productId(stand(), r.rij));
-      return al && al.bron !== 'koopwizer' && al.bron !== 'schatting' ? al : null;
+      return al && !aanbiedingen.opgehaald(al) ? al : null;
     }
     function regel(f, n) {
       const r = rijVan(f, stand());
@@ -205,51 +205,15 @@
     open();
   }
 
-  /**
-   * Eén product opzoeken bij de prijsbron. Alleen dit zoekwoord gaat mee, en pas na een tik.
-   * wat() geeft { naam, winkel }. kies(r) krijgt { winkel, naam, cent, inhoud: { aantal, eenheid } | null, link }.
-   */
-  function zoekhulp(app, wat, kies) {
-    if (app.demoOpen || !app.prijzen) return null;
-    const vak = el('div', { class: 'zoekhulp', role: 'status' });
-    const start = knop('Zoek op KoopWizer', '', async function () {
-      const w = wat();
-      if (String(w.naam || '').trim().length < 2) { vak.replaceChildren(el('p', { class: 'klein' }, 'Vul eerst in welk product je zoekt.')); return; }
-      start.disabled = true;
-      vak.replaceChildren(el('p', { class: 'klein' }, 'We zoeken ' + w.naam.trim().toLowerCase() + '…'));
-      try {
-        const hier = w.winkel ? ' bij ' + WINKELS[w.winkel].naam : '';
-        // Eerst wat precies zo heet, dan wat erop lijkt, dan de rest. Binnen een groep blijft de volgorde van de bron: goedkoopste eerst.
-        const past = function (r) { const g = woorden.zoek(r.naam, []); const zelfde = g && soorten.ingredientId(g.ingredient.naam) === soorten.ingredientId(w.naam); return zelfde && g.zeker ? 0 : zelfde ? 1 : 2; };
-        const l = (await app.prijzen.zoek(w.naam)).filter(function (r) { return !w.winkel || r.winkel === w.winkel; }).map(function (r) { return [past(r), r]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }).slice(0, 8);
-        const link = extern(FE.prijzen.koopwizer.zoeklink(w.naam), 'KoopWizer');
-        vak.replaceChildren.apply(vak, l.length ? [el('ul', { class: 'zoekresultaat' }, l.map(function (r) {
-          const g = lezen.inhoudVan(r.inhoud || r.naam);
-          const h = g ? g.inhoud : null;
-          const actie = r.nuCent || r.actie ? 'Nu in de actie' + (r.nuCent ? ' voor ' + geld.alsEuro(r.nuCent) : '') + (r.actie ? ': ' + r.actie : '') + (r.actieTm ? ', t/m ' + datum.kort(r.actieTm) : '') + '. ' : '';
-          return el('li', null, el('button', { type: 'button', onclick: function () {
-            vak.replaceChildren(el('p', { class: 'klein' }, 'Overgenomen van ', link, '. ' + actie + (r.gezien ? 'Deze prijs is gezien op ' + datum.kort(r.gezien) + '. ' : '') + (h ? '' : 'De inhoud staat er niet bij. ') + 'Kijk na of het klopt en bewaar het. ', r.link ? extern(r.link, 'Bekijk het bij ' + WINKELS[r.winkel].naam) : null));
-            kies(Object.assign({}, r, { inhoud: h }));
-          } }, el('span', null, el('strong', null, r.naam), el('small', null, WINKELS[r.winkel].naam + ', ' + (h ? hoeveelheid.alsTekst(h) : 'inhoud onbekend') + (r.gezien ? ', gezien ' + datum.kort(r.gezien) : '')), actie ? el('small', null, actie.trim()) : null), el('span', null, geld.alsEuro(r.cent))));
-        })), el('p', { class: 'klein' }, 'Bron: ', link, '. Kijk naar de datum: een prijs kan ouder zijn.')] : [el('p', { class: 'klein' }, 'KoopWizer vond niets' + hier + '. Vul de prijs zelf in.')]);
-      } catch (e) { vak.replaceChildren(el('p', { class: 'klein' }, (e.code ? e.message : 'Zoeken lukte niet.') + ' Vul de prijs zelf in.')); }
-      start.disabled = false;
-      start.scrollIntoView({ block: 'start' }); // anders staan de resultaten onder de knoppenbalk
-    }, { 'data-focus': 'zoek-online' });
-    return el('div', { class: 'zoekblok' }, start, vak);
-  }
+  /** Zoek dit product op de site van de winkel. De prijs daar is de echte prijs. */
+  function zoeklink(winkel, naam) { const l = overdracht.zoeklink(winkel, naam); return l ? extern(l, 'Zoek ' + naam.trim().toLowerCase() + ' bij ' + WINKELS[winkel].naam) : null; }
 
   /** Het korte formulier voor één product of een persoonlijke aanbieding. */
   function een(app, winkel, product) {
     const f = velden({ leeg: true, bron: '', naam: '', ingredient: product || null, zeker: true, mist: [] }, { winkel: winkel || '', van: app.vandaag(), tm: datum.verschuif(datum.maandagVan(app.vandaag()), 6) });
     let bezig = false;
-    const hulp = zoekhulp(app, function () { return { naam: f.product || f.naam, winkel: f.winkel }; }, function (r) {
-      Object.assign(f, { winkel: r.winkel, naam: r.naam, prijs: geld.alsInvoer(r.cent), per: 'verpakking', herkomst: 'koopwizer', link: r.link, fout: '' });
-      if (r.inhoud) { f.inhoud = hoeveelheid.getal(r.inhoud.aantal); f.eenheid = r.inhoud.eenheid; }
-      w.teken();
-    });
     const w = levend(function () {
-      return { titel: 'Prijs of aanbieding', delen: [regelvelden(f, 0, app, function () { w.teken(); }), hulp, el('p', { class: 'fout', role: 'alert' }, f.fout),
+      return { titel: 'Prijs of aanbieding', delen: [regelvelden(f, 0, app, function () { w.teken(); }), f.winkel && (f.product || f.naam).trim() ? el('p', { class: 'klein' }, zoeklink(f.winkel, f.product || f.naam)) : null, el('p', { class: 'fout', role: 'alert' }, f.fout),
         el('div', { class: 'knoppen plakkend' }, knop('Bewaar', 'hoofd', async function () {
           if (bezig) return;
           const r = rijVan(f, app.blad().stand);
@@ -321,11 +285,12 @@
     const st = FE.prijzen.cache.WINKELS.map(function (w) { return app.prijzen.status(w); });
     const n = st.reduce(function (s, x) { return s + x.deals.length; }, 0);
     const bronnen = st.filter(function (x) { return x.bronvermelding; });
+    const peildag = prijszoek.peildag(stand);
     return el('section', { class: 'prijsbron', 'aria-label': 'Prijzen en aanbiedingen' }, el('h3', null, 'Prijzen'),
-      el('p', null, 'Laat de app de prijzen voor je hele weekmenu opzoeken. Je kunt ze daarna nog veranderen.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app)), el('h3', null, 'Aanbiedingen'),
+      el('p', null, peildag ? 'Je prijzen van Jumbo zijn van ' + datum.lang(peildag) + '. Haal ze voor je boodschappen even opnieuw op.' : 'De app haalt de echte prijzen van Jumbo.com op voor alle recepten. Prijzen van Albert Heijn vul je zelf in, want Albert Heijn laat geen programma’s toe.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app)), el('h3', null, 'Aanbiedingen'),
       el('dl', { class: 'bronstatus' }, st.map(function (s) {
         const t = aanbiedingen.telling(stand, s.winkel, app.vandaag());
-        const eigen = [t.acties ? t.acties + (t.acties === 1 ? ' actie doet mee' : ' acties doen mee') : null, t.uit ? t.uit + ' uitgezet' : null, t.verlopen ? t.verlopen + ' verlopen' : null, t.prijzen ? t.prijzen + (t.prijzen === 1 ? ' eigen prijs' : ' eigen prijzen') : null, t.richtprijzen ? t.richtprijzen + (t.richtprijzen === 1 ? ' richtprijs' : ' richtprijzen') : null].filter(Boolean);
+        const eigen = [t.acties ? t.acties + (t.acties === 1 ? ' actie doet mee' : ' acties doen mee') : null, t.uit ? t.uit + ' uitgezet' : null, t.verlopen ? t.verlopen + ' verlopen' : null, t.prijzen ? t.prijzen + (t.prijzen === 1 ? ' prijs' : ' prijzen') : null, t.richtprijzen ? t.richtprijzen + (t.richtprijzen === 1 ? ' richtprijs' : ' richtprijzen') : null].filter(Boolean);
         return el('div', { 'data-bron': s.winkel, 'data-soort': s.soort }, el('dt', null, WINKELS[s.winkel].naam), el('dd', null, statustekst(s), el('small', null, 'Door jou bewaard: ' + (eigen.length ? eigen.join(', ') : 'nog niets') + '.'), extern(PAGINA[s.winkel].url, PAGINA[s.winkel].titel)));
       })),
       el('div', { class: 'knoppen' }, n ? knop('Kies uit ' + n + ' opgehaalde', '', function () { opgehaald(app); }, { 'data-focus': 'opgehaald' }) : null,
@@ -334,5 +299,5 @@
       el('p', { class: 'klein' }, bronnen.length ? ['Bron: ', bronnen.map(function (x, i) { return [i ? ' en ' : '', extern(x.bronvermelding.link, x.bronvermelding.naam + ' voor ' + WINKELS[x.winkel].naam)]; }), '. Prijzen kunnen een dag oud zijn. In de winkel kan een andere prijs gelden.'] : 'We vragen alleen de aanbiedingen op bij KoopWizer. Je voorraad, budget en menu gaan niet mee.'));
   }
 
-  FE.schermen.aanbiedingen = { zoekhulp, blok, plakken, een, mijn, opgehaald, velden, rijVan, samengevat, statustekst, extern, PAGINA };
+  FE.schermen.aanbiedingen = { zoeklink, blok, plakken, een, mijn, opgehaald, velden, rijVan, samengevat, statustekst, extern, PAGINA };
 })(FE);

@@ -10,11 +10,9 @@
   const SLEUTEL = 'aanbiedingen';
   const WINKELS = ['ah', 'jumbo'];
   const OUD = 6 * 3600000;     // daarna vernieuwen we bij het openen van je eigen week
-  const GEZOCHT = 'zoekresultaten';
-  const PER_MINUUT = 40;       // de bron staat 60 vragen per minuut toe. Zo blijft er ruimte voor de aanbiedingen.
   const PAUZE = 5 * 60000;     // vaker met de hand ophalen heeft geen zin: de prijzen veranderen 's nachts
 
-  /** o: { opslag, bron, nu: () → Date, naWijziging, wacht: (ms) → Promise } */
+  /** o: { opslag, bron, nu: () → Date, naWijziging } */
   function maak(o) {
     let stand = { codes: {}, ah: null, jumbo: null };
     let bezig = null;
@@ -82,67 +80,7 @@
         totaal: x ? x.totaal : null, deels: !!(x && x.deels), fout: (x && x.fout) || null, wachtTot: x && x.wachtTot && x.wachtTot > nu() ? new Date(x.wachtTot) : null, bronvermelding: (x && x.bronvermelding) || null, bezig: !!bezig };
     }
 
-    let vragen = []; // wanneer we de laatste zoekvragen stelden
-    async function rustig(h) {
-      for (;;) {
-        vragen = vragen.filter(function (t) { return nu() - t < 60000 && t <= nu(); });
-        if (vragen.length < PER_MINUUT || (h.stop && h.stop())) return;
-        if (h.wacht) h.wacht(Math.ceil((60000 - (nu() - vragen[0])) / 1000));
-        await (o.wacht || function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); })(1000);
-      }
-    }
-    /**
-     * Een rijtje producten na elkaar opzoeken, alleen na een tik. Wat vandaag al is gevonden, vragen we niet nog eens.
-     * lijst: [{ id, termen: [tekst], sorteer }]. h: { stap(n, id), wacht(seconden), stop() → waar om te stoppen, passend(id, resultaten) }
-     * → { gevonden: Map id → resultaten, mislukt: [id], fout | null, gestopt }. Bij een fout houd je wat er al was.
-     */
-    async function zoekAlles(lijst, h) {
-      const vandaag = datum.vandaag(o.nu());
-      const uit = { gevonden: new Map(), mislukt: [], fout: null, gestopt: false };
-      let oud = await o.opslag.leesInstelling(GEZOCHT).catch(function () { return null; });
-      if (!oud || oud.dag !== vandaag || !oud.per) oud = { dag: vandaag, per: {} };
-      let nieuw = false;
-      for (let n = 0; n < lijst.length; n++) {
-        const v = lijst[n];
-        const sleutel = v.termen.join('|');
-        if (h.stop && h.stop()) { uit.gestopt = true; break; }
-        if (h.stap) h.stap(n, v.id);
-        const al = oud.per[v.id];
-        if (al && al.sleutel === sleutel) { uit.gevonden.set(v.id, al.lijst); continue; }
-        try {
-          let l = [];
-          for (const t of v.termen) { await rustig(h); if (h.stop && h.stop()) break; l = l.concat(await zoek(t, v.sorteer)); }
-          if (h.stop && h.stop()) { uit.gestopt = true; break; }
-          if (h.passend) l = h.passend(v.id, l);
-          uit.gevonden.set(v.id, l);
-          oud.per[v.id] = { sleutel: sleutel, lijst: l };
-          nieuw = true;
-        } catch (e) {
-          uit.mislukt.push(v.id);
-          uit.fout = { code: e.code || 'antwoord', tekst: e.message || 'Zoeken lukte niet.' };
-          if (['storing', 'antwoord', 'geweigerd'].indexOf(uit.fout.code) === -1 || uit.mislukt.length > 2) { uit.gestopt = true; break; } // offline of de limiet: verder vragen heeft geen zin
-        }
-      }
-      if (nieuw) await o.opslag.zetInstelling(GEZOCHT, oud).catch(function () {});
-      return uit;
-    }
-
-    /** Eén product gericht opzoeken, alleen na een tik. Vraagt de winkelcodes één keer op als we ze nog niet hebben. */
-    async function zoek(term, sorteer) {
-      await open();
-      const wacht = Math.max.apply(null, [stand.zoekWacht || 0].concat(WINKELS.map(function (x) { return (stand[x] && stand[x].wachtTot) || 0; })));
-      if (wacht > nu()) throw new FE.prijzen.koopwizer.Bronfout('limiet', 'KoopWizer vraagt om even te wachten.');
-      try {
-        if (!Object.keys(stand.codes).length) { stand.codes = await o.bron.winkels(); stand.codesOp = nu(); await bewaar(); }
-        vragen.push(nu());
-        return await o.bron.zoek(term, stand.codes, sorteer);
-      } catch (e) {
-        if (e.wacht) { stand.zoekWacht = nu() + e.wacht * 1000; await bewaar(); }
-        throw e;
-      }
-    }
-
-    return { open: open, ververs: ververs, status: status, zoek: zoek, zoekAlles: zoekAlles, verouderd: function () { return WINKELS.some(verouderd); }, bezig: function () { return !!bezig; } };
+    return { open: open, ververs: ververs, status: status, verouderd: function () { return WINKELS.some(verouderd); }, bezig: function () { return !!bezig; } };
   }
 
   FE.prijzen.cache = { maak, WINKELS };

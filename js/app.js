@@ -191,6 +191,7 @@
       opslag: eigenDb, nu: function () { return new Date(); }, naWijziging: straksTonen,
       bron: FE.prijzen.koopwizer.maak({ fetch: function (url, o) { return window.fetch(url, o); }, nu: function () { return new Date(); } })
     });
+    app.prijslijst = FE.prijzen.prijslijst.maak({ opslag: eigenDb, nu: function () { return new Date(); }, fetch: function (url, o) { return window.fetch(url, o); } });
     await app.prijzen.open();
     app.later = new Set((await eigenDb.leesInstelling('later')) || []);
     app.winkelkeuze = (await eigenDb.leesInstelling('winkelkeuze')) || '';

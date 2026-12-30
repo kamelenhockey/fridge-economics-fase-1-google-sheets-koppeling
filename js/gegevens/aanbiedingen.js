@@ -1,22 +1,24 @@
 /*
   Van een gelezen of opgehaalde aanbieding naar je eigen prijzen. Alles gaat eerst langs jou.
 
-  Bronnen: 'zelf' typte je in, 'geplakt' las de app uit tekst, 'koopwizer' nam je online over, 'schatting' is een richtprijs.
+  Bronnen: 'zelf' typte je in, 'geplakt' las de app uit tekst, 'jumbo' komt van Jumbo.com, 'koopwizer' is een aanbieding uit de folder, 'schatting' is een richtprijs.
   Dezelfde winkel, hetzelfde ingrediënt en dezelfde inhoud geeft altijd hetzelfde record. Nog eens plakken werkt dus bij en maakt niets dubbel.
 */
 (function (FE) {
   'use strict';
 
-  const { soorten, datum } = FE.kern;
+  const { soorten, datum, ids } = FE.kern;
   const { invullen, keuken, lezen, woorden } = FE.gegevens;
   const { waarde, levend } = keuken;
-  const BRON = { zelf: 'zelf ingevuld', geplakt: 'geplakt en nagekeken', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', voorbeeld: 'verzonnen voorbeeldprijs', test: 'testprijs' };
+  const BRON = { zelf: 'zelf ingevuld', geplakt: 'geplakt en nagekeken', jumbo: 'Jumbo.com', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', voorbeeld: 'verzonnen voorbeeldprijs', test: 'testprijs' };
 
   function kenmerk(winkel, ingredientId, inhoud) { return 'winkelproduct:' + winkel + '-' + ingredientId.replace(/^ingredient:/, '') + '-' + String(inhoud.aantal).replace('.', '_') + inhoud.eenheid; }
-  /** Een ander merk met dezelfde inhoud krijgt een eigen, vast kenmerk. */
-  function productId(stand, r) {
+  /** Heeft de app deze prijs opgehaald? Dan mag een nieuwe hem vervangen. Wat jij zelf hebt ingevuld niet. Een richtprijs die versie 4.1 opzocht heeft het veld productlink, soms leeg. Je eigen schatting heeft dat veld niet. */
+  function opgehaald(v) { return v.bron === 'jumbo' || v.bron === 'koopwizer' || (v.bron === 'schatting' && v.productlink !== undefined); }
+  /** Een ander merk met dezelfde inhoud krijgt een eigen, vast kenmerk. erbij: Map id → naam van wat we in dezelfde keer toevoegen. */
+  function productId(stand, r, erbij) {
     const id = kenmerk(r.winkel, r.ingredientId, r.inhoud);
-    const al = waarde(stand, id);
+    const al = waarde(stand, id) || (erbij && erbij.has(id) ? { naam: erbij.get(id) } : null);
     const naam = function (x) { return woorden.normaal(woorden.kaal(x)); };
     if (!al || naam(al.naam) === naam(r.naam) || al.bron === 'schatting') return id;
     return (id + '-' + woorden.normaal(r.naam).replace(/[^a-z0-9]+/g, '-')).slice(0, 118).replace(/-+$/, '');
@@ -65,7 +67,7 @@
   function bewaar(stand, rijen, vandaag, behoud) {
     let uit = [];
     const gemaakt = new Set();
-    const gezien = new Set();
+    const gezien = new Map();
     rijen.forEach(function (r) {
       if (mist(r).length) return;
       let ing = r.ingredientId;
@@ -73,19 +75,21 @@
       const i = invullen.ingredient(stand, r.nieuw ? r.nieuw.naam : (waarde(stand, ing) || kent || {}).naam || r.naam, r.nieuw ? r.nieuw.eenheid : (kent || {}).eenheid || r.inhoud.eenheid, false);
       if (!gemaakt.has(i.id)) { gemaakt.add(i.id); uit = uit.concat(i.wijzigingen); }
       ing = i.id;
-      const id = r.recordId || productId(stand, Object.assign({}, r, { ingredientId: ing }));
+      const id = r.recordId || productId(stand, Object.assign({}, r, { ingredientId: ing }), gezien);
       if (gezien.has(id)) return; // twee keer dezelfde regel geplakt
-      gezien.add(id);
+      gezien.set(id, r.naam);
       const al = waarde(stand, id);
-      if (behoud && al && al.bron !== 'koopwizer' && al.bron !== 'schatting') return;
+      if (behoud && al && !opgehaald(al)) return;
       const zonderActie = r.tijdelijk && !r.regel;
       uit = uit.concat(invullen.zet(stand, 'winkelproduct', id, { ingredientId: ing, winkel: r.winkel, naam: r.naam, variant: r.variant || null, inhoud: r.inhoud, prijs: { cent: r.prijs.cent, per: r.prijs.per || 'verpakking', soort: r.prijs.soort || 'normaal' },
         artikelnummer: r.artikelnummer || null, bronnummer: r.nummer || null, bron: r.bron || 'zelf', gecontroleerd: r.gezien || vandaag, geldig: zonderActie ? { van: r.periode.van, tm: r.periode.tm } : null, productlink: FE.gegevens.overdracht.productlink(r.link, r.winkel) }));
       const a = soorten.aanbiedingId(id);
       const oud = stand.records.get(a);
       if (!r.regel) { if (oud && !oud.verwijderd) uit = uit.concat(invullen.weg(oud)); return; }
+      // Dezelfde aanbieding die jij hebt uitgezet, blijft uit.
+      const uitgezet = behoud && oud && !oud.verwijderd && oud.velden.status === 'uit' && ids.stabiel([oud.velden.regel, oud.velden.periode]) === ids.stabiel([r.regel, { van: r.periode.van, tm: r.periode.tm }]);
       uit = uit.concat(invullen.zet(stand, 'aanbieding', a, { winkel: r.winkel, naam: r.naam, regel: r.regel, productIds: [id], periode: { van: r.periode.van, tm: r.periode.tm }, kaart: r.kaart || null, maxKeer: r.maxKeer || null,
-        persoonlijk: !!r.persoonlijk, geactiveerd: !!r.geactiveerd, alleenOnline: !!r.alleenOnline, combineren: false, stapelen: false, status: 'bevestigd', bron: r.bron || 'zelf', gecontroleerd: vandaag }));
+        persoonlijk: !!r.persoonlijk, geactiveerd: !!r.geactiveerd, alleenOnline: !!r.alleenOnline, combineren: false, stapelen: false, status: uitgezet ? 'uit' : 'bevestigd', bron: r.bron || 'zelf', gecontroleerd: vandaag }));
     });
     return uit;
   }
@@ -104,5 +108,5 @@
     return uit;
   }
 
-  FE.gegevens.aanbiedingen = { BRON, kenmerk, productId, vanDeal, mist, bewaar, schakel, telling };
+  FE.gegevens.aanbiedingen = { BRON, opgehaald, kenmerk, productId, vanDeal, mist, bewaar, schakel, telling };
 })(FE);

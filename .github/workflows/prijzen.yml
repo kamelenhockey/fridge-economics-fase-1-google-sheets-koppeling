@@ -1,0 +1,50 @@
+# Leest elke ochtend de prijzen van Jumbo en zet ze op de tak "prijzen". De app haalt ze daar op.
+# De app zelf staat op main en verandert hier nooit door.
+name: Prijzen van Jumbo
+
+on:
+  schedule:
+    - cron: '23 4 * * *'   # 05.23 uur in de winter, 06.23 uur in de zomer
+  workflow_dispatch:        # met de hand: Actions, Prijzen van Jumbo, Run workflow
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prijzen
+  cancel-in-progress: false
+
+jobs:
+  lezen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prijzen lezen
+        run: |
+          mkdir uitkomst
+          if git ls-remote --exit-code --heads origin prijzen > /dev/null; then
+            git fetch --depth 1 origin prijzen
+            git show FETCH_HEAD:jumbo.json > uitkomst/vorige.json || true
+          fi
+          node prijzen/lees-jumbo.mjs uitkomst/vorige.json uitkomst/jumbo.json
+      - name: Prijzen bewaren
+        run: |
+          cp uitkomst/jumbo.json "$RUNNER_TEMP/jumbo.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin prijzen > /dev/null; then
+            git checkout -f -B prijzen FETCH_HEAD
+          else
+            git checkout -f --orphan prijzen
+            git rm -rfq .
+          fi
+          cp "$RUNNER_TEMP/jumbo.json" jumbo.json
+          git add jumbo.json
+          git diff --cached --quiet || git commit -qm "Prijzen van $(TZ=Europe/Amsterdam date +%F)"
+          git push origin prijzen

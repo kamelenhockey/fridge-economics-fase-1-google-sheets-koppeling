@@ -1,7 +1,8 @@
 /*
-  KoopWizer als prijsbron: gratis, alleen lezen en zonder sleutel. Documentatie: https://www.koopwizer.com/ontwikkelaars
+  KoopWizer als bron voor aanbiedingen: gratis, alleen lezen en zonder sleutel. Documentatie: https://www.koopwizer.com/ontwikkelaars
   Gecontroleerd met de echte bron op 30 december 2026. Voorwaarden: noem de bron met een link, haal niets in bulk op en wacht bij status 429.
-  Er gaat nooit iets over jou mee: alleen een winkelcode, een paginanummer of één productnaam die je zelf opzoekt.
+  Er gaat nooit iets over jou mee: alleen een winkelcode en een paginanummer.
+  Voor gewone prijzen gebruiken we KoopWizer niet: die waren in de proef van 30 december 2026 weken oud en vaak fout.
 
   De bron levert alleen op wat hij vindt. Overnemen in je eigen week doe je altijd zelf, na controle.
 */
@@ -28,11 +29,11 @@
     const t = new Date(w);
     return isNaN(t) ? null : datum.vandaag(t);
   }
-  /** Alleen een gewone https-link naar de prijsbron of de winkel, zonder extra parameters. */
+  /** Alleen een gewone https-link naar de prijsbron, zonder extra parameters. */
   function adres(w, host) {
     try { const u = new URL(w); return u.protocol === 'https:' && host.test(u.hostname) && !u.username ? u.origin + u.pathname : null; } catch (e) { return null; }
   }
-  const HOST = { bron: /(^|\.)koopwizer\.com$/, ah: /(^|\.)ah\.nl$/, jumbo: /(^|\.)jumbo\.com$/ };
+  const HOST = /(^|\.)koopwizer\.com$/;
 
   // "2 verpakkingen à 100 gram": de prijs geldt voor twee pakken samen. "2 personen" en "38 stuks" zeggen daar niets over.
   const SAMEN = /^([2-9]) (?:(?:tube|beker|schal|schaal|blik|pot|doz|doos|fles|zak|set|bus|krat|pak|verpakking|net|bak|rol|bos|kuip|rep|reep)[a-zé]*|stuks(?= à))(?=[ .,]|$)/i;
@@ -56,32 +57,6 @@
       inhoud: tekst(d.package, 60), perKilo: /\bper (kilo|kg)\b/i.test(uitleg || ''), uitleg: uitleg && uitleg !== '-' ? uitleg : null, kaart: d.requiresVoucher === true, opIsOp: d.isOpOp === true, dagen: tekst(d.dayRestriction, 60),
       van: null, tm: dag(d.validUntil), link: null, nummer: null };
   }
-
-  /** Jumbo zet de inhoud in het adres: …-500-g-714721ZK, …-3-x-500-g-800171STK of …-1,5l-497666PAK. Albert Heijn heel soms: …-medium-8-stuks */
-  function inhoudUitAdres(link) {
-    const m = /(?:-(\d{1,2})-x)?-(\d+(?:[.,]\d+)?)-?(kg|gram|g|ml|cl|liter|l|stuks)(?:-(?=[^-/]*\d)[^-/]+)?$/i.exec(link || '');
-    return m ? String(Math.round(Number(m[1] || 1) * Number(m[2].replace(',', '.')) * 1000) / 1000).replace('.', ',') + ' ' + m[3].toLowerCase() : null;
-  }
-  /** Een los zoekresultaat, één keer per winkel die het verkoopt. cent is altijd de gewone prijs. Een actie noemen we er los bij. */
-  function product(p, codes) {
-    let naam = p && tekst(p.name);
-    if (!naam || !Array.isArray(p.offers)) return [];
-    const merk = tekst(p.brand, 40);
-    if (merk && !/merkloos/i.test(merk) && naam.toLowerCase().indexOf(merk.toLowerCase()) !== 0) naam = merk + ' ' + naam;
-    return p.offers.map(function (r) {
-      const winkel = r && Object.keys(codes).find(function (w) { return codes[w] === r.retailer; });
-      const nu = r && cent(r.priceCents);
-      if (!winkel || !nu) return null;
-      const normaal = cent(r.regularPriceCents);
-      const link = adres(r.url, HOST[winkel]);
-      const actie = r.promo && tekst(r.promo.label, 60);
-      return { winkel: winkel, naam: naam, merk: merk, cent: normaal && normaal > nu ? normaal : nu, nuCent: normaal && normaal > nu ? nu : null, actie: actie, actieTm: r.promo ? dag(r.promo.validUntil) : null,
-        product: tekst(p.name), inhoud: tekst(p.sizeLabel, 60) || inhoudUitAdres(link), gezien: dag(r.observedAt), link: link };
-    }).filter(Boolean);
-  }
-  /** De pagina bij KoopWizer met dezelfde gegevens. Die noemen we als bron. */
-  function zoeklink(term) { return 'https://www.koopwizer.com/search?q=' + encodeURIComponent(net(term)); }
-  function net(q) { return String(q || '').replace(/[^\p{L}\p{N} %&.,'’-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
 
   /** o: { fetch, nu: () → Date, wachttijd } */
   function maak(o) {
@@ -136,7 +111,7 @@
         if (p === 1) {
           uit.totaal = Number.isInteger(r.meta.total) ? r.meta.total : null;
           uit.gemaakt = tekst(r.meta.generatedAt, 40);
-          uit.bronvermelding = { naam: tekst(r.meta.source, 60) || 'KoopWizer', link: adres(r.meta.canonical, HOST.bron) || 'https://www.koopwizer.com/', voorwaarden: adres(r.meta.terms, HOST.bron) };
+          uit.bronvermelding = { naam: tekst(r.meta.source, 60) || 'KoopWizer', link: adres(r.meta.canonical, HOST) || 'https://www.koopwizer.com/', voorwaarden: adres(r.meta.terms, HOST) };
         }
         const meer = Number.isInteger(r.meta.totalPages) ? r.meta.totalPages : r.meta.nextUrl ? p + 1 : p;
         paginas = Math.min(MAX_PAGINAS, meer);
@@ -157,17 +132,8 @@
       return uit;
     }
 
-    /** Eén product gericht opzoeken. Alleen de zoekterm gaat mee. */
-    async function zoek(q, codes, sorteer) {
-      const term = net(q);
-      if (term.length < 2) return [];
-      const lijst = Object.keys(codes).map(function (w) { return codes[w]; }).join(',');
-      const r = await vraag('/products/search?q=' + encodeURIComponent(term) + (lijst ? '&retailers=' + encodeURIComponent(lijst) : '') + '&sort=' + (sorteer === 'relevance' ? 'relevance' : 'cheapest') + '&limit=20');
-      return r.data.reduce(function (uit, p) { return uit.concat(product(p, codes)); }, []);
-    }
-
-    return { winkels: winkels, aanbiedingen: aanbiedingen, zoek: zoek };
+    return { winkels: winkels, aanbiedingen: aanbiedingen };
   }
 
-  FE.prijzen.koopwizer = { maak, zoeklink, BASIS, Bronfout };
+  FE.prijzen.koopwizer = { maak, BASIS, Bronfout };
 })(FE);

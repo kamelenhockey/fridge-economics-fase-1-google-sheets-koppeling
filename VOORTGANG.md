@@ -1,17 +1,24 @@
 # Voortgang
 
-**Versie 4.1.0, fase 4 van 7. Status: gebouwd, getest met de testbron en met de echte prijsbron, en op 30 december 2026 op `main` gezet. De controle op je echte laptop, iPhone en Google Sheet staat nog open.**
+**Versie 4.2.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van Jumbo.com. Online staat nog versie 4.1.0. De dagelijkse taak op GitHub heeft nog niet echt gedraaid.**
 
-## Nieuw in versie 4.1.0
+## Nieuw in versie 4.2.0
 
-Gemeld door de gebruiker over versie 4.0.0 op de website: "Ik zie nog nergens prijzen staan." Dat klopte: je eigen week begon zonder prijzen, en je kon ze alleen één voor één opzoeken.
+Gemeld door de gebruiker over versie 4.1.0: "Ik zie prijzen maar ze kloppen vrijwel allemaal niet." Dat klopte. Nagemeten op 30 december 2026:
 
-- **Zoek prijzen**: één knop die de prijzen voor je hele weekmenu of voor alle recepten opzoekt bij KoopWizer, voor AH en Jumbo. De knop staat bij je voorstel, je menu, je lijst, onder de bon en bij **Voorraad en bon**.
-- Je kijkt de gevonden producten eerst na. Pas na **Neem … prijzen over** tellen ze mee. Stond er een voorstel, dan rekent de app dat opnieuw uit.
-- **Richtprijs**: bij AH staat de inhoud van een pak er meestal niet bij. De app schat die met hetzelfde soort pak bij Jumbo. Dat staat erbij, ook op de bon, en je kunt het uitzetten.
-- Je ziet op welke dag KoopWizer de prijs zag. Is dat langer dan twee weken geleden, dan krijg je een waarschuwing.
-- Eigen prijzen blijven staan. Zoek je later opnieuw, dan krijgt hetzelfde pak de prijs van dat moment.
-- Hersteld: tikte je bij de voorraadcontrole op **Later** en ververste je meteen, dan kon de vraag terugkomen (nu test V02).
+| Prijzen van KoopWizer in 4.1.0 | Fout |
+|---|---|
+| Albert Heijn, 27 producten | 16 (59%), bijvoorbeeld havermout € 0,75 in plaats van € 1,45 |
+| Jumbo, 385 producten | 101 (26%), meestal een paar procent |
+
+Daar kwamen geschatte inhouden bij, omdat die bij AH ontbraken. De prijzen komen nu ergens anders vandaan:
+
+- **Jumbo: de echte prijs van Jumbo.com.** Een leesprogramma opent elke ochtend 92 vaste productpagina's. Elk product is met de hand gekozen, met de echte inhoud. Een prijs telt alleen als hij op twee plekken op de pagina gelijk is en de inhoud klopt met de kiloprijs. Anders blijft de vorige prijs staan, met zijn eigen dag, hooguit veertien dagen.
+- **Haal prijzen op** vervangt **Zoek prijzen**. Eén tik haalt alles op, zonder wachten. Later zie je alleen wat er veranderde, met wat het bij jou was. Lopende aanbiedingen van Jumbo tellen mee op de juiste dagen.
+- **Albert Heijn: geen automatische prijzen meer.** AH houdt programma's tegen, op de site en in de app. Andere projecten komen er alleen langs door zich voor te doen als de AH-app. Dat doet dit project niet. De oude prijzen gaan weg bij het ophalen, en er staat een link om een product op ah.nl op te zoeken.
+- Richtprijzen met een geschatte inhoud worden niet meer gemaakt.
+- Op de bon staat van welke dag de prijzen van Jumbo zijn. Ontbreken de prijzen van AH, dan zegt de app dat vergelijken nog niet kan.
+- Je eigen prijzen blijven staan.
 
 ## Wat werkt
 
@@ -19,7 +26,7 @@ In fase 4 gebouwd:
 
 - **Voorraad**: typ meerdere producten tegelijk, kijk ze na en bewaar ze. Losse verpakkingen met eigen datum en plek, plus en min, eerst opmaken en opzijzetten. Een onbekende of geschatte hoeveelheid blijft als onzeker staan.
 - **Korte voorraadcontrole** vóór je boodschappen doet: hooguit drie vragen, de duurste eerst, met wat het scheelt. **Later** voegt nooit een aantal toe.
-- **Prijzen en aanbiedingen**: prijzen zoeken voor je hele menu, aanbiedingen ophalen bij KoopWizer, één product opzoeken, plakken uit de site van de winkel, of zelf invullen. AH en Jumbo staan los van elkaar. Van elke prijs zie je waar die vandaan komt.
+- **Prijzen en aanbiedingen**: de prijzen van Jumbo.com in één keer ophalen, folderaanbiedingen ophalen bij KoopWizer, plakken uit de site van de winkel, of zelf invullen. AH en Jumbo staan los van elkaar. Van elke prijs zie je waar die vandaan komt.
 - **Boodschappenlijst** per winkel en afdeling. Elke regel kun je narekenen, en je ziet voor welke maaltijden hij is. Kopiëren, delen en afdrukken met je menu erbij.
 - **Open je boodschappenlijstje** met de twee vaste links naar AH en Jumbo.
 - **Aankoop bevestigen**, **Gekookt** en **Gegeten**: voorraad en budget veranderen precies één keer. Alles is terug te draaien.
@@ -33,7 +40,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De ZIP bevat versie 4.1.0. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.2.0. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
@@ -42,7 +49,30 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 
 ## Tests
 
-"Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer is in de tests nagebouwd, met verzonnen prijzen in de vorm van de echte antwoorden. Alleen `tests/e2e/live.js` gebruikt de echte KoopWizer. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+"Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 4.2.0, 31 december 2026
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| `prijzen/lees-jumbo.mjs`: de hele lijst op Jumbo.com | 92 van de 92 prijzen gelezen, 4 lopende aanbiedingen, ongeveer 4 minuten | Echte productpagina's van Jumbo |
+| Die prijzen vergeleken met een aparte uitlezing van een dag eerder | 88 van de 88 gelijk. De andere 4 zaten niet in die uitlezing | Echte prijzen van Jumbo |
+| `tests/index.html`: 173 tests, ook met de klok van New York en Tokyo | 173 geslaagd | Testbron, Chromium |
+| `tests/prijslezer.test.mjs`: het leesprogramma (nieuw) | 8 van 8 geslaagd | Zelfgemaakte pagina's |
+| `tests/e2e/winkel.js zoeken`: week zonder prijzen, een week later, lijst kapot of te laat, twee gekoppelde apparaten, overstap | 6 van 6 geslaagd | Vaste voorbeeldlijst, Chromium met iPhone-emulatie |
+| Alle andere schermtests herhaald: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 36 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js` met de lijst die net was gelezen, laptopformaat en telefoonformaat | 10 van 10, twee keer. Een hele week kwam uit op € 23,99 bij Jumbo | Echte prijzen, Chromium |
+| Versie 4.1.0 gebruiken met prijzen van KoopWizer, daarna 4.2.0 op hetzelfde adres zetten | Gegevens gelijk, openen schrijft niets. Na **Haal prijzen op** zijn alle oude prijzen vervangen of weg, en staat de eigen prijs er nog | Testbron, Chromium |
+| De opdrachten uit `.github/workflows/prijzen.yml`, drie keer achter elkaar in een lege proefopslag | Tak gemaakt, bijgewerkt, en bij een fout bleef de vorige lijst staan. `main` veranderde niet | Lokaal, niet bij GitHub |
+| 34 bewust ingebouwde fouten in lezen en overnemen | 28 meteen gemerkt. Voor 3 zijn de tests strenger gemaakt. De andere 3 zaten in overbodige regels, die zijn weggehaald | Chromium en Node |
+
+Niet uitgevoerd: de dagelijkse taak bij GitHub zelf, Safari, een echte iPhone, je website en je echte Google Sheet. De taak kan pas draaien als deze versie online staat.
+
+Fouten die tijdens het testen boven kwamen en zijn hersteld:
+
+- De app wees productpagina's met hoofdletters in het nummer af (nu test W12).
+- Een richtprijs uit versie 4.1 zonder link werd aangezien voor een eigen schatting en bleef staan (nu test W16).
+- Bij een product dat niet in de lijst staat, ontbrak de naam in de melding (nu test P10).
 
 ### Echt uitgevoerd voor versie 4.1.0, 30 december 2026
 
@@ -94,7 +124,7 @@ In `tests/index.html` staan T-nummers en W01 tot en met W16. In de schermtests s
 | T10 plannen, kopen, koken, verversen, ongedaan maken | geslaagd | geslaagd (K01, K02, K03) |
 | T11 één winkel uit, vier regels plakken, offline, verlopen | geslaagd | geslaagd (P01, P04, P05). Offline is nagebootst |
 | T12 regels, totaal, kopie en afdruk gelijk; voorbeeld apart | geslaagd | geslaagd (L07). De afdruk is bekeken, niet op papier gezet |
-| Prijzen zoeken voor je hele menu | geslaagd (W14, W15, W16) | geslaagd (P08 tot en met P11) |
+| Prijzen van Jumbo ophalen en overnemen | geslaagd (W12, W14, W15, W16) | geslaagd (P08 tot en met P12) |
 | T30 prijsbron geblokkeerd | geslaagd | geslaagd (P06), lokaal. Op GitHub Pages: externe controle nodig |
 | T36 grensvraag over twee eieren | geslaagd | geslaagd (V02) |
 | T37 diner met lunch afgezegd, € 12 en € 18 | geslaagd | geslaagd (V03) |
@@ -110,10 +140,13 @@ In `tests/index.html` staan T-nummers en W01 tot en met W16. In de schermtests s
 
 | Winkel | Omgeving | Uitkomst |
 |---|---|---|
-| AH | Echte KoopWizer, app geopend op de computer van de bouwer, laptopformaat en telefoonformaat in Chromium, 30 december 2026 | **Ontvangen**: 189 aanbiedingen. Ook losse producten gevonden, met een prijs maar zonder inhoud |
-| Jumbo | Zelfde proef | **Ontvangen**: 406 aanbiedingen. Ook losse producten gevonden, met prijs en inhoud |
+| Jumbo, gewone prijzen | Leesprogramma op de computer van de bouwer, 31 december 2026 | **Ontvangen**: 92 van de 92 prijzen, rechtstreeks van Jumbo.com |
+| Jumbo, gewone prijzen | Dagelijkse taak bij GitHub | Nog niet uitgevoerd. Of Jumbo de computers van GitHub toelaat, blijkt pas bij de eerste keer |
+| AH, gewone prijzen | ah.nl en de dienst achter de app, 30 december 2026 | **Geblokkeerd** (403), ook met een eerlijke programmanaam |
+| AH, folder | Echte KoopWizer, app geopend op de computer van de bouwer, laptopformaat en telefoonformaat in Chromium | **Ontvangen**: 189 aanbiedingen |
+| Jumbo, folder | Zelfde proef | **Ontvangen**: 406 aanbiedingen |
 | AH en Jumbo | Lokale test met verzonnen antwoorden | Werkt: ophalen, één winkel uit, 429, traag antwoord, offline en geblokkeerd |
-| AH en Jumbo | GitHub Pages, echte laptop en iPhone | Nog niet uitgevoerd, externe controle nodig (stap P en A). KoopWizer staat vragen vanaf elke website toe, dus ophalen hoort te werken |
+| AH en Jumbo | GitHub Pages, echte laptop en iPhone | Nog niet uitgevoerd, externe controle nodig (stap P en A). KoopWizer en GitHub staan vragen vanaf elke website toe, dus ophalen hoort te werken |
 
 ### Naar de winkel: wat werkt per winkel en apparaat
 
@@ -157,9 +190,9 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 
 ## Open punten
 
-1. **De prijzen van KoopWizer zijn niet van vandaag.** Op 30 december 2026 waren de meeste prijzen van AH gezien op 10 november en die van Jumbo op 6 december. De app zegt dat erbij. Reken de bon dus als een goede schatting, tot je zelf een prijs invult of een bon bevestigt.
+1. **Prijzen van Albert Heijn komen niet vanzelf.** AH houdt programma's tegen. De beste route die overblijft: je opent zelf je lijst op ah.nl, kopieert de tekst en plakt die in de app, die dan alle prijzen in één keer bijwerkt. Daarvoor is één echt voorbeeld van zo'n gekopieerde tekst nodig. Dat is nog niet gebouwd en wacht op de keuze van de gebruiker.
 2. **Rechtstreeks op de lijst van AH of Jumbo zetten is niet bewezen** en staat daarom uit. Kopiëren, delen en de links werken wel.
-3. **KoopWizer noemt de eigen voorwaarden nog een concept.** Gebruik is nu gratis als je de bron noemt met een link, en dat doet de app. Verandert dat, dan blijven plakken en zelf invullen werken. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
+3. **De prijzen van Jumbo hangen af van hoe hun pagina's eruitzien.** Verandert Jumbo de site, dan faalt de dagelijkse taak en blijven de vorige prijzen staan, met hun dag erbij. `prijzen/lees-jumbo.mjs` moet dan worden aangepast. Hun robots.txt staat productpagina's toe en de zoekfunctie niet. Het programma zoekt dus niet. KoopWizer, nu alleen nog voor folders, noemt de eigen voorwaarden een concept. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
 4. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
 5. **Voedingswaarden zijn afgeronde schattingen.** Heb je een allergie, lees dan het etiket.
 6. **De begeleide kookstand en je oordeel na het koken** komen in fase 5 en 6. De knop **Gekookt** werkt al.
@@ -189,8 +222,10 @@ Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten
 
 ### Prijzen en winkels
 
-- `js/prijzen/koopwizer.js` leest de bron. De velden zijn vergeleken met de echte antwoorden en met `https://www.koopwizer.com/api/v1/openapi.json`. Hij vertrouwt niets: alleen bekende velden, alleen links naar de juiste site, hooguit twaalf seconden wachten. `js/prijzen/cache.js` bewaart per winkel, alleen op dit apparaat. Na zes uur of op een nieuwe dag is de cache oud. Bij 429 wacht de app zo lang als de bron vraagt. Verversen kost ongeveer 14 vragen, de grens is 60 per minuut. De gratis bron geeft bij het zoeken geen inhoud: bij Jumbo lezen we die uit het productadres, bij AH vul je hem zelf in.
-- `js/gegevens/prijszoek.js` heeft per ingrediënt de zoekwoorden, hoe de naam eruit mag zien en welke inhoud gewoon is. Een nieuw ingrediënt krijgt daar een regel, test W14 bewaakt dat. `zoekAlles` in `js/prijzen/cache.js` stelt hooguit 40 vragen per minuut en onthoudt de uitkomst van vandaag, alleen op dit apparaat. Een prijs met geschatte inhoud krijgt bron `schatting`.
+- `js/prijzen/koopwizer.js` leest de folderaanbiedingen. De velden zijn vergeleken met de echte antwoorden en met `https://www.koopwizer.com/api/v1/openapi.json`. Hij vertrouwt niets: alleen bekende velden, alleen links naar de juiste site, hooguit twaalf seconden wachten. `js/prijzen/cache.js` bewaart per winkel, alleen op dit apparaat. Na zes uur of op een nieuwe dag is de cache oud. Bij 429 wacht de app zo lang als de bron vraagt. Verversen kost ongeveer 14 vragen, de grens is 60 per minuut.
+- **De prijslijst.** `prijzen/producten.json` is de vaste lijst: `voor` is het ingrediënt, `pagina` het laatste deel van het adres op Jumbo.com, `inhoud` en `eenheid` zoals de app rekent, `jumbo` de inhoud volgens hun kiloprijs en `ongeveer` als we omrekenen. Een nieuw ingrediënt krijgt daar minstens één regel, `tests/prijslezer.test.mjs` bewaakt dat. `prijzen/lees-jumbo.mjs` maakt er `jumbo.json` van, `.github/workflows/prijzen.yml` zet dat elke dag op de tak `prijzen`.
+- `js/prijzen/prijslijst.js` haalt dat bestand op, laat alles weg wat niet precies klopt en bewaart het alleen op dit apparaat. `js/gegevens/prijszoek.js` vergelijkt het met je eigen gegevens en maakt een voorstel. Zo'n prijs krijgt bron `jumbo` en de dag waarop hij is gezien. Een volgende keer herkennen we het pak aan de link.
+- Bron `schatting` met het veld `productlink` komt uit versie 4.1 en mag worden vervangen. Zonder dat veld is het een schatting van de gebruiker zelf.
 - Een opgehaalde aanbieding komt pas in je gegevens als je hem kiest (`js/gegevens/aanbiedingen.js`). Wat je zelf verbeterde, blijft staan.
 - `js/gegevens/lezen.js` leest geplakte regels, `js/gegevens/woorden.js` herkent producten.
 - De twee winkellinks staan op één plek: `LINKS` in `js/gegevens/overdracht.js`.
@@ -282,6 +317,25 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 
 ## Gewijzigde bestanden
 
+### Van 4.1.0 naar 4.2.0
+
+Vervallen: geen bestanden. Het zoeken bij KoopWizer is uit de code gehaald. De gegevens en de spreadsheet zijn niet van vorm veranderd.
+
+| Bestand | Wat |
+|---|---|
+| `prijzen/producten.json` (nieuw) | De 92 vaste producten van Jumbo |
+| `prijzen/lees-jumbo.mjs` (nieuw) | Leest de prijzen op de productpagina's |
+| `.github/workflows/prijzen.yml` (nieuw) | Draait dat elke ochtend en bewaart de uitkomst op de tak `prijzen` |
+| `js/prijzen/prijslijst.js` (nieuw) | Haalt de lijst op in de app |
+| `tests/prijslezer.test.mjs` (nieuw) | Test het leesprogramma |
+| `js/gegevens/prijszoek.js`, `js/schermen/prijszoeker.js` | Opnieuw geschreven voor de nieuwe lijst |
+| `js/prijzen/` koopwizer, cache | Alleen nog folderaanbiedingen |
+| `js/gegevens/` aanbiedingen, overdracht | Nieuwe bron `jumbo`, oude prijzen vervangen, zoeklink naar de winkel |
+| `js/schermen/` aanbiedingen, kassabon, lijst, vragen en `js/reken/winkels.js` | De dag van de prijs op de bon, teksten en de link naar de winkel |
+| `js/app.js`, `css/winkel.css`, `index.html`, `sw.js`, `js/naamruimte.js` | Nieuw bestand, opgeruimd, versie 4.2.0 |
+| `tests/winkel.test.js`, `tests/index.html`, `tests/e2e/` opzet, winkel, live | W12 en W14 tot en met W16 en P07 tot en met P12 vernieuwd |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
+
 ### Van 4.0.0 naar 4.1.0
 
 Vervallen: geen. De gegevens en de spreadsheet zijn niet van vorm veranderd.
@@ -331,4 +385,7 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-Doe eerst stap P uit "Na het online zetten" in `README.md`. Doe dan de rest van de controle van fase 4. Daarna kan fase 5 beginnen.
+1. Versie 4.2.0 online zetten en de taak **Prijzen van Jumbo** één keer met de hand starten.
+2. Stap P uit "Na het online zetten" in `README.md`.
+3. Kiezen hoe de prijzen van Albert Heijn erin komen (open punt 1).
+4. Daarna de rest van de controle van fase 4, en fase 5.

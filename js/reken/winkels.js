@@ -117,7 +117,7 @@
         variant: p.variant || null, aantal: g.aantal, inhoud: p.inhoud, hoeveelheid: hoeveel, cent: g.cent,
         volCent: g.aantal * g.kandidaat.los, korting: g.aantal * g.kandidaat.los - g.cent,
         acties: g.delen.map(function (d) { return { actieId: d.actie.id, tekst: tekst(d.actie), keer: d.keer, actiestuks: d.actiestuks }; }),
-        onzeker: g.delen.some(function (d) { return d.onzeker; }), bron: (p.herkomst || {}).bron || null
+        onzeker: g.delen.some(function (d) { return d.onzeker; }), bron: (p.herkomst || {}).bron || null, prijsVan: (p.herkomst || {}).gecontroleerd || null
       };
     });
     return {
