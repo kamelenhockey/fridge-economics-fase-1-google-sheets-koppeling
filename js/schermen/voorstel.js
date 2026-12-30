@@ -7,7 +7,7 @@
 
   const { ids, schema } = FE.kern;
   const { week: W, planner, uitleg, rangschik, aanpassen } = FE.plan;
-  const { weekmenu, keuken, invullen } = FE.gegevens;
+  const { weekmenu, keuken, invullen, administratie } = FE.gegevens;
   const { toast } = FE.schermen.dom;
   const RUST = 220; // zo lang stil met slepen en we zoeken verder
 
@@ -175,14 +175,16 @@
 
     // ---------- Bewaren ----------
 
-    /** Bewaart een plan met één handeling en onthoudt de weg terug. o: { standen, budget, tekst } */
+    /** Bewaart een plan met één handeling en onthoudt de weg terug. o: { standen, budget, tekst, mee: wijzigingen die erbij horen } */
     v.bewaar = async function (plan, o) {
       const b = v.basis();
       const extra = o || {};
-      const voor = { week: b.week, plan: b.plan, standen: b.standen, budget: b.ctx.budget, metBudget: extra.budget !== undefined, demo: app.demoOpen };
+      const voor = { week: b.week, plan: b.plan, standen: b.standen, budget: b.ctx.weekbudget, metBudget: extra.budget !== undefined, demo: app.demoOpen, mee: (extra.mee || []).map(function (x) { return x.recordId; }) };
       const gelukt = await app.wijzig(function (blad) {
-        let lijst = weekmenu.bewaar(blad.stand, plan, extra.standen || (b.plan ? null : b.standen), app.vandaag(), app.levering());
+        const mee = extra.mee || [];
+        let lijst = weekmenu.bewaar(mee.length ? invullen.schijn(blad.stand, mee) : blad.stand, plan, extra.standen || (b.plan ? null : b.standen), app.vandaag(), app.levering());
         if (extra.budget !== undefined) lijst = lijst.concat(invullen.zet(blad.stand, 'weekbudget', schema.weekbudgetId(plan.week), { week: plan.week, budgetCent: extra.budget }));
+        lijst = mee.concat(lijst);
         return lijst.length ? blad.voerUit(lijst) : null;
       });
       if (!gelukt) return false;
@@ -196,7 +198,7 @@
     v.verwijder = async function () {
       const b = v.basis();
       if (!b.plan) return;
-      const voor = { week: b.week, plan: b.plan, standen: b.standen, budget: null, metBudget: false, demo: app.demoOpen };
+      const voor = { week: b.week, plan: b.plan, standen: b.standen, budget: null, metBudget: false, demo: app.demoOpen, mee: [] };
       if (!(await app.wijzig(function (blad) { return blad.voerUit([invullen.weg(blad.stand.records.get(FE.kern.soorten.weekplanId(b.week)))]); }))) return;
       voor.na = ids.stabiel([null, weekmenu.standen(app.blad().stand, b.week)]);
       v.terugweg = voor;
@@ -234,6 +236,8 @@
       const gelukt = await app.wijzig(function (blad) {
         let lijst = t.plan ? weekmenu.bewaar(blad.stand, volledig(t.plan), t.standen, app.vandaag(), app.levering()) : [invullen.weg(blad.stand.records.get(FE.kern.soorten.weekplanId(t.week)))];
         if (t.metBudget) lijst = lijst.concat(invullen.zet(blad.stand, 'weekbudget', schema.weekbudgetId(t.week), { week: t.week, budgetCent: t.budget }));
+        const mee = t.mee.map(function (id) { return blad.stand.records.get(id); }).filter(function (r) { return r && !r.verwijderd; });
+        if (mee.length) lijst = lijst.concat(administratie.terug(blad.stand, mee));
         return blad.voerUit(lijst);
       });
       if (gelukt) { app.toon(); toast('Teruggezet'); }

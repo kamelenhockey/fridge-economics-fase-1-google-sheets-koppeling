@@ -11,7 +11,7 @@
   function leesEuro(tekst) {
     const schoon = String(tekst == null ? '' : tekst).replace(/[\s\u00a0\u202f€]/g, '');
     if (schoon === '') return { ok: true, cent: null };
-    if (/^-/.test(schoon)) return { ok: false, fout: 'Een budget kan niet negatief zijn.' };
+    if (/^-/.test(schoon)) return { ok: false, fout: 'Een bedrag kan niet negatief zijn.' };
 
     let euros = null;
     let centen = '';

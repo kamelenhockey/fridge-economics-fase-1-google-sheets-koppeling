@@ -36,8 +36,10 @@
     let zoekterm = '';
     if (!v.basis().plan) return;
 
+    let stand = null;
     const w = levend(function () {
       const b = v.basis();
+      stand = b.stand;
       if (!b.plan) return null;
       const m = W.lijst(b.plan).find(function (x) { return x.id === id; });
       const titel = hoofd(W.naamVan(id));
@@ -46,6 +48,9 @@
       const inhoud = { maaltijd: maaltijd, wissel: wisselen, alle: zelfKiezen, recept: receptblad }[deel](b, m);
       return { titel: titel, delen: [status, deel !== 'maaltijd' ? knop('Terug naar de maaltijd', 'tekst', function () { naar('maaltijd'); }, { 'data-focus': 'terug' }) : null, inhoud] };
     }, { klasse: 'breed' });
+    // Draai je iets terug vanuit een melding of een ander venster, dan klopt dit venster meteen weer.
+    const stop = app.blad().luister(function () { if (app.blad().stand !== stand && !vraag) w.teken(); });
+    w.el.addEventListener('close', stop);
 
     function naar(d) { deel = d; w.teken(true); }
     /** Bewaart meteen, laat het gevolg zien en houdt het venster open. */
@@ -95,8 +100,14 @@
       const r = m.wat === 'maken' && m.recept ? b.ctx.zoek(m.recept.id, m.recept.versie, m.recept.variant) : null;
       const geweest = m.datum < b.vandaag;
       const fouten = b.fouten.filter(function (f) { return f.id === id && f.code !== 'gerecht'; });
+      if (m.klaar) return [gedaan(b, m, r), m.wat === 'maken' && m.resten.length ? el('p', { class: 'klein' }, 'Hier hoort nog bij: ' + m.resten.map(W.naamVan).join(' en ') + '.') : null, m.wat === 'maken' && r ? oordeel(b, r) : null];
+      const kan = W.datumVan(b.week, 'ma-ontbijt') <= b.vandaag; // koken bevestigen kan zodra de week is begonnen
       return [
-        geweest ? el('p', { class: 'kader' }, 'Deze dag is geweest. Hij telt niet meer mee op de bon.') : null,
+        geweest ? el('p', { class: 'kader' }, 'Deze dag is geweest. Hij telt niet meer mee op de bon.' + (r ? ' Heb je dit wel gemaakt? Tik dan op Gekookt.' : '')) : null,
+        kan && ((m.wat === 'maken' && r) || (m.wat === 'rest' && m.van)) || m.datum === b.vandaag ? el('div', { class: 'knoppen' },
+          m.wat === 'maken' && r && kan ? knop('Gekookt', 'hoofd', function () { FE.schermen.aankoop.koken(app, b.week, id, function () { gevolgTekst = ''; w.teken(true); }); }, { 'data-focus': 'gekookt-knop' }) : null,
+          m.wat === 'rest' && m.van && kan ? knop('Restje gegeten', 'hoofd', function () { FE.schermen.aankoop.restje(app, b.week, id).then(function () { w.teken(true); }); }, { 'data-focus': 'gegeten-knop' }) : null,
+          m.datum === b.vandaag && (m.wat === 'maken' || m.wat === 'rest') ? knop('Mijn plannen zijn veranderd', '', function () { w.sluit(); FE.schermen.veranderd.open(app, id); }, { 'data-focus': 'veranderd' }) : null) : null,
         keuzerij('Wat doe je?', WAAR, m.wat, function (x) { kiesWat(m, x); }, 'wat'),
         fouten.map(function (f) { return el('p', { class: 'kader waarschuwing', 'data-fout': f.code }, f.tekst); }),
         m.wat === 'maken' ? (r ? gekozen(b, m, r) : nogKiezen(b, m)) : null,
@@ -108,6 +119,19 @@
       ];
     }
 
+    /** Gekookt of gegeten staat vast. Terugdraaien kan altijd. */
+    function gedaan(b, m, r) {
+      const { aankoop } = FE.schermen;
+      const rec = m.wat === 'rest' ? aankoop.gegeten(b.stand, b.week, id) : aankoop.gekookt(b.stand, b.week, id);
+      const x = rec ? rec.velden : null;
+      const eet = m.wat === 'rest';
+      const naam = x ? x.naam : r ? r.naam : 'Deze maaltijd';
+      return el('section', { class: 'gekozen' }, el('div', { class: 'gekozen-kop' }, plaatje(r ? r.beeld : { vorm: 'leeg' }), el('div', null, el('h3', null, (eet ? 'Restje ' + klein(naam) : naam)),
+        el('p', null, (eet ? 'Gegeten' : 'Gekookt') + (x ? ' op ' + datum.lang(x.datum) + (x.porties ? ', ' + x.porties + (x.porties === 1 ? ' portie' : ' porties') : '') : '') + '.'))),
+        el('p', { class: 'klein' }, eet ? 'Dit restje vraagt geen nieuwe boodschappen.' : 'De ingrediënten zijn van je voorraad af. Deze maaltijd verandert niet meer vanzelf.'),
+        el('div', { class: 'knoppen' }, knop('Draai terug', '', function () { aankoop.terug(app, [rec.recordId], null, naam + ' staat weer op je menu'); }, { 'data-focus': 'draai-terug', disabled: !rec }), r && !eet ? knop('Bekijk recept', '', function () { naar('recept'); }, { 'data-focus': 'recept' }) : null));
+    }
+
     function feiten(b, m, r) {
       const x = b.cijfers.perMoment[id];
       const vd = recept.voeding(r, b.ctx.ingredienten);
@@ -117,7 +141,10 @@
       const rij = [['Werk', toon(t.actief, ' minuten')], ['Klaar na', x && x.b && x.b.vooraf ? 'de avond ervoor' : toon(t.totaal, ' minuten') + (x && x.b && x.b.rondes > 1 ? ', in ' + x.b.rondes + ' rondes' : '')],
         ['Afwas', x && x.b ? x.b.afwas.length + (x.b.afwas.length === 1 ? ' ding' : ' dingen') : '–'], ['Per persoon', 'ongeveer ' + toon(vd.kcal, ' kcal') + ', ' + toon(vd.eiwit, ' g eiwit') + ', ' + toon(vd.groente, ' g groente') + (vd.fruit ? ', ' + vd.fruit + ' g fruit' : '')]];
       if (k) rij.push(['Deel van de bon', geld.alsEuro(k.cent)]);
-      return el('dl', { class: 'feiten' }, rij.map(function (y) { return [el('dt', null, y[0]), el('dd', null, y[1])]; }));
+      const extra = m.datum >= b.vandaag ? FE.schermen.lijst.extraKosten(app, id) : null;
+      if (extra != null) rij.push(['Extra kosten van dit gerecht', geld.alsEuro(extra)]);
+      return [el('dl', { class: 'feiten' }, rij.map(function (y) { return [el('dt', null, y[0]), el('dd', null, y[1])]; })),
+        extra != null ? el('p', { class: 'klein' }, 'Zoveel lager wordt je hele weekbon zonder deze maaltijd' + (m.resten.length ? ' en de restjes ervan' : '') + '. De rest blijft gelijk. Gerechten delen verpakkingen, dus tel deze bedragen niet bij elkaar op.') : null];
     }
     function waarom(b, m, r) {
       const uit = uitleg.smaakredenen(r, b.ctx).map(function (x) { return 'jouw smaak: ' + x; });

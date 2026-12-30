@@ -1,4 +1,4 @@
-/* Het menu “Meer”: Google Sheets, reservekopie en het voorbeeld. */
+/* Het menu “Meer”: je weken, Google Sheets, reservekopie en het voorbeeld. */
 (function (FE) {
   'use strict';
 
@@ -7,11 +7,17 @@
 
   function regel(titel, uitleg, klik) { return knop([titel, el('span', null, uitleg)], '', klik); }
 
+  async function reservekopie(app) {
+    const kopie = await app.eigen.opslag.exporteer(app.eigen.wr);
+    if (!kopie.bewerkingen.length) { toast('Je hebt nog geen eigen gegevens'); return; }
+    download('fridge-economics-' + datum.vandaag() + '.json', kopie);
+  }
+
   function open(app) {
     venster('Meer', function (v) {
       const naar = function (f) { return function () { v.sluit(); f(); }; };
-      const eigen = app.eigen;
       return el('div', { class: 'menu' },
+        regel('Mijn weken', 'Wat je echt kocht, kookte en betaalde', naar(function () { FE.schermen.weken.open(app); })),
         regel('Mijn eetprofiel', 'Smaak, dieet, moeite en keuken', naar(function () { FE.schermen.profiel.open(app); })),
         regel('Google Sheets', app.verbinding.status().tekst, naar(function () { app.naarEigen(); FE.schermen.google.open(app); })),
         app.demoOpen
@@ -19,11 +25,7 @@
             regel('Herstel het voorbeeld', 'Begin opnieuw met de verzonnen gegevens', naar(app.herstelDemo)),
             regel('Klein rekenvoorbeeld', 'Twee pasta’s, om te zien hoe de kassabon rekent', naar(app.naarPasta))]
           : regel('Bekijk het voorbeeld', 'Verzonnen gegevens, los van je eigen week', naar(app.naarDemo)),
-        regel('Reservekopie downloaden', 'Een JSON-bestand met je eigen gegevens', async function () {
-          const kopie = await eigen.opslag.exporteer(eigen.wr);
-          if (!kopie.bewerkingen.length) { toast('Je hebt nog geen eigen gegevens'); return; }
-          download('fridge-economics-' + datum.vandaag() + '.json', kopie);
-        }),
+        regel('Reservekopie downloaden', 'Een JSON-bestand met je eigen gegevens', function () { reservekopie(app); }),
         regel('Reservekopie terugzetten', 'Voegt toe wat hier ontbreekt en verdubbelt niets', naar(function () { kiesKopie(app); })),
         regel('Herstelkopieën', 'Automatisch gemaakt vóór samenvoegen of herlezen', naar(function () { toonHerstel(app); })),
         regel('Gegevens verwijderen', 'Op dit apparaat, op al je apparaten, of je spreadsheet', naar(function () { toonVerwijderen(app); })),
@@ -107,5 +109,5 @@
     });
   }
 
-  FE.schermen.meer = { open };
+  FE.schermen.meer = { open, reservekopie };
 })(FE);

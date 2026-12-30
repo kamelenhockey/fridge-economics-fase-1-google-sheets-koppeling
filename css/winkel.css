@@ -1,0 +1,166 @@
+/* Voorraad, winkellijsten, aankopen, aanbiedingen en de afdruk. */
+textarea { width: 100%; min-height: 7.5rem; padding: .7rem .8rem; border: 1.5px solid var(--den); border-radius: 10px; background: var(--papier); color: inherit; font: inherit; line-height: 1.5; resize: vertical; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.knop.chip { min-height: 44px; padding: .3rem .8rem; border: 1.5px solid var(--emaille-diep); border-radius: 10px; font-weight: 400; background: var(--papier); }
+.link, .prijsbron a { display: inline-flex; align-items: center; min-height: 44px; color: var(--den); font-weight: 600; text-underline-offset: 3px; }
+.gelukt { font-weight: 600; }
+.gelukt::before { content: ""; display: inline-block; width: .85rem; height: .45rem; margin: 0 .5rem .2rem .1rem; border-left: 3px solid var(--emaille-diep); border-bottom: 3px solid var(--emaille-diep); transform: rotate(-45deg); }
+
+/* ---------- Voorraad bijhouden ---------- */
+.planken { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.plank li, .op-lijst li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem .6rem; min-height: 52px; padding: .15rem 0; border-top: 1px solid #e3dac3; }
+.plank li:first-child { border-top: 0; }
+.partij-naam { min-width: 0; line-height: 1.25; }
+.partij-naam .knop.tekst { overflow-wrap: anywhere; }
+.partij-naam small { display: block; margin-top: -.3rem; padding-bottom: .3rem; }
+.partij-naam small + small { margin-top: 0; }
+.partij-naam .snel { color: var(--inkt); font-weight: 600; }
+.partij-naam .snel::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 2px; background: var(--boter); box-shadow: 0 0 0 1px #c49a1f; }
+.partij-naam .te-laat { color: var(--tomaat); font-weight: 600; }
+.telknoppen { display: grid; grid-template-columns: 44px minmax(4.2rem, auto) 44px; align-items: center; gap: .15rem; }
+.telknoppen .getal { text-align: center; white-space: nowrap; }
+.telknoppen .knop.rond { width: 44px; min-height: 44px; border-color: var(--emaille-diep); background: var(--papier); font-size: 1.35rem; }
+.op-lijst { margin-bottom: .5rem; color: var(--inkt-zacht); }
+.vak-voorraad > div > .knoppen { margin-top: .75rem; }
+
+.invoerlijst, .wijzigingen { display: grid; gap: .75rem; }
+.invoerregel, .wijziging { display: grid; gap: .5rem; padding: .9rem; border-radius: 12px; background: var(--muur); }
+.invoerregel.fout-rand, .aanbiedregel.fout-rand { box-shadow: inset 0 0 0 2px var(--tomaat); }
+.invoervelden { display: grid; grid-template-columns: minmax(0, 1fr) 4.6rem 5.4rem 44px; gap: .35rem; align-items: center; }
+.invoervelden input, .invoervelden select { width: 100%; min-width: 0; padding-inline: .6rem; }
+.invoervelden select { padding-right: .2rem; }
+.invoervelden .knop.rond { width: 44px; min-height: 44px; border-color: transparent; background: none; font-size: 1.5rem; }
+.wijziging-kop { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.wijziging-kop .knop.rond { flex: none; width: 44px; min-height: 44px; margin: -.4rem -.4rem -.4rem 0; border-color: transparent; background: none; font-size: 1.5rem; }
+.basislijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 1rem; }
+
+.controle { width: 100%; max-width: 640px; margin: 0 auto 2.2rem; padding: 1rem 1rem .5rem; border-radius: 14px; background: var(--emaille-licht); }
+.controle h2 { margin-bottom: .4rem; }
+.controle.rust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; padding: .4rem 1rem; }
+.controlevraag { padding: .7rem 0 .9rem; border-top: 1px solid #b7c8b2; }
+.controlevraag .knoppen { margin-top: .5rem; }
+.controlevraag .knop:not(.hoofd):not(.stil) { background: var(--papier); }
+
+.tabelvak { max-width: 100%; overflow-x: auto; }
+.plantabel th small { display: block; color: var(--inkt-zacht); font-size: .9375rem; }
+.restjes { display: grid; }
+.restjes li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: .9rem; align-items: start; padding: .8rem 0; border-top: 1px solid #dfe6dc; }
+.restjes li:first-child { border-top: 0; }
+.restjes .plaatje { width: 64px; height: 64px; }
+
+/* ---------- De winkellijst ---------- */
+.winkelkeuze, #winkelkeuze { width: 100%; max-width: 640px; margin: 0 auto; }
+#winkelkeuze:not(:empty) { margin-bottom: 1rem; }
+#winkelkeuze .keuzerij button { background: var(--emaille-licht); border-color: transparent; }
+#winkelkeuze .keuzerij button[aria-pressed="true"] { background: var(--den); }
+.winkeldeel { padding-bottom: .9rem; }
+.winkeldeel + .winkeldeel { margin-top: .4rem; padding-top: 1.1rem; border-top: 2px dashed #b9c4b5; }
+.winkeldeel .menuregels { margin-bottom: 0; border-bottom: 0; }
+.afdeling > h3 { padding: .7rem 1rem .25rem; font-size: 1rem; color: var(--inkt-zacht); font-weight: 600; }
+.afdeling > ul { border-bottom: 1px solid #dfe6dc; }
+.regel-tekst small { display: block; color: var(--inkt-zacht); font-size: .9688rem; line-height: 1.35; }
+.regel-tekst .actielabel { margin-top: .2rem; }
+button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; padding: 0 1rem 0 .5rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: right; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.overdracht { padding: .9rem 1rem 0; display: grid; gap: .5rem; }
+.overdracht-let { color: var(--inkt-zacht); }
+.meenemen { width: 100%; max-width: 640px; margin: 0 auto 1.5rem; padding: 1.25rem 1rem 1rem; border-radius: 14px; background: var(--emaille-licht); display: grid; gap: .6rem; }
+.winkellinks { display: grid; gap: .5rem; }
+.winkellink { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: .5rem 1rem; border: 1.5px solid var(--den); border-radius: 12px; background: var(--papier); color: var(--inkt); font-weight: 700; text-decoration: none; }
+.winkellink::after { content: ""; flex: none; width: .55rem; height: .55rem; border-top: 2.5px solid; border-right: 2.5px solid; transform: rotate(45deg); }
+.winkellink:focus-visible, .link:focus-visible { outline: 3px solid var(--den); outline-offset: 2px; }
+.meenemen .knop:not(.hoofd):not(.tekst) { background: var(--papier); }
+.indelen { display: grid; gap: .6rem; }
+.indelen li { display: grid; gap: .3rem; padding: .6rem 0; border-top: 1px solid #dfe6dc; }
+.bedragen, .gekocht { padding: .9rem 1rem .75rem; }
+.bedragen { border-top: 2px solid var(--inkt); margin-top: .75rem; }
+.bon-rij.los { padding: .3rem 0; }
+.bon-eind { margin-top: .4rem; padding-top: .5rem; border-top: 2px solid var(--inkt); font-weight: 700; font-size: 1.15rem; }
+.aankoopregel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: baseline; width: 100%; min-height: 48px; padding: .45rem 0; border: 0; border-top: 1px solid #dfe6dc; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.aankoopregel small { display: block; color: var(--inkt-zacht); font-size: .9375rem; line-height: 1.35; }
+.aankoopregel .getal { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* ---------- Kopen en koken bevestigen ---------- */
+.kassagroep { display: grid; }
+.kassaregel { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: .1rem .5rem; align-items: center; padding: .5rem 0; border-top: 1px solid #dfe6dc; }
+.kassaregel > input[type="checkbox"], .kassaregel .vink input { width: 28px; height: 28px; min-height: 0; margin: 8px; accent-color: var(--den); cursor: pointer; }
+.kassaregel.uit .kassatekst { color: var(--inkt-zacht); }
+.kassatekst small { display: block; color: var(--inkt-zacht); font-size: .9375rem; }
+.kassavelden { display: flex; align-items: center; gap: .4rem; }
+.kassavelden input { width: 5.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+.kassavelden input.aantal { width: 3.4rem; }
+.gebruikt { display: grid; }
+.gebruikt li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .75rem; align-items: center; padding: .45rem 0; border-top: 1px solid #dfe6dc; }
+.gebruikt input { width: 5rem; text-align: right; }
+
+/* ---------- Aanbiedingen ---------- */
+.prijsbron { display: grid; gap: .6rem; margin: 1.25rem 0 1.5rem; }
+.prijsbron h3 { font-size: 1.2rem; }
+.bronstatus { display: grid; gap: .6rem; margin: 0; }
+.bronstatus > div { padding-left: .9rem; border-left: 4px solid var(--emaille); }
+.bronstatus > div[data-soort="online"] { border-color: var(--emaille-diep); }
+.bronstatus > div[data-soort="fout"] { border-color: var(--tomaat); }
+.bronstatus dt { font-weight: 700; }
+.bronstatus dd { margin: 0; }
+.actielijst { display: grid; gap: .75rem; }
+.actieregel { display: grid; gap: .35rem; padding: .8rem 0; border-top: 1px solid #dfe6dc; }
+.actieregel.zonder { color: var(--inkt-zacht); }
+.winkelnaam { font-weight: 700; }
+.mist { padding: .5rem .8rem; border-radius: 10px; background: #fdf0c0; }
+.regelvelden { display: grid; gap: .6rem; }
+
+/* ---------- Mijn weken ---------- */
+.weken-samen { padding: .9rem 1rem; border-radius: 12px; background: var(--emaille-licht); }
+.weekbon { border-top: 1.5px solid #ddd3b9; }
+.weekbon summary { min-height: 60px; }
+.weekbon summary > span:first-of-type { flex: 1; line-height: 1.25; }
+.weekbon summary small { display: block; font-weight: 400; color: var(--inkt-zacht); font-size: .9375rem; }
+.weekbon summary .getal { font-size: 1.25rem; font-weight: 700; }
+.venster-inhoud .weekbon .bon-papier { margin: 0 0 1rem; padding: .25rem 0 1.25rem 1rem; border-left: 4px solid var(--emaille); }
+.weekvergelijk { padding-top: .9rem; }
+.gekookt-regel { padding-bottom: .35rem; border-bottom: 1px solid #dfe6dc; }
+
+/* ---------- Plannen veranderd ---------- */
+.voorna { display: grid; }
+.voorna li { display: grid; gap: 0 .75rem; padding: .5rem 0; border-top: 1px solid #dfe6dc; }
+.voorna .was { color: var(--inkt-zacht); text-decoration: line-through; }
+.maal-merken .merk-klaar { background: var(--den); color: #fff; }
+.maal.gedaan .plaatje { opacity: .7; }
+.eetmoment.gedaan h3 { color: var(--inkt-zacht); }
+
+@media (min-width: 620px) {
+  .planken { grid-template-columns: 1fr 1fr; gap: 1.25rem 2rem; }
+  .winkellinks { grid-template-columns: 1fr 1fr; }
+  .voorna li { grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 1120px) {
+  .tafel { grid-template-columns: 320px minmax(0, 1fr) 340px; }
+  .planken { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 379px) {
+  .invoervelden { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+  .invoervelden > :first-child { grid-column: 1 / -1; }
+}
+
+/* ---------- Afdrukken ---------- */
+#afdruk { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff; }
+  body > :not(#afdruk) { display: none !important; }
+  #afdruk { display: block !important; color: #000; font-size: 11pt; line-height: 1.35; }
+  .druk h1 { font-size: 18pt; }
+  .druk h2 { margin: 7mm 0 1.5mm; font-size: 14pt; break-after: avoid; }
+  .druk table { width: 100%; border-collapse: collapse; }
+  .druk th, .druk td { padding: 1.6mm 2mm 1.6mm 0; border-bottom: .3mm solid #bbb; text-align: left; vertical-align: top; font-weight: 400; }
+  .druk tr { break-inside: avoid; }
+  .druk small { display: block; font-size: 9.5pt; }
+  .druk .getal { text-align: right; white-space: nowrap; }
+  .druk-lijst td:first-child { width: 7mm; }
+  .druk tfoot td, .druk-totaal { font-weight: 700; }
+  .druk-totaal { margin-top: 4mm; font-size: 14pt; }
+  .druk-vak { display: inline-block; width: 4mm; height: 4mm; margin-top: .4mm; border: .4mm solid #000; }
+  .druk-vak.aan { background: #000; }
+  .druk-menu { break-before: auto; }
+  .druk-menu th[scope="col"], .druk-menu th[scope="row"] { font-weight: 700; }
+  .druk-menu td { width: 28%; }
+}

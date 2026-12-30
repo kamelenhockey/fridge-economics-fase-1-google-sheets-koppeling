@@ -50,6 +50,7 @@
 
     const w = levend(function () {
       const kop = [el('p', { class: 'klein' }, 'Met dezelfde maaltijden, eters, voorraad, prijzen en prioriteiten. Je week verandert pas als je kiest voor Toepassen.'),
+        b.ctx.betaald ? el('p', { class: 'kader' }, 'Je betaalde deze week al ' + geld.alsEuro(b.ctx.betaald) + '. We vergelijken wat je nog kunt uitgeven.') : null,
         !eigen && budget != null ? el('p', { class: 'kader' }, 'Je hebt nog geen weekbudget ingevuld. We vergelijken vanaf ' + geld.alsEuro(budget) + '.') : null, verschilkeuze()];
       if (!uit) return { titel: 'Wat krijg je voor een ander bedrag?', delen: kop.concat(el('p', { class: 'zoekt', role: 'status' }, 'We rekenen verschillende weekmenu’s door…')) };
       if (!uit.goedkoopste) return { titel: 'Wat krijg je voor een ander bedrag?', delen: kop.concat(el('p', { class: 'kader waarschuwing' }, 'Van geen enkel weekmenu zijn alle prijzen bekend. Vul eerst de ontbrekende prijzen in bij Voorraad en bon. Dan kun je budgetten eerlijk vergelijken.')) };
@@ -69,7 +70,7 @@
     // ---------- Drie budgetten ----------
 
     function opties() {
-      const lijst = uit.opties.map(function (o) { return { naam: o.budget === budget ? (eigen ? 'Jouw budget' : 'Vanaf') : o.budget < budget ? geld.alsEuro(budget - o.budget) + ' minder' : geld.alsEuro(o.budget - budget) + ' meer', budget: o.budget, k: o.keuze.status === 'gevonden' ? o.keuze.beste : null, tekort: o.keuze.tekort }; });
+      const lijst = uit.opties.map(function (o) { return { naam: o.budget === budget ? (eigen ? (b.ctx.betaald ? 'Wat je nog over hebt' : 'Jouw budget') : 'Vanaf') : o.budget < budget ? geld.alsEuro(budget - o.budget) + ' minder' : geld.alsEuro(o.budget - budget) + ' meer', budget: o.budget, k: o.keuze.status === 'gevonden' ? o.keuze.beste : null, tekort: o.keuze.tekort }; });
       lijst.push({ naam: 'Goedkoopste gevonden week', budget: null, k: uit.goedkoopste });
       return el('div', { class: 'budgetopties', role: 'group', 'aria-label': 'Kies een budget' }, lijst.map(function (o) {
         const aan = !!gekozen && !!o.k && gekozen.budget === o.budget && gekozen.k.sleutel === o.k.sleutel;
@@ -182,7 +183,7 @@
       const anders = uitleg.wissels(naar.plan, b.plan, b.ctx.zoek).length;
       const teVeel = eigen && gekozen.k.cent > budget;
       const nieuw = teVeel ? (gekozen.budget != null && gekozen.budget >= gekozen.k.cent ? gekozen.budget : gekozen.k.cent) : undefined;
-      delen.push(el('div', { class: 'knoppen plakkend' }, anders ? knop(teVeel ? 'Zet mijn budget op ' + geld.alsEuro(nieuw) + ' en pas toe' : 'Toepassen', 'hoofd', async function () { w.sluit(); if (v.actief || v.concept) v.sluitPaneel(); v.bewaar(naar.plan, { standen: standen, budget: nieuw }); }, { 'data-focus': 'toepassen' }) : null, knop('Terug', '', function () { w.sluit(); }, { 'data-focus': 'sluiten' })));
+      delen.push(el('div', { class: 'knoppen plakkend' }, anders ? knop(teVeel ? 'Zet mijn budget op ' + geld.alsEuro(nieuw + b.ctx.betaald) + ' en pas toe' : 'Toepassen', 'hoofd', async function () { w.sluit(); if (v.actief || v.concept) v.sluitPaneel(); v.bewaar(naar.plan, { standen: standen, budget: nieuw === undefined ? undefined : nieuw + b.ctx.betaald }); }, { 'data-focus': 'toepassen' }) : null, knop('Terug', '', function () { w.sluit(); }, { 'data-focus': 'sluiten' })));
       return delen;
     }
     function pakken(a, z) {

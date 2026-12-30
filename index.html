@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/tafel.css">
   <link rel="stylesheet" href="css/vensters.css">
   <link rel="stylesheet" href="css/plan.css">
+  <link rel="stylesheet" href="css/winkel.css">
 
   <!-- Vaste volgorde. Elk script vult alleen de naamruimte FE. -->
   <script defer src="config.js"></script>
@@ -89,6 +90,18 @@
   <script defer src="js/gegevens/weekdemo.js"></script>
   <script defer src="js/gegevens/demo.js"></script>
   <script defer src="js/schermen/dom.js"></script>
+  <script defer src="js/schermen/velden.js"></script>
+  <script defer src="js/schermen/plaatjes.js"></script>
+  <script defer src="js/schermen/invoer.js"></script>
+  <script defer src="js/schermen/controle.js"></script>
+  <script defer src="js/schermen/overzicht.js"></script>
+  <script defer src="js/schermen/aankoop.js"></script>
+  <script defer src="js/schermen/aanbiedingen.js"></script>
+  <script defer src="js/schermen/overdracht.js"></script>
+  <script defer src="js/schermen/lijst.js"></script>
+  <script defer src="js/schermen/afdruk.js"></script>
+  <script defer src="js/schermen/weken.js"></script>
+  <script defer src="js/schermen/veranderd.js"></script>
   <script defer src="js/schermen/week.js"></script>
   <script defer src="js/schermen/voorraad.js"></script>
   <script defer src="js/schermen/eten.js"></script>
@@ -97,8 +110,6 @@
   <script defer src="js/schermen/vragen.js"></script>
   <script defer src="js/schermen/keuken.js"></script>
   <script defer src="js/schermen/tafel.js"></script>
-  <script defer src="js/schermen/plaatjes.js"></script>
-  <script defer src="js/schermen/velden.js"></script>
   <script defer src="js/schermen/voorstel.js"></script>
   <script defer src="js/schermen/prioriteiten.js"></script>
   <script defer src="js/schermen/maaltijd.js"></script>
@@ -151,12 +162,16 @@
     </section>
 
     <section class="deur" aria-labelledby="lijst-titel">
+      <div id="controle"></div>
       <div class="briefje">
+        <div id="winkelkeuze"></div>
         <div id="menu-lijst"></div>
         <div class="briefje-kop"><h2 id="lijst-titel">Boodschappen</h2><p id="lijst-telling"></p></div>
         <ul id="lijst"></ul>
         <p id="lijst-leeg" hidden>Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.</p>
+        <div id="lijst-onder"></div>
       </div>
+      <div id="meenemen"></div>
       <form id="toevoegen" class="toevoegen" novalidate>
         <input id="nieuw-naam" aria-label="Wat heb je nodig?" placeholder="Wat heb je nodig?" maxlength="120"
           autocomplete="off" enterkeyhint="done">
@@ -169,6 +184,7 @@
   </main>
   <main class="tafel" id="scherm-bon" hidden></main>
 
+  <div id="afdruk" hidden></div>
   <div id="toast" class="toast" role="status"></div>
   <noscript><p class="balk">Zet JavaScript aan om Fridge Economics te gebruiken.</p></noscript>
 </body>

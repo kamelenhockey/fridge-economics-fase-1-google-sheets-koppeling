@@ -5,7 +5,7 @@
   const { el } = FE.schermen.dom;
   const { PLAATSEN } = FE.kern.soorten;
 
-  /** perPlaats: { koelkast: [li], voorraadkast: [li], vriezer?: [li] }, leeg: tekst voor een lege plek, extra: knoppen */
+  /** perPlaats: { koelkast: [li], voorraadkast: [li], vriezer?: [li] }, extra: knoppen */
   function maak(perPlaats, extra) {
     return [el('h2', { class: 'alleen-lezer' }, 'Voorraad'),
       el('img', { class: 'kasten', src: 'img/voorraad.svg', alt: '', width: '340', height: '210' }),

@@ -2,8 +2,9 @@
 (function (FE) {
   'use strict';
 
-  const { geld, datum, hoeveelheid, samenvoegen } = FE.kern;
+  const { geld, datum, hoeveelheid, samenvoegen, soorten } = FE.kern;
   const { el, knop, venster, toast } = FE.schermen.dom;
+  const { administratie } = FE.gegevens;
   const $ = function (id) { return document.getElementById(id); };
 
   function eenheidKeuze(select, gekozen) {
@@ -52,48 +53,42 @@
       }
 
       const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.focus : null;
-      $('lijst').replaceChildren.apply($('lijst'), w.regels.map(regel));
+      const zet = function (id, delen) { $(id).replaceChildren.apply($(id), [delen].flat(3).filter(Boolean)); };
+      const { lijst, controle, overdracht, aankoop } = FE.schermen;
+      // Wat je al kocht, staat bij "Al gekocht" en niet meer op je lijst.
+      const al = administratie.gekochteLosse(blad.stand, maandag);
+      const open = Object.assign({}, w, { regels: w.regels.filter(function (r) { return !al.has(r.recordId); }) });
+      const los = open.regels.filter(function (r) { return !soorten.WINKELNAAM[r.velden.winkel]; });
+      const menu = lijst.winkels(app, open, regel);
+      const bedragen = lijst.bedragen(app);
+      const gekocht = lijst.gekocht(app);
+      const teKoop = open.regels.length || menu.some(function (x) { return x.dataset.winkeldeel; });
+      zet('controle', controle.blok(app));
+      zet('winkelkeuze', keuze(menu));
+      zet('menu-lijst', menu);
+      $('lijst').replaceChildren.apply($('lijst'), los.map(regel));
+      $('lijst-titel').textContent = menu.length ? 'Zelf toegevoegd' : 'Boodschappen';
+      $('lijst-leeg').textContent = menu.length ? 'Heb je nog iets anders nodig? Typ het hieronder.' : 'Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.';
+      $('lijst-leeg').hidden = los.length > 0;
+      $('lijst-telling').textContent = los.length ? los.filter(function (r) { return r.velden.afgevinkt; }).length + ' van ' + los.length + ' afgevinkt' : '';
+      zet('lijst-onder', [bedragen, gekocht, el('div', { class: 'knoppen lijstknoppen' },
+        teKoop ? knop('Aankoop bevestigen', 'hoofd', function () { aankoop.kopen(app); }, { 'data-focus': 'kopen' }) : null,
+        teKoop ? knop('Afdrukken', '', function () { FE.schermen.afdruk.druk(app); }, { 'data-focus': 'afdrukken' }) : null,
+        knop('Mijn weken', '', function () { FE.schermen.weken.open(app); }, { 'data-focus': 'mijn-weken' }))]);
+      zet('meenemen', overdracht.blok(app));
       if (focus) {
         const terug = document.querySelector('[data-focus="' + CSS.escape(focus) + '"]');
         if (terug) terug.focus({ preventScroll: true });
       }
-      const menu = menuLijst(blad.stand, maandag);
-      $('menu-lijst').replaceChildren.apply($('menu-lijst'), menu);
-      $('lijst-titel').textContent = menu.length ? 'Zelf toegevoegd' : 'Boodschappen';
-      $('lijst-leeg').textContent = menu.length ? 'Heb je nog iets anders nodig? Typ het hieronder.' : 'Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.';
-      $('lijst-leeg').hidden = w.regels.length > 0;
-      $('lijst-telling').textContent = w.regels.length ? w.afgevinkt + ' van ' + w.regels.length + ' afgevinkt' : '';
     }
 
-    /** De twee winkellijsten van je weekmenu, uit de bon die bij het menu is bewaard. Op elk apparaat dezelfde regels. */
-    function menuLijst(stand, week) {
-      const l = FE.gegevens.weekmenu.winkellijsten(stand, week);
-      if (!l.bon || (!l.bon.regels.length && !l.over.length)) return [];
-      const h = FE.gegevens.weekmenu.huidigeBon(stand, week, app.vandaag(), app.levering());
-      const uit = [];
-      if (h && !h.actueel) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je menu of voorraad is veranderd. Deze lijst hoort nog bij het vorige menu.'), knop('Werk bij', '', app.werkBonBij)));
-      Object.keys(FE.kern.soorten.WINKELNAAM).forEach(function (w) {
-        const regels = l[w];
-        if (!regels.length) return;
-        const klaar = regels.filter(function (r) { return r.gepakt >= r.aantal; }).length;
-        uit.push(el('div', { class: 'briefje-kop' }, el('h2', null, FE.kern.soorten.WINKELNAAM[w]), el('p', null, klaar + ' van ' + regels.length + ' gepakt')),
-          el('ul', { class: 'menuregels', 'data-winkel': w }, regels.map(function (r) { return menuRegel(week, r); })));
-      });
-      if (l.bon.ontbreekt.length) uit.push(el('p', { class: 'menu-let' }, 'Van ' + l.bon.ontbreekt.length + (l.bon.ontbreekt.length === 1 ? ' ingrediënt' : ' ingrediënten') + ' weten we nog geen prijs. Kijk bij Voorraad en bon.'));
-      if (l.over.length) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je vinkte ook af: ' + l.over.map(function (v) { return v.naam; }).join(', ') + '. Dat hoort niet meer bij je menu.')));
-      return uit;
-    }
-    function menuRegel(week, r) {
-      const id = 'mv-' + r.productId;
-      const klaar = r.gepakt >= r.aantal;
-      const vink = el('input', { type: 'checkbox', checked: klaar, 'data-focus': id, 'aria-label': r.naam + ' afvinken', onchange: function (e) {
-        const aan = e.target.checked;
-        app.wijzig(function (blad) { const l = FE.gegevens.weekmenu.zetVinkje(blad.stand, week, r, aan ? r.aantal : 0); return l.length ? blad.voerUit(l) : null; });
-      } });
-      const pakken = r.aantal === 1 ? hoeveelheid.alsTekst(r.inhoud) : r.aantal + ' keer ' + hoeveelheid.alsTekst(r.inhoud);
-      return el('li', { class: 'regel' + (klaar ? ' klaar' : '') }, el('label', { class: 'vink' }, vink),
-        el('p', { class: 'regel-tekst', onclick: function () { vink.click(); } }, el('strong', null, r.naam), el('span', null, pakken + (r.gepakt && !klaar ? ', nog ' + (r.aantal - r.gepakt) + ' pakken' : ''))),
-        el('p', { class: 'regel-prijs getal' }, r.cent ? geld.alsEuro(r.cent) : 'gratis'));
+    /** In de winkel wil je alleen die winkel zien. De keuze blijft bewaard als je even weggaat. */
+    function keuze(menu) {
+      const er = menu.filter(function (x) { return x.dataset.winkeldeel; });
+      const nu = er.length > 1 ? app.winkelkeuze || '' : '';
+      er.forEach(function (x) { x.hidden = !!nu && x.dataset.winkeldeel !== nu; });
+      if (er.length < 2) return null;
+      return FE.schermen.velden.keuzerij('Welke winkel wil je zien?', [['', 'Alles'], ['ah', soorten.WINKELNAAM.ah], ['jumbo', soorten.WINKELNAAM.jumbo]], nu, app.zetWinkelkeuze, 'winkelkeuze');
     }
 
     function regel(r) {
@@ -123,6 +118,8 @@
       const naam = el('input', { value: r.velden.naam, maxlength: '120', autocomplete: 'off' });
       const aantal = el('input', { value: h ? hoeveelheid.getal(h.aantal) : '', inputmode: 'decimal', autocomplete: 'off' });
       const eenheid = eenheidKeuze(el('select'), h && h.eenheid);
+      const winkel = el('select', null, [['', 'Nog geen winkel']].concat(Object.keys(soorten.WINKELNAAM).map(function (w) { return [w, soorten.WINKELNAAM[w]]; })).map(function (o) { return el('option', { value: o[0] }, o[1]); }));
+      winkel.value = soorten.WINKELNAAM[r.velden.winkel] ? r.velden.winkel : '';
       const fout = el('p', { class: 'fout', role: 'alert' });
       venster('Boodschap wijzigen', function (v) {
         return el('form', {
@@ -136,11 +133,13 @@
             const velden = {};
             if (nieuw !== r.velden.naam) velden.naam = nieuw;
             if (FE.kern.ids.stabiel(hoeveel.waarde) !== FE.kern.ids.stabiel(h)) velden.hoeveelheid = hoeveel.waarde;
+            if ((winkel.value || null) !== (r.velden.winkel || null)) velden.winkel = winkel.value || null;
             if (!Object.keys(velden).length || await app.wijzig(function (blad) { return blad.pasAan(r, velden); })) v.sluit();
           }
         },
         el('label', { class: 'veld' }, 'Product', naam),
         el('div', { class: 'velden' }, el('label', { class: 'veld' }, 'Hoeveelheid', aantal), el('label', { class: 'veld' }, 'Eenheid', eenheid)),
+        el('label', { class: 'veld' }, 'Winkel', winkel),
         fout,
         el('div', { class: 'knoppen' }, el('button', { class: 'knop hoofd' }, 'Bewaar'),
           knop('Verwijder', 'gevaar', async function () {

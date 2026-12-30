@@ -31,6 +31,19 @@
     return [{ recordType: type, recordId: id, velden: v, basis: samenvoegen.basisVoor(r, [schema.VERWIJDERD]) }];
   }
 
+  /** Hoe ziet de stand eruit als je dit zou bewaren? Alleen om mee te rekenen: er wordt niets opgeslagen. */
+  function schijn(stand, lijst) {
+    const records = new Map(stand.records);
+    lijst.forEach(function (w) {
+      const r = records.get(w.recordId);
+      const velden = Object.assign({}, r && r.velden, w.velden);
+      const wis = velden[schema.VERWIJDERD];
+      delete velden[schema.VERWIJDERD];
+      records.set(w.recordId, Object.assign({ recordType: w.recordType, recordId: w.recordId, koppen: {}, verschillen: [], begonnen: '9' }, r, { velden: velden, verwijderd: wis === undefined ? !!(r && r.verwijderd) : !!wis }));
+    });
+    return Object.assign({}, stand, { records: records });
+  }
+
   /** Zoekt het ingrediënt op naam of maakt het aan. Een bestaand ingrediënt houdt zijn eenheid. */
   function ingredient(stand, naam, eenheid, bederfelijk) {
     const id = soorten.ingredientId(naam);
@@ -42,9 +55,10 @@
     return { id: id, naam: naam, eenheid: basis, wijzigingen: zet(stand, 'ingredient', id, { naam: naam, eenheid: basis, bederfelijk: kent ? kent.bederfelijk : !!bederfelijk }) };
   }
 
-  /** f: { naam, hoeveelheid, plaats, gebruikVoor } */
+  /** f: { naam, hoeveelheid, plaats, gebruikVoor, eerstOp } */
   function voorraad(stand, f, record, vandaag) {
     const velden = { begin: f.hoeveelheid, plaats: f.plaats, gebruikVoor: f.gebruikVoor || null };
+    if (f.eerstOp) velden.eerstOp = true;
     if (record) {
       const w = gewijzigd(record, velden);
       return w.length ? gewijzigd(record, Object.assign(velden, { bevestigdOp: vandaag })) : [];
@@ -83,13 +97,13 @@
   }
 
   /**
-   * f: { ingredientId, winkel, naam, inhoud, prijs, actie: null | { regel, periode, kaart, maxKeer, persoonlijk, geactiveerd } }
+   * f: { ingredientId, winkel, naam, inhoud, prijs, bron: 'zelf' | 'schatting', actie: null | { regel, periode, kaart, maxKeer, persoonlijk, geactiveerd } }
    * Opslaan is de bevestiging: jij hebt de prijs en de actie zelf nagekeken.
    */
   function prijs(stand, f, record, vandaag) {
     const id = record ? record.recordId : productId(stand, f.winkel, f.ingredientId, f.inhoud);
-    const velden = { ingredientId: f.ingredientId, winkel: f.winkel, naam: f.naam, inhoud: f.inhoud, prijs: f.prijs };
-    const vast = { variant: null, artikelnummer: null, bronnummer: null, bron: 'zelf', gecontroleerd: vandaag };
+    const velden = { ingredientId: f.ingredientId, winkel: f.winkel, naam: f.naam, inhoud: f.inhoud, prijs: f.prijs, bron: f.bron || 'zelf' };
+    const vast = { variant: null, artikelnummer: null, bronnummer: null, gecontroleerd: vandaag };
     let uit = [];
     if (!record) uit = zet(stand, 'winkelproduct', id, Object.assign(vast, velden));
     else if (gewijzigd(record, velden).length) uit = gewijzigd(record, Object.assign({ gecontroleerd: vandaag }, velden));
@@ -119,5 +133,5 @@
   function kaart(stand, naam, actief) { return zet(stand, 'klantkaart', soorten.klantkaartId(naam), { kaart: naam, actief: actief }); }
   function boodschappendag(stand, week, dag) { return zet(stand, 'boodschappendag', soorten.boodschappendagId(week), { week: week, datum: dag }); }
 
-  FE.gegevens.invullen = { weg, zet, gewijzigd, ingredient, voorraad, eetmoment, wisEetmoment, behoefte, prijs, wisPrijs, basisproducten, kaart, boodschappendag };
+  FE.gegevens.invullen = { weg, zet, gewijzigd, schijn, ingredient, voorraad, eetmoment, wisEetmoment, behoefte, prijs, wisPrijs, basisproducten, kaart, boodschappendag };
 })(FE);

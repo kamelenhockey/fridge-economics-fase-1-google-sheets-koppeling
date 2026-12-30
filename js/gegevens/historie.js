@@ -62,13 +62,14 @@
     const pak = function (type) { return levend(stand, type).filter(binnen).sort(opDag); };
     const ing = new Map(keuken.ingredienten(stand).map(function (i) { return [i.id, i]; }));
     const aankopen = pak('aankoop');
-    const uit = { week: maandag, aankopen: aankopen, bereidingen: [], gegeten: pak('gegeten'), betaaldCent: 0, onbekend: 0, perWinkel: {}, korting: { cent: 0, regels: 0, van: aankopen.length }, voorraadCent: null, porties: { gegeten: 0, bekend: 0, cent: 0 }, basis: [] };
+    const uit = { week: maandag, aankopen: aankopen, bereidingen: [], gegeten: pak('gegeten'), betaaldCent: 0, onbekend: 0, perWinkel: {}, korting: { cent: 0, regels: 0, van: aankopen.length }, voorraadCent: null, porties: { gegeten: 0, bekend: 0, cent: 0 }, basis: [], recepten: [], benut: [] };
+    const zet = function (l, x) { if (x && l.indexOf(x) === -1) l.push(x); };
     aankopen.forEach(function (r) {
       const v = r.velden;
       if (v.betaaldCent == null) { uit.onbekend++; return; }
       uit.betaaldCent += v.betaaldCent;
       uit.perWinkel[v.winkel] = (uit.perWinkel[v.winkel] || 0) + v.betaaldCent;
-      if (v.normaalCent != null) { uit.korting.cent += v.normaalCent - v.betaaldCent; uit.korting.regels++; }
+      if (v.normaalCent != null) { uit.korting.cent += Math.max(0, v.normaalCent - v.betaaldCent); uit.korting.regels++; }
     });
     const rondes = pak('ronde');
     uit.vergelijking = vergelijking(rondes, aankopen);
@@ -86,8 +87,14 @@
     };
     uit.bereidingen = pak('bereiding').map(function (r) {
       const v = r.velden;
+      zet(uit.recepten, v.receptId || v.naam);
+      (v.eerstOp || []).forEach(function (id) { zet(uit.benut, id); }); // stond bij "Eerst opmaken" en is echt gebruikt
       const k = eet(v, Math.min(v.eters == null ? v.porties : v.eters, v.porties));
       return { record: r, naam: v.naam, datum: v.datum, porties: v.porties, eters: v.eters, perPortieCent: k.cent == null || !v.porties ? null : Math.round(k.cent / v.porties), onbekend: k.onbekend };
+    });
+    levend(stand, 'verbruik').forEach(function (r) {
+      const v = r.velden;
+      if (v.eerstOp && v.reden === 'gegeten' && datum.maandagVan(v.datum) === maandag && (!van || v.datum >= van) && (!tm || v.datum <= tm)) zet(uit.benut, v.ingredientId);
     });
     uit.gegeten.forEach(function (r) { const b = waarde(stand, r.velden.bereidingId); if (b) eet(b, r.velden.porties); else uit.porties.gegeten += r.velden.porties; });
     uit.porties.gemiddeldCent = uit.porties.bekend ? Math.round(uit.porties.cent / uit.porties.bekend) : null;
@@ -111,12 +118,15 @@
 
   /** Elk bedrag apart opgeteld over de weken. Er is bewust geen totaal van de verschillende voordelen. */
   function samen(lijst) {
-    const uit = { betaaldCent: 0, onbekend: 0, kortingCent: 0, vergelijkCent: null, porties: { gegeten: 0, bekend: 0, cent: 0, gemiddeldCent: null }, gekookt: 0 };
+    const uit = { betaaldCent: 0, onbekend: 0, kortingCent: 0, vergelijkCent: null, porties: { gegeten: 0, bekend: 0, cent: 0, gemiddeldCent: null }, gekookt: 0, recepten: new Set(), benut: 0, kortingRegels: 0, regels: 0 };
     lijst.forEach(function (w) {
       uit.betaaldCent += w.betaaldCent; uit.onbekend += w.onbekend; uit.kortingCent += w.korting.cent; uit.gekookt += w.bereidingen.length;
+      uit.kortingRegels += w.korting.regels; uit.regels += w.korting.van; uit.benut += w.benut.length;
+      w.recepten.forEach(function (x) { uit.recepten.add(x); });
       if (w.vergelijking) uit.vergelijkCent = (uit.vergelijkCent || 0) + w.vergelijking.cent;
       ['gegeten', 'bekend', 'cent'].forEach(function (n) { uit.porties[n] += w.porties[n]; });
     });
+    uit.recepten = uit.recepten.size;
     if (uit.porties.bekend) uit.porties.gemiddeldCent = Math.round(uit.porties.cent / uit.porties.bekend);
     return uit;
   }

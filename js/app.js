@@ -12,6 +12,9 @@
     scherm: 'menu',  // 'menu' (weekmenu), 'lijst' (boodschappen) of 'bon' (voorraad en kassabon)
     pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
     voorstel: null,  // zoeken en het voorstel, zie js/schermen/voorstel.js
+    prijzen: null,   // de opgehaalde aanbiedingen op dit apparaat, zie js/prijzen/cache.js
+    later: new Set(), // voorraadvragen die je op dit apparaat naar later schoof
+    winkelkeuze: '', // '' voor beide winkels, of de winkel waar je nu staat
 
     blad: function () { return app.demoOpen ? app.demo : app.eigen; },
     /** Het voorbeeld speelt altijd in dezelfde week, met zijn eigen verzonnen prijzen. */
@@ -64,6 +67,8 @@
         app.scherm = SCHERMEN[r[1]] ? r[1] : 'menu';
         app.pasta = false;
         app.kiesWeek(r[0] || datum.maandagVan(datum.vandaag()));
+        herstelPlek();
+        app.prijzen.ververs(false); // alleen als wat we hebben te oud is. De app wacht hier niet op.
       });
     },
     naarDemo: async function () {
@@ -108,6 +113,18 @@
       return true;
     },
 
+    /** Dezelfde vraag komt pas terug als de stand van je voorraad verandert. */
+    zetLater: function (sleutels, aan) {
+      sleutels.forEach(function (x) { if (aan) app.later.add(x); else app.later.delete(x); });
+      if (!app.demoOpen) app.eigen.opslag.zetInstelling('later', Array.from(app.later).slice(-200)).catch(function () {});
+      app.toon();
+    },
+    zetWinkelkeuze: function (w) {
+      app.winkelkeuze = w;
+      if (!app.demoOpen) app.eigen.opslag.zetInstelling('winkelkeuze', w).catch(function () {});
+      app.toon();
+    },
+
     werkBonBij: function () { return app.wijzig(function () {}); },
 
     vernieuwApp: function () {
@@ -116,6 +133,14 @@
       sw.postMessage('activeer');
     }
   };
+
+  /** Kom je terug uit de winkelapp en heeft je telefoon de app intussen gesloten, dan sta je weer waar je was. */
+  function bewaarPlek() { if (!app.demoOpen && app.maandag) app.eigen.opslag.zetInstelling('plek', { scherm: app.scherm, week: app.maandag, y: Math.round(window.scrollY), tijd: Date.now() }).catch(function () {}); }
+  function herstelPlek() {
+    app.eigen.opslag.leesInstelling('plek').then(function (p) {
+      if (p && p.scherm === app.scherm && p.week === app.maandag && Date.now() - p.tijd < 3 * 3600000) requestAnimationFrame(function () { window.scrollTo(0, p.y); });
+    }).catch(function () {});
+  }
 
   let menuscherm = null;
   let weekscherm = null;
@@ -158,6 +183,14 @@
     });
     app.eigen.luister(straksTonen);
     app.demo.luister(straksTonen);
+    app.prijzen = FE.prijzen.cache.maak({
+      opslag: eigenDb, nu: function () { return new Date(); }, naWijziging: straksTonen,
+      bron: FE.prijzen.koopwizer.maak({ fetch: function (url, o) { return window.fetch(url, o); }, nu: function () { return new Date(); } })
+    });
+    await app.prijzen.open();
+    app.later = new Set((await eigenDb.leesInstelling('later')) || []);
+    app.winkelkeuze = (await eigenDb.leesInstelling('winkelkeuze')) || '';
+    FE.schermen.afdruk.luister(app);
 
     // Een ander venster kan intussen hebben gekoppeld: volg dan dezelfde werkruimte.
     app.eigen.luister(async function () {
@@ -174,10 +207,11 @@
       if (app.eigen.stand.verschillen.length) FE.schermen.verschil.open(app); else FE.schermen.google.open(app);
     });
     document.addEventListener('visibilitychange', function () {
-      if (omgeving.zichtbaar()) app.verbinding.planner.wek(); else app.verbinding.planner.rust();
+      if (omgeving.zichtbaar()) app.verbinding.planner.wek(); else { app.verbinding.planner.rust(); bewaarPlek(); }
     });
-    window.addEventListener('online', function () { app.verbinding.planner.wek(); });
-    window.addEventListener('offline', function () { app.verbinding.planner.rust(); });
+    window.addEventListener('pagehide', bewaarPlek);
+    window.addEventListener('online', function () { app.verbinding.planner.wek(); straksTonen(); });
+    window.addEventListener('offline', function () { app.verbinding.planner.rust(); straksTonen(); });
     installeerOffline();
   }
 

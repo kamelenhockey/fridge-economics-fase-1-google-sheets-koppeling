@@ -1,4 +1,4 @@
-/* De invulvensters voor je eigen voorraad, eetmomenten en prijzen. Eén vraag per venster. */
+/* De invulvensters voor losse eetmomenten en prijzen. Eén vraag per venster. Voorraad: zie invoer.js. */
 (function (FE) {
   'use strict';
 
@@ -67,35 +67,6 @@
           o.wis ? knop(o.wis.tekst, 'gevaar', async function () {
             if (await app.wijzig(function (blad) { return blad.voerUit(o.wis.wijzigingen()); })) { v.sluit(); toast(o.wis.klaar); }
           }) : null));
-    });
-  }
-
-  // ---------- Voorraad ----------
-
-  function voorraad(app, record, naamNu) {
-    const v = record ? record.velden : null;
-    const i = v ? keuken.ingredienten(app.blad().stand).find(function (x) { return x.id === v.ingredientId; }) : null;
-    const k = record ? null : ingredientkeuze(app);
-    const eenheid = record ? kies(passend(i ? i.eenheid : v.begin.eenheid).map(function (e) { return [e, e]; }), v.begin.eenheid) : k.eenheid;
-    const aantal = getalveld(v ? hoeveelheid.getal(v.begin.aantal) : '');
-    const plaats = kies(Object.keys(soorten.PLAATSEN).map(function (p) { return [p, soorten.PLAATSEN[p]]; }), v ? v.plaats : 'voorraadkast');
-    const dag = el('input', { type: 'date', value: v && v.gebruikVoor ? v.gebruikVoor : '' });
-    formulier(app, {
-      titel: record ? naamNu + ' in huis' : 'Zet in voorraad',
-      velden: [k ? [veld('Wat heb je in huis?', k.naam), k.lijst] : null,
-        el('div', { class: 'velden' }, veld('Hoeveel is er nu?', aantal), veld('Eenheid', eenheid)),
-        el('div', { class: 'velden' }, veld('Waar ligt het?', plaats), veld('Gebruiken t/m', dag, 'Mag leeg blijven')),
-        record ? null : el('p', { class: 'klein' }, 'Wegen is het zekerst. Een geopend pak vul je in met wat er nog in zit.')],
-      lees: function () {
-        const naam = k ? k.naam.value.trim() : naamNu;
-        if (!naam) return { fout: 'Vul in wat je in huis hebt.' };
-        const h = hoeveelheid.leesVoorraad(aantal.value);
-        if (!h.ok) return { fout: h.fout };
-        if (dag.validity.badInput) return { fout: 'Deze datum klopt niet.' };
-        return { wijzigingen: invullen.voorraad(app.blad().stand, { naam: naam, hoeveelheid: { aantal: h.aantal, eenheid: eenheid.value }, plaats: plaats.value, gebruikVoor: dag.value || null }, record, app.vandaag()) };
-      },
-      klaar: 'Voorraad bewaard', verder: record ? null : function () { voorraad(app); },
-      wis: record ? { tekst: 'Verwijder', klaar: naamNu + ' is uit je voorraad', wijzigingen: function () { return [invullen.weg(record)]; } } : null
     });
   }
 
@@ -179,6 +150,7 @@
     const inhoud = getalveld(v ? hoeveelheid.getal(v.inhoud.aantal) : '');
     const eenheid = kies(passend(i.eenheid).map(function (e) { return [e, e]; }), v ? v.inhoud.eenheid : i.eenheid);
     const soort = kies(ACTIEKEUZE, keuzeVan(a && actie, v && v.prijs));
+    const richt = vink('Dit is een richtprijs. Ik weet het niet precies.', v ? v.bron === 'schatting' : false);
     const r = a ? a.regel : {};
     const stuks = getalveld(r.stuks, { inputmode: 'numeric' });
     const actiebedrag = getalveld(r.cent ? geld.alsInvoer(r.cent) : '', { placeholder: '0,00' });
@@ -228,10 +200,11 @@
     formulier(app, {
       titel: i.naam + ' bij ' + WINKELS[winkel].naam,
       velden: [veld('Naam op de verpakking', naam),
-        el('div', { class: 'velden' }, veld('Prijs', bedrag), veld('Geldt', per)),
+        el('div', { class: 'velden' }, veld('Prijs', bedrag), veld('Geldt', per)), richt,
         el('div', { class: 'velden' }, veld('Inhoud van een pak', inhoud), veld('Eenheid', eenheid)),
         veld('Aanbieding', soort), actievelden,
-        el('p', { class: 'klein' }, 'Vul alleen in wat je zelf in de winkel of folder hebt gezien.')],
+        el('p', { class: 'klein' }, 'Vul in wat je zelf in de winkel of folder hebt gezien. Schat je het? Vink dan richtprijs aan. Dat zie je terug op je bon.'),
+        el('p', { class: 'klein' }, 'Deze prijs blijft staan als je nieuwe aanbiedingen ophaalt.')],
       lees: function () {
         if (!naam.value.trim()) return { fout: 'Vul de naam in die op de verpakking staat.' };
         const p = geld.leesPrijs(bedrag.value);
@@ -242,12 +215,12 @@
         const act = leesActie();
         if (act.fout) return act;
         return { wijzigingen: invullen.prijs(app.blad().stand, { ingredientId: i.id, winkel: winkel, naam: naam.value.trim(), inhoud: h.waarde,
-          prijs: { cent: p.cent, per: per.value, soort: soort.value === 'verkoop' ? 'verkoop' : 'normaal' }, actie: act.actie }, record, app.vandaag()) };
+          prijs: { cent: p.cent, per: per.value, soort: soort.value === 'verkoop' ? 'verkoop' : 'normaal' }, actie: act.actie, bron: aan(richt) ? 'schatting' : 'zelf' }, record, app.vandaag()) };
       },
       klaar: 'Prijs bewaard',
       wis: record ? { tekst: 'Verwijder', klaar: 'Prijs verwijderd', wijzigingen: function () { return invullen.wisPrijs(app.blad().stand, record); } } : null
     });
   }
 
-  FE.schermen.vragen = { voorraad, eetmoment, behoefte, prijs };
+  FE.schermen.vragen = { eetmoment, behoefte, prijs };
 })(FE);

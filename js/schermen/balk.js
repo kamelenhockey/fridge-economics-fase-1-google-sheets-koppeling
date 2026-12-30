@@ -27,6 +27,9 @@
         knop('Mijn eigen week', 'hoofd', app.naarEigen),
         knop('Koppel Google Sheets', '', function () { app.naarEigen(); naarGoogle(); })]);
     }
+    if (FE.opslag.db.tijdelijk) {
+      return balk('waarschuwing', 'Je browser bewaart hier niets. Alles verdwijnt als je dit venster sluit. Download eerst een reservekopie.', knop('Download reservekopie', 'hoofd', function () { FE.schermen.meer.reservekopie(app); }));
+    }
     const w = app.eigen.werkruimte;
     if (w.soort !== 'google') {
       return balk('rustig', 'Wil je dit ook op je telefoon of laptop zien?', knop('Koppel Google Sheets', '', naarGoogle));
