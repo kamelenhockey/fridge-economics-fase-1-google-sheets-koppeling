@@ -22,14 +22,14 @@ const DEEL = process.argv[2] || 'rest';
     await laptop.status('Voorbeeld');
     eis(await laptop.p.locator('#bon-totaal').isVisible(), 'het voorbeeld opent met de kassabon');
     await laptop.scherm('Boodschappen');
-    eis(await laptop.p.locator('.regel').count() === 6, 'zes voorbeeldregels');
+    eis(await laptop.p.locator('.menuregels .regel').count() === 23 && await laptop.p.locator('#lijst .regel').count() === 3, 'winkellijsten bij het weekmenu en drie eigen regels');
     await laptop.knop('Mijn eigen week').waitFor();
     await laptop.knop('Koppel Google Sheets').waitFor();
     await tel.foto('voorbeeld');
   });
 
   await stap('E02 Eigen week is leeg, zonder verzonnen producten', async function () {
-    await laptop.knop('Mijn eigen week').click();
+    await laptop.eigenWeek();
     await laptop.status('Alleen op dit apparaat');
     eis(await laptop.p.locator('.regel').count() === 0, 'leeg');
     eis(await laptop.p.inputValue('#budget-invoer') === '', 'geen budget');
@@ -63,6 +63,9 @@ const DEEL = process.argv[2] || 'rest';
     await tel.knop('Koppel Google Sheets').tap();
     await tel.foto('koppelen');
     await tel.knop('Kies mijn Google-account').tap();
+    await tel.status('Bijgewerkt om');
+    if (await tel.knop('Sluit').count()) await tel.knop('Sluit').tap();
+    await tel.scherm('Boodschappen');
     await tel.p.locator('.regel', { hasText: 'Penne' }).waitFor();
     eis(await tel.p.inputValue('#budget-invoer') === '35,00', 'budget');
     eis((await tel.p.locator('.regel').innerText()).includes('500 g'), 'hoeveelheid');
@@ -243,7 +246,7 @@ const DEEL = process.argv[2] || 'rest';
 
   await stap('E19 T55 Apparaat met eigen lijst: eerst vergelijken, annuleren verandert niets, dan samenvoegen', async function () {
     const oud = await apparaat('tablet', { viewport: { width: 820, height: 1100 } });
-    await oud.knop('Mijn eigen week').click();
+    await oud.eigenWeek();
     await oud.budget('60');
     await oud.zetErop('Penne', '2', 'pak');
     await oud.zetErop('Rijst', '1', 'kg');

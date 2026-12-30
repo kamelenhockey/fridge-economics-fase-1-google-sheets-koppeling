@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fridge Economics</title>
-  <meta name="description" content="Je weekbudget, voorraad en voordeligste kassabon, op je laptop en je telefoon.">
+  <meta name="description" content="Je weekmenu, voorraad en voordeligste kassabon, op je laptop en je telefoon.">
   <meta name="theme-color" content="#f8f4e8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/week.css">
   <link rel="stylesheet" href="css/tafel.css">
   <link rel="stylesheet" href="css/vensters.css">
+  <link rel="stylesheet" href="css/plan.css">
 
   <!-- Vaste volgorde. Elk script vult alleen de naamruimte FE. -->
   <script defer src="config.js"></script>
@@ -28,6 +29,7 @@
   <script defer src="js/kern/schema.js"></script>
   <script defer src="js/kern/samenvoegen.js"></script>
   <script defer src="js/kern/soorten.js"></script>
+  <script defer src="js/kern/plansoorten.js"></script>
   <script defer src="js/reken/structuur.js"></script>
   <script defer src="js/reken/eenheden.js"></script>
   <script defer src="js/reken/behoefte.js"></script>
@@ -38,6 +40,22 @@
   <script defer src="js/reken/winkels.js"></script>
   <script defer src="js/reken/prijsbron.js"></script>
   <script defer src="js/reken/bontekst.js"></script>
+  <script defer src="js/gegevens/ingredienten.js"></script>
+  <script defer src="js/gegevens/recepten.js"></script>
+  <script defer src="js/gegevens/spullen.js"></script>
+  <script defer src="js/plan/recept.js"></script>
+  <script defer src="js/plan/geschikt.js"></script>
+  <script defer src="js/plan/week.js"></script>
+  <script defer src="js/plan/wensen.js"></script>
+  <script defer src="js/plan/meten.js"></script>
+  <script defer src="js/plan/prijzer.js"></script>
+  <script defer src="js/plan/rangschik.js"></script>
+  <script defer src="js/plan/zoeken.js"></script>
+  <script defer src="js/plan/planner.js"></script>
+  <script defer src="js/plan/uitleg.js"></script>
+  <script defer src="js/plan/kosten.js"></script>
+  <script defer src="js/plan/vanavond.js"></script>
+  <script defer src="js/plan/aanpassen.js"></script>
   <script defer src="js/opslag/db.js"></script>
   <script defer src="js/opslag/opslag.js"></script>
   <script defer src="js/opslag/werkblad.js"></script>
@@ -50,10 +68,12 @@
   <script defer src="js/sync/planner.js"></script>
   <script defer src="js/sync/status.js"></script>
   <script defer src="js/sync/verbinding.js"></script>
-  <script defer src="js/gegevens/demo.js"></script>
   <script defer src="js/gegevens/pasta.js"></script>
   <script defer src="js/gegevens/keuken.js"></script>
   <script defer src="js/gegevens/invullen.js"></script>
+  <script defer src="js/gegevens/weekmenu.js"></script>
+  <script defer src="js/gegevens/weekdemo.js"></script>
+  <script defer src="js/gegevens/demo.js"></script>
   <script defer src="js/schermen/dom.js"></script>
   <script defer src="js/schermen/week.js"></script>
   <script defer src="js/schermen/voorraad.js"></script>
@@ -63,6 +83,18 @@
   <script defer src="js/schermen/vragen.js"></script>
   <script defer src="js/schermen/keuken.js"></script>
   <script defer src="js/schermen/tafel.js"></script>
+  <script defer src="js/schermen/plaatjes.js"></script>
+  <script defer src="js/schermen/velden.js"></script>
+  <script defer src="js/schermen/voorstel.js"></script>
+  <script defer src="js/schermen/prioriteiten.js"></script>
+  <script defer src="js/schermen/maaltijd.js"></script>
+  <script defer src="js/schermen/weekinstellen.js"></script>
+  <script defer src="js/schermen/inventaris.js"></script>
+  <script defer src="js/schermen/profiel.js"></script>
+  <script defer src="js/schermen/budgetten.js"></script>
+  <script defer src="js/schermen/vanavond.js"></script>
+  <script defer src="js/schermen/cijfers.js"></script>
+  <script defer src="js/schermen/weekmenu.js"></script>
   <script defer src="js/schermen/verschil.js"></script>
   <script defer src="js/schermen/google.js"></script>
   <script defer src="js/schermen/meer.js"></script>
@@ -75,13 +107,15 @@
     <button type="button" class="knop stil" id="meer">Meer</button>
     <button type="button" class="status" id="status" aria-live="polite">Laden…</button>
     <nav class="schermen" aria-label="Scherm kiezen">
+      <button type="button" id="naar-menu">Weekmenu</button>
       <button type="button" id="naar-lijst">Boodschappen</button>
-      <button type="button" id="naar-bon">Voorraad en bon</button>
+      <button type="button" id="naar-bon" aria-label="Voorraad en bon">Voorraad<span class="op-laptop"> en bon</span></button>
     </nav>
   </header>
   <div id="balk"></div>
 
-  <main class="week" id="scherm-lijst">
+  <main class="planner" id="scherm-menu" hidden></main>
+  <main class="week" id="scherm-lijst" hidden>
     <section class="keuken" aria-label="Week en budget">
       <img class="koelkast" src="img/koelkast.svg" alt="" width="260" height="300">
       <div class="keuken-tekst">
@@ -104,6 +138,7 @@
 
     <section class="deur" aria-labelledby="lijst-titel">
       <div class="briefje">
+        <div id="menu-lijst"></div>
         <div class="briefje-kop"><h2 id="lijst-titel">Boodschappen</h2><p id="lijst-telling"></p></div>
         <ul id="lijst"></ul>
         <p id="lijst-leeg" hidden>Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.</p>

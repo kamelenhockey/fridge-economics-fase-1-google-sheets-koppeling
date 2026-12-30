@@ -168,8 +168,8 @@
 
   /** Telling voor de samenvatting vóór een eerste samenvoeging. */
   function telling(stand) {
-    const t = { boodschappen: 0, budgetten: 0, voorraad: 0, eetmomenten: 0, prijzen: 0, overig: 0, totaal: stand.onbekend, weken: weken(stand) };
-    const vak = { boodschap: 'boodschappen', weekbudget: 'budgetten', voorraadpartij: 'voorraad', eetmoment: 'eetmomenten', winkelproduct: 'prijzen' };
+    const t = { boodschappen: 0, budgetten: 0, voorraad: 0, eetmomenten: 0, prijzen: 0, weekmenus: 0, overig: 0, totaal: stand.onbekend, weken: weken(stand) };
+    const vak = { boodschap: 'boodschappen', weekbudget: 'budgetten', voorraadpartij: 'voorraad', eetmoment: 'eetmomenten', winkelproduct: 'prijzen', weekplan: 'weekmenus' };
     stand.records.forEach(function (r) {
       if (r.verwijderd || (r.recordType === 'weekbudget' && r.velden.budgetCent == null)) return;
       t[vak[r.recordType] || 'overig']++;

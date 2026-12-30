@@ -27,7 +27,7 @@
 
   /** Naam met suggesties, en een eenheid die past bij het gekozen ingrediënt. */
   function ingredientkeuze(app, eenheid) {
-    const bekend = keuken.ingredienten(app.eigen.stand);
+    const bekend = keuken.ingredienten(app.blad().stand);
     const lijst = 'ingredienten-' + (++teller);
     const kiesEenheid = kies(EENHEDEN.map(function (e) { return [e, e]; }), eenheid || 'g');
     const naam = el('input', { maxlength: '120', autocomplete: 'off', list: lijst, autofocus: true, oninput: function () {
@@ -74,7 +74,7 @@
 
   function voorraad(app, record, naamNu) {
     const v = record ? record.velden : null;
-    const i = v ? keuken.ingredienten(app.eigen.stand).find(function (x) { return x.id === v.ingredientId; }) : null;
+    const i = v ? keuken.ingredienten(app.blad().stand).find(function (x) { return x.id === v.ingredientId; }) : null;
     const k = record ? null : ingredientkeuze(app);
     const eenheid = record ? kies(passend(i ? i.eenheid : v.begin.eenheid).map(function (e) { return [e, e]; }), v.begin.eenheid) : k.eenheid;
     const aantal = getalveld(v ? hoeveelheid.getal(v.begin.aantal) : '');
@@ -92,7 +92,7 @@
         const h = hoeveelheid.leesVoorraad(aantal.value);
         if (!h.ok) return { fout: h.fout };
         if (dag.validity.badInput) return { fout: 'Deze datum klopt niet.' };
-        return { wijzigingen: invullen.voorraad(app.eigen.stand, { naam: naam, hoeveelheid: { aantal: h.aantal, eenheid: eenheid.value }, plaats: plaats.value, gebruikVoor: dag.value || null }, record, datum.vandaag()) };
+        return { wijzigingen: invullen.voorraad(app.blad().stand, { naam: naam, hoeveelheid: { aantal: h.aantal, eenheid: eenheid.value }, plaats: plaats.value, gebruikVoor: dag.value || null }, record, app.vandaag()) };
       },
       klaar: 'Voorraad bewaard', verder: record ? null : function () { voorraad(app); },
       wis: record ? { tekst: 'Verwijder', klaar: naamNu + ' is uit je voorraad', wijzigingen: function () { return [invullen.weg(record)]; } } : null
@@ -103,7 +103,7 @@
 
   function eetmoment(app, m) {
     const maandag = app.maandag;
-    const vandaag = datum.vandaag();
+    const vandaag = app.vandaag();
     const dagen = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return datum.verschuif(maandag, n); });
     const naam = el('input', { value: m ? m.naam : '', maxlength: '120', autocomplete: 'off', enterkeyhint: 'done', autofocus: true, placeholder: 'Bijvoorbeeld penne met tomatensaus' });
     const dag = kies(dagen.map(function (d) { return [d, datum.lang(d)]; }), m ? m.datum : dagen.find(function (d) { return d >= vandaag; }) || dagen[6]);
@@ -124,7 +124,7 @@
   }
 
   function behoefte(app, m, regel) {
-    const i = regel ? keuken.ingredienten(app.eigen.stand).find(function (x) { return x.id === regel.ingredientId; }) : null;
+    const i = regel ? keuken.ingredienten(app.blad().stand).find(function (x) { return x.id === regel.ingredientId; }) : null;
     const k = regel ? null : ingredientkeuze(app);
     const factor = m.eters && m.porties ? m.eters / m.porties : 1;
     const h = regel ? regel.hoeveelheid : null;
@@ -140,7 +140,7 @@
         const r = hoeveelheid.lees(aantal.value, eenheid.value);
         if (!r.ok) return { fout: r.fout };
         if (!r.waarde) return { fout: 'Vul in hoeveel je nodig hebt.' };
-        return { wijzigingen: invullen.behoefte(app.eigen.stand, m, { naam: naam, hoeveelheid: r.waarde }, regel ? regel.record : null) };
+        return { wijzigingen: invullen.behoefte(app.blad().stand, m, { naam: naam, hoeveelheid: r.waarde }, regel ? regel.record : null) };
       },
       klaar: 'Hoeveelheid bewaard', verder: regel ? null : function () { behoefte(app, m); },
       wis: regel ? { tekst: 'Verwijder', klaar: 'Ingrediënt verwijderd', wijzigingen: function () { return [invullen.weg(regel.record)]; } } : null
@@ -164,12 +164,12 @@
   }
 
   function prijs(app, i, winkel, record) {
-    const stand = app.eigen.stand;
+    const stand = app.blad().stand;
     const v = record ? record.velden : null;
     const oud = record ? stand.records.get(soorten.aanbiedingId(record.recordId)) : null;
     const actie = oud && !oud.verwijderd ? oud : null;
     const a = actie ? actie.velden : null;
-    const inkoopdag = keuken.boodschappendag(stand, app.maandag, datum.vandaag());
+    const inkoopdag = keuken.boodschappendag(stand, app.maandag, app.vandaag());
     const kaart = Object.keys(KAARTEN).find(function (k) { return KAARTEN[k].winkel === winkel; });
 
     const naam = el('input', { value: v ? v.naam : i.naam, maxlength: '120', autocomplete: 'off' });
@@ -241,11 +241,11 @@
         if (!h.waarde || !naarBasis(h.waarde, i)) return { fout: 'Vul in hoeveel er in een pak zit.' };
         const act = leesActie();
         if (act.fout) return act;
-        return { wijzigingen: invullen.prijs(app.eigen.stand, { ingredientId: i.id, winkel: winkel, naam: naam.value.trim(), inhoud: h.waarde,
-          prijs: { cent: p.cent, per: per.value, soort: soort.value === 'verkoop' ? 'verkoop' : 'normaal' }, actie: act.actie }, record, datum.vandaag()) };
+        return { wijzigingen: invullen.prijs(app.blad().stand, { ingredientId: i.id, winkel: winkel, naam: naam.value.trim(), inhoud: h.waarde,
+          prijs: { cent: p.cent, per: per.value, soort: soort.value === 'verkoop' ? 'verkoop' : 'normaal' }, actie: act.actie }, record, app.vandaag()) };
       },
       klaar: 'Prijs bewaard',
-      wis: record ? { tekst: 'Verwijder', klaar: 'Prijs verwijderd', wijzigingen: function () { return invullen.wisPrijs(app.eigen.stand, record); } } : null
+      wis: record ? { tekst: 'Verwijder', klaar: 'Prijs verwijderd', wijzigingen: function () { return invullen.wisPrijs(app.blad().stand, record); } } : null
     });
   }
 

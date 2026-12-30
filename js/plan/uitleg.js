@@ -2,7 +2,7 @@
 (function (FE) {
   'use strict';
 
-  const { geld } = FE.kern;
+  const { geld, datum } = FE.kern;
   const { week, recept, geschikt, meten } = FE.plan;
 
   /**
@@ -129,5 +129,43 @@
     });
   }
 
-  FE.plan.uitleg = { samenvat, verschillen, wissels, waaromWissel, waaromLeeg, afwisseling, smaakredenen, opmaken, doelen: geschikt.doelen };
+  /** Wat moet je op welke dag klaarzetten, meenemen of apart houden? → { '2027-01-04': [{ code, tekst }] } */
+  function dagtaken(plan, ctx) {
+    const uit = {};
+    const alle = week.lijst(plan);
+    const zeg = function (dag, code, tekst) { (uit[dag] = uit[dag] || []).push({ code: code, tekst: tekst }); };
+    alle.forEach(function (m) {
+      const bron = m.wat === 'rest' ? alle.find(function (x) { return x.id === m.van; }) : m.wat === 'maken' ? m : null;
+      const r = bron && bron.recept ? ctx.zoek(bron.recept.id, bron.recept.versie, bron.recept.variant) : null;
+      if (!r) return;
+      if (m.wat === 'maken' && m.vooraf) {
+        const t = week.beoordeel(plan, m.id, r, ctx).tijd;
+        zeg(datum.verschuif(m.datum, -1), 'vooraf', 'Vanavond klaarmaken voor ' + (m.soort === 'ontbijt' ? 'het ontbijt' : 'de lunch') + ' van morgen: ' + r.naam.toLowerCase() + (t.actief ? ', ' + t.actief + ' min' : '') + '.');
+      }
+      if (m.wat === 'maken' && m.resten.length) zeg(m.datum, 'restje', 'Bewaar ' + m.resten.map(function (id) { const n = week.eters(plan, week.moment(plan, id)); return n + (n === 1 ? ' portie' : ' porties') + ' voor ' + week.naamVan(id); }).join(' en ') + '.');
+      if (m.soort === 'lunch' && m.plek === 'mee') zeg(m.datum, 'mee', 'Neem je lunch mee: ' + r.naam.toLowerCase() + (r.koelkast ? ', gekoeld' : '') + '.');
+    });
+    return uit;
+  }
+
+  /** Wat ligt er aan het eind van een dag nog in de koelkast als je dit menu volgt? → [{ naam, aantal, eenheid }] */
+  function koelkast(uitkomst, dag, ctx) {
+    const per = new Map();
+    const doe = function (id, n) { per.set(id, (per.get(id) || 0) + n); };
+    ctx.partijen.forEach(function (p) { if (!p.gebruikVoor || p.gebruikVoor >= dag) doe(p.ingredientId, p.begin || 0); });
+    if (ctx.koopdatum <= dag) (uitkomst.manden.vrij ? uitkomst.manden.vrij.regels : []).forEach(function (r) { doe(r.ingredientId, r.hoeveelheid); });
+    const verlopen = new Set(ctx.partijen.filter(function (p) { return p.gebruikVoor && p.gebruikVoor < dag; }).map(function (p) { return p.id; }));
+    const weg = new Map();
+    uitkomst.toewijzingen.forEach(function (t) { if (verlopen.has(t.partijId)) weg.set(t.eetmomentId + '|' + t.ingredientId, (weg.get(t.eetmomentId + '|' + t.ingredientId) || 0) + t.aantal); });
+    uitkomst.behoefte.forEach(function (r) { if (r.datum <= dag) doe(r.ingredientId, -(r.nodig - (weg.get(r.eetmomentId + '|' + r.ingredientId) || 0))); });
+    return Array.from(per, function (x) { const i = ctx.ingredienten.get(x[0]); return { id: x[0], naam: i ? i.naam : x[0], eenheid: i ? i.eenheid : '', plaats: i ? i.plaats : null, bederfelijk: !!(i && i.bederfelijk), aantal: Math.round(x[1] * 100) / 100 }; })
+      .filter(function (x) { return x.aantal > 0 && (x.plaats === 'koelkast' || x.bederfelijk) && x.plaats !== 'vriezer'; }).sort(function (a, b) { return a.naam < b.naam ? -1 : 1; });
+  }
+
+  /** De twee of drie belangrijkste afwegingen tegenover een goedkoper menu, op volgorde van je eigen standen. */
+  function waaromWeek(dit, goedkoper, standen) {
+    return verschillen(dit, goedkoper).filter(function (v) { return v.goed; }).sort(function (a, b) { return (standen[b.code] || 0) - (standen[a.code] || 0); }).slice(0, 3);
+  }
+
+  FE.plan.uitleg = { dagtaken, koelkast, waaromWeek, samenvat, verschillen, wissels, waaromWissel, waaromLeeg, afwisseling, smaakredenen, opmaken, doelen: geschikt.doelen };
 })(FE);

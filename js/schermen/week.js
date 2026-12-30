@@ -26,7 +26,7 @@
       const blad = app.blad();
       const maandag = app.maandag;
       const w = samenvoegen.week(blad.stand, maandag);
-      const nu = datum.maandagVan(datum.vandaag());
+      const nu = datum.maandagVan(app.vandaag());
 
       $('week-titel').textContent = 'Week ' + datum.weeknummer(maandag).week;
       $('week-periode').textContent = datum.periode(maandag);
@@ -57,8 +57,43 @@
         const terug = document.querySelector('[data-focus="' + CSS.escape(focus) + '"]');
         if (terug) terug.focus({ preventScroll: true });
       }
+      const menu = menuLijst(blad.stand, maandag);
+      $('menu-lijst').replaceChildren.apply($('menu-lijst'), menu);
+      $('lijst-titel').textContent = menu.length ? 'Zelf toegevoegd' : 'Boodschappen';
+      $('lijst-leeg').textContent = menu.length ? 'Heb je nog iets anders nodig? Typ het hieronder.' : 'Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.';
       $('lijst-leeg').hidden = w.regels.length > 0;
       $('lijst-telling').textContent = w.regels.length ? w.afgevinkt + ' van ' + w.regels.length + ' afgevinkt' : '';
+    }
+
+    /** De twee winkellijsten van je weekmenu, uit de bon die bij het menu is bewaard. Op elk apparaat dezelfde regels. */
+    function menuLijst(stand, week) {
+      const l = FE.gegevens.weekmenu.winkellijsten(stand, week);
+      if (!l.bon || (!l.bon.regels.length && !l.over.length)) return [];
+      const h = FE.gegevens.weekmenu.huidigeBon(stand, week, app.vandaag(), app.levering());
+      const uit = [];
+      if (h && !h.actueel) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je menu of voorraad is veranderd. Deze lijst hoort nog bij het vorige menu.'), knop('Werk bij', '', app.werkBonBij)));
+      Object.keys(FE.kern.soorten.WINKELNAAM).forEach(function (w) {
+        const regels = l[w];
+        if (!regels.length) return;
+        const klaar = regels.filter(function (r) { return r.gepakt >= r.aantal; }).length;
+        uit.push(el('div', { class: 'briefje-kop' }, el('h2', null, FE.kern.soorten.WINKELNAAM[w]), el('p', null, klaar + ' van ' + regels.length + ' gepakt')),
+          el('ul', { class: 'menuregels', 'data-winkel': w }, regels.map(function (r) { return menuRegel(week, r); })));
+      });
+      if (l.bon.ontbreekt.length) uit.push(el('p', { class: 'menu-let' }, 'Van ' + l.bon.ontbreekt.length + (l.bon.ontbreekt.length === 1 ? ' ingrediënt' : ' ingrediënten') + ' weten we nog geen prijs. Kijk bij Voorraad en bon.'));
+      if (l.over.length) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je vinkte ook af: ' + l.over.map(function (v) { return v.naam; }).join(', ') + '. Dat hoort niet meer bij je menu.')));
+      return uit;
+    }
+    function menuRegel(week, r) {
+      const id = 'mv-' + r.productId;
+      const klaar = r.gepakt >= r.aantal;
+      const vink = el('input', { type: 'checkbox', checked: klaar, 'data-focus': id, 'aria-label': r.naam + ' afvinken', onchange: function (e) {
+        const aan = e.target.checked;
+        app.wijzig(function (blad) { const l = FE.gegevens.weekmenu.zetVinkje(blad.stand, week, r, aan ? r.aantal : 0); return l.length ? blad.voerUit(l) : null; });
+      } });
+      const pakken = r.aantal === 1 ? hoeveelheid.alsTekst(r.inhoud) : r.aantal + ' keer ' + hoeveelheid.alsTekst(r.inhoud);
+      return el('li', { class: 'regel' + (klaar ? ' klaar' : '') }, el('label', { class: 'vink' }, vink),
+        el('p', { class: 'regel-tekst', onclick: function () { vink.click(); } }, el('strong', null, r.naam), el('span', null, pakken + (r.gepakt && !klaar ? ', nog ' + (r.aantal - r.gepakt) + ' pakken' : ''))),
+        el('p', { class: 'regel-prijs getal' }, r.cent ? geld.alsEuro(r.cent) : 'gratis'));
     }
 
     function regel(r) {
@@ -156,7 +191,7 @@
     $('toevoegen').addEventListener('submit', voegToe);
     $('week-terug').addEventListener('click', function () { app.kiesWeek(datum.verschuif(app.maandag, -7)); });
     $('week-verder').addEventListener('click', function () { app.kiesWeek(datum.verschuif(app.maandag, 7)); });
-    $('week-nu').addEventListener('click', function () { app.kiesWeek(datum.maandagVan(datum.vandaag())); });
+    $('week-nu').addEventListener('click', function () { app.kiesWeek(datum.maandagVan(app.vandaag())); });
 
     return { toon: toon, vergeetInvoer: function () { budgetGetoond = $('budget-invoer').value; $('budget-fout').textContent = ''; } };
   }

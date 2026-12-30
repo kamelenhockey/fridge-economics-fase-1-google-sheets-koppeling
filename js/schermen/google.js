@@ -11,6 +11,7 @@
     const delen = [];
     if (t.budgetten) delen.push(meervoud(t.budgetten, 'weekbudget', 'weekbudgetten'));
     if (t.boodschappen) delen.push(meervoud(t.boodschappen, 'boodschap', 'boodschappen'));
+    if (t.weekmenus) delen.push(meervoud(t.weekmenus, 'weekmenu', 'weekmenu’s'));
     if (t.eetmomenten) delen.push(meervoud(t.eetmomenten, 'eetmoment', 'eetmomenten'));
     const perWeek = delen.length && t.weken.length ? ' in week ' + t.weken.map(function (w) { return datum.weeknummer(w).week; }).join(', ') : '';
     const los = [];

@@ -12,10 +12,12 @@
       const naar = function (f) { return function () { v.sluit(); f(); }; };
       const eigen = app.eigen;
       return el('div', { class: 'menu' },
+        regel('Mijn eetprofiel', 'Smaak, dieet, moeite en keuken', naar(function () { FE.schermen.profiel.open(app); })),
         regel('Google Sheets', app.verbinding.status().tekst, naar(function () { app.naarEigen(); FE.schermen.google.open(app); })),
         app.demoOpen
-          ? [regel('Mijn eigen week', 'Je eigen boodschappen, voorraad en bon', naar(app.naarEigen)),
-            regel('Herstel het voorbeeld', 'Begin opnieuw met de verzonnen gegevens', naar(app.herstelDemo))]
+          ? [regel('Mijn eigen week', 'Je eigen weekmenu, boodschappen en voorraad', naar(app.naarEigen)),
+            regel('Herstel het voorbeeld', 'Begin opnieuw met de verzonnen gegevens', naar(app.herstelDemo)),
+            regel('Klein rekenvoorbeeld', 'Twee pasta’s, om te zien hoe de kassabon rekent', naar(app.naarPasta))]
           : regel('Bekijk het voorbeeld', 'Verzonnen gegevens, los van je eigen week', naar(app.naarDemo)),
         regel('Reservekopie downloaden', 'Een JSON-bestand met je eigen gegevens', async function () {
           const kopie = await eigen.opslag.exporteer(eigen.wr);

@@ -1,4 +1,4 @@
-/* Je eigen voorraad, eetmomenten en prijzen voor de gekozen week, met de bon ernaast. */
+/* Voorraad, losse eetmomenten en prijzen voor de gekozen week, met de bon ernaast. Ook het voorbeeld gebruikt dit scherm. */
 (function (FE) {
   'use strict';
 
@@ -38,7 +38,9 @@
 
     function toonEten(stand, uitkomst, namen, vandaag) {
       const eten = keuken.eetmomenten(stand).filter(function (m) { return m.week === app.maandag; });
-      return [el('h2', null, 'Eetmomenten'),
+      const gepland = uitkomst.behoefte.reduce(function (s, r) { if (/^weekplan:/.test(r.eetmomentId)) s.add(r.eetmomentId); return s; }, new Set()).size;
+      return [el('h2', null, gepland ? 'Andere eetmomenten' : 'Eetmomenten'),
+        gepland ? el('p', { class: 'kader' }, 'De ' + (gepland === 1 ? 'maaltijd' : gepland + ' maaltijden') + ' uit je weekmenu ' + (gepland === 1 ? 'telt' : 'tellen') + ' mee op de bon. ', link('Bekijk je weekmenu', function () { app.kiesScherm('menu'); }, 'naar-weekmenu')) : null,
         eten.length ? el('div', { class: 'eten-lijst' }, eten.map(function (m) {
           const geweest = m.datum < vandaag;
           return el('article', { class: 'eetmoment' + (geweest ? ' geweest' : '') }, FE.schermen.eten.blaadje(m.datum),
@@ -49,8 +51,8 @@
                 return link(i.naam, function () { vraag('behoefte')(app, m, x); }, 'b-' + x.record.recordId, i.naam + ' voor ' + m.naam + ' wijzigen');
               }) : null,
             geweest ? null : knop('Ingrediënt erbij', 'stil', function () { vraag('behoefte')(app, m); }, { 'data-focus': 'i-' + m.id, 'aria-label': 'Ingrediënt erbij voor ' + m.naam }));
-        })) : el('p', { class: 'klein' }, 'Wat ga je eten, en hoeveel heb je daarvoor nodig? Voeg een eetmoment toe.'),
-        knop('Nieuw eetmoment', eten.length ? '' : 'hoofd', function () { vraag('eetmoment')(app); }, { 'data-focus': 'eten-nieuw' })];
+        })) : el('p', { class: 'klein' }, gepland ? 'Eet je nog iets dat niet in je weekmenu staat? Voeg het hier toe.' : 'Wat ga je eten, en hoeveel heb je daarvoor nodig? Voeg een eetmoment toe.'),
+        knop('Nieuw eetmoment', eten.length || gepland ? '' : 'hoofd', function () { vraag('eetmoment')(app); }, { 'data-focus': 'eten-nieuw' })];
     }
 
     // ---------- Winkel ----------
@@ -70,6 +72,16 @@
         { 'data-focus': 'n-' + w + i.id, 'aria-label': (lijst.length ? 'Ander pak erbij voor ' : 'Vul prijs in voor ') + bij }));
     }
 
+    /** De verzonnen prijzen van het voorbeeld. Alleen om te bekijken. */
+    function voorbeeldcel(i, w, invoer) {
+      const acties = invoer.levering.aanbiedingen;
+      return el('td', null, invoer.levering.artikelen.filter(function (p) { return p.ingredientId === i.id && p.winkel === w; }).map(function (p) {
+        const a = acties.find(function (x) { return x.productIds.indexOf(p.id) !== -1; });
+        return el('span', { class: 'prijs-eigen' }, el('span', { class: 'getal' }, geld.alsEuro(p.prijs.cent)), el('small', null, p.naam + ', ' + hoeveelheid.alsTekst(p.inhoud)),
+          a ? el('span', { class: 'actielabel' }, FE.reken.acties.tekst(a) + ' t/m ' + datum.kort(a.tm)) : null);
+      }));
+    }
+
     function toonWinkel(stand, invoer, uitkomst, namen) {
       const producten = keuken.levend(stand, 'winkelproduct');
       const acties = new Map();
@@ -86,24 +98,27 @@
               app.wijzig(function (blad) { return blad.voerUit(invullen.kaart(blad.stand, k, aan)); });
             } }), KAARTEN[k].naam);
           }))),
+        app.demoOpen && nodig.length ? el('p', { class: 'klein' }, 'Deze prijzen zijn verzonnen. In je eigen week vul je de echte prijzen in.') : null,
         nodig.length ? el('table', { class: 'prijzen' }, el('thead', null, el('tr', null, el('th', { scope: 'col' }, el('span', { class: 'alleen-lezer' }, 'Product')),
           Object.keys(WINKELS).map(function (w) { return el('th', { scope: 'col' }, WINKELS[w].naam); }))),
           el('tbody', null, nodig.map(function (i) {
-            return el('tr', null, el('th', { scope: 'row' }, i.naam), Object.keys(WINKELS).map(function (w) { return prijscel(stand, i, w, producten, acties); }));
+            return el('tr', null, el('th', { scope: 'row' }, i.naam), Object.keys(WINKELS).map(function (w) { return app.demoOpen ? voorbeeldcel(i, w, invoer) : prijscel(stand, i, w, producten, acties); }));
           }))) : el('p', { class: 'klein' }, 'Hier vul je straks de prijzen in van wat je nodig hebt.')];
     }
 
     // ---------- Alles samen ----------
 
     function toon() {
-      const stand = app.eigen.stand;
-      const vandaag = datum.vandaag();
+      const stand = app.blad().stand;
+      const vandaag = app.vandaag();
+      const levering = app.levering();
       titel.textContent = 'Week ' + datum.weeknummer(app.maandag).week;
       periode.textContent = datum.periode(app.maandag);
-      const invoer = keuken.invoer(stand, app.maandag, vandaag);
+      const bewaard = FE.gegevens.weekmenu.huidigeBon(stand, app.maandag, vandaag, levering);
+      const invoer = keuken.invoer(stand, app.maandag, bewaard && bewaard.actueel ? bewaard.bon.vanaf : vandaag, levering); // dezelfde bon als bij je weekmenu
       const eten = keuken.eetmomenten(stand).filter(function (m) { return m.week === app.maandag; });
       // Alleen opnieuw tekenen als er iets veranderd is. Zo blijft een open datumkiezer staan als de status wijzigt.
-      const nieuw = ids.stabiel([app.maandag, vandaag, invoer, eten]);
+      const nieuw = ids.stabiel([app.demoOpen, app.maandag, vandaag, invoer, eten]);
       if (nieuw === vinger) return;
       vinger = nieuw;
 
@@ -115,7 +130,7 @@
       zet(vakken.eten, toonEten(stand, uitkomst, namen, vandaag));
       zet(vakken.winkel, toonWinkel(stand, invoer, uitkomst, namen));
       bon.toon(uitkomst, uitkomst.behoefte.length || uitkomst.problemen.length ? null
-        : eten.length ? 'Voeg bij je eetmoment toe wat je nodig hebt. Dan zie je hier wat het kost.'
+        : eten.length || FE.gegevens.weekmenu.lees(stand, app.maandag) ? 'Kies eerst gerechten, of voeg bij je eetmoment toe wat je nodig hebt. Dan zie je hier wat het kost.'
           : 'Voeg een eetmoment toe. Dan zie je hier wat je moet kopen en wat het kost.');
       const terug = focus && document.querySelector('[data-focus="' + CSS.escape(focus) + '"]');
       if (terug) terug.focus({ preventScroll: true });

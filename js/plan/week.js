@@ -37,6 +37,27 @@
     return Object.assign({}, plan, { momenten: Object.assign({}, plan.momenten, n) });
   }
 
+  /** Kiest een gerecht op deze plek. Of je het de avond ervoor klaarmaakt, volgt uit de beoordeling. r: uitgewerkt recept */
+  function kies(plan, id, r, ctx) {
+    const p = zet(plan, id, { wat: 'maken', van: null, recept: { id: r.id, versie: r.versie, variant: r.variant, naam: r.naam } });
+    return zet(p, id, { vooraf: beoordeel(p, id, r, ctx).vooraf });
+  }
+  /** Verplaatst een gerecht naar een andere dag en zet terug wat daar stond. Eters en grenzen horen bij de dag en blijven staan. */
+  function wissel(plan, a, b, ctx) {
+    const x = moment(plan, a);
+    const y = moment(plan, b);
+    const inhoud = function (m) { return { wat: m.wat, recept: m.recept, van: m.van, vast: m.vast, extra: m.extra, vooraf: m.vooraf }; };
+    let p = zet(zet(plan, a, inhoud(y)), b, inhoud(x));
+    // Restjes blijven bij hun gerecht horen, ook als dat naar een andere dag gaat.
+    IDS.forEach(function (id) { const m = p.momenten[id]; if (m && m.wat === 'rest' && (m.van === a || m.van === b)) p = zet(p, id, { van: m.van === a ? b : a }); });
+    [a, b].forEach(function (id) {
+      const m = moment(p, id);
+      const r = m.wat === 'maken' && m.recept ? ctx.zoek(m.recept.id, m.recept.versie, m.recept.variant) : null;
+      if (r) p = zet(p, id, { vooraf: beoordeel(p, id, r, ctx).vooraf });
+    });
+    return p;
+  }
+
   /** Alle 21 plekken op volgorde, met datum, soort en het werkelijke aantal eters en porties. */
   function lijst(plan) {
     return IDS.map(function (id) {
@@ -169,5 +190,5 @@
     return uit;
   }
 
-  FE.plan.week = { DAGEN, SOORTEN, SOORTNAAM, IDS, LEEG, dagVan, soortVan, datumVan, moment, eters, zet, lijst, restenVan, porties, telling, eetmomenten, planId, beoordeel, controles, families, variatie, naamVan };
+  FE.plan.week = { DAGEN, SOORTEN, SOORTNAAM, IDS, LEEG, dagVan, soortVan, datumVan, moment, eters, zet, kies, wissel, lijst, restenVan, porties, telling, eetmomenten, planId, beoordeel, controles, families, variatie, naamVan };
 })(FE);

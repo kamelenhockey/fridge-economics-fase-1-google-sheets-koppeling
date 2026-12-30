@@ -1,0 +1,241 @@
+/*
+  Zoeken naar een beter weekmenu en het voorstel bewaren zolang je kijkt. Tekent niets.
+  Een voorstel staat alleen in het geheugen van dit scherm. Pas toepassen() schrijft iets op, in één handeling.
+*/
+(function (FE) {
+  'use strict';
+
+  const { ids, schema } = FE.kern;
+  const { week: W, wensen, planner, uitleg, rangschik, aanpassen } = FE.plan;
+  const { weekmenu, keuken, invullen } = FE.gegevens;
+  const { toast } = FE.schermen.dom;
+  const RUST = 220; // zo lang stil met slepen en we zoeken verder
+
+  function maak(app, teken) {
+    const loper = planner.loper({ nu: function () { return performance.now(); }, later: function (f) { setTimeout(f, 0); } }, 9);
+    let gelezen = null;
+    let sessie = null; // { sleutel, pl, klaar, daarna }
+    let pauze = null;
+
+    const v = {
+      concept: null,   // standen waarmee je schuift, nog niet bewaard
+      actief: null,    // het voorstel: { soort, status, plan, standen, uitkomst, cijfers, tekort, leeg, ... }
+      bezig: false, terugweg: null, tijd: null
+    };
+
+    /** Alles over de gekozen week, één keer uitgerekend per stand. */
+    v.basis = function () {
+      const stand = app.blad().stand;
+      const vandaag = app.vandaag();
+      if (gelezen && gelezen.stand === stand && gelezen.week === app.maandag && gelezen.vandaag === vandaag) return gelezen;
+      const levering = app.levering();
+      const plan = weekmenu.lees(stand, app.maandag);
+      const ctx = weekmenu.context(stand, app.maandag, vandaag, levering);
+      const h = plan ? weekmenu.huidigeBon(stand, app.maandag, vandaag, levering) : null;
+      const b = {
+        stand: stand, week: app.maandag, vandaag: vandaag, plan: plan, ctx: ctx, standen: weekmenu.standen(stand, app.maandag), standaard: weekmenu.standaardStanden(stand),
+        bon: h && h.bon, actueel: !h || h.actueel, uitkomst: h ? h.uitkomst : FE.reken.bereken(keuken.invoer(stand, app.maandag, vandaag, levering)),
+        fouten: plan ? W.controles(plan, ctx.zoek, ctx) : [],
+        sleutel: ids.controlegetal(ids.stabiel([app.demoOpen, plan, ctx.profiel, ctx.budget, vandaag, weekmenu.vinger(keuken.invoer(stand, app.maandag, vandaag, levering, plan)), ctx.recepten.map(function (r) { return [r.id, r.versie]; })]))
+      };
+      b.cijfers = plan ? uitleg.samenvat(plan, ctx, b.uitkomst) : null;
+      gelezen = b;
+      if (sessie && sessie.sleutel !== b.sleutel) { // de week is veranderd, hier of op een ander apparaat
+        const had = !!v.actief;
+        stop();
+        if (had) toast('Je week is veranderd. Het voorstel is vervallen.');
+        if (v.concept) Promise.resolve().then(function () { if (v.concept) zoekVerder(v.concept, 'prioriteiten'); });
+      }
+      return b;
+    };
+
+    function stop() {
+      clearTimeout(pauze);
+      loper.stop();
+      sessie = null;
+      v.actief = null;
+      v.bezig = false;
+    }
+    function stuk(e) { v.bezig = false; toast('Zoeken lukte niet. ' + (e && e.message ? e.message : '')); teken(); }
+
+    /** Eerst de gezamenlijke verzameling, daarna 'daarna'. De laatste opdracht telt. */
+    function metVerzameling(daarna) {
+      const b = v.basis();
+      if (sessie && sessie.klaar) { daarna(); return; }
+      if (sessie) { sessie.daarna = daarna; return; }
+      const s = sessie = { sleutel: b.sleutel, pl: planner.maak(b.plan, b.ctx, b.standen), klaar: false, daarna: daarna };
+      v.bezig = true;
+      const begin = performance.now();
+      loper.start(s.pl.bereid(), function () { s.klaar = true; v.bezig = false; v.tijd = Math.round(performance.now() - begin); s.daarna(); }, stuk);
+    }
+
+    /** Maakt van een gevonden weekmenu een voorstel met zijn eigen bon. */
+    function voorstel(soort, plan, standen, k) {
+      const b = v.basis();
+      const u = weekmenu.maakBon(b.stand, plan, b.vandaag, app.levering());
+      v.actief = { soort: soort, status: k ? k.status : 'gevonden', tekort: k ? k.tekort : 0, plan: plan, standen: standen, uitkomst: u.uitkomst, cijfers: uitleg.samenvat(plan, b.ctx, u.uitkomst),
+        wissels: uitleg.wissels(plan, b.plan, b.ctx.zoek), goedkoopste: k && k.goedkoopste ? k.goedkoopste.cent : null, ideeen: null };
+      return v.actief;
+    }
+    function toonKeuze(standen, soort) {
+      const k = sessie.pl.kies(standen);
+      if (!k.beste) {
+        const b = v.basis();
+        v.actief = { soort: soort, status: 'geen', plan: null, standen: standen, wissels: [], leeg: k.leeg.map(function (id) { return Object.assign({ id: id }, uitleg.waaromLeeg(b.plan, id, b.ctx)); }),
+          klem: aanpassen.afwisselingKlem(b.plan, b.ctx, sessie.pl.zoek) };
+        return;
+      }
+      voorstel(soort, k.plan, standen, k);
+    }
+    function zoekVerder(standen, soort) {
+      metVerzameling(function () {
+        const s = sessie;
+        toonKeuze(standen, soort);
+        v.bezig = true;
+        teken();
+        loper.start(s.pl.verdiep(standen), function () {
+          v.bezig = false;
+          toonKeuze(standen, soort);
+          teken();
+          if (v.actief.status === 'te-duur') zoekIdeeen(v.actief);
+        }, stuk);
+      });
+      teken();
+    }
+    function zoekIdeeen(a) {
+      const b = v.basis();
+      loper.start(aanpassen.bijTeDuur(b.plan, b.ctx, a.plan, a.cijfers.cent), function (lijst) { if (v.actief === a) { a.ideeen = lijst; teken(); } }, stuk);
+    }
+
+    // ---------- Wat het scherm kan vragen ----------
+
+    /** Alvast de verzameling maken, zodat schuiven meteen werkt. */
+    v.bereid = function () { if (v.basis().plan) { metVerzameling(function () { teken(); }); teken(); } };
+    /** Tijdens slepen: meteen op volgorde zetten wat er al is. Na een korte rust, of bij loslaten, verder zoeken. */
+    v.schuif = function (standen, losgelaten) {
+      v.concept = standen;
+      clearTimeout(pauze);
+      if (!v.basis().plan) { teken(); return; }
+      if (sessie && sessie.klaar) { loper.stop(); v.bezig = false; toonKeuze(standen, 'prioriteiten'); teken(); }
+      const verder = function () { if (v.concept) zoekVerder(v.concept, 'prioriteiten'); };
+      if (losgelaten) verder(); else pauze = setTimeout(verder, RUST);
+    };
+    v.optimaliseer = function () { zoekVerder(v.concept || v.basis().standen, 'zoek'); };
+    v.goedkoopste = function () {
+      metVerzameling(function () {
+        const g = rangschik.goedkoopste(sessie.pl.verzameling(v.basis().standen));
+        if (g) { voorstel('goedkoopste', sessie.pl.pas(g), v.basis().standen, { status: v.basis().ctx.budget == null || g.cent <= v.basis().ctx.budget ? 'gevonden' : 'te-duur', tekort: g.cent - (v.basis().ctx.budget || 0), goedkoopste: g }); } else toonKeuze(v.basis().standen, 'goedkoopste');
+        teken();
+        if (v.actief.status === 'te-duur') zoekIdeeen(v.actief);
+      });
+      teken();
+    };
+    /** Alleen de lege plekken vullen. Wat je zelf koos blijft staan. */
+    v.vulAan = function () {
+      const b = v.basis();
+      const vast = W.IDS.reduce(function (p, id) { const m = W.moment(p, id); return m.wat === 'maken' && m.recept ? W.zet(p, id, { vast: true }) : p; }, b.plan);
+      const pl = planner.maak(vast, b.ctx, b.standen);
+      if (sessie && !sessie.klaar) sessie = null; // er loopt maar één zoektocht tegelijk
+      v.bezig = true;
+      teken();
+      loper.start(pl.bereid(), function () {
+        const k = pl.kies(b.standen);
+        v.bezig = false;
+        if (v.basis() !== b) return;
+        if (!k.beste) { metVerzameling(function () { toonKeuze(b.standen, 'zoek'); teken(); }); return; }
+        const plan = W.IDS.reduce(function (p, id) { const m = W.moment(p, id); if (m.wat !== 'maken' || m.recept) return p; const n = W.moment(k.plan, id); return W.zet(p, id, { wat: n.wat, van: n.van, recept: n.recept, vooraf: n.vooraf }); }, b.plan);
+        voorstel('vullen', plan, b.standen, k);
+        teken();
+      }, stuk);
+    };
+    /** Vergelijkt budgetten met één verzameling. klaar(uitkomst, pas) */
+    v.budgetten = function (grenzen, klaar) {
+      metVerzameling(function () {
+        const s = sessie;
+        const b = v.basis();
+        const standen = v.concept || b.standen;
+        v.bezig = false;
+        loper.start((function* () { yield* s.pl.verdiep(standen); return yield* s.pl.vergelijkBudgetten(standen, grenzen); })(), function (u) { klaar(u, function (k) { return s.pl.pas(k); }); }, stuk);
+      });
+    };
+    /** De goedkoopste gevonden week als maatstaf voor "Waarom deze week?". klaar({ plan, cijfers } | null) */
+    v.maatstaf = function (klaar) {
+      metVerzameling(function () {
+        const b = v.basis();
+        const g = rangschik.goedkoopste(sessie.pl.verzameling(b.standen));
+        if (!g) { klaar(null); return; }
+        const plan = sessie.pl.pas(g);
+        klaar({ plan: plan, cijfers: uitleg.samenvat(plan, b.ctx, weekmenu.maakBon(b.stand, plan, b.vandaag, app.levering()).uitkomst) });
+      });
+    };
+
+    v.terug = function () { clearTimeout(pauze); loper.stop(); v.bezig = false; if (sessie && !sessie.klaar) sessie = null; v.actief = null; teken(); };
+    v.sluitPaneel = function () { v.concept = null; v.terug(); };
+    v.stop = function () { stop(); v.concept = null; gelezen = null; };
+
+    // ---------- Bewaren ----------
+
+    /** Bewaart een plan met één handeling en onthoudt de weg terug. o: { standen, budget, tekst } */
+    v.bewaar = async function (plan, o) {
+      const b = v.basis();
+      const extra = o || {};
+      const voor = { week: b.week, plan: b.plan, standen: b.standen, budget: b.ctx.budget, metBudget: extra.budget !== undefined, demo: app.demoOpen };
+      const gelukt = await app.wijzig(function (blad) {
+        let lijst = weekmenu.bewaar(blad.stand, plan, extra.standen || (b.plan ? null : b.standen), app.vandaag(), app.levering());
+        if (extra.budget !== undefined) lijst = lijst.concat(invullen.zet(blad.stand, 'weekbudget', schema.weekbudgetId(plan.week), { week: plan.week, budgetCent: extra.budget }));
+        return lijst.length ? blad.voerUit(lijst) : null;
+      });
+      if (!gelukt) return false;
+      voor.na = ids.stabiel([weekmenu.lees(app.blad().stand, b.week), weekmenu.standen(app.blad().stand, b.week)]);
+      v.terugweg = voor;
+      app.toon();
+      if (extra.tekst !== null) toast(extra.tekst || 'Weekmenu bijgewerkt', 'Ongedaan maken', v.ongedaan);
+      return true;
+    };
+    v.toepassen = async function () {
+      const a = v.actief;
+      if (!a || !a.plan) return;
+      const standen = a.standen;
+      v.concept = null;
+      v.actief = null;
+      if (!(await v.bewaar(a.plan, { standen: standen, budget: a.budget }))) { v.actief = a; teken(); }
+    };
+    /** Alleen de standen bewaren, als hetzelfde menu het beste blijft. */
+    v.bewaarStanden = async function () {
+      const s = v.concept;
+      const b = v.basis();
+      v.concept = null;
+      v.actief = null;
+      if (b.plan) await v.bewaar(b.plan, { standen: s, tekst: 'Prioriteiten bewaard' });
+    };
+    v.kanTerug = function () { return !!v.terugweg && v.terugweg.week === app.maandag && v.terugweg.demo === app.demoOpen; };
+    v.ongedaan = async function () {
+      const t = v.terugweg;
+      if (!t || t.demo !== app.demoOpen) return;
+      const stand = app.blad().stand;
+      if (ids.stabiel([weekmenu.lees(stand, t.week), weekmenu.standen(stand, t.week)]) !== t.na) {
+        v.terugweg = null;
+        toast('Je week is daarna nog veranderd. Ongedaan maken kan niet meer.');
+        teken();
+        return;
+      }
+      v.terugweg = null;
+      const gelukt = await app.wijzig(function (blad) {
+        let lijst = t.plan ? weekmenu.bewaar(blad.stand, volledig(t.plan), t.standen, app.vandaag(), app.levering()) : [invullen.weg(blad.stand.records.get(FE.kern.soorten.weekplanId(t.week)))];
+        if (t.metBudget) lijst = lijst.concat(invullen.zet(blad.stand, 'weekbudget', schema.weekbudgetId(t.week), { week: t.week, budgetCent: t.budget }));
+        return blad.voerUit(lijst);
+      });
+      if (gelukt) { app.toon(); toast('Teruggezet'); }
+    };
+    /** Een plek die er later bij kwam, gaat bij ongedaan maken weer op overslaan. */
+    function volledig(plan) {
+      const nu = weekmenu.lees(app.blad().stand, plan.week);
+      const uit = Object.assign({}, plan, { momenten: Object.assign({}, plan.momenten) });
+      Object.keys(nu ? nu.momenten : {}).forEach(function (id) { if (!uit.momenten[id]) uit.momenten[id] = Object.assign({}, W.LEEG); });
+      return uit;
+    }
+    return v;
+  }
+
+  FE.schermen.voorstel = { maak };
+})(FE);

@@ -57,6 +57,11 @@
     return { week: week, eters: r.velden.eters, kookzin: r.velden.kookzin || null, momenten: momenten };
   }
   function nieuw(stand, week) { return { week: week, eters: profiel(stand).eters, kookzin: null, momenten: {} }; }
+  /** Neem je je lunch meestal mee, dan begint een nieuwe lunch met die plek. */
+  function lunchplek(p) {
+    const l = p.lunchplek || {};
+    return l.mee ? { plek: 'mee', lunchplek: { koelkast: l.koelkast == null ? null : l.koelkast, magnetron: l.magnetron == null ? null : l.magnetron, koud: !!l.koud } } : { plek: 'thuis', lunchplek: null };
+  }
   /** De standen van deze week. Een nieuwe week begint met je standaard. */
   function standen(stand, week) { const v = waarde(stand, soorten.weekplanId(week)); return (v && v.prioriteiten) || standaardStanden(stand); }
   function bon(stand, week) { const v = waarde(stand, soorten.weekplanId(week)); return (v && v.bon) || null; }
@@ -211,5 +216,5 @@
     }, []);
   });
 
-  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, standen, bon, eetmomenten, context, maakBon, huidigeBon, bewaar, werkBonnenBij, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, winkellijsten };
+  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, winkellijsten };
 })(FE);

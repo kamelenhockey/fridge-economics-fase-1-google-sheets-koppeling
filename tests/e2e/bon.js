@@ -22,11 +22,18 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' '); };
   const rest = function (a, id) { return tekst(a, '[data-rest="ingredient:' + id + '"]'); };
   const herstel = async function (a) { await a.knop('Herstel voorbeeld').click(); gelijk(await bedragen(a), '€ 5,90 | € 6,70 | € 7,30', a.naam + ' na herstel'); };
 
-  // ---------- Het voorbeeld ----------
+  /** Het kleine rekenvoorbeeld uit fase 2 staat sinds fase 3 onder Meer. */
+  const naarPasta = async function (a) {
+    await a.status('Voorbeeld');
+    await a.knop('Meer').click();
+    await a.p.getByRole('button', { name: /^Klein rekenvoorbeeld/ }).click();
+  };
+
+  // ---------- Het rekenvoorbeeld ----------
 
   await stap('B01 Voorbeeld: € 5,90 vrij, € 6,70 AH, € 7,30 Jumbo, met producten per winkel en 400 g penne over', async function () {
     await beide(async function (a) {
-      await a.status('Voorbeeld');
+      await naarPasta(a);
       gelijk(await bedragen(a), '€ 5,90 | € 6,70 | € 7,30', a.naam);
       gelijk(await tekst(a, '#bon-totaal'), '€ 5,90', 'totaal');
       gelijk(await tekst(a, '[data-winkel=ah]'), 'AH\n2 × Passata 200 g\n€ 4,80\n1+1 gratis\n− € 2,40\nSamen bij AH\n€ 2,40', 'AH');
@@ -224,7 +231,9 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' '); };
     const eigen = await tekst(laptop, '.bon-papier');
     await laptop.knop('Meer').click();
     await laptop.p.getByRole('button', { name: /^Bekijk het voorbeeld/ }).click();
-    gelijk(await bedragen(laptop), '€ 5,90 | € 6,70 | € 7,30', 'het voorbeeld begint altijd vers');
+    gelijk(await bedragen(laptop), '€ 29,42 | € 30,43 | € 32,57', 'het voorbeeld opent met de werkweek');
+    await naarPasta(laptop);
+    gelijk(await bedragen(laptop), '€ 5,90 | € 6,70 | € 7,30', 'het rekenvoorbeeld begint altijd vers');
     await laptop.p.fill('#proef-penne', '300');
     await laptop.p.getByLabel('AH Bonuskaart').click();
     await laptop.p.waitForTimeout(1800);
@@ -237,7 +246,7 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' '); };
 
   await stap('B12 Past op smalle schermen, met knoppen van minstens 44 pixels en leesbare velden', async function () {
     const smal = await apparaat('smal', { viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
-    await smal.status('Voorbeeld');
+    await naarPasta(smal);
     const meet = function (a) {
       return a.p.evaluate(function () {
         const zicht = function (e) { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };

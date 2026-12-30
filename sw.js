@@ -5,25 +5,31 @@
 */
 'use strict';
 
-const VERSIE = '2.0.0';
+const VERSIE = '3.0.0';
 const VOORVOEGSEL = 'fridge-economics-app-';
 const CACHE = VOORVOEGSEL + VERSIE;
 const BESTANDEN = [
   'index.html', 'config.js', 'manifest.webmanifest',
-  'css/basis.css', 'css/week.css', 'css/tafel.css', 'css/vensters.css',
+  'css/basis.css', 'css/week.css', 'css/tafel.css', 'css/vensters.css', 'css/plan.css',
   'fonts/gabarito.woff2', 'img/koelkast.svg', 'img/voorraad.svg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/naamruimte.js', 'js/app.js',
   'js/kern/geld.js', 'js/kern/datum.js', 'js/kern/ids.js', 'js/kern/hoeveelheid.js', 'js/kern/schema.js', 'js/kern/samenvoegen.js', 'js/kern/soorten.js',
-  'js/reken/structuur.js', 'js/reken/eenheden.js', 'js/reken/behoefte.js', 'js/reken/voorraad.js', 'js/reken/acties.js',
-  'js/reken/prijs.js', 'js/reken/mand.js', 'js/reken/winkels.js', 'js/reken/prijsbron.js', 'js/reken/bontekst.js',
+  'js/kern/plansoorten.js',
+  'js/reken/structuur.js', 'js/reken/eenheden.js', 'js/reken/behoefte.js', 'js/reken/voorraad.js', 'js/reken/acties.js', 'js/reken/prijs.js', 'js/reken/mand.js',
+  'js/reken/winkels.js', 'js/reken/prijsbron.js', 'js/reken/bontekst.js',
+  'js/gegevens/ingredienten.js', 'js/gegevens/recepten.js', 'js/gegevens/spullen.js', 'js/gegevens/pasta.js', 'js/gegevens/keuken.js', 'js/gegevens/invullen.js',
+  'js/gegevens/weekmenu.js', 'js/gegevens/weekdemo.js', 'js/gegevens/demo.js',
+  'js/plan/recept.js', 'js/plan/geschikt.js', 'js/plan/week.js', 'js/plan/wensen.js', 'js/plan/meten.js', 'js/plan/prijzer.js', 'js/plan/rangschik.js',
+  'js/plan/zoeken.js', 'js/plan/planner.js', 'js/plan/uitleg.js', 'js/plan/kosten.js', 'js/plan/vanavond.js', 'js/plan/aanpassen.js',
   'js/opslag/db.js', 'js/opslag/opslag.js', 'js/opslag/werkblad.js',
   'js/google/api.js', 'js/google/toegang.js', 'js/google/bestand.js',
   'js/sync/slot.js', 'js/sync/motor.js', 'js/sync/koppeling.js', 'js/sync/planner.js', 'js/sync/status.js', 'js/sync/verbinding.js',
-  'js/gegevens/demo.js', 'js/gegevens/pasta.js', 'js/gegevens/keuken.js', 'js/gegevens/invullen.js',
-  'js/schermen/dom.js', 'js/schermen/week.js', 'js/schermen/voorraad.js', 'js/schermen/eten.js', 'js/schermen/kassabon.js',
-  'js/schermen/proef.js', 'js/schermen/vragen.js', 'js/schermen/keuken.js', 'js/schermen/tafel.js',
-  'js/schermen/verschil.js', 'js/schermen/google.js', 'js/schermen/meer.js', 'js/schermen/balk.js'
+  'js/schermen/dom.js', 'js/schermen/week.js', 'js/schermen/voorraad.js', 'js/schermen/eten.js', 'js/schermen/kassabon.js', 'js/schermen/proef.js',
+  'js/schermen/vragen.js', 'js/schermen/keuken.js', 'js/schermen/tafel.js', 'js/schermen/plaatjes.js', 'js/schermen/velden.js', 'js/schermen/voorstel.js',
+  'js/schermen/prioriteiten.js', 'js/schermen/maaltijd.js', 'js/schermen/weekinstellen.js', 'js/schermen/inventaris.js', 'js/schermen/profiel.js',
+  'js/schermen/budgetten.js', 'js/schermen/vanavond.js', 'js/schermen/cijfers.js', 'js/schermen/weekmenu.js', 'js/schermen/verschil.js', 'js/schermen/google.js',
+  'js/schermen/meer.js', 'js/schermen/balk.js'
 ];
 
 const BASIS = new URL('./', self.location).href; // werkt in elke projectmap

@@ -6,7 +6,7 @@
 
   function maak(app) {
     const houder = document.getElementById('scherm-bon');
-    const bladen = { demo: FE.schermen.proef.maak(), eigen: FE.schermen.keuken.maak(app) };
+    const bladen = { pasta: FE.schermen.proef.maak(), keuken: FE.schermen.keuken.maak(app) };
     let zichtbaar = null;
 
     function bouw(b) {
@@ -20,11 +20,12 @@
 
     return {
       toon: function () {
-        const b = app.demoOpen ? bladen.demo : bladen.eigen;
+        const b = app.demoOpen && app.pasta ? bladen.pasta : bladen.keuken;
         if (b !== zichtbaar) { bouw(b); zichtbaar = b; }
         if (b.toon) b.toon();
       },
-      herstelDemo: bladen.demo.herstel
+      verberg: function () { houder.replaceChildren(); zichtbaar = null; },
+      herstelPasta: bladen.pasta.herstel
     };
   }
 

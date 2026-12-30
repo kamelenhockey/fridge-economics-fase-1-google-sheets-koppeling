@@ -5,26 +5,36 @@
   const { datum, samenvoegen } = FE.kern;
   const { toast } = FE.schermen.dom;
 
+  const SCHERMEN = { menu: true, lijst: true, bon: true };
+
   const app = {
     eigen: null, demo: null, verbinding: null, demoOpen: true, maandag: null, nieuweVersie: null,
-    scherm: 'lijst', // 'lijst' (boodschappen) of 'bon' (voorraad en kassabon)
+    scherm: 'menu',  // 'menu' (weekmenu), 'lijst' (boodschappen) of 'bon' (voorraad en kassabon)
+    pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
+    voorstel: null,  // zoeken en het voorstel, zie js/schermen/voorstel.js
 
     blad: function () { return app.demoOpen ? app.demo : app.eigen; },
+    /** Het voorbeeld speelt altijd in dezelfde week, met zijn eigen verzonnen prijzen. */
+    vandaag: function () { return app.demoOpen ? FE.gegevens.weekdemo.VANDAAG : datum.vandaag(); },
+    levering: function () { return app.demoOpen ? FE.gegevens.weekdemo.levering() : undefined; },
 
     toon: function () {
-      const bon = app.scherm === 'bon';
-      document.getElementById('scherm-lijst').hidden = bon;
-      document.getElementById('scherm-bon').hidden = !bon;
-      [['naar-lijst', !bon], ['naar-bon', bon]].forEach(function (x) {
-        if (x[1]) document.getElementById(x[0]).setAttribute('aria-current', 'page'); else document.getElementById(x[0]).removeAttribute('aria-current');
+      Object.keys(SCHERMEN).forEach(function (naam) {
+        const aan = naam === app.scherm;
+        const tab = document.getElementById('naar-' + naam);
+        document.getElementById('scherm-' + naam).hidden = !aan;
+        if (aan) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
       });
-      if (bon) tafel.toon(); else weekscherm.toon();
+      if (app.scherm !== 'menu') menuscherm.verberg();
+      if (app.scherm !== 'bon') tafel.verberg(); // er is altijd maar één kassabon op de pagina
+      ({ menu: menuscherm, lijst: weekscherm, bon: tafel })[app.scherm].toon();
       FE.schermen.balk.toon(app);
       FE.schermen.google.ververs();
     },
 
     kiesScherm: function (naam) {
       app.scherm = naam;
+      app.pasta = false;
       if (!app.demoOpen) app.eigen.opslag.zetInstelling('scherm', naam);
       app.toon();
       window.scrollTo(0, 0);
@@ -32,6 +42,7 @@
 
     kiesWeek: function (maandag) {
       weekscherm.vergeetInvoer();
+      menuscherm.vergeet();
       app.maandag = maandag;
       if (!app.demoOpen) app.eigen.opslag.zetInstelling('laatsteWeek', maandag);
       app.toon();
@@ -50,21 +61,31 @@
       app.demoOpen = false;
       app.eigen.opslag.zetInstelling('eigenGestart', true);
       Promise.all([app.eigen.opslag.leesInstelling('laatsteWeek'), app.eigen.opslag.leesInstelling('scherm')]).then(function (r) {
-        app.scherm = r[1] === 'bon' ? 'bon' : 'lijst';
+        app.scherm = SCHERMEN[r[1]] ? r[1] : 'menu';
+        app.pasta = false;
         app.kiesWeek(r[0] || datum.maandagVan(datum.vandaag()));
       });
     },
     naarDemo: async function () {
       app.demoOpen = true;
-      app.scherm = 'bon'; // het voorbeeld begint bij de kassabon
-      tafel.herstelDemo();
-      await FE.gegevens.demo.zorgVoor(app.demo, datum.maandagVan(datum.vandaag()));
-      app.kiesWeek(datum.maandagVan(datum.vandaag()));
+      app.scherm = 'menu';
+      app.pasta = false;
+      await FE.gegevens.demo.zorgVoor(app.demo);
+      app.kiesWeek(FE.gegevens.weekdemo.WEEK);
     },
     herstelDemo: async function () {
-      tafel.herstelDemo();
-      await FE.gegevens.demo.zorgVoor(app.demo, datum.maandagVan(datum.vandaag()), true);
-      app.kiesWeek(datum.maandagVan(datum.vandaag()));
+      tafel.herstelPasta();
+      await FE.gegevens.demo.zorgVoor(app.demo, true);
+      app.kiesWeek(FE.gegevens.weekdemo.WEEK);
+    },
+    /** Het kleine rekenvoorbeeld uit fase 2: twee pasta's, drie manden. */
+    naarPasta: async function () {
+      if (!app.demoOpen) await app.naarDemo();
+      app.scherm = 'bon';
+      app.pasta = true;
+      tafel.herstelPasta();
+      app.toon();
+      window.scrollTo(0, 0);
     },
 
     /** Voert een wijziging uit op het zichtbare blad. Geeft false en een melding als opslaan mislukt. */
@@ -72,6 +93,10 @@
       const blad = app.blad();
       try {
         await doe(blad);
+        // Je voorraad, prijzen of menu zijn anders: de bon bij je weekmenu gaat mee. Gerechten veranderen nooit vanzelf.
+        // Alleen na een eigen wijziging. Wat van een ander apparaat komt, heeft daar al zijn eigen bon gekregen.
+        const bonnen = FE.gegevens.weekmenu.werkBonnenBij(blad.stand, app.vandaag(), app.levering());
+        if (bonnen.length) await blad.voerUit(bonnen);
       } catch (e) {
         toast('Niet bewaard. ' + (e && e.name === 'QuotaExceededError' ? 'De opslag van dit apparaat is vol.' : (e && e.message) || ''));
         app.toon();
@@ -83,6 +108,8 @@
       return true;
     },
 
+    werkBonBij: function () { return app.wijzig(function () {}); },
+
     vernieuwApp: function () {
       const sw = app.nieuweVersie;
       navigator.serviceWorker.addEventListener('controllerchange', function () { location.reload(); }, { once: true });
@@ -90,10 +117,12 @@
     }
   };
 
+  let menuscherm = null;
   let weekscherm = null;
   let tafel = null;
 
   async function start() {
+    menuscherm = FE.schermen.weekmenu.maak(app);
     weekscherm = FE.schermen.week.maak(app);
     tafel = FE.schermen.tafel.maak(app);
     const eigenDb = await FE.opslag.open('fridge-economics');
@@ -138,8 +167,7 @@
 
     if (await eigenDb.leesInstelling('eigenGestart')) app.naarEigen(); else await app.naarDemo();
 
-    document.getElementById('naar-lijst').addEventListener('click', function () { app.kiesScherm('lijst'); });
-    document.getElementById('naar-bon').addEventListener('click', function () { app.kiesScherm('bon'); });
+    Object.keys(SCHERMEN).forEach(function (naam) { document.getElementById('naar-' + naam).addEventListener('click', function () { app.kiesScherm(naam); }); });
     document.getElementById('meer').addEventListener('click', function () { FE.schermen.meer.open(app); });
     document.getElementById('status').addEventListener('click', function () {
       if (app.demoOpen) { FE.schermen.meer.open(app); return; }

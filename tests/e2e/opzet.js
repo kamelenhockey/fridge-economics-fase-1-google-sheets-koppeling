@@ -80,6 +80,8 @@ async function begin() {
     a.foto = async function (n) { if (FOTO) await a.p.screenshot({ path: path.join(FOTO, naam + '-' + n + '.png') }); };
     a.knop = function (n) { return a.p.getByRole('button', { name: n, exact: true }); };
     a.scherm = async function (n) { await a.p.locator('.schermen').getByRole('button', { name: n }).click(); };
+    /** Naar je eigen week op het scherm Boodschappen, of een ander scherm. */
+    a.eigenWeek = async function (n) { await a.knop('Mijn eigen week').click(); await a.scherm(n || 'Boodschappen'); };
     a.budget = async function (w) { await a.p.fill('#budget-invoer', w); await a.p.press('#budget-invoer', 'Enter'); };
     /** Wacht tot er niets meer in de wachtrij staat. Na veel wijzigingen spaart de app haar verzoeken even op voor de limiet van Google. */
     a.verstuurd = async function () {

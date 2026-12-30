@@ -12,8 +12,8 @@
 
   function rij(links, rechts, soort) { return el('p', { class: 'bon-rij' + (soort ? ' ' + soort : '') }, el('span', null, links), el('span', null, rechts)); }
 
-  /** Geeft { delen, toon(uitkomst, leeg) }. leeg is de tekst als er nog niets te kopen valt. */
-  function maak(naam) {
+  /** Geeft { delen, toon(uitkomst, leeg) }. leeg is de tekst als er nog niets te kopen valt. kort: laat weg wat precies opgaat. */
+  function maak(naam, kort) {
     let gekozen = 'vrij';
     let laatst = null;
     const bedragen = {};
@@ -48,7 +48,7 @@
       }
       const m = u.manden[gekozen];
       return [kop, m.regels.length || m.ontbreekt.length ? m.winkels.map(function (w) { return winkel(m, w); }) : el('p', { class: 'bon-leeg' }, 'Je hebt alles al in huis.'),
-        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), resten(m), opmerkingen(u, m),
+        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), resten(m, kort), opmerkingen(u, m),
         m.regels.length ? knop('Kopieer bon', 'stil', function () { kopieer(bontekst(u, gekozen)); }) : null];
     }
 
@@ -95,11 +95,13 @@
     return [kop, u.claim === 'laagste' ? null : el('small', null, 'De laagste prijs volgens wat je hebt ingevuld. Er kan iets goedkopers zijn.')];
   }
 
-  function resten(m) {
-    const klaar = m.resten.filter(function (r) { return !m.ontbreekt.some(function (o) { return o.ingredientId === r.ingredientId; }); });
-    return klaar.length ? el('section', { class: 'bon-resten' }, el('h3', null, 'Blijft over na dit menu'), klaar.map(function (r) {
+  function resten(m, kort) {
+    const alle = m.resten.filter(function (r) { return !m.ontbreekt.some(function (o) { return o.ingredientId === r.ingredientId; }); });
+    const op = kort ? alle.filter(function (r) { return !r.totaal; }) : [];
+    const klaar = kort ? alle.filter(function (r) { return r.totaal; }) : alle;
+    return alle.length ? el('section', { class: 'bon-resten' }, el('h3', null, 'Blijft over na dit menu'), klaar.map(function (r) {
       return el('p', { class: 'bon-rij', 'data-rest': r.ingredientId }, el('span', null, r.naam), el('span', null, alsTekst(r.totaal, r.eenheid)));
-    })) : null;
+    }), op.length ? el('p', { class: 'klein' }, 'Precies op: ' + op.map(function (r) { return r.naam.toLowerCase(); }).join(', ') + '.') : null) : null;
   }
 
   /** Waarom iets niet meetelt. Hooguit één keer per reden. */
