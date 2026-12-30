@@ -9,5 +9,5 @@
   Stap voor stap uitgelegd in GOOGLE-SHEETS.md.
 */
 window.FRIDGE_ECONOMICS_CONFIG = {
-  GOOGLE_CLIENT_ID: ""
+  GOOGLE_CLIENT_ID: "107380568560-m96mgkpb093rcng1rdv1dkhp9tfa319l.apps.googleusercontent.com"
 };
