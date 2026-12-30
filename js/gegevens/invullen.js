@@ -33,8 +33,10 @@
     const id = soorten.ingredientId(naam);
     const bestaat = waarde(stand, id);
     if (bestaat) return { id: id, naam: bestaat.naam, eenheid: bestaat.eenheid, wijzigingen: [] };
-    const basis = (FE.reken.eenheden.BASIS[eenheid] || [eenheid])[0];
-    return { id: id, naam: naam, eenheid: basis, wijzigingen: zet(stand, 'ingredient', id, { naam: naam, eenheid: basis, bederfelijk: !!bederfelijk }) };
+    const kent = FE.gegevens.ingredienten.PER_ID.get(id);
+    const past = kent && FE.reken.eenheden.naarBasis({ aantal: 1, eenheid: eenheid }, kent) != null; // dan rekenen we zoals de recepten
+    const basis = past ? kent.eenheid : (FE.reken.eenheden.BASIS[eenheid] || [eenheid])[0];
+    return { id: id, naam: naam, eenheid: basis, wijzigingen: zet(stand, 'ingredient', id, { naam: naam, eenheid: basis, bederfelijk: kent ? kent.bederfelijk : !!bederfelijk }) };
   }
 
   /** f: { naam, hoeveelheid, plaats, gebruikVoor } */
@@ -105,5 +107,5 @@
   function kaart(stand, naam, actief) { return zet(stand, 'klantkaart', soorten.klantkaartId(naam), { kaart: naam, actief: actief }); }
   function boodschappendag(stand, week, dag) { return zet(stand, 'boodschappendag', soorten.boodschappendagId(week), { week: week, datum: dag }); }
 
-  FE.gegevens.invullen = { weg, voorraad, eetmoment, wisEetmoment, behoefte, prijs, wisPrijs, kaart, boodschappendag };
+  FE.gegevens.invullen = { weg, zet, gewijzigd, ingredient, voorraad, eetmoment, wisEetmoment, behoefte, prijs, wisPrijs, kaart, boodschappendag };
 })(FE);

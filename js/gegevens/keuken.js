@@ -43,7 +43,11 @@
     };
   }
 
+  /** Jouw eigen ingrediënten, aangevuld met wat de recepten kennen. */
   function ingredienten(stand) {
+    return FE.gegevens.ingredienten.metEigen(eigenIngredienten(stand));
+  }
+  function eigenIngredienten(stand) {
     return levend(stand, 'ingredient').map(function (r) {
       return { id: r.recordId, naam: r.velden.naam, eenheid: r.velden.eenheid, bederfelijk: r.velden.bederfelijk === true };
     });
@@ -86,10 +90,12 @@
    * Alles voor de bon van één week. vandaag gaat expliciet mee.
    * Eetmomenten die al geweest zijn tellen niet meer mee. Eerdere geplande weken nemen eerst uit de voorraad,
    * maar hun boodschappen horen op de bon van hun eigen week.
+   * plan: een ander weekmenu voor deze week dan het bewaarde, bijvoorbeeld een voorstel. null rekent zonder weekmenu.
    */
-  function invoer(stand, week, vandaag, levering) {
+  function invoer(stand, week, vandaag, levering, plan) {
     const alle = ingredienten(stand);
-    const eten = eetmomenten(stand).filter(function (m) { return m.datum >= vandaag && m.week <= week; });
+    const eten = eetmomenten(stand).concat(FE.gegevens.weekmenu.eetmomenten(stand, week, plan))
+      .filter(function (m) { return m.datum >= vandaag && m.week <= week; });
     return {
       ingredienten: alle, partijen: partijen(stand, alle),
       eetmomenten: eten.map(function (m) { return Object.assign({ alleenVoorraad: m.week < week }, m); }),
@@ -98,5 +104,5 @@
     };
   }
 
-  FE.gegevens.keuken = { levend, waarde, bron, ingredienten, eetmomenten, partijen, boodschappendag, kaarten, invoer };
+  FE.gegevens.keuken = { levend, waarde, bron, ingredienten, eigenIngredienten, eetmomenten, partijen, boodschappendag, kaarten, invoer };
 })(FE);

@@ -1,0 +1,94 @@
+/*
+  De ingrediënten die de recepten kennen. Een receptingrediënt is geen winkelproduct: prijzen en pakken staan hier niet.
+
+  Voedingswaarden zijn afgeronde schattingen per 100 g of 100 ml van wat je afweegt (droog, rauw of uitgelekt).
+  Een waarde die we niet kennen is null en blijft "Onbekend".
+  telt: 'groente' of 'fruit' telt mee als groente of fruit. weegt: zoveel gram rekenen we per stuk, alleen waar dat hieronder staat.
+  dier: wat erin zit: vlees, vis, ei, zuivel. controle: wat er per merk in kan zitten, dus kijk op de verpakking.
+*/
+(function (FE) {
+  'use strict';
+
+  const G = 'g';
+  // naam, eenheid, plaats, bederfelijk, [kcal, eiwit, vezels], extra
+  const RIJEN = [
+    ['Havermout', G, 'voorraadkast', false, [370, 13, 10], { volkoren: true, staat: 'droog' }],
+    ['Halfvolle melk', 'ml', 'koelkast', true, [47, 3.5, 0], { dier: ['zuivel'] }],
+    ['Halfvolle yoghurt', G, 'koelkast', true, [52, 4.2, 0], { dier: ['zuivel'] }],
+    ['Appels', 'stuks', 'voorraadkast', true, [54, 0.3, 2.2], { telt: 'fruit', weegt: 130, stuk: ['appel', 'appels'] }],
+    ['Bananen', 'stuks', 'voorraadkast', true, [95, 1.1, 2], { telt: 'fruit', weegt: 110, stuk: ['banaan', 'bananen'] }],
+    ['Kaneel', G, 'voorraadkast', false, [250, 4, null], {}],
+    ['Brood', 'stuks', 'voorraadkast', true, [235, 11, 7], { volkoren: true, weegt: 35, stuk: ['sneetje', 'sneetjes'] }],
+    ['Eieren', 'stuks', 'koelkast', true, [137, 12.4, 0], { dier: ['ei'], weegt: 55, stuk: ['ei', 'eieren'] }],
+    ['Tomaten', G, 'koelkast', true, [20, 0.8, 1.2], { weegt: 100, telt: 'groente' }],
+    ['Belegen kaas', G, 'koelkast', true, [375, 24, 0], { dier: ['zuivel'], controle: ['stremsel'] }],
+    ['Komkommer', G, 'koelkast', true, [13, 0.7, 0.6], { weegt: 350, telt: 'groente' }],
+    ['Couscous', G, 'voorraadkast', false, [360, 12, 4], { staat: 'droog' }],
+    ['Kikkererwten', G, 'voorraadkast', false, [120, 7, 6], { peulvrucht: true, staat: 'uitgelekt' }],
+    ['Passata', G, 'voorraadkast', false, [33, 1.5, 1.6], { telt: 'groente' }],
+    ['Rode linzen', G, 'voorraadkast', false, [335, 25, 11], { peulvrucht: true, staat: 'droog' }],
+    ['Uien', G, 'voorraadkast', false, [37, 1.1, 1.8], { weegt: 90, telt: 'groente' }],
+    ['Wortels', G, 'koelkast', true, [35, 0.8, 2.8], { weegt: 90, telt: 'groente' }],
+    ['Groentebouillon', 'stuks', 'voorraadkast', false, [200, 8, null], { weegt: 10, stuk: ['blokje', 'blokjes'], controle: ['vlees'] }],
+    ['Wraps', 'stuks', 'voorraadkast', true, [300, 8, 3], { weegt: 62, stuk: ['wrap', 'wraps'] }],
+    ['Hummus', G, 'koelkast', true, [280, 7, 5], { peulvrucht: true }],
+    ['Spinazie', G, 'vriezer', false, [25, 3, 2.2], { telt: 'groente' }],
+    ['Penne', G, 'voorraadkast', false, [355, 12.5, 3], { staat: 'droog' }],
+    ['Volkoren penne', G, 'voorraadkast', false, [345, 13.5, 9], { volkoren: true, staat: 'droog' }],
+    ['Knoflook', G, 'voorraadkast', false, [130, 6, 2], {}],
+    ['Geraspte kaas', G, 'koelkast', true, [390, 27, 0], { dier: ['zuivel'], controle: ['stremsel'] }],
+    ['Olijfolie', 'ml', 'voorraadkast', false, [820, 0, 0], {}],
+    ['Kidneybonen', G, 'voorraadkast', false, [115, 8, 7], { peulvrucht: true, staat: 'uitgelekt' }],
+    ['Maïs', G, 'voorraadkast', false, [90, 3, 2.5], { telt: 'groente', staat: 'uitgelekt' }],
+    ['Paprika', 'stuks', 'koelkast', true, [30, 1, 1.9], { telt: 'groente', weegt: 160, stuk: ['paprika', 'paprika’s'] }],
+    ['Rijst', G, 'voorraadkast', false, [350, 7, 1], { staat: 'droog' }],
+    ['Chilikruiden', G, 'voorraadkast', false, [280, 10, null], {}],
+    ['Kokosmelk', 'ml', 'voorraadkast', false, [180, 1.7, null], {}],
+    ['Currypasta', G, 'koelkast', false, [150, 3, null], { controle: ['vis'] }],
+    ['Aardappelen', G, 'voorraadkast', false, [80, 2, 1.8], { weegt: 120, staat: 'rauw' }],
+    ['Feta', G, 'koelkast', true, [265, 16, 0], { dier: ['zuivel'], controle: ['stremsel'] }],
+    ['Wokgroente', G, 'koelkast', true, [30, 2, 2.5], { telt: 'groente' }],
+    ['Sojasaus', 'ml', 'voorraadkast', false, [70, 8, 0], {}],
+    ['Boerenkool', G, 'vriezer', false, [45, 4, 4], { telt: 'groente' }],
+    ['Rookworst', G, 'koelkast', true, [310, 13, 0], { dier: ['vlees'] }],
+    ['Witte bonen', G, 'voorraadkast', false, [110, 7, 7], { peulvrucht: true, staat: 'uitgelekt' }],
+    ['Kipfilet', G, 'koelkast', true, [110, 23, 0], { weegt: 150, dier: ['vlees'], staat: 'rauw' }],
+    ['Shoarmakruiden', G, 'voorraadkast', false, [280, 10, null], {}],
+    ['Zalmfilet', G, 'koelkast', true, [205, 20, 0], { weegt: 125, dier: ['vis'], staat: 'rauw' }],
+    ['Broccoli', G, 'koelkast', true, [30, 3, 2.7], { weegt: 400, telt: 'groente' }]
+  ];
+
+  const LIJST = RIJEN.map(function (r) {
+    const x = r[5];
+    return {
+      id: FE.kern.soorten.ingredientId(r[0]), naam: r[0], eenheid: r[1], plaats: r[2], bederfelijk: r[3],
+      omrekening: x.weegt ? (r[1] === 'stuks' ? null : { stuks: x.weegt }) : null,
+      weegt: x.weegt || null, stuk: x.stuk || null, staat: x.staat || null,
+      voeding: { kcal: r[4][0], eiwit: r[4][1], vezels: r[4][2] },
+      telt: x.telt || null, volkoren: !!x.volkoren, peulvrucht: !!x.peulvrucht, dier: x.dier || [], controle: x.controle || []
+    };
+  });
+  const PER_ID = new Map(LIJST.map(function (i) { return [i.id, i]; }));
+
+  /**
+   * Jouw eigen ingrediënten gaan voor. Rekent jouw ingrediënt in een andere eenheid dan het recept,
+   * dan gebruiken we alleen een bekend gewicht per stuk. Zonder dat gewicht meldt de rekenmotor dat er iets mist.
+   */
+  function metEigen(eigen) {
+    const uit = new Map(PER_ID);
+    eigen.forEach(function (i) {
+      const b = PER_ID.get(i.id);
+      if (!b) { uit.set(i.id, i); return; }
+      const x = Object.assign({}, b, { naam: i.naam, eenheid: i.eenheid, bederfelijk: b.bederfelijk || i.bederfelijk });
+      if (i.eenheid !== b.eenheid) {
+        x.omrekening = null;
+        if (b.weegt && b.eenheid === 'stuks' && i.eenheid === 'g') x.omrekening = { stuks: b.weegt };
+        if (b.weegt && i.eenheid === 'stuks' && b.eenheid === 'g') x.omrekening = { g: 1 / b.weegt };
+      }
+      uit.set(i.id, x);
+    });
+    return Array.from(uit.values());
+  }
+
+  FE.gegevens.ingredienten = { LIJST, PER_ID, metEigen };
+})(FE);

@@ -1,0 +1,215 @@
+/*
+  Van bewaarde gegevens naar een weekmenu, en terug. Dit bestand rekent niets zelf uit: dat doen js/plan en js/reken.
+
+  Werkelijk  is wat je hebt bevestigd: je voorraad.
+  Gepland    is het bewaarde weekmenu met zijn bon.
+  Voorstel   is een plan in het geheugen van het scherm. Dat komt hier pas binnen als je op Toepassen klikt.
+*/
+(function (FE) {
+  'use strict';
+
+  const { soorten, datum, ids, plansoorten } = FE.kern;
+  const { week: W, wensen, recept } = FE.plan;
+  const { keuken, invullen } = FE.gegevens;
+  const { levend, waarde } = keuken;
+
+  // ---------- Profiel, keuken en smaak ----------
+
+  function profiel(stand) {
+    const p = Object.assign({}, waarde(stand, soorten.PROFIEL));
+    const k = waarde(stand, soorten.KEUKEN);
+    if (k) p.keuken = { spullen: k.spullen, ingesteld: k.ingesteld === true };
+    p.voorkeur = { ingredient: {}, recept: {}, keuken: {}, gerecht: {}, smaak: {} };
+    levend(stand, 'smaak').forEach(function (r) { const v = r.velden; if (p.voorkeur[v.soort] && v.oordeel !== 'prima') p.voorkeur[v.soort][v.waarde] = v.oordeel; });
+    return wensen.profiel(p);
+  }
+  function standaardStanden(stand) { const v = waarde(stand, soorten.PROFIEL); return (v && v.prioriteiten) || wensen.BEGIN; }
+
+  // ---------- Recepten ----------
+
+  /** De laatste versie van elk recept, met je eigen recepten erachter. */
+  function recepten(stand) {
+    const uit = new Map();
+    FE.gegevens.recepten.RECEPTEN.concat(eigen(stand)).forEach(function (r) { const al = uit.get(r.id); if (!al || al.versie < r.versie) uit.set(r.id, r); });
+    return Array.from(uit.values());
+  }
+  function eigen(stand) {
+    return levend(stand, 'eigenrecept').reduce(function (uit, r) {
+      return uit.concat(r.velden.versies.map(function (v) {
+        return Object.assign({ familie: r.recordId, keuken: null, gerecht: 'eigen', bereiding: 'koken', smaken: [], pit: 0, mee: false, porties: 1, stappen: [], snijwerk: 0, techniek: 0,
+          pitten: 0, spullen: [], handig: [], afwas: [], bewaren: 0, koud: null, koelkast: null, vooraf: null, varianten: [], beeld: { vorm: 'kom', vulling: '#efe3c2', stukjes: ['#c9a25a', '#a9cf8e'], strooi: '#9a6538' },
+          hoofd: v.ingredienten.length ? v.ingredienten[0].ingredientId : null }, v, { id: r.recordId, eigen: true });
+      }));
+    }, []);
+  }
+  function zoeker(stand) {
+    const alle = new Map(FE.gegevens.recepten.RECEPTEN.concat(eigen(stand)).map(function (r) { return [r.id + '@' + r.versie, r]; }));
+    return function (id, versie, variant) { const r = alle.get(id + '@' + versie); return r ? recept.maak(r, variant) : null; };
+  }
+
+  // ---------- Het bewaarde plan ----------
+
+  function lees(stand, week) {
+    const r = stand.records.get(soorten.weekplanId(week));
+    if (!r || r.verwijderd) return null;
+    const momenten = {};
+    plansoorten.PLEKKEN.forEach(function (p) { if (r.velden[p]) momenten[p] = r.velden[p]; });
+    return { week: week, eters: r.velden.eters, kookzin: r.velden.kookzin || null, momenten: momenten };
+  }
+  function nieuw(stand, week) { return { week: week, eters: profiel(stand).eters, kookzin: null, momenten: {} }; }
+  /** De standen van deze week. Een nieuwe week begint met je standaard. */
+  function standen(stand, week) { const v = waarde(stand, soorten.weekplanId(week)); return (v && v.prioriteiten) || standaardStanden(stand); }
+  function bon(stand, week) { const v = waarde(stand, soorten.weekplanId(week)); return (v && v.bon) || null; }
+
+  /** De eetmomenten uit alle weekmenu's tot en met deze week. plan vervangt het bewaarde menu van deze week, null laat het weg. */
+  function eetmomenten(stand, week, plan) {
+    const zoek = zoeker(stand);
+    let uit = [];
+    levend(stand, 'weekplan').forEach(function (r) {
+      const w = r.velden.week;
+      if (w > week || (w === week && plan !== undefined)) return;
+      uit = uit.concat(W.eetmomenten(lees(stand, w), zoek).eetmomenten);
+    });
+    return plan ? uit.concat(W.eetmomenten(plan, zoek).eetmomenten) : uit;
+  }
+
+  /** Alles wat de planner nodig heeft. vandaag en de prijzen komen van buiten. */
+  function context(stand, week, vandaag, levering) {
+    const inv = keuken.invoer(stand, week, vandaag, levering, null);
+    const ing = new Map(inv.ingredienten.map(function (i) { return [i.id, i]; }));
+    const b = waarde(stand, FE.kern.schema.weekbudgetId(week));
+    return {
+      profiel: profiel(stand), recepten: recepten(stand), zoek: zoeker(stand), ingredienten: ing, vandaag: vandaag, koopdatum: inv.keuze.datum, zondag: datum.verschuif(week, 6),
+      partijen: inv.partijen, levering: inv.levering, keuze: inv.keuze, andere: inv.eetmomenten, budget: b ? b.budgetCent : null,
+      inHuis: function (r, porties, dag) {
+        return recept.hoeveelheden(r, porties).every(function (h) {
+          const n = FE.reken.eenheden.naarBasis(h.hoeveelheid, ing.get(h.ingredientId));
+          return n != null && inv.partijen.reduce(function (s, p) { return s + (p.ingredientId === h.ingredientId && (!p.gebruikVoor || p.gebruikVoor >= dag) ? p.begin || 0 : 0); }, 0) >= n;
+        });
+      }
+    };
+  }
+
+  // ---------- De bon bij het menu ----------
+
+  /** Verandert zodra iets verandert waar de bon van afhangt. */
+  function vinger(inv) {
+    return ids.controlegetal(ids.stabiel([
+      inv.eetmomenten.map(function (m) { return [m.id, m.datum, m.porties, m.eters, !!m.alleenVoorraad, m.ingredienten.map(function (x) { return [x.ingredientId, x.hoeveelheid]; })]; }),
+      inv.partijen.map(function (p) { return [p.id, p.ingredientId, p.begin, p.gebruikVoor]; }),
+      inv.levering.artikelen.map(function (p) { return [p.id, p.inhoud, p.prijs]; }),
+      inv.levering.aanbiedingen.map(function (a) { return [a.id, a.regel, a.van, a.tm, a.kaart, a.maxKeer, a.persoonlijk, a.geactiveerd, a.status, a.productIds]; }), inv.keuze]));
+  }
+
+  /**
+   * De bon van een plan. vanaf is de dag waarop hij is gemaakt: maaltijden van daarvoor tellen niet meer mee.
+   * De regels houden winkel, variant, aantal en artikel vast, zodat elk apparaat dezelfde winkellijsten toont.
+   */
+  function maakBon(stand, plan, vanaf, levering) {
+    const inv = keuken.invoer(stand, plan.week, vanaf, levering, plan);
+    const u = FE.reken.bereken(inv);
+    const mand = u.manden.vrij;
+    return {
+      uitkomst: u,
+      bon: {
+        vinger: vinger(inv), vanaf: vanaf, koopdatum: inv.keuze.datum, kaarten: inv.keuze.kaarten, peildatum: inv.levering.peildatum,
+        cent: mand ? mand.cent : null, bekendCent: mand ? mand.bekendCent : 0, volledig: !!mand && mand.volledig, claim: u.claim,
+        ontbreekt: mand ? mand.ontbreekt.map(function (x) { return x.ingredientId; }) : u.tekorten.map(function (x) { return x.ingredientId; }),
+        regels: mand ? mand.regels.map(function (r) {
+          return { productId: r.productId, winkel: r.winkel, artikelnummer: r.artikelnummer, ingredientId: r.ingredientId, naam: r.naam, variant: r.variant, aantal: r.aantal, inhoud: r.inhoud,
+            cent: r.cent, volCent: r.volCent, acties: r.acties.map(function (a) { return a.tekst; }), bron: r.bron };
+        }) : []
+      }
+    };
+  }
+
+  /**
+   * De bon van deze week, zoals bewaard of opnieuw uitgerekend.
+   * → { uitkomst, bon, actueel } actueel: de bewaarde winkellijst klopt nog met je menu, voorraad en prijzen
+   */
+  function huidigeBon(stand, week, vandaag, levering) {
+    const plan = lees(stand, week);
+    if (!plan) return null;
+    const oud = bon(stand, week);
+    if (oud && datum.isDatum(oud.vanaf)) {
+      const x = maakBon(stand, plan, oud.vanaf, levering);
+      if (x.bon.vinger === oud.vinger) return { uitkomst: x.uitkomst, bon: oud, actueel: true };
+    }
+    const n = maakBon(stand, plan, vandaag, levering);
+    return { uitkomst: n.uitkomst, bon: n.bon, actueel: false };
+  }
+
+  // ---------- Wijzigingen ----------
+
+  /** Eén handeling: het hele menu, de prioriteiten en de bon die erbij hoort. */
+  function bewaar(stand, plan, prioriteiten, vandaag, levering) {
+    const velden = { week: plan.week, eters: plan.eters, kookzin: plan.kookzin || null };
+    if (prioriteiten) velden.prioriteiten = prioriteiten;
+    plansoorten.PLEKKEN.forEach(function (p) { if (plan.momenten[p]) velden[p] = plan.momenten[p]; });
+    velden.bon = maakBon(stand, plan, vandaag, levering).bon;
+    return invullen.zet(stand, 'weekplan', soorten.weekplanId(plan.week), velden);
+  }
+
+  /** Na nieuwe voorraad of prijzen: werk de bonnen bij van dit menu en van latere weken. Gerechten blijven staan. */
+  function werkBonnenBij(stand, vandaag, levering) {
+    const nu = datum.maandagVan(vandaag);
+    return levend(stand, 'weekplan').filter(function (r) { return r.velden.week >= nu; }).reduce(function (uit, r) {
+      const h = huidigeBon(stand, r.velden.week, vandaag, levering);
+      return h.actueel ? uit : uit.concat(invullen.zet(stand, 'weekplan', r.recordId, { bon: h.bon }));
+    }, []);
+  }
+
+  function zetProfiel(stand, velden) { return invullen.zet(stand, 'eetprofiel', soorten.PROFIEL, velden); }
+  function zetKeuken(stand, spullen) { return invullen.zet(stand, 'keukenspullen', soorten.KEUKEN, { spullen: spullen, ingesteld: true }); }
+  /** soort: ingredient | recept | keuken | gerecht | smaak */
+  function zetSmaak(stand, soort, waardeId, naam, oordeel, reden) {
+    const r = stand.records.get(soorten.smaakId(soort, waardeId));
+    if (!r && oordeel === 'prima') return [];
+    const v = { soort: soort, waarde: waardeId, naam: naam, oordeel: oordeel };
+    if (reden !== undefined) v.reden = reden || null;
+    return invullen.zet(stand, 'smaak', soorten.smaakId(soort, waardeId), v);
+  }
+  /** Een nieuwe versie van je eigen recept. Eerdere weken houden de versie die je toen koos. */
+  function zetEigenRecept(stand, id, f) {
+    const r = id && stand.records.get(id);
+    const oud = r && !r.verwijderd ? r.velden.versies : [];
+    const versie = oud.reduce(function (n, v) { return Math.max(n, v.versie); }, 0) + 1;
+    const recordId = id || FE.kern.schema.nieuwId('eigenrecept');
+    return { recordId: recordId, versie: versie, wijzigingen: invullen.zet(stand, 'eigenrecept', recordId, { versies: oud.concat(Object.assign({}, f, { versie: versie })) }) };
+  }
+  function zetVinkje(stand, week, regel, aantal) {
+    return invullen.zet(stand, 'menuvinkje', soorten.menuvinkjeId(week, regel.productId), { week: week, productId: regel.productId, naam: regel.naam, winkel: regel.winkel, aantal: aantal });
+  }
+
+  /**
+   * De winkellijsten uit de vastgelegde bon. → { ah: [regel], jumbo: [regel], over: [vinkje zonder regel], bon }
+   * Elke regel krijgt gepakt: hoeveel verpakkingen je al afvinkte.
+   */
+  function winkellijsten(stand, week) {
+    const b = bon(stand, week);
+    const uit = { bon: b, over: [] };
+    Object.keys(soorten.WINKELNAAM).forEach(function (w) { uit[w] = []; });
+    const vinkjes = new Map(levend(stand, 'menuvinkje').filter(function (r) { return r.velden.week === week && r.velden.aantal > 0; }).map(function (r) { return [r.velden.productId, r.velden]; }));
+    (b ? b.regels : []).forEach(function (r) {
+      const v = vinkjes.get(r.productId);
+      vinkjes.delete(r.productId);
+      if (uit[r.winkel]) uit[r.winkel].push(Object.assign({ gepakt: v ? Math.min(v.aantal, r.aantal) : 0 }, r));
+    });
+    uit.over = Array.from(vinkjes.values());
+    return uit;
+  }
+
+  // Na samenvoegen kan een restje zijn bron kwijt zijn: het ene apparaat haalde het diner weg, het andere koppelde een lunch.
+  FE.kern.samenvoegen.registreerControle('restjes', function (stand) {
+    return levend(stand, 'weekplan').reduce(function (uit, r) {
+      const p = lees(stand, r.velden.week);
+      return uit.concat(W.lijst(p).filter(function (m) {
+        if (m.wat !== 'rest') return false;
+        const b = m.van && p.momenten[m.van];
+        return !b || b.wat !== 'maken';
+      }).map(function (m) { return 'Week ' + datum.weeknummer(p.week) + ': ' + W.naamVan(m.id) + ' was een restje van een maaltijd die niet meer in je menu staat. Kies opnieuw.'; }));
+    }, []);
+  });
+
+  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, standen, bon, eetmomenten, context, maakBon, huidigeBon, bewaar, werkBonnenBij, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, winkellijsten };
+})(FE);

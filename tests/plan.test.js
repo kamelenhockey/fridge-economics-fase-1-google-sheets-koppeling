@@ -1,0 +1,476 @@
+/*
+  T13 t/m T26 en T33: het weekmenu, de harde eisen, het zoeken en de schuifregelaars.
+  Kleine, verzonnen gegevens. Dezelfde functies als in de app.
+*/
+(function () {
+  'use strict';
+  const { week: W, geschikt, recept, wensen, rangschik, zoeken, planner, uitleg, kosten, meten } = FE.plan;
+  const { RECEPTEN } = FE.gegevens.recepten;
+  const { AANGENOMEN, PER_ID } = FE.gegevens.spullen;
+  const D = FE.gegevens.weekdemo;
+  const WEEK = D.WEEK;
+  const ing = function (naam) { return FE.kern.soorten.ingredientId(naam); };
+
+  // ---------- Bouwstenen ----------
+
+  function nul(velden) { const u = {}; wensen.IDS.forEach(function (id) { u[id] = (velden || {})[id] || 0; }); return u; }
+  function proefrecept(id, soort, ingredienten, extra) {
+    return Object.assign({ id: 'recept:' + id, versie: 1, familie: id, naam: id, soorten: [].concat(soort), keuken: 'nederlands', gerecht: 'brood', hoofd: id, bereiding: 'koud', smaken: [], pit: 0, mee: true,
+      porties: 1, ingredienten: ingredienten, stappen: [], tijd: { actief: 5, totaal: 5, extra: 0 }, snijwerk: 0, techniek: 0, pitten: 0, spullen: [], afwas: ['mes'], bewaren: 2, koud: true, koelkast: false,
+      vooraf: null, varianten: [] }, extra);
+  }
+  function levering(rijen) { // [winkel, ingrediënt, inhoud, cent]
+    return { artikelen: rijen.map(function (r) {
+      const i = FE.gegevens.ingredienten.PER_ID.get(ing(r[1]));
+      return { id: 'p:' + r[0] + '-' + ing(r[1]).slice(11) + '-' + r[2], ingredientId: i.id, koppeling: 'bevestigd', winkel: r[0], naam: r[1], variant: null, inhoud: { aantal: r[2], eenheid: i.eenheid },
+        prijs: r[3] == null ? null : { cent: r[3], per: 'verpakking', soort: 'normaal' }, herkomst: { bron: 'test' } };
+    }), aanbiedingen: [], peildatum: WEEK, dekking: { ah: 'volledig', jumbo: 'volledig' }, status: 'ok' };
+  }
+  /** o: { recepten, profiel, voorraad: [[naam, aantal, gebruikVoor]], levering, budget, vandaag, koopdatum, andere } */
+  function omgeving(o) {
+    o = o || {};
+    const recepten = o.recepten || RECEPTEN;
+    const ingredienten = new Map(FE.gegevens.ingredienten.LIJST.map(function (i) { return [i.id, i]; }));
+    const partijen = (o.voorraad || []).map(function (v, n) { return { id: 'partij:' + n, ingredientId: ing(v[0]), begin: v[1], mutaties: [], reserveringen: [], gebruikVoor: v[2] || null }; });
+    const koopdatum = o.koopdatum || WEEK;
+    return {
+      profiel: wensen.profiel(Object.assign({}, o.profiel)), recepten: recepten, ingredienten: ingredienten, vandaag: o.vandaag || WEEK, koopdatum: koopdatum, zondag: '2027-01-10', partijen: partijen,
+      levering: o.levering || D.levering(), keuze: { datum: koopdatum, kaarten: o.kaarten || { ahBonus: true, jumboExtras: false } }, andere: o.andere || [], budget: o.budget === undefined ? 3000 : o.budget,
+      zoek: function (id, versie, variant) { const r = recepten.find(function (x) { return x.id === id && x.versie === versie; }); return r ? recept.maak(r, variant) : null; },
+      inHuis: function (r, n, dag) {
+        return recept.hoeveelheden(r, n).every(function (h) {
+          return partijen.filter(function (p) { return p.ingredientId === h.ingredientId && (!p.gebruikVoor || p.gebruikVoor >= dag); }).reduce(function (s, p) { return s + p.begin; }, 0) >= h.hoeveelheid.aantal;
+        });
+      }
+    };
+  }
+  function kook(naam, extra) {
+    const r = typeof naam === 'string' ? RECEPTEN.find(function (x) { return x.id === 'recept:' + naam; }) : naam;
+    return Object.assign({}, W.LEEG, { wat: 'maken', recept: r ? { id: r.id, versie: r.versie, variant: null, naam: r.naam } : null }, extra);
+  }
+  function plan(momenten, eters) { return { week: WEEK, eters: eters || 1, kookzin: null, momenten: momenten }; }
+  function voor(dagen, soort, maak) { const u = {}; dagen.split(' ').forEach(function (d, i) { u[d + '-' + soort] = maak(d, i); }); return u; }
+  function bon(p, ctx) {
+    return FE.reken.bereken({ ingredienten: Array.from(ctx.ingredienten.values()), eetmomenten: ctx.andere.concat(W.eetmomenten(p, ctx.zoek).eetmomenten), partijen: ctx.partijen, levering: ctx.levering, keuze: ctx.keuze });
+  }
+  function nodig(u, naam) { return u.behoefte.filter(function (r) { return r.ingredientId === ing(naam); }).reduce(function (n, r) { return n + r.nodig; }, 0); }
+  function rest(u, naam) { return u.manden.vrij.resten.find(function (r) { return r.ingredientId === ing(naam); }).totaal; }
+  function gekocht(u, naam) { return u.manden.vrij.regels.filter(function (r) { return r.ingredientId === ing(naam); }).reduce(function (n, r) { return n + r.aantal; }, 0); }
+  function plek(id, extra) { return Object.assign({ id: id, soort: W.soortVan(id), datum: W.datumVan(WEEK, id) }, W.LEEG, { wat: 'maken' }, extra); }
+  function pas(naam, m, ctx, porties, variant) { const r = typeof naam === 'string' ? RECEPTEN.find(function (x) { return x.id === 'recept:' + naam; }) : naam; return geschikt.beoordeel(recept.maak(r, variant || null), m, porties || 1, ctx); }
+  function codes(b) { return b.redenen.map(function (r) { return r.code; }); }
+  function namen(k) { return k.sleutel.replace(/recept:/g, ''); }
+
+  // ---------- Stap A ----------
+
+  test('T13', 'Vier avonden voor 1, 1, 4 en 2: vier eetmomenten en acht porties. Met ontbijt en lunch negen en zestien', async function (t) {
+    const ctx = omgeving();
+    let p = plan({});
+    [['ma', 1], ['di', 1], ['wo', 4], ['vr', 2]].forEach(function (x) { p = W.zet(p, x[0] + '-diner', kook('penne-tomaat', { eters: x[1] })); });
+    t.gelijk([W.telling(p).eetmomenten, W.telling(p).porties, W.telling(p).koken], [4, 8, 4]);
+    const avond = bon(p, ctx);
+    t.gelijk(nodig(avond, 'Penne'), 800, 'acht porties van 100 g');
+    let q = p;
+    ['ma', 'di'].forEach(function (d) { q = W.zet(q, d + '-ontbijt', kook('havermout-appel', { eters: 1 })); });
+    ['ma', 'di', 'wo'].forEach(function (d) { q = W.zet(q, d + '-lunch', kook('broodje-kaas', { eters: 2 })); });
+    t.gelijk([W.telling(q).eetmomenten, W.telling(q).porties], [9, 16]);
+    t.waar(bon(q, ctx).manden.vrij.cent > avond.manden.vrij.cent, 'ontbijt en lunch kosten extra');
+    W.IDS.filter(function (id) { return W.soortVan(id) !== 'diner'; }).forEach(function (id) { if (q.momenten[id]) q = W.zet(q, id, { wat: 'over' }); });
+    t.gelijk([W.telling(q).eetmomenten, W.telling(q).porties], [4, 8], 'weer alleen avondeten');
+    t.gelijk(bon(q, ctx).manden, avond.manden, 'dezelfde bon als eerst');
+    q = W.zet(Object.assign({}, p, { eters: 3 }), 'do-diner', kook('penne-tomaat'));
+    t.gelijk(W.lijst(q).filter(function (m) { return m.wat === 'maken'; }).map(function (m) { return m.eten; }), [1, 1, 4, 3, 2], 'een ander gebruikelijk aantal laat uitzonderingen staan');
+    const leeg = bon(plan({}), ctx);
+    t.gelijk([leeg.manden.vrij.cent, leeg.manden.vrij.regels.length], [0, 0], 'een lege week kost niets');
+  });
+
+  test('T14', 'Zeven keer 50 g havermout met 100 g in huis: één pak, 250 g over. Ontbijt telt niet bij de afwisseling van avondeten', async function (t) {
+    const ctx = omgeving({ voorraad: [['Havermout', 100]], profiel: { ontbijt: { ritme: 'zelfde' } }, levering: levering([['ah', 'Havermout', 500, 99], ['jumbo', 'Havermout', 500, 95]]),
+      recepten: [proefrecept('pap', 'ontbijt', [['Havermout', 50, 'g']])].concat(RECEPTEN) });
+    const ontbijt = voor('ma di wo do vr za zo', 'ontbijt', function () { return kook(ctx.recepten[0]); });
+    const u = bon(plan(ontbijt), ctx);
+    t.gelijk([nodig(u, 'Havermout'), gekocht(u, 'Havermout'), rest(u, 'Havermout'), u.manden.vrij.cent], [350, 1, 250, 95]);
+    const diners = ['penne-tomaat', 'groentecurry', 'kip-couscous', 'stamppot-boerenkool', 'chili-sin-carne'];
+    const met = function (o) { return uitleg.samenvat(plan(Object.assign({}, o, voor('ma di wo do vr', 'diner', function (_, i) { return kook(diners[i]); }))), ctx, null); };
+    t.gelijk([met(ontbijt).perSoort.diner.gerechten.size, met(ontbijt).perSoort.ontbijt.gerechten.size], [5, 1]);
+    const meet = function (o) { const z = zoeken.maak(plan(Object.assign({}, o, voor('ma di wo do vr', 'diner', function (_, i) { return kook(diners[i]); }))), omgeving({ profiel: ctx.profiel, recepten: ctx.recepten })); return z.nu.waarden.variatie; };
+    t.gelijk(meet(ontbijt), meet({}), 'zeven gelijke ontbijten veranderen de afwisseling niet');
+  });
+
+  test('T15', 'Vier plus zes sneetjes met twee in huis: één brood van twaalf en vier over. Filteren verandert de bon niet', async function (t) {
+    const ctx = omgeving({ voorraad: [['Brood', 2]], levering: levering([['ah', 'Brood', 12, 189], ['jumbo', 'Brood', 12, 179]]),
+      recepten: [proefrecept('boterham', 'ontbijt', [['Brood', 4, 'stuks', 'heel']]), proefrecept('tosti', 'lunch', [['Brood', 6, 'stuks', 'heel']])] });
+    const p = plan({ 'di-ontbijt': kook(ctx.recepten[0]), 'di-lunch': kook(ctx.recepten[1]) });
+    const u = bon(p, ctx);
+    t.gelijk([nodig(u, 'Brood'), gekocht(u, 'Brood'), rest(u, 'Brood'), u.manden.vrij.cent], [10, 1, 4, 179]);
+    const k = kosten.verdeel(u, u.manden.vrij);
+    const deel = Array.from(k.perMoment.values()).map(function (x) { return x.cent; });
+    t.gelijk(deel.reduce(function (a, b) { return a + b; }, 0) + k.restCent, 179, 'delen en rest zijn samen de bon');
+    t.waar(k.restCent > 0 && deel.length === 2, 'wat over is staat apart');
+    // Filteren is alleen kijken: het plan zelf verandert niet.
+    const zien = function (soort) { return W.lijst(p).filter(function (m) { return m.soort === soort && m.wat === 'maken'; }).length; };
+    t.gelijk([zien('ontbijt'), zien('lunch'), bon(p, ctx).manden.vrij.cent], [1, 1, 179]);
+  });
+
+  test('T16', 'Drie porties op maandag, één eten en twee voor de lunch van dinsdag: één keer koken en niets dubbel kopen', async function (t) {
+    const ctx = omgeving();
+    const p = plan({ 'ma-diner': kook('penne-tomaat', { eters: 1 }), 'di-lunch': Object.assign({}, W.LEEG, { wat: 'rest', van: 'ma-diner', eters: 2 }) });
+    const tel = W.telling(p);
+    t.gelijk([tel.porties, tel.eetmomenten, tel.koken, W.porties(p, 'ma-diner')], [3, 2, 1, 3]);
+    const u = bon(p, ctx);
+    t.gelijk([u.behoefte.filter(function (r) { return r.ingredientId === ing('Penne'); }).length, nodig(u, 'Penne')], [1, 300], 'de ingrediënten staan er één keer');
+    t.gelijk(bon(plan({ 'ma-diner': kook('penne-tomaat', { eters: 3 }) }), ctx).manden.vrij.cent, u.manden.vrij.cent);
+    t.gelijk(W.controles(p, ctx.zoek, ctx), []);
+    const weg = W.controles(W.zet(p, 'ma-diner', { wat: 'elders' }), ctx.zoek, ctx);
+    t.gelijk(weg.map(function (x) { return [x.id, x.code]; }), [['di-lunch', 'koppeling']]);
+    t.waar(/niet meer gekookt/.test(weg[0].tekst));
+    const vroeg = plan({ 'wo-diner': kook('penne-tomaat'), 'di-lunch': Object.assign({}, W.LEEG, { wat: 'rest', van: 'wo-diner' }) });
+    t.gelijk(W.controles(vroeg, ctx.zoek, ctx)[0].code, 'koppeling', 'een restje kan niet vóór het koken');
+    const laat = plan({ 'ma-diner': kook('penne-tomaat'), 'vr-lunch': Object.assign({}, W.LEEG, { wat: 'rest', van: 'ma-diner' }) });
+    t.waar(/dagen goed/.test(W.controles(laat, ctx.zoek, ctx)[0].tekst), 'en niet langer dan het goed blijft');
+  });
+
+  test('T17', 'Meeneemlunch zonder magnetron sluit warme lunch uit. Een ontbijt van acht minuten past als het de avond ervoor mag en kan', async function (t) {
+    const ctx = omgeving();
+    const mee = plek('di-lunch', { plek: 'mee', lunchplek: { magnetron: false, koelkast: true, koud: true } });
+    t.gelijk([codes(pas('tomaten-linzensoep', mee, ctx)), pas('couscoussalade', mee, ctx).ok], [['plek'], true]);
+    t.waar(pas('tomaten-linzensoep', plek('di-lunch', { plek: 'mee', lunchplek: { magnetron: true, koelkast: true } }), ctx).ok, 'met magnetron mag het wel');
+    t.gelijk(codes(pas('hummuswrap', plek('di-lunch', { plek: 'mee', lunchplek: { magnetron: false, koelkast: false } }), ctx)), ['plek'], 'zonder koelkast geen hummus');
+    t.waar(pas('hummuswrap', plek('di-lunch', { plek: 'mee', lunchplek: {} }), ctx).kijk.length > 0, 'onbekende koelkast is een melding');
+
+    const acht = proefrecept('acht', 'ontbijt', [['Havermout', 50, 'g']], { tijd: { actief: 8, totaal: 8, extra: 0 }, vooraf: { moet: false, ochtend: 0 } });
+    const vijf = function (vooraf, extra) { return omgeving(Object.assign({ profiel: { tijd: { ochtend: 5 }, vooraf: vooraf } }, extra)); };
+    const di = plek('di-ontbijt');
+    t.gelijk([pas(acht, di, vijf(true)).ok, pas(acht, di, vijf(true)).vooraf, codes(pas(acht, di, vijf(false)))], [true, true, ['actief']]);
+    const ma = plek('ma-ontbijt');
+    t.gelijk(codes(pas(acht, ma, vijf(true))), ['vooraf'], 'gisteravond is voorbij');
+    t.gelijk(codes(pas(acht, ma, vijf(true, { vandaag: '2027-01-03' }))), ['vooraf'], 'zondag heb je de boodschappen nog niet');
+    t.waar(pas(acht, ma, vijf(true, { vandaag: '2027-01-03', voorraad: [['Havermout', 60]] })).ok, 'behalve als alles al in huis is');
+    const u = W.eetmomenten(plan({ 'di-ontbijt': kook('overnight-oats', { vooraf: true }) }), ctx.zoek).eetmomenten[0];
+    t.gelijk([u.datum, u.eetdatum], [WEEK, '2027-01-05'], 'de voorraad gaat op de avond van het klaarmaken eraf');
+  });
+
+  test('T18', 'Zonder oven en met één pit vallen gerechten af. Zes porties in een airfryer voor twee duren minstens 36 minuten', async function (t) {
+    const spullen = Object.assign({}, AANGENOMEN, { kookplaat: { aantal: 1 }, airfryer: { aantal: 1, porties: 2 } });
+    delete spullen.oven;
+    const ctx = omgeving({ profiel: { keuken: { spullen: spullen, ingesteld: true } } });
+    const di = plek('di-diner');
+    t.gelijk(codes(pas('ovenschotel-feta', di, ctx)), ['oven']);
+    t.gelijk(pas('groentecurry', di, ctx).redenen.map(function (r) { return r.tekst; }), ['Vraagt twee pitten tegelijk, jij hebt er één.']);
+    t.waar(pas('nasi-groente', di, ctx, 1, 'na-elkaar').ok, 'een uitgewerkte volgorde na elkaar mag wel');
+    t.waar(pas('ovenschotel-feta', di, ctx, 1, 'pan').ok, 'en een uitgewerkte panvariant ook');
+    const zes = pas('kip-couscous', di, ctx, 6, 'airfryer');
+    t.gelijk([zes.rondes, zes.tijd.totaal >= 36], [3, true]);
+    const haast = plek('di-diner', { grenzen: { totaal: 25 } });
+    t.waar(codes(pas('kip-couscous', haast, ctx, 6, 'airfryer')).indexOf('totaal') !== -1, 'dat past niet binnen 25 minuten');
+    t.waar(pas('kip-couscous', haast, ctx, 2, 'airfryer').ok, 'twee porties wel');
+    const z = zoeken.maak(plan({ 'di-diner': kook(null) }), ctx);
+    t.waar(z.opties[0].every(function (o) { return o.r.pitten <= 1 && !o.r.spullen.some(function (s) { return s[0] === 'oven'; }); }), 'de planner stelt ze ook niet voor');
+  });
+
+  test('T19', 'Tien minuten werk en twintig in totaal: acht minuten werk met 35 minuten wachten valt af, en past weer bij vijftig', async function (t) {
+    const oven = proefrecept('oven', 'diner', [['Aardappelen', 300, 'g']], { tijd: { actief: 8, totaal: 43, extra: 0 }, spullen: [['oven', 1]] });
+    const ctx = omgeving();
+    const m = function (totaal) { return plek('wo-diner', { grenzen: { actief: 10, totaal: totaal } }); };
+    t.gelijk(codes(pas(oven, m(20), ctx)), ['totaal']);
+    t.waar(pas(oven, m(50), ctx).ok);
+    t.gelijk(codes(pas(oven, plek('wo-diner', { grenzen: { actief: 7, totaal: 50 } }), ctx)), ['actief'], 'werk en wachten staan los van elkaar');
+    t.gelijk(codes(pas(proefrecept('onbekend', 'diner', [['Rijst', 75, 'g']], { tijd: { actief: null, totaal: null, extra: 0 } }), m(50), ctx)), ['actief', 'totaal'], 'een onbekende tijd haalt de grens niet');
+  });
+
+  test('T20', 'Een favoriet wint bij gelijke prijs. Sluit je een ingrediënt uit, dan verdwijnt het gerecht overal', async function (t) {
+    const a = proefrecept('a', ['lunch', 'diner'], [['Kikkererwten', 100, 'g']]);
+    const b = proefrecept('b', ['lunch', 'diner'], [['Witte bonen', 100, 'g']]);
+    const maakCtx = function (voorkeur) {
+      return omgeving({ recepten: [a, b], profiel: { voorkeur: voorkeur }, levering: levering([['ah', 'Kikkererwten', 100, 80], ['ah', 'Witte bonen', 100, 80]]) });
+    };
+    const beste = function (ctx) {
+      const pl = planner.maak(plan({ 'di-diner': kook(null) }), ctx, nul({ smaak: 100 }));
+      zoeken.ineens(pl.bereid());
+      return namen(pl.kies(nul({ smaak: 100 })).beste);
+    };
+    t.gelijk([beste(maakCtx({ recept: { 'recept:a': 'favoriet' } })), beste(maakCtx({ recept: { 'recept:b': 'favoriet' } }))], ['a', 'b']);
+
+    const nee = maakCtx({ recept: { 'recept:b': 'favoriet' }, ingredient: { 'ingredient:witte-bonen': 'nooit' } });
+    nee.levering.artikelen[1].prijs.cent = 1; // een aantrekkelijke actie verandert daar niets aan
+    t.gelijk(beste(nee), 'a');
+    const p = plan({ 'di-diner': kook(a) });
+    t.gelijk(planner.alternatieven(p, 'di-diner', nee, wensen.BEGIN), [], 'niet bij wisselen');
+    t.gelijk(geschikt.rest(recept.maak(b, null), plek('ma-diner'), plek('di-lunch'), nee).map(function (r) { return r.code; }), ['uitgesloten'], 'niet als restje');
+    t.gelijk(zoeken.mogelijkheden(p, 'di-diner', nee).filter(function (x) { return x.b.ok; }).map(function (x) { return x.r.id; }), ['recept:a']);
+    const vega = omgeving({ profiel: { dieet: 'vegetarisch' } });
+    t.waar(!pas('stamppot-boerenkool', plek('di-diner'), vega).ok && pas('stamppot-boerenkool', plek('di-diner'), vega, 1, 'witte-bonen').ok, 'vegetarisch kent alleen de variant zonder worst');
+    t.waar(pas('tomaten-linzensoep', plek('di-lunch'), vega).kijk.some(function (x) { return /groentebouillon/.test(x); }), 'bij bouillon vraagt de app je de verpakking te bekijken');
+    t.waar(!pas('penne-tomaat', plek('di-diner'), omgeving({ profiel: { dieet: 'veganistisch' } })).ok, 'geraspte kaas is niet veganistisch');
+  });
+
+  // ---------- Stap B ----------
+
+  test('T21', 'Gezond eten op 100 weegt zwaarder dan op 10, en een onbekende waarde haalt nooit een verplicht minimum', async function (t) {
+    const groen = proefrecept('groen', 'diner', [['Broccoli', 250, 'g'], ['Kipfilet', 120, 'g']]);
+    const wit = proefrecept('wit', 'diner', [['Rijst', 120, 'g']]);
+    const ctx = omgeving({ recepten: [groen, wit], levering: levering([['ah', 'Broccoli', 250, 120], ['ah', 'Kipfilet', 120, 280], ['ah', 'Rijst', 120, 40]]) });
+    const pl = planner.maak(plan({ 'di-diner': kook(null) }), ctx, wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    const kies = function (gezond) { return namen(pl.kies(nul({ kosten: 50, gezond: gezond })).beste); };
+    t.gelijk([kies(10), kies(100)], ['wit', 'groen']);
+    const v = recept.voeding(recept.maak(groen, null), ctx.ingredienten);
+    t.gelijk([v.groente, v.eiwit], [250, 35]);
+
+    const vraagt = omgeving({ recepten: [wit], profiel: { voeding: { doelen: { diner: { eiwit: { min: 5, verplicht: true } } } } } });
+    t.waar(pas(wit, plek('di-diner'), vraagt).ok);
+    vraagt.ingredienten.set(ing('Rijst'), Object.assign({}, vraagt.ingredienten.get(ing('Rijst')), { voeding: { kcal: 350, eiwit: null, vezels: null } }));
+    const b = pas(wit, plek('di-diner'), vraagt);
+    t.gelijk([b.ok, codes(b)], [false, ['voeding']]);
+    t.waar(/onbekend/.test(b.redenen[0].tekst));
+  });
+
+  test('T23', 'De vaste rekensom: A wint bij kosten 100 en voeding 40, B bij kosten 40 en voeding 100. Bij € 25 blijft A over', async function (t) {
+    const w = function (gezond) { return { gezond: gezond, kookwerk: 0.5, afwas: 0.5, variatie: 0.5, voorraad: 0.5, smaak: 0.5 }; };
+    const A = { sleutel: 'A', cent: 2400, bekendCent: 2400, volledig: true, ontbreekt: 0, bederf: 0, waarden: w(0.5) };
+    const B = { sleutel: 'B', cent: 2700, bekendCent: 2700, volledig: true, ontbreekt: 0, bederf: 0, waarden: w(0.9) };
+    const maat = rangschik.maatVan([A, B], 3000);
+    t.gelijk([rangschik.prijswaarde(2400, maat), Math.round(rangschik.prijswaarde(2700, maat) * 1000) / 1000], [1, 0.6]);
+    const kies = function (s, budget) { return rangschik.kies([A, B], s, budget, maat).beste.sleutel; };
+    t.gelijk([kies(nul({ kosten: 100, gezond: 40 }), 3000), kies(nul({ kosten: 40, gezond: 100 }), 3000), kies(nul({ kosten: 40, gezond: 100 }), 2500)], ['A', 'B', 'A']);
+  });
+
+  test('T24', 'Alles op nul kiest de laagste kassaprijs. Alleen variatie omhoog laat de rest, uitsluitingen en het vaste ontbijt staan', async function (t) {
+    const ctx = omgeving({ budget: 6000, profiel: { ontbijt: { ritme: 'zelfde' }, voorkeur: { ingredient: { 'ingredient:zalmfilet': 'nooit' } } } });
+    const p = plan(Object.assign(voor('ma di wo do vr', 'ontbijt', function () { return kook('havermout-appel', { vast: true }); }), voor('ma di wo do vr', 'diner', function () { return kook(null); })));
+    const pl = planner.maak(p, ctx, wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    t.gelijk([wensen.soort(nul()), wensen.samenvatting(nul())], ['geen', 'Geen voorkeuren']);
+    const laagste = pl.kies(nul());
+    t.gelijk(laagste.beste.cent, Math.min.apply(null, pl.verzameling(nul()).filter(function (k) { return k.volledig; }).map(function (k) { return k.cent; })));
+    const standen = nul({ variatie: 100 });
+    t.gelijk(Object.keys(standen).filter(function (id) { return standen[id] !== 0; }), ['variatie'], 'de zes andere standen blijven nul');
+    zoeken.ineens(pl.verdiep(standen));
+    const v = pl.kies(standen);
+    t.waar(v.beste.waarden.variatie > laagste.beste.waarden.variatie, 'meer afwisseling dan het goedkoopste');
+    t.waar(!/zalm/.test(v.beste.sleutel), 'zalm blijft uitgesloten');
+    t.gelijk(W.lijst(v.plan).filter(function (m) { return m.soort === 'ontbijt' && m.wat === 'maken'; }).map(function (m) { return m.recept.id; }), Array(5).fill('recept:havermout-appel'));
+    t.gelijk(uitleg.samenvat(v.plan, ctx, null).perSoort.diner.gerechten.size, 5);
+  });
+
+  test('T25', 'Alleen kookwerk op 100 kiest 8 minuten met 6 dingen afwas, alleen afwas op 100 kiest 16 minuten met 2 dingen', async function (t) {
+    const vlug = proefrecept('vlug', 'diner', [['Rijst', 100, 'g']], { tijd: { actief: 8, totaal: 20, extra: 0 }, afwas: ['a', 'b', 'c', 'd', 'e', 'f'] });
+    const schoon = proefrecept('schoon', 'diner', [['Rijst', 100, 'g']], { tijd: { actief: 16, totaal: 20, extra: 0 }, afwas: ['a', 'b'] });
+    const pl = planner.maak(plan({ 'di-diner': kook(null) }), omgeving({ recepten: [vlug, schoon] }), wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    const kies = function (s) { return namen(pl.kies(nul(s)).beste); };
+    t.gelijk([kies({ kookwerk: 100 }), kies({ afwas: 100 })], ['vlug', 'schoon']);
+  });
+
+  test('T26a', 'Snel slepen: een nieuwe opdracht stopt de vorige, alleen het laatste resultaat komt door', async function (t) {
+    const wacht = [];
+    let tijd = 0;
+    const l = planner.loper({ nu: function () { return tijd; }, later: function (f) { wacht.push(f); } }, 5);
+    const gezien = [];
+    const traag = function* (naam) { for (let i = 0; i < 20; i++) { tijd += 2; yield; } return naam; };
+    l.start(traag('eerste'), function (x) { gezien.push(x); });
+    l.start(traag('tweede'), function (x) { gezien.push(x); });
+    l.start(traag('derde'), function (x) { gezien.push(x); });
+    while (wacht.length) wacht.shift()();
+    t.gelijk([gezien, l.bezig], [['derde'], false]);
+  });
+
+  test('T26b', 'Weekprofielen wijzigen alleen de zeven standen, en dezelfde standen geven altijd hetzelfde voorstel', async function (t) {
+    t.gelijk(wensen.PROFIELEN.map(function (p) { return p.standen ? wensen.IDS.map(function (id) { return p.standen[id]; }) : null; }),
+      [null, [100, 40, 25, 20, 20, 80, 35], [80, 60, 100, 90, 30, 50, 55], [75, 100, 40, 35, 95, 55, 70], [85, 55, 45, 50, 30, 100, 60], [100, 0, 0, 0, 0, 0, 0]]);
+    t.gelijk(wensen.IDS.map(function (id) { return wensen.BEGIN[id]; }), [100, 70, 60, 45, 60, 65, 75]);
+    const eigen = Object.assign({}, wensen.PROFIELEN[2].standen, { afwas: 85 });
+    t.gelijk([wensen.profielVan(wensen.PROFIELEN[2].standen, null), wensen.profielVan(eigen, null), wensen.samenvatting(wensen.BEGIN)], ['Drukke week', 'Eigen mix', 'Kosten 100, Smaken 75']);
+    const p = plan(voor('ma di wo do vr', 'diner', function () { return kook(null); }));
+    const druk = wensen.PROFIELEN[2].standen;
+    const via = function (route) { const pl = planner.maak(p, omgeving(), wensen.BEGIN); zoeken.ineens(pl.bereid()); route.forEach(function (s) { zoeken.ineens(pl.verdiep(s)); }); return pl.kies(druk).beste.sleutel; };
+    t.gelijk(via([druk]), via([wensen.PROFIELEN[1].standen, eigen, druk]));
+  });
+
+  test('T33', 'Bij € 30 kost het menu € 29,40, bij € 35 een beter menu € 31,10: € 1,70 extra. Meer geld zonder beter menu levert niets op', async function (t) {
+    const k = function (naam, cent, w) { return { sleutel: naam, cent: cent, bekendCent: cent, volledig: true, ontbreekt: 0, bederf: 0, waarden: { gezond: w, kookwerk: w, afwas: w, variatie: w, voorraad: w, smaak: w } }; };
+    const lijst = [k('gewoon', 2940, 0.4), k('beter', 3110, 0.8), k('duur', 3400, 0.7)];
+    const u = planner.budgetten(lijst, wensen.BEGIN, [2500, 3000, 3500, 4500], 3000);
+    t.gelijk(u.opties.map(function (o) { return [o.budget, o.keuze.status, o.keuze.beste.cent]; }), [[2500, 'te-duur', 2940], [3000, 'gevonden', 2940], [3500, 'gevonden', 3110], [4500, 'gevonden', 3110]]);
+    t.gelijk(u.opties[0].keuze.tekort, 440);
+    t.gelijk(planner.meerwaarde(u.opties[1].keuze, u.opties[2].keuze), { extra: 170, grens: 3110 });
+    t.gelijk(planner.meerwaarde(u.opties[2].keuze, u.opties[3].keuze), null, 'plateau');
+    t.gelijk(u.stappen.map(function (s) { return s.vanaf; }), [2940, 3110], 'het verloop kent precies twee stappen');
+  });
+
+  test('T09a', 'Woensdag staat vast: ander budget en opnieuw zoeken veranderen woensdag niet', async function (t) {
+    const p = plan(voor('ma di wo do vr', 'diner', function (d) { return d === 'wo' ? kook('zalm-broccoli', { vast: true }) : kook('penne-tomaat'); }));
+    for (const budget of [3000, 1500]) {
+      const pl = planner.maak(p, omgeving({ budget: budget, voorraad: [['Olijfolie', 400], ['Uien', 400], ['Rijst', 400]] }), wensen.BEGIN);
+      zoeken.ineens(pl.bereid());
+      const k = pl.kies(wensen.BEGIN);
+      t.gelijk([W.moment(k.plan, 'wo-diner').recept.id, W.moment(k.plan, 'wo-diner').vast], ['recept:zalm-broccoli', true]);
+      t.waar(k.beste.cent <= budget && k.status === 'gevonden');
+    }
+  });
+
+  test('T09b', 'Een onhaalbaar budget of een onbekende prijs geeft nooit "gevonden"', async function (t) {
+    const p = plan({ 'di-diner': kook(null), 'wo-diner': kook(null) });
+    let pl = planner.maak(p, omgeving({ budget: 50 }), wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    let k = pl.kies(wensen.BEGIN);
+    t.gelijk([k.status, k.tekort], ['te-duur', k.beste.cent - 50]);
+    t.waar(k.tekort > 0 && k.beste.sleutel === k.goedkoopste.sleutel, 'het voordeligste complete menu en het tekort');
+    pl = planner.maak(p, omgeving({ levering: levering([['ah', 'Rijst', 1000, 189]]) }), wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    k = pl.kies(wensen.BEGIN);
+    t.gelijk([k.status, k.beste.cent, k.goedkoopste], ['onvolledig', null, null]);
+    const beurs = omgeving({ levering: { artikelen: [], aanbiedingen: [], peildatum: null, dekking: {}, status: 'niet-beschikbaar' } });
+    t.gelijk(zoeken.maak(plan({ 'di-diner': kook('penne-tomaat') }), beurs).nu.volledig, false, 'zonder prijsbron is geen enkel bedrag volledig');
+  });
+
+  test('T08b', 'Bij elke sliderstand krijgt elk weekmenu zijn eigen goedkoopste mand over beide winkels, ook voor € 0,01', async function (t) {
+    const L = levering([['ah', 'Rijst', 500, 150], ['jumbo', 'Rijst', 500, 149], ['ah', 'Broccoli', 250, 100], ['jumbo', 'Broccoli', 250, 130]]);
+    const r = proefrecept('rijst', 'diner', [['Rijst', 100, 'g'], ['Broccoli', 200, 'g']]);
+    const ctx = omgeving({ recepten: [r], levering: L });
+    const p = plan({ 'di-diner': kook(null) });
+    for (const id of wensen.IDS) for (const n of [0, 50, 100]) {
+      const s = nul({ kosten: 0 }); s[id] = n;
+      const pl = planner.maak(p, ctx, s);
+      zoeken.ineens(pl.bereid());
+      const k = pl.kies(s);
+      const u = bon(k.plan, ctx);
+      t.gelijk([k.beste.cent, u.manden.vrij.cent, u.manden.vrij.winkels, u.voordeel.cent], [249, 249, ['ah', 'jumbo'], 1], id + ' ' + n);
+    }
+    // En in de volledige voorbeeldweek bij alle weekprofielen: het bedrag van de planner is precies de gewone berekening.
+    const demo = omgeving({ voorraad: D.voorraad().map(function (v) { return [v.naam, v.hoeveelheid.aantal, v.gebruikVoor]; }) });
+    const pl = planner.maak(plan(D.momenten()), demo, wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    wensen.PROFIELEN.map(function (x) { return x.standen || wensen.BEGIN; }).concat(nul()).forEach(function (s) {
+      zoeken.ineens(pl.verdiep(s));
+      const k = pl.kies(s);
+      const u = bon(k.plan, demo);
+      t.gelijk(k.beste.cent, u.manden.vrij.cent);
+      t.waar(u.manden.vrij.cent <= u.manden.ah.cent && u.manden.vrij.cent <= u.manden.jumbo.cent);
+    });
+  });
+
+  // ---------- Zoekmethode ----------
+
+  test('Z01', 'De voorbeeldweek: vijf ontbijten, vijf lunches en vijf avondmaaltijden binnen € 30, elk ingrediënt te koop bij beide winkels', async function (t) {
+    const ctx = omgeving({ voorraad: D.voorraad().map(function (v) { return [v.naam, v.hoeveelheid.aantal, v.gebruikVoor]; }) });
+    const p = plan(D.momenten());
+    const u = bon(p, ctx);
+    t.gelijk([W.telling(p).eetmomenten, W.telling(p).porties, W.controles(p, ctx.zoek, ctx)], [15, 15, []]);
+    t.waar(u.manden.vrij.volledig && u.manden.ah.volledig && u.manden.jumbo.volledig && u.manden.vrij.cent <= D.BUDGET, 'binnen budget: ' + u.manden.vrij.cent);
+    t.gelijk([RECEPTEN.length, W.SOORTEN.map(function (s) { return RECEPTEN.filter(function (r) { return r.soorten[0] === s; }).length; })], [15, [3, 4, 8]]);
+    const bekend = Object.keys(D.CATALOGUS).map(ing);
+    RECEPTEN.forEach(function (r) {
+      recept.manieren(r).forEach(function (x) {
+        x.ingredienten.forEach(function (i) {
+          t.waar(bekend.indexOf(i.ingredientId) !== -1, i.ingredientId + ' ontbreekt in de catalogus');
+          t.waar(FE.reken.eenheden.naarBasis(i, ctx.ingredienten.get(i.ingredientId)) != null, 'eenheid van ' + i.ingredientId);
+        });
+        x.spullen.forEach(function (s) { t.waar(PER_ID.has(s[0]), s[0]); });
+        x.stappen.forEach(function (s) { (s.match(/\{([^}]+)\}/g) || []).forEach(function (n) { t.waar(x.ingredienten.some(function (i) { return i.ingredientId === ing(n.slice(1, -1)); }), x.naam + ' noemt ' + n); }); });
+        x.ingredienten.forEach(function (i) { t.waar(x.stappen.join(' ').indexOf('{' + ctx.ingredienten.get(i.ingredientId).naam + '}') !== -1, x.naam + ' gebruikt ' + i.ingredientId + ' niet in de stappen'); });
+      });
+    });
+    Object.keys(D.CATALOGUS).forEach(function (n) { t.gelijk(Array.from(new Set(D.CATALOGUS[n].map(function (r) { return r[0]; }))).sort(), ['ah', 'jumbo'], n); });
+  });
+
+  test('Z02', 'De snelle prijsberekening geeft voor 200 willekeurige weekmenu’s dezelfde centen als de gewone', async function (t) {
+    let zaad = 7;
+    const kans = function (n) { zaad = (zaad * 1103515245 + 12345) % 2147483648; return zaad % n; };
+    const ctx = omgeving({ voorraad: D.voorraad().map(function (v) { return [v.naam, v.hoeveelheid.aantal, v.gebruikVoor]; }).concat([['Rijst', 60, '2027-01-05'], ['Kikkererwten', 100, '2027-01-06']]), kaarten: { ahBonus: true, jumboExtras: true } });
+    const z = zoeken.maak(plan(D.momenten()), ctx);
+    for (let n = 0; n < 200; n++) {
+      const k = z.meet(z.opties.map(function (o) { return kans(o.length); }));
+      const u = bon(z.pas(k), ctx);
+      t.gelijk([k.cent, Math.round(k.bederf * 1e6)], [u.manden.vrij.cent, Math.round(k.bederf * 1e6)], namen(k));
+    }
+  });
+
+  test('Z03', 'Bij een kleine week vindt het zoeken hetzelfde als alles uitproberen', async function (t) {
+    const ctx = omgeving({ voorraad: [['Penne', 200], ['Uien', 200]] });
+    const p = plan(voor('ma di wo do', 'diner', function () { return kook(null); }));
+    const pl = planner.maak(p, ctx, wensen.BEGIN);
+    zoeken.ineens(pl.bereid());
+    const z = zoeken.maak(p, ctx);
+    const alles = [];
+    (function vul(k) { if (k.length === z.opties.length) { const x = z.meet(k); if (x) alles.push(x); return; } for (let j = 0; j < z.opties[k.length].length; j++) vul(k.concat(j)); })([]);
+    t.waar(alles.length > 5000, 'echt alles: ' + alles.length);
+    t.gelijk(pl.kies(wensen.PROFIELEN[5].standen).beste.cent, rangschik.goedkoopste(alles).cent, 'de goedkoopste');
+    const maat = rangschik.maatVan(alles, 3000);
+    const beste = alles.filter(function (k) { return k.volledig && k.cent <= 3000; }).reduce(function (b, k) { return rangschik.vergelijk(k, b, wensen.BEGIN, maat) < 0 ? k : b; });
+    t.gelijk(pl.kies(wensen.BEGIN).beste.sleutel, beste.sleutel, 'en de beste bij de beginstanden');
+  });
+
+  test('Z04', 'Harde afwisseling: hooguit één keer hetzelfde lukt met vijf avonden, vijf verschillende ontbijten niet', async function (t) {
+    const zoek = function (soort, profiel) {
+      const pl = planner.maak(plan(voor('ma di wo do vr', soort, function () { return kook(null); })), omgeving({ profiel: profiel, vandaag: '2027-01-03' }), wensen.BEGIN);
+      zoeken.ineens(pl.bereid());
+      return pl.kies(nul({ kosten: 100 }));
+    };
+    const vijf = zoek('diner', { variatie: { diner: { maxKeer: 1 } } });
+    t.gelijk([vijf.status, new Set(W.lijst(vijf.plan).filter(function (m) { return m.recept; }).map(function (m) { return m.recept.id; })).size], ['gevonden', 5]);
+    t.gelijk(zoek('ontbijt', { ontbijt: { ritme: 'anders' } }).status, 'geen', 'er zijn maar drie ontbijten');
+    const zelfde = zoek('ontbijt', { ontbijt: { ritme: 'zelfde' } });
+    t.gelijk(new Set(W.lijst(zelfde.plan).filter(function (m) { return m.recept; }).map(function (m) { return m.recept.id; })).size, 1);
+    const twee = W.lijst(zoek('ontbijt', { ontbijt: { ritme: 'twee' } }).plan).filter(function (m) { return m.recept; }).map(function (m) { return m.recept.id; });
+    t.waar(new Set(twee).size === 2 && twee.every(function (x, i) { return !i || x !== twee[i - 1]; }), 'om en om');
+  });
+
+  test('Z05', 'De planner plant alleen restjes als jij dat goedvindt, en kookt dan voor beide maaltijden', async function (t) {
+    const p = plan({ 'ma-diner': kook(null), 'di-lunch': kook(null) });
+    const kies = function (restjes) {
+      const pl = planner.maak(p, omgeving({ profiel: { restjes: restjes } }), wensen.BEGIN);
+      zoeken.ineens(pl.bereid());
+      return pl.kies(nul({ kookwerk: 100 }));
+    };
+    t.gelijk(W.moment(kies(false).plan, 'di-lunch').wat, 'maken');
+    const k = kies(true);
+    t.gelijk([W.moment(k.plan, 'di-lunch').wat, W.moment(k.plan, 'di-lunch').van, W.porties(k.plan, 'ma-diner')], ['rest', 'ma-diner', 2]);
+    t.gelijk(k.beste.cent, bon(k.plan, omgeving()).manden.vrij.cent, 'de bon telt twee porties');
+    t.gelijk(W.controles(k.plan, omgeving().zoek, omgeving()), []);
+  });
+
+  test('Z06', 'Eenentwintig eetmomenten: elke zoekbeurt is kort genoeg om het scherm te laten reageren', async function (t) {
+    const p = plan(W.IDS.reduce(function (u, id) { u[id] = kook(null); return u; }, {}));
+    const pl = planner.maak(p, omgeving({ budget: 6000, vandaag: '2027-01-03' }), wensen.BEGIN);
+    let langst = 0;
+    const begin = performance.now();
+    const g = pl.bereid();
+    for (let r = { done: false }; !r.done;) { const b = performance.now(); r = g.next(); langst = Math.max(langst, performance.now() - b); }
+    FE.zoektijd = { totaal: Math.round(performance.now() - begin), langst: Math.round(langst), menus: pl.zoek.gemeten };
+    t.waar(pl.kies(wensen.BEGIN).status === 'gevonden');
+    t.waar(langst < 250, 'langste beurt ' + Math.round(langst) + ' ms');
+  });
+
+  test('Z07', 'Meeschalen: hele eieren en sneetjes, meer eters geeft extra werk maar geen vermenigvuldigde tijd, volkoren wisselt goed', async function (t) {
+    const nasi = recept.maak(RECEPTEN.find(function (r) { return r.id === 'recept:nasi-groente'; }), null);
+    const h = function (r, n, naam) { return recept.hoeveelheden(r, n).find(function (x) { return x.ingredientId === ing(naam); }).hoeveelheid.aantal; };
+    t.gelijk([h(nasi, 3, 'Eieren'), h(nasi, 3, 'Rijst')], [3, 225]);
+    const half = proefrecept('half', 'diner', [['Eieren', 0.5, 'stuks', 'heel']]);
+    t.gelijk([h(recept.maak(half, null), 1, 'Eieren'), h(recept.maak(half, null), 3, 'Eieren')], [1, 2]);
+    t.gelijk([recept.tijd(nasi, 1).actief, recept.tijd(nasi, 6).actief < 6 * recept.tijd(nasi, 1).actief], [13, true]);
+    const penne = RECEPTEN.find(function (r) { return r.id === 'recept:penne-tomaat'; });
+    const v = recept.maak(penne, 'volkoren');
+    t.waar(h(v, 2, 'Volkoren penne') === 200 && !v.ingredienten.some(function (x) { return x.ingredientId === ing('Penne'); }));
+    const ctx = omgeving();
+    t.waar(recept.voeding(v, ctx.ingredienten).vezels > recept.voeding(recept.maak(penne, null), ctx.ingredienten).vezels);
+    t.gelijk(v.familie, recept.maak(penne, null).familie, 'telt als hetzelfde gerecht');
+    t.waar(recept.stappen(nasi, 2, function (id, x) { return x.aantal + ' ' + x.eenheid + ' ' + id.slice(11); })[0].indexOf('150 g rijst') !== -1);
+  });
+
+  test('Z08', 'Wisselen geeft hooguit drie haalbare alternatieven met het echte verschil op de bon', async function (t) {
+    const ctx = omgeving({ voorraad: D.voorraad().map(function (v) { return [v.naam, v.hoeveelheid.aantal, v.gebruikVoor]; }) });
+    const p = plan(D.momenten());
+    const a = planner.alternatieven(p, 'wo-diner', ctx, wensen.BEGIN);
+    t.gelijk(a.length, 3);
+    a.forEach(function (x) {
+      t.gelijk(x.meting.cent, bon(x.plan, ctx).manden.vrij.cent);
+      t.gelijk(uitleg.wissels(x.plan, p, ctx.zoek).map(function (w) { return w.id; }), ['wo-diner'], 'alleen woensdag wisselt');
+    });
+    const s = uitleg.samenvat(p, ctx, bon(p, ctx));
+    const n = uitleg.samenvat(a[0].plan, ctx, bon(a[0].plan, ctx));
+    const zin = uitleg.verschillen(n, s).map(function (v) { return v.tekst; }).join('|');
+    if (n.cent !== s.cent) t.waar(zin.indexOf(FE.kern.geld.alsEuro(Math.abs(n.cent - s.cent)) + (n.cent < s.cent ? ' goedkoper' : ' duurder')) !== -1, zin);
+    t.gelijk(uitleg.verschillen(s, s), [], 'zonder verschil zegt de app niets');
+  });
+})();
