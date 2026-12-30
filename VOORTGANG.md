@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 1.0.0, fase 1 van 7. Status: gebouwd en lokaal getest. De echte Google-koppeling is nog niet live gecontroleerd.**
+**Versie 1.0.0, fase 1 van 7. Status: online, en de synchronisatie werkt met een echte Google Sheet, laptop en iPhone. Offline, verschillen en het iPhone-icoon zijn nog niet echt getest.**
 
 ## Wat werkt
 
@@ -46,8 +46,8 @@ De zeven genoemde pagina's zijn gelezen, plus die over fouten, eigenschappen van
 
 | Nr | Testbron | Echte Google Sheet | Echte iPhone |
 |---|---|---|---|
-| T49 bestand maken, hernoemen, terugvinden | geslaagd | externe controle nodig | niet van toepassing |
-| T50 € 35, Penne en het vinkje | geslaagd | externe controle nodig | externe controle nodig |
+| T49 bestand maken, hernoemen, terugvinden | geslaagd | maken en terugvinden geslaagd; hernoemen nog niet uitgevoerd | terugvinden geslaagd |
+| T50 € 35, Penne en het vinkje | geslaagd | geslaagd | geslaagd in Safari |
 | T51 offline, herstart, time-out | geslaagd | externe controle nodig | externe controle nodig |
 | T52 samen wijzigen en verschil kiezen | geslaagd | externe controle nodig | externe controle nodig |
 | T53 zonder ID, geweigerd, verlopen, geblokkeerd | geslaagd | externe controle nodig | externe controle nodig |
@@ -57,11 +57,24 @@ De zeven genoemde pagina's zijn gelezen, plus die over fouten, eigenschappen van
 
 De stappen met verwachte uitkomst staan in `README.md` onder "Korte controle".
 
+### Echte controles door de gebruiker
+
+Gemeld door de gebruiker op 30 december 2026. De bouwer kan het account en de apparaten niet zelf bekijken.
+
+| Controle | Verwacht | Waargenomen |
+|---|---|---|
+| Website openen via GitHub Pages | Koelkast met voorbeeldboodschappen | Geslaagd |
+| Laptop koppelen met Google | Toestemming, daarna één privéspreadsheet | Geslaagd |
+| iPhone koppelen in Safari met hetzelfde account | Vindt dezelfde spreadsheet | Geslaagd |
+| Penne afvinken op de iPhone | Vinkje verschijnt vanzelf op de laptop | Geslaagd |
+
+Zelf gecontroleerd zonder account: de client-ID heeft de juiste vorm, en Google toont voor dit webadres het gewone inlogscherm.
+
 ## Open punten
 
 1. **Google-venster vanuit het iPhone-icoon.** Er zijn meldingen dat zulke vensters in geïnstalleerde webapps op iOS niet altijd terugkeren. De app legt het dan uit en verwijst naar Safari. Werkt het bij jou niet, dan is de enige bekende uitweg een aanmelding via doorsturen. Daarbij staat het token kort in het adres, en dat sluit de opdracht nu uit. Dat vraagt dus jouw besluit.
 2. **Toegang geldt ongeveer een uur.** Zonder eigen server kan de app die niet zelf verlengen. Daarna is één tik op "Opnieuw verbinden" nodig.
-3. **Niet getest:** echte Safari, Firefox, een echte iPhone, een echte Google Sheet.
+3. **Niet echt getest:** offline op de iPhone (T51), twee apparaten met een verschil (T52), `=1+1` (T55), het icoon op het beginscherm (T56) en Firefox.
 4. Bij het samenvoegen van twee lijsten worden dubbele producten gemeld, niet samengevoegd.
 
 ## Voor de volgende fase
@@ -122,4 +135,4 @@ Alles is nieuw in deze fase.
 
 ## Eerstvolgende stap
 
-Jij: zet GitHub Pages aan volgens `README.md`, stap 5. Daarna koppelen volgens `GOOGLE-SHEETS.md` en de controle met € 35 en Penne. Pas daarna fase 2.
+Jij: test offline en het icoon op je iPhone, regels 6, 7 en 11 in `README.md`. Daarna fase 2.
