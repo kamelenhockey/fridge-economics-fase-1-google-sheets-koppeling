@@ -8,7 +8,7 @@
 (function (FE) {
   'use strict';
 
-  const { soorten, datum } = FE.kern;
+  const { soorten } = FE.kern;
   const { rond, naarBasis } = FE.reken.eenheden;
   const { week: W, recept } = FE.plan;
   const { keuken, invullen, weekmenu } = FE.gegevens;

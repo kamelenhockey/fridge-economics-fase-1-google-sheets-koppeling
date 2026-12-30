@@ -67,11 +67,13 @@
     t.gelijk([v.porties, v.eters, v.tekort, v.regels.find(function (r) { return r.naam === 'Penne'; }).aantal], [3, 2, [], 300]);
     await doe(a, A.kook(a.blad.stand, v, {}, VANDAAG));
     t.gelijk(A.kook(a.blad.stand, v, {}, VANDAAG), [], 'één keer gekookt');
+    t.gelijk(A.kook(a.blad.stand, v, { porties: 5 }, '2026-12-29'), [], 'een venster dat nog openstond, verandert niets meer');
     a = await a.heropen();
     t.gelijk(inHuis(a.blad.stand, 'Penne'), 200);
     t.gelijk(weekmenu.eetmomenten(a.blad.stand, WEEK), [], 'gekookt vraagt niets meer');
     await doe(a, A.eetRestje(a.blad.stand, WEEK, 'di-lunch', '2026-12-29'));
     t.gelijk([A.eetRestje(a.blad.stand, WEEK, 'di-lunch', '2026-12-29'), inHuis(a.blad.stand, 'Penne')], [[], 200], 'een restje haalt niets extra uit je voorraad');
+    t.gelijk(A.eetRestje(a.blad.stand, WEEK, 'di-lunch', '2026-12-30'), [], 'ook een dag later niet nog eens');
     const h = historie.week(a.blad.stand, WEEK);
     t.gelijk([h.betaaldCent, h.porties.gegeten, h.porties.bekend], [bon.cent, 3, 3]);
 
@@ -133,6 +135,22 @@
     t.waar(!/400/.test(JSON.stringify(historie.samen(historie.weken(a.blad.stand)))), 'nergens € 4');
     await bij(a, maak(500));
     t.gelijk(zie(), [1200, 300, 'ah', 1300, 100], 'nieuwe prijzen veranderen niets');
+  });
+
+  test('W11', 'Mijn weken telt gerechten, verschillende recepten en benutte producten. Wat je terugdraait of niet weet, telt niet stil mee', async function (t) {
+    const a = await alleen();
+    const zet = function (naam, n, eenheid, extra) { return doe(a, invullen.voorraad(a.blad.stand, Object.assign({ naam: naam, hoeveelheid: { aantal: n, eenheid: eenheid }, plaats: 'voorraadkast' }, extra), null, VANDAAG)); };
+    await zet('Penne', 500, 'g', { eerstOp: true, gebruikVoor: '2027-01-02' });
+    await zet('Rijst', 500, 'g', { eerstOp: true, gebruikVoor: '2027-01-02' }); // staat klaar, maar wordt niet gebruikt
+    await bewaar(a, plan({ 'ma-diner': kook('penne-tomaat'), 'wo-diner': kook('penne-tomaat'), 'do-diner': kook('chili-sin-carne') }));
+    for (const id of ['ma-diner', 'wo-diner']) await doe(a, A.kook(a.blad.stand, A.kookvoorstel(a.blad.stand, WEEK, id, VANDAAG), {}, VANDAAG));
+    const zie = function () { const w = historie.weken(a.blad.stand); const h = historie.samen(w); return [h.gekookt, h.recepten, h.benut, h.porties.gegeten, h.porties.bekend, h.porties.gemiddeldCent]; };
+    t.gelijk(zie(), [2, 1, 1, 2, 0, null], 'twee keer hetzelfde recept, alleen de penne is benut en geen kosten verzonnen');
+    const laatste = keuken.levend(a.blad.stand, 'bereiding').find(function (r) { return r.velden.moment === 'wo-diner'; }) || keuken.levend(a.blad.stand, 'bereiding')[1];
+    await doe(a, A.terug(a.blad.stand, [laatste]));
+    t.gelijk(zie(), [1, 1, 1, 1, 0, null], 'teruggedraaid koken telt niet mee');
+    await doe(a, A.terug(a.blad.stand, keuken.levend(a.blad.stand, 'bereiding')));
+    t.gelijk([historie.weken(a.blad.stand), historie.week(a.blad.stand, WEEK).benut], [[], []], 'niets gekookt is een lege historie, geen verzonnen week');
   });
 
   test('T58', 'Aankoop van € 4,30 terwijl de verbinding wegvalt, koken op het andere apparaat: alles telt één keer', async function (t) {
@@ -344,6 +362,9 @@
     await x.c.ververs(true);
     let s = x.c.status('ah');
     t.gelijk([s.soort, s.deals.length, s.totaal, s.deels], ['online', 51, 54, false]);
+    const los = FE.prijzen.koopwizer.maak({ nu: function () { return new Date(x.klok.t); }, fetch: async function () { return { ok: true, status: 200, headers: new Headers(), json: async function () { return { data: [deal('ah', 'Oude actie', { validUntil: '2026-12-20' }), deal('ah', 'Kipfilet', {}), deal('ah', 'Kipfilet', {}), {}], meta: {} }; } }; } });
+    const z = await los.aanbiedingen('ah', 'ah');
+    t.gelijk([z.deals.length, z.verlopen, z.dubbel, z.onleesbaar], [1, 1, 1, 1], 'verlopen, dubbel en onleesbaar worden geteld en niet bewaard');
     t.gelijk([x.c.status('jumbo').soort, x.c.status('jumbo').deals.length], ['online', 0], 'leeg is geen fout');
     t.gelijk(x.n.gevraagd.filter(function (p) { return /deals/.test(p); }).sort(), ['/deals?retailer=albert-heijn&page=1&limit=50', '/deals?retailer=albert-heijn&page=2&limit=50', '/deals?retailer=jumbo&page=1&limit=50']);
     t.gelijk(s.bronvermelding.link, 'https://www.koopwizer.com/aanbiedingen', 'link zonder extra gegevens');
@@ -358,7 +379,10 @@
         const n = x.n.gevraagd.length;
         await x.c.ververs(true);
         t.waar(x.n.gevraagd.slice(n).every(function (p) { return !/albert/.test(p); }), 'we wachten zoals gevraagd');
-        x.klok.t += 121000;
+        x.klok.t += 100000;
+        await x.c.ververs(true);
+        t.waar(x.n.gevraagd.slice(n).every(function (p) { return !/albert/.test(p); }), 'na 100 van de 120 seconden nog steeds');
+        x.klok.t += 21000;
       }
     }
     // Een opgehaalde aanbieding die niet compleet is, vraagt precies wat er ontbreekt.

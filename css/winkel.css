@@ -44,6 +44,17 @@ textarea { width: 100%; min-height: 7.5rem; padding: .7rem .8rem; border: 1.5px 
 .controlevraag .knop:not(.hoofd):not(.stil) { background: var(--papier); }
 
 .tabelvak { max-width: 100%; overflow-x: auto; }
+/* Op een telefoon past de naam niet naast vier getallen. Die staat daarom erboven. */
+@media (max-width: 619px) {
+  .plantabel, .plantabel thead, .plantabel tbody { display: block; }
+  .plantabel tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 .5rem; padding: .5rem 0; border-bottom: 1px solid #e3dac3; }
+  .plantabel th, .plantabel td, .plantabel thead th { padding: 0; border: 0; text-align: left; white-space: normal; }
+  .plantabel thead th { font-size: .875rem; line-height: 1.25; align-self: end; }
+  .plantabel thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .plantabel tbody th, .plantabel td[colspan] { grid-column: 1 / -1; }
+  .plantabel tbody th { font-weight: 700; }
+  .plantabel td[colspan] { font-weight: 400; }
+}
 .plantabel th small { display: block; color: var(--inkt-zacht); font-size: .9375rem; }
 .restjes { display: grid; }
 .restjes li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: .9rem; align-items: start; padding: .8rem 0; border-top: 1px solid #dfe6dc; }

@@ -6,7 +6,7 @@
   const { el, knop } = FE.schermen.dom;
   const { levend } = FE.schermen.velden;
   const { week: W } = FE.plan;
-  const { keuken, weekmenu, administratie, aanbiedingen, ingredienten, overdracht } = FE.gegevens;
+  const { keuken, weekmenu, administratie, ingredienten, overdracht } = FE.gegevens;
   const { alsTekst, rond } = FE.reken.eenheden;
   const { WINKELNAAM, KAARTNAAM } = soorten;
   const WINKELS = Object.keys(WINKELNAAM);

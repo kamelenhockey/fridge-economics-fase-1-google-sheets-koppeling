@@ -104,7 +104,7 @@
         const bonnen = FE.gegevens.weekmenu.werkBonnenBij(blad.stand, app.vandaag(), app.levering());
         if (bonnen.length) await blad.voerUit(bonnen);
       } catch (e) {
-        toast('Niet bewaard. ' + (e && e.name === 'QuotaExceededError' ? 'De opslag van dit apparaat is vol.' : (e && e.message) || ''));
+        toast('Niet bewaard. ' + (e && e.name === 'QuotaExceededError' ? 'De opslag van dit apparaat is vol.' : e && e.name === 'Error' && e.message ? e.message : 'Er ging iets mis in de app. Er is niets veranderd.'));
         app.toon();
         return false;
       }

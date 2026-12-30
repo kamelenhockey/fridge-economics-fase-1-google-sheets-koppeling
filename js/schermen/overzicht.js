@@ -53,10 +53,10 @@
       const n = function (x, e) { return x ? alsTekst(x, e) : '–'; };
       return { titel: 'Je voorraad en je plan', delen: [
         el('p', { class: 'klein' }, 'Alleen kopen, koken en tellen veranderen wat er echt ligt. Plannen niet.'),
-        alle.length ? el('div', { class: 'tabelvak' }, el('table', { class: 'eten-tabel plantabel' }, el('thead', null, el('tr', null, el('th', { scope: 'col' }, 'Product'), ['In huis', 'Gereserveerd', 'Nog te koop', 'Verwacht over'].map(function (t) { return el('th', { scope: 'col' }, t); }))),
-          el('tbody', null, alle.map(function (r) {
-            return el('tr', { 'data-product': r.id }, el('th', { scope: 'row' }, r.naam, r.opzij ? el('small', null, alsTekst(r.opzij, r.eenheid) + ' opzijgezet') : null, r.onzeker ? el('small', null, 'geschat') : null),
-              r.basis && !r.huis ? el('td', { colspan: '4' }, 'Altijd in huis') : [n(r.huis, r.eenheid), n(r.plan, r.eenheid), n(r.koop, r.eenheid), n(r.over, r.eenheid)].map(function (t) { return el('td', null, t); }));
+        alle.length ? el('div', { class: 'tabelvak' }, el('table', { class: 'eten-tabel plantabel', role: 'table' }, el('thead', { role: 'rowgroup' }, el('tr', { role: 'row' }, el('th', { scope: 'col', role: 'columnheader' }, 'Product'), ['In huis', 'Gereserveerd', 'Nog te koop', 'Verwacht over'].map(function (t) { return el('th', { scope: 'col', role: 'columnheader' }, t); }))),
+          el('tbody', { role: 'rowgroup' }, alle.map(function (r) {
+            return el('tr', { 'data-product': r.id, role: 'row' }, el('th', { scope: 'row', role: 'rowheader' }, r.naam, r.opzij ? el('small', null, alsTekst(r.opzij, r.eenheid) + ' opzijgezet') : null, r.onzeker ? el('small', null, 'geschat') : null),
+              r.basis && !r.huis ? el('td', { colspan: '4', role: 'cell' }, 'Altijd in huis') : [n(r.huis, r.eenheid), n(r.plan, r.eenheid), n(r.koop, r.eenheid), n(r.over, r.eenheid)].map(function (t) { return el('td', { role: 'cell' }, t); }));
           })))) : el('p', null, 'Er staat nog niets in je voorraad of op je plan.'),
         el('section', null, el('h3', null, 'Zo loopt je koelkast leeg'), dagkiezer(b, dag, function (x) { dag = x; w.teken(); }), el('p', { id: 'koelkast-dag' }, koelkastzin(u, b, dag))),
         el('div', { class: 'knoppen' }, knop('Wat maak ik van de restjes?', '', function () { w.sluit(); restjes(app); }, { 'data-focus': 'restjes' }))] };
