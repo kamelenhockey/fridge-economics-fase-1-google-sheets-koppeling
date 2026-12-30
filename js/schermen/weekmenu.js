@@ -249,14 +249,14 @@
       } else if (c && !c.volledig && u.behoefte.length) delen.push(el('p', { class: 'budgetregel te-veel', id: 'budgetregel' }, 'Nog geen totaal, want niet elke prijs is bekend.'));
       if (tePlannen(b) && (!v.actief || v.actief.soort !== 'goedkoopste')) delen.push(knop('Toon goedkoopste gevonden week', 'tekst', function () { kijk = 'voorstel'; if (paneel.open) paneel.klap(); v.concept = null; v.goedkoopste(); }, { 'data-focus': 'goedkoopste' }));
       boven.replaceChildren.apply(boven, delen);
-      bon.toon(u, u.behoefte.length || u.problemen.length ? null : b.plan ? (u.manden.vrij && !W.telling(b.plan).eetmomenten ? 'Je hebt niets gepland. Dan hoef je ook niets te kopen: € 0,00.' : 'Kies gerechten. Dan zie je hier wat je moet kopen en wat het kost.') : 'Plan eerst je week. Dan zie je hier wat je moet kopen en wat het kost.');
+      bon.toon(u, u.behoefte.length || u.problemen.length ? null : b.plan ? (u.manden.vrij && !W.telling(b.plan).eetmomenten ? 'Je hebt niets gepland. Dan hoef je ook niets te kopen: € 0,00.' : !W.telling(b.plan).zonderGerecht ? 'Voor deze week hoef je niets meer te kopen.' : 'Kies gerechten. Dan zie je hier wat je moet kopen en wat het kost.') : 'Plan eerst je week. Dan zie je hier wat je moet kopen en wat het kost.');
       onder.replaceChildren.apply(onder, b.plan && u.behoefte.length && !v.actief ? [
         knop('Je voorraad en je plan', 'tekst', function () { FE.schermen.overzicht.plan(app); }, { 'data-focus': 'voorraad-plan' }),
         knop('Waar gaat het geld heen?', 'tekst', function () { FE.schermen.cijfers.kosten(app); }, { 'data-focus': 'kosten' }),
         knop('Waarom deze week?', 'tekst', function () { FE.schermen.cijfers.waarom(app); }, { 'data-focus': 'waarom' })] : []);
     }
 
-    function tePlannen(b) { return !!b.plan && W.lijst(b.plan).some(function (m) { return m.wat === 'maken' && m.datum >= b.vandaag; }); }
+    function tePlannen(b) { return !!b.plan && W.lijst(b.plan).some(function (m) { return m.wat === 'maken' && !m.klaar && m.datum >= b.vandaag; }); }
 
     function toonKnoppen(b) {
       const kan = tePlannen(b);

@@ -799,7 +799,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
   if (DEEL === 'samen') {
     const lap = breid(await apparaat('laptop', LAPTOP));
     const tel = breid(await apparaat('telefoon', telefoon));
-    const D = [['Knoflook', 'Olijfolie', 'Uien']];
+    const D = [['Knoflook', 'Olijfolie', 'Uien', 'Geraspte kaas']];
 
     await stap('S01 T58 Kopen voor € 4,30 terwijl de verbinding wegvalt. Na opnieuw proberen staat alles er één keer', async function () {
       const a = lap;
@@ -808,7 +808,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await a.knop('Koppel Google Sheets').click();
       await a.knop('Kies mijn Google-account').click();
       await a.knop('Maak mijn privéspreadsheet').click();
-      if (await a.dlg('Voeg toe aan mijn spreadsheet').count()) await a.dlg('Voeg toe aan mijn spreadsheet').click();
+      await a.dlg('Zet mijn gegevens in Google').click();
       await a.status('Bijgewerkt om');
       if (await a.knop('Sluit').count()) await a.knop('Sluit').click();
       await a.verstuurd();
@@ -845,6 +845,8 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await tel.verstuurd();
       await lap.nu();
       await lap.herlaad();
+      await lap.knop('Opnieuw verbinden').click(); // het toegangsbewijs van Google staat nergens opgeslagen
+      await lap.status('Bijgewerkt om');
       await tel.nu();
       const x = await lap.stand();
       s = await tel.stand();
