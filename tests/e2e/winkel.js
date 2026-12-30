@@ -705,6 +705,8 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       eis(/Dat kost je hooguit € 2,50 extra\./.test(await a.tekst('#controle')), await a.tekst('#controle'));
       await a.foto('vraag');
       const voor = await a.alles();
+      // Ook als bewaren even duurt, mag je na het tikken meteen verversen.
+      await a.p.evaluate(function () { const o = FE.app.eigen.opslag; const echt = o.zetInstelling; o.zetInstelling = function (k, w) { return new Promise(function (ok) { setTimeout(ok, 300); }).then(function () { return echt(k, w); }); }; });
       await vraag.getByRole('button', { name: /^Later/ }).click();
       await vraag.waitFor({ state: 'detached' });
       gelijk([await a.nog(), await partij(), await a.alles() === voor], [500, [0, 4], true], '“Later” voegt niets toe');
@@ -1053,6 +1055,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
     await stap('L08 Terug uit de winkel: je winkelkeuze en je plek op de pagina staan er nog', async function () {
       await a.scherm('Boodschappen');
       await a.p.locator('#winkelkeuze').getByText('Jumbo', { exact: true }).click();
+      await a.p.locator('[data-winkeldeel="ah"]').waitFor({ state: 'hidden' }); // het scherm volgt zodra je keuze is bewaard
       gelijk([await a.p.locator('[data-winkeldeel="ah"]').isVisible(), await a.p.locator('[data-winkeldeel="jumbo"]').isVisible()], [false, true], 'alleen Jumbo');
       await a.p.evaluate(function () { window.scrollTo(0, 420); });
       await a.p.waitForTimeout(400);

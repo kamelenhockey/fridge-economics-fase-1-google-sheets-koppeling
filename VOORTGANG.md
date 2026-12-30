@@ -11,6 +11,7 @@ Gemeld door de gebruiker over versie 4.0.0 op de website: "Ik zie nog nergens pr
 - **Richtprijs**: bij AH staat de inhoud van een pak er meestal niet bij. De app schat die met hetzelfde soort pak bij Jumbo. Dat staat erbij, ook op de bon, en je kunt het uitzetten.
 - Je ziet op welke dag KoopWizer de prijs zag. Is dat langer dan twee weken geleden, dan krijg je een waarschuwing.
 - Eigen prijzen blijven staan. Zoek je later opnieuw, dan krijgt hetzelfde pak de prijs van dat moment.
+- Hersteld: tikte je bij de voorraadcontrole op **Later** en ververste je meteen, dan kon de vraag terugkomen (nu test V02).
 
 ## Wat werkt
 
@@ -291,6 +292,7 @@ Vervallen: geen. De gegevens en de spreadsheet zijn niet van vorm veranderd.
 | `js/schermen/prijszoeker.js` (nieuw) | Het venster **Prijzen zoeken** en de knop |
 | `js/prijzen/` koopwizer, cache | Merk en productnaam lezen, veel producten na elkaar zoeken |
 | `js/gegevens/aanbiedingen.js` | Bewaart de dag waarop de prijs is gezien |
+| `js/app.js` | Bewaart je keuze voordat het scherm verandert |
 | `js/schermen/` weekmenu, keuken, lijst, aanbiedingen, kassabon en `js/reken/bontekst.js` | De knop, en "richtprijs" op de bon |
 | `css/winkel.css`, `index.html`, `sw.js`, `js/naamruimte.js` | Uiterlijk, nieuwe bestanden, versie 4.1.0 |
 | `tests/winkel.test.js`, `tests/index.html`, `tests/e2e/` winkel, live | Nieuwe tests W14 tot en met W16 en P08 tot en met P11 |

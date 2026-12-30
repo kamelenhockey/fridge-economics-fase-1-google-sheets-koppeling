@@ -117,13 +117,11 @@
     /** Dezelfde vraag komt pas terug als de stand van je voorraad verandert. */
     zetLater: function (sleutels, aan) {
       sleutels.forEach(function (x) { if (aan) app.later.add(x); else app.later.delete(x); });
-      if (!app.demoOpen) app.eigen.opslag.zetInstelling('later', Array.from(app.later).slice(-200)).catch(function () {});
-      app.toon();
+      return onthoud('later', Array.from(app.later).slice(-200));
     },
     zetWinkelkeuze: function (w) {
       app.winkelkeuze = w;
-      if (!app.demoOpen) app.eigen.opslag.zetInstelling('winkelkeuze', w).catch(function () {});
-      app.toon();
+      return onthoud('winkelkeuze', w);
     },
 
     werkBonBij: function () { return app.wijzig(function () {}); },
@@ -136,6 +134,11 @@
   };
 
   /** Kom je terug uit de winkelapp en heeft je telefoon de app intussen gesloten, dan sta je weer waar je was. */
+  /** Eerst bewaren, dan tekenen. Wat je ziet, staat er dus ook nog als je meteen ververst. */
+  async function onthoud(sleutel, waarde) {
+    if (!app.demoOpen) await app.eigen.opslag.zetInstelling(sleutel, waarde).catch(function () {});
+    app.toon();
+  }
   function bewaarPlek() { if (!app.demoOpen && app.maandag) app.eigen.opslag.zetInstelling('plek', { scherm: app.scherm, week: app.maandag, y: Math.round(window.scrollY), tijd: Date.now() }).catch(function () {}); }
   function herstelPlek() {
     app.eigen.opslag.leesInstelling('plek').then(function (p) {
