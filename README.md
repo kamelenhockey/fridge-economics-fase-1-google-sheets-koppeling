@@ -40,7 +40,9 @@ Je eigen week begint zonder prijzen. Die krijg je op drie manieren, bij **Voorra
 2. **Plak aanbiedingen**: kopieer regels van de site van de winkel, bijvoorbeeld `AH | Penne | 500 g | normaal €1,60 | 1+1 gratis`. Wat niet duidelijk is, krijgt "Controle nodig" en telt niet mee.
 3. Tik in de tabel op **Vul prijs in**. Met **Zoek op KoopWizer** zoek je dat ene product op, of je typt de prijs zelf.
 
-Ontbreekt er een prijs, dan staat er "Niet compleet" en nooit een te laag bedrag. "Laagste prijs" betekent altijd: volgens de prijzen die nu bekend zijn. Prijzen van KoopWizer kunnen een dag oud zijn.
+Kijk een opgehaalde aanbieding altijd even na. De folder zegt niet altijd of een prijs voor één of twee pakken geldt, en welk product je precies krijgt. Bij een losse prijs zie je wanneer KoopWizer hem voor het laatst zag. Dat kan weken geleden zijn, en bij AH ontbreekt vaak de inhoud.
+
+Ontbreekt er een prijs, dan staat er "Niet compleet" en nooit een te laag bedrag. "Laagste prijs" betekent altijd: volgens de prijzen die nu bekend zijn.
 
 ## Boodschappen doen
 
@@ -119,7 +121,7 @@ Deze drie dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adre
 | B (T30), adres | Open je adres met de map erachter, zoals `https://jouwnaam.github.io/fridge-economics/`, en ververs. Zet daarna het internet uit en ververs nog eens | Drie keer dezelfde app, zonder lege pagina of "404" | |
 | C (T30), opslag | Zet iets op je lijst, sluit de browser helemaal en open je adres opnieuw | Het staat er nog. Boven in beeld staat niet "Je browser bewaart hier niets" | |
 
-**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en vaste voorbeeldantwoorden van KoopWizer. Dat geldt voor alle tests van de prijsbron, het herladen, de opslag en de winkelknoppen. Echte aanbiedingen zijn nog nooit ontvangen: de computer van de bouwer mocht de site van KoopWizer niet bereiken. In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
+**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en verzonnen prijzen. Dat geldt voor alle tests van het herladen, de opslag en de winkelknoppen. Eén ding is wel echt getest: op 30 december 2026 haalde de app, geopend op de computer van de bouwer, 189 aanbiedingen van AH en 406 van Jumbo op bij KoopWizer. Vanaf je eigen website en op je iPhone is dat nog niet gezien. De pagina's van AH en Jumbo zelf lieten de computer van de bouwer niet toe. In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
 
 ## Controle van fase 3
 

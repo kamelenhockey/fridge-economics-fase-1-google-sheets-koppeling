@@ -264,9 +264,10 @@
       return Promise.resolve({ status: a.status || 200, ok: !a.status || a.status < 300, headers: { get: function (k) { return (a.koppen || {})[k] || null; } }, json: function () { return a.tekst != null ? Promise.reject(new SyntaxError('geen JSON')) : Promise.resolve(a.json); } });
     } };
   }
-  const WINKELS = { json: { data: [{ code: 'albert-heijn', name: 'Albert Heijn' }, { code: 'jumbo', name: 'Jumbo' }, { code: 'lidl', name: 'Lidl' }], meta: {} } };
-  function deal(w, naam, extra) { return Object.assign({ retailer: w, name: naam, dealPriceCents: 99, regularPriceCents: 149, discountPercent: 34, validUntil: '2027-01-03', dealsUrl: 'https://www.koopwizer.com/aanbiedingen/' + w }, extra); }
-  function pagina(deals, meta) { return { json: { data: deals, meta: Object.assign({ generatedAt: '2026-12-28T03:00:00Z', attribution: 'KoopWizer', canonical: 'https://www.koopwizer.com/aanbiedingen?x=1', page: 1, total: deals.length, totalPages: 1 }, meta) } }; }
+  const WINKELS = { json: { data: [{ id: 'albertheijn', name: 'Albert Heijn' }, { id: 'jumbo', name: 'Jumbo' }, { id: 'lidl', name: 'Lidl' }], meta: {} } };
+  /** Dezelfde velden als de echte bron op 30 december 2026, met verzonnen producten en prijzen. */
+  function deal(w, naam, extra) { return Object.assign({ retailer: w, retailerName: w, name: naam, brand: null, package: null, description: null, dealPriceCents: 99, regularPriceCents: 149, discountPercent: 34, dealLabel: null, quantityRequired: null, requiresVoucher: false, isOpOp: false, dayRestriction: null, validUntil: '2027-01-03T22:59:59.999Z', dealsUrl: 'https://www.koopwizer.com/aanbiedingen/' + w }, extra); }
+  function pagina(deals, meta) { return { json: { data: deals, meta: Object.assign({ generatedAt: '2026-12-28T03:00:00Z', source: 'KoopWizer', attribution: 'Bron: KoopWizer', canonical: 'https://www.koopwizer.com/aanbiedingen/winkel?x=1', page: 1, total: deals.length, totalPages: 1 }, meta) } }; }
   async function cacheMet(antwoord, tijd) {
     const n = nep(antwoord);
     const a = await alleen();
@@ -279,7 +280,7 @@
   test('T11', 'Eén prijsbron valt uit, de andere werkt door. De vier voorbeeldregels veranderen de echte uitkomst, ook offline', async function (t) {
     const x = await cacheMet(function (pad, q) {
       if (pad === '/retailers') return WINKELS;
-      return q.get('retailer') === 'jumbo' ? { status: 503 } : pagina([deal('albert-heijn', 'AH Penne 500 g')]);
+      return q.get('retailer') === 'jumbo' ? { status: 503 } : pagina([deal('albertheijn', 'AH Penne 500 g')]);
     });
     await x.c.ververs();
     t.gelijk([x.c.status('ah').soort, x.c.status('ah').deals.length, x.c.status('jumbo').soort, x.c.status('jumbo').fout.code], ['online', 1, 'fout', 'storing']);
@@ -348,7 +349,7 @@
   });
 
   test('W07', 'De prijsbron met vaste antwoorden: pagina’s, dubbele regels, verlopen, lege pagina, 429 en een half antwoord', async function (t) {
-    const veel = []; for (let i = 0; i < 50; i++) veel.push(deal('albert-heijn', 'Product ' + i));
+    const veel = []; for (let i = 0; i < 50; i++) veel.push(deal('albertheijn', 'Product ' + i));
     let fase = 'goed';
     const x = await cacheMet(function (pad, q) {
       if (pad === '/retailers') return WINKELS;
@@ -357,7 +358,7 @@
       if (fase === 'half' && q.get('page') === '2') return { status: 500 };
       if (fase === 'tekst') return { tekst: '<html>' };
       if (fase === 'traag') return { hangt: true };
-      return q.get('page') === '1' ? pagina(veel, { total: 54, totalPages: 2 }) : pagina([deal('albert-heijn', 'Product 3'), deal('albert-heijn', 'Oude actie', { validUntil: '2026-12-20' }), deal('albert-heijn', '', {}), deal('albert-heijn', 'Kipfilet', { validUntil: null })], { page: 2, total: 54, totalPages: 2 });
+      return q.get('page') === '1' ? pagina(veel, { total: 54, totalPages: 2 }) : pagina([deal('albertheijn', 'Product 3'), deal('albertheijn', 'Oude actie', { validUntil: '2026-12-20' }), deal('albertheijn', '', {}), deal('albertheijn', 'Kipfilet', { validUntil: null })], { page: 2, total: 54, totalPages: 2 });
     });
     await x.c.ververs(true);
     let s = x.c.status('ah');
@@ -366,8 +367,8 @@
     const z = await los.aanbiedingen('ah', 'ah');
     t.gelijk([z.deals.length, z.verlopen, z.dubbel, z.onleesbaar], [1, 1, 1, 1], 'verlopen, dubbel en onleesbaar worden geteld en niet bewaard');
     t.gelijk([x.c.status('jumbo').soort, x.c.status('jumbo').deals.length], ['online', 0], 'leeg is geen fout');
-    t.gelijk(x.n.gevraagd.filter(function (p) { return /deals/.test(p); }).sort(), ['/deals?retailer=albert-heijn&page=1&limit=50', '/deals?retailer=albert-heijn&page=2&limit=50', '/deals?retailer=jumbo&page=1&limit=50']);
-    t.gelijk(s.bronvermelding.link, 'https://www.koopwizer.com/aanbiedingen', 'link zonder extra gegevens');
+    t.gelijk(x.n.gevraagd.filter(function (p) { return /deals/.test(p); }).sort(), ['/deals?retailer=albertheijn&page=1&limit=50', '/deals?retailer=albertheijn&page=2&limit=50', '/deals?retailer=jumbo&page=1&limit=50']);
+    t.gelijk([s.bronvermelding.naam, s.bronvermelding.link], ['KoopWizer', 'https://www.koopwizer.com/aanbiedingen/winkel'], 'link zonder extra gegevens');
     for (const f of [['half', null], ['vol', 'limiet'], ['tekst', 'antwoord'], ['traag', 'tijd']]) {
       fase = f[0];
       x.klok.t += 24 * 3600000;
@@ -386,11 +387,11 @@
       }
     }
     // Een opgehaalde aanbieding die niet compleet is, vraagt precies wat er ontbreekt.
-    const r = AB.vanDeal({ winkel: 'ah', naam: 'AH Penne rigate', actieCent: 99, normaalCent: 149, van: null, tm: '2027-01-03', inhoud: null, voorwaarde: null, regel: null }, [], VANDAAG);
+    const r = AB.vanDeal({ winkel: 'ah', naam: 'AH Penne rigate', actieCent: 99, normaalCent: 149, van: null, tm: '2027-01-03', inhoud: null, samen: 1, duidelijk: false, regel: null }, [], VANDAAG);
     t.gelijk([r.ingredient.naam, r.mist], ['Penne', ['inhoud', 'voorwaarde']], 'huismerk ervoor, verder precies onze naam');
-    const half = AB.vanDeal({ winkel: 'ah', naam: 'Barilla Penne integrale', actieCent: 99, normaalCent: 149, van: null, tm: '2027-01-03', inhoud: null, voorwaarde: null, regel: null }, [], VANDAAG);
+    const half = AB.vanDeal({ winkel: 'ah', naam: 'Barilla Penne integrale', actieCent: 99, normaalCent: 149, van: null, tm: '2027-01-03', inhoud: null, samen: 1, duidelijk: false, regel: null }, [], VANDAAG);
     t.gelijk([half.ingredient.naam, half.mist], ['Penne', ['koppeling', 'inhoud', 'voorwaarde']]);
-    const twee = AB.vanDeal({ winkel: 'ah', naam: 'Penne', actieCent: 80, normaalCent: 160, van: null, tm: '2027-01-03', inhoud: '500 g', voorwaarde: '1+1 gratis', regel: { soort: 'gratis', betaal: 1, gratis: 1 } }, [], VANDAAG);
+    const twee = AB.vanDeal({ winkel: 'ah', naam: 'Penne', actieCent: 160, normaalCent: 320, samen: 2, duidelijk: true, van: null, tm: '2027-01-03', inhoud: '500 g', regel: { soort: 'gratis', betaal: 1, gratis: 1 } }, [], VANDAAG);
     t.gelijk([twee.prijs.cent, twee.regel, twee.mist], [160, { soort: 'gratis', betaal: 1, gratis: 1 }, []], 'de korting telt niet twee keer');
   });
 
@@ -400,13 +401,17 @@
       if (pad === '/retailers') return WINKELS;
       if (vol) return { status: 429, koppen: { 'Retry-After': '60' } };
       return { json: { data: [
-        { name: 'AH Penne', unitSize: '500 g', prices: [{ retailer: 'albert-heijn', priceCents: 119, url: 'https://www.ah.nl/producten/product/wi1/penne' }, { retailer: 'lidl', priceCents: 79 }] },
-        { name: 'Jumbo Penne', size: '1 kg', retailer: 'jumbo', regularPriceCents: 189, url: 'https://kwaad.example/penne' },
-        { name: 'Zonder prijs', retailer: 'jumbo' }, { name: 'Rare prijs', retailer: 'jumbo', priceCents: '1,19' }, null], meta: {} } };
+        { name: 'Penne', brand: 'AH', offers: [{ retailer: 'albertheijn', priceCents: 119, regularPriceCents: null, url: 'https://www.ah.nl/producten/product/wi1/ah-penne', observedAt: '2026-11-10T02:26:29Z', promo: null }, { retailer: 'lidl', priceCents: 79 }] },
+        { name: 'Penne', brand: 'Jumbo', offers: [{ retailer: 'jumbo', priceCents: 99, regularPriceCents: 189, url: 'https://www.jumbo.com/producten/jumbo-penne-3-x-500-g-123456ZK', observedAt: '2026-12-27T23:30:00Z', promo: { type: 'FIXED_PRICE', label: 'per stuk 0,99', minQuantity: 1, validUntil: '2027-01-03T22:59:59Z' } }] },
+        { name: 'Bio penne 0,5 kg', brand: 'Merkloos', offers: [{ retailer: 'jumbo', priceCents: 139, url: 'https://kwaad.example/penne-900-g-1A', observedAt: null }] },
+        { name: 'Zonder prijs', offers: [{ retailer: 'jumbo', priceCents: 0 }] }, { name: 'Rare prijs', offers: [{ retailer: 'jumbo', priceCents: '1,19' }] }, { name: 'Niets' }, null], meta: {} } };
     });
     const r = await x.c.zoek('penne & <b>');
-    t.gelijk(r, [{ winkel: 'ah', naam: 'AH Penne', cent: 119, inhoud: '500 g', link: 'https://www.ah.nl/producten/product/wi1/penne' }, { winkel: 'jumbo', naam: 'Jumbo Penne', cent: 189, inhoud: '1 kg', link: null }]);
-    t.gelijk(x.n.gevraagd, ['/retailers', '/products/search?q=penne%20%26%20b&retailers=albert-heijn%2Cjumbo&sort=cheapest&limit=20'], 'niets anders in het adres');
+    t.gelijk(r, [
+      { winkel: 'ah', naam: 'AH Penne', cent: 119, nuCent: null, actie: null, actieTm: null, inhoud: null, gezien: '2026-11-10', link: 'https://www.ah.nl/producten/product/wi1/ah-penne' },
+      { winkel: 'jumbo', naam: 'Jumbo Penne', cent: 189, nuCent: 99, actie: 'per stuk 0,99', actieTm: '2027-01-03', inhoud: '1500 g', gezien: '2026-12-28', link: 'https://www.jumbo.com/producten/jumbo-penne-3-x-500-g-123456ZK' },
+      { winkel: 'jumbo', naam: 'Bio penne 0,5 kg', cent: 139, nuCent: null, actie: null, actieTm: null, inhoud: null, gezien: null, link: null }], 'de gewone prijs telt, een actie staat er los bij');
+    t.gelijk(x.n.gevraagd, ['/retailers', '/products/search?q=penne%20%26%20b&retailers=albertheijn%2Cjumbo&sort=cheapest&limit=20'], 'niets anders in het adres');
     vol = true;
     const code = async function () { try { await x.c.zoek('rijst'); return 'goed'; } catch (e) { return e.code; } };
     t.gelijk(await code(), 'limiet');
@@ -415,6 +420,32 @@
     t.gelijk([await code(), x.n.gevraagd.length], ['limiet', n], 'binnen de wachttijd vragen we niets');
     x.klok.t += 61000;
     t.gelijk(await code(), 'goed');
+  });
+
+  test('W13', 'Folderprijzen voor twee pakken samen, per kilo of zonder uitleg: nooit stil als prijs voor één pak', async function (t) {
+    const lijst = [
+      ['Kikkererwten', { package: '400 gram', dealPriceCents: 150, regularPriceCents: 198, dealLabel: '2 voor € 1,50', quantityRequired: '2' }],
+      ['Rode linzen', { package: '250 gram', description: '2 verpakkingen à 250 gram. Actie geldt voor alle linzen', dealPriceCents: 250, regularPriceCents: 500 }],
+      ['Hummus', { package: '200 gram', description: '2 bakjes à 200 gram', dealPriceCents: 299, regularPriceCents: 399 }],
+      ['Passata', { package: '0.5 liter', dealLabel: '1+1 gratis', quantityRequired: '2', dealPriceCents: 139, regularPriceCents: 278 }],
+      ['Wortels', { package: '1 kilo', description: 'Zak 1 kilo', dealPriceCents: 99, regularPriceCents: null, dealLabel: 'per stuk' }],
+      ['Tomaten', { description: 'Los, per kilo', dealPriceCents: 199, regularPriceCents: 299, dealLabel: 'per stuk' }],
+      ['Feta', { package: '150 gram', description: '4 personen, met olijven &amp; ui', dealPriceCents: 199, regularPriceCents: 249, requiresVoucher: true, isOpOp: true, dayRestriction: 'vrijdag' }],
+      ['Penne', { package: '500 gram', description: '38 stuks', dealPriceCents: 119, regularPriceCents: null, validUntil: '2027-01-03T23:30:00Z' }]];
+    const x = await cacheMet(function (pad, q) { return pad === '/retailers' ? WINKELS : pagina(q.get('retailer') === 'jumbo' ? lijst.map(function (l) { return deal('jumbo', l[0], l[1]); }) : []); });
+    await x.c.ververs(true);
+    const uit = new Map(x.c.status('jumbo').deals.map(function (d) { const r = AB.vanDeal(d, [], VANDAAG); return [d.naam, r]; }));
+    const kort = function (n) { const r = uit.get(n); return [r.prijs && r.prijs.cent, r.prijs && r.prijs.per, r.regel, r.mist]; };
+    t.gelijk(kort('Kikkererwten'), [99, 'verpakking', { soort: 'x-voor-y', stuks: 2, cent: 150 }, []], 'twee voor € 1,50, één pak € 0,99');
+    t.gelijk(kort('Rode linzen'), [250, 'verpakking', { soort: 'x-voor-y', stuks: 2, cent: 250 }, ['voorwaarde']], 'de folder zegt het alleen in de tekst: controle nodig');
+    t.gelijk(kort('Hummus'), [null, null, { soort: 'x-voor-y', stuks: 2, cent: 299 }, ['prijs', 'voorwaarde']], '€ 3,99 deelt niet precies door twee: we vragen de prijs per pak');
+    t.gelijk(kort('Passata'), [139, 'verpakking', { soort: 'gratis', betaal: 1, gratis: 1 }, []]);
+    t.gelijk(kort('Wortels'), [99, 'verpakking', null, []]);
+    t.gelijk([uit.get('Wortels').inhoud, uit.get('Passata').inhoud.aantal], [{ aantal: 1000, eenheid: 'g' }, 500]);
+    t.gelijk(kort('Tomaten'), [199, 'kg', null, ['inhoud']], 'per kilo blijft per kilo');
+    t.gelijk(kort('Feta'), [249, 'verpakking', { soort: 'vaste-prijs', cent: 199 }, ['voorwaarde']], 'vier personen is geen vier pakken');
+    t.gelijk([uit.get('Feta').kaart, uit.get('Feta').let], [true, 'Folder: 4 personen, met olijven & ui. Alleen geldig: vrijdag. Op is op.']);
+    t.gelijk([kort('Penne'), uit.get('Penne').periode.tm], [[119, 'verpakking', null, ['voorwaarde']], '2027-01-04'], 'het tijdstip telt in Nederlandse tijd');
   });
 
   test('W08', 'Verversen laat je eigen verbeteringen staan', async function (t) {

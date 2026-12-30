@@ -28,16 +28,23 @@
     r.winkel = d.winkel; r.naam = d.inhoud ? woorden.zonderInhoud(d.naam) || d.naam : d.naam; r.bron = 'koopwizer'; r.nummer = d.nummer; r.link = d.link;
     const g = woorden.zoek(d.naam, eigen) || (r.ingredient ? { ingredient: r.ingredient, zeker: false } : null);
     r.ingredient = g ? g.ingredient : null; r.zeker = !!g && g.zeker;
-    r.voorwaarde = d.voorwaarde;
-    // Staat de voorwaarde erbij, dan geldt die op de gewone prijs. Anders is de actieprijs al omgerekend en passen we niets nog eens toe.
-    if (d.regel && d.regel.soort !== 'vaste-prijs' && d.normaalCent) { r.regel = d.regel; r.prijs = { cent: d.normaalCent, per: 'verpakking', soort: 'normaal' }; }
-    else if (d.actieCent && d.normaalCent) { r.regel = { soort: 'vaste-prijs', cent: d.actieCent }; r.prijs = { cent: d.normaalCent, per: 'verpakking', soort: 'normaal' }; }
-    else { r.regel = null; r.prijs = d.actieCent || d.normaalCent ? { cent: d.actieCent || d.normaalCent, per: 'verpakking', soort: d.actieCent ? 'verkoop' : 'normaal' } : null; }
+    const samen = d.samen || 1;
+    // De normale prijs in de folder geldt voor evenveel pakken als de actieprijs. Per pak moet dat precies uitkomen, anders vragen we het.
+    const normaal = d.normaalCent && d.normaalCent % samen === 0 ? d.normaalCent / samen : null;
+    const per = d.perKilo && r.ingredient && r.ingredient.eenheid === 'g' ? 'kg' : 'verpakking';
+    const gewoon = normaal ? { cent: normaal, per: per, soort: 'normaal' } : null;
+    if (d.regel && d.regel.soort !== 'vaste-prijs') { r.regel = d.regel; r.prijs = gewoon; }
+    else if (samen > 1 && d.actieCent) { r.regel = { soort: 'x-voor-y', stuks: samen, cent: d.actieCent }; r.prijs = gewoon; }
+    else if (d.actieCent && gewoon && per === 'verpakking') { r.regel = { soort: 'vaste-prijs', cent: d.actieCent }; r.prijs = gewoon; }
+    else { r.regel = null; r.prijs = d.actieCent || normaal ? { cent: d.actieCent || normaal, per: per, soort: d.actieCent ? 'verkoop' : 'normaal' } : null; }
+    r.kaart = !!d.kaart;
+    r.let = [d.uitleg ? 'Folder: ' + d.uitleg.replace(/[. ]+$/, '') + '.' : null, d.dagen ? 'Alleen geldig: ' + d.dagen + '.' : null, d.opIsOp ? 'Op is op.' : null].filter(Boolean).join(' ') || null;
     // Zonder begindatum weten we alleen dat de actie er vandaag al was.
     r.periode = { van: d.van || vandaag, tm: d.tm };
-    r.mist = [].concat(r.ingredient ? (r.zeker ? [] : ['koppeling']) : ['ingredient'], r.inhoud ? [] : ['inhoud'], r.prijs ? [] : ['prijs'], d.tm ? [] : ['periode'], d.voorwaarde || !d.normaalCent ? [] : ['voorwaarde']);
+    r.mist = [].concat(r.ingredient ? (r.zeker ? [] : ['koppeling']) : ['ingredient'], r.inhoud ? [] : ['inhoud'], r.prijs ? [] : ['prijs'], d.tm ? [] : ['periode'], d.duidelijk && !d.dagen ? [] : ['voorwaarde']);
     return r;
   }
+
 
   /** Wat ontbreekt er nog voordat deze regel mee mag tellen? → [tekst] */
   function mist(r) {

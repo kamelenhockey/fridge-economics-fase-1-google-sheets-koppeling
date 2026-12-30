@@ -247,15 +247,15 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
   // ==================== Prijsbron, plakken en offline ====================
 
   if (DEEL === 'prijzen') {
-    const deal = function (w, naam, nu, normaal, inhoud, extra) { return Object.assign({ retailer: w, name: naam, dealPriceCents: nu, regularPriceCents: normaal, discountPercent: null, unitSize: inhoud, validUntil: '2027-01-10', dealsUrl: 'https://www.koopwizer.com/aanbiedingen/' + w }, extra); };
-    const DEALS = { ah: [deal('ah', 'AH Passata 500 g', 99, 139, '500 g', { dealText: '1+1 gratis' }), deal('ah', 'AH Kikkererwten', 59, 79, null), deal('ah', 'Oude actie', 10, 20, '1 kg', { validUntil: '2026-12-20' }), deal('ah', 'AH Passata 500 g', 99, 139, '500 g', { dealText: '1+1 gratis' })], jumbo: [deal('jumbo', 'Jumbo Spinazie', 89, 119, '450 g')] };
+    const deal = function (w, naam, nu, normaal, inhoud, extra) { return Object.assign({ retailer: w, name: naam, dealPriceCents: nu, regularPriceCents: normaal, discountPercent: null, package: inhoud, dealLabel: null, quantityRequired: null, description: null, validUntil: '2027-01-10T22:59:59.999Z', dealsUrl: 'https://www.koopwizer.com/aanbiedingen/' + w }, extra); };
+    const DEALS = { ah: [deal('ah', 'AH Passata 500 g', 139, 278, '500 g', { dealLabel: '1+1 gratis', quantityRequired: '2' }), deal('ah', 'AH Kikkererwten', 59, 79, null), deal('ah', 'Oude actie', 10, 20, '1 kg', { validUntil: '2026-12-20T22:59:59.999Z' }), deal('ah', 'AH Passata 500 g', 139, 278, '500 g', { dealLabel: '1+1 gratis', quantityRequired: '2' })], jumbo: [deal('jumbo', 'Jumbo Spinazie', 89, 119, '450 g')] };
     /** hoe: { ah, jumbo }: 'goed', of een functie die een antwoord geeft */
     const bron = function (hoe) {
       return function (url) {
-        if (/retailers/.test(url.pathname)) return { json: { data: [{ code: 'ah', name: 'Albert Heijn' }, { code: 'jumbo', name: 'Jumbo' }], meta: {} } };
+        if (/retailers/.test(url.pathname)) return { json: { data: [{ id: 'ah', name: 'Albert Heijn' }, { id: 'jumbo', name: 'Jumbo' }], meta: {} } };
         const w = url.searchParams.get('retailer');
         if (hoe[w] !== 'goed') return hoe[w](url);
-        return { json: { data: DEALS[w], meta: { generatedAt: '2027-01-05T06:00:00Z', attribution: 'KoopWizer', canonical: 'https://www.koopwizer.com/aanbiedingen', page: 1, total: DEALS[w].length, totalPages: 1, nextUrl: null } } };
+        return { json: { data: DEALS[w], meta: { generatedAt: '2027-01-05T06:00:00Z', source: 'KoopWizer', canonical: 'https://www.koopwizer.com/aanbiedingen/' + w, page: 1, total: DEALS[w].length, totalPages: 1, nextUrl: null } } };
       };
     };
     const status = function (a, w) { return a.tekst('[data-bron="' + w + '"] dd'); };
@@ -275,7 +275,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       eis(vraag.length >= 3 && vraag.every(function (v) { return v.methode === 'GET' && !v.inhoud && !v.koppen.cookie && !v.koppen.authorization && !v.koppen.referer; }), 'alleen kale GET-vragen');
       eis(vraag.every(function (v) { return /^\/api\/[\w/]+(\?retailer=\w+&page=1&limit=50)?$/.test(v.adres); }), 'geen eigen gegevens in het adres: ' + vraag.map(function (v) { return v.adres; }).join(' '));
       const link = a.p.locator('.prijsbron a', { hasText: 'KoopWizer' });
-      gelijk([await link.getAttribute('href'), await link.getAttribute('rel')], ['https://www.koopwizer.com/aanbiedingen', 'noopener noreferrer'], 'bronvermelding');
+      gelijk([await link.getAttribute('href'), await link.getAttribute('rel')], ['https://www.koopwizer.com/aanbiedingen/ah', 'noopener noreferrer'], 'bronvermelding');
     });
 
     await stap('P02 Een opgehaalde aanbieding telt pas mee als jij hem kiest. Wat ontbreekt, staat erbij', async function () {
@@ -371,7 +371,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       b.prijsbron = function (url) {
         if (!/products\/search/.test(url.pathname)) return gewoon(url);
         if (kapot) return { status: 503, json: {} };
-        return { json: { data: [{ name: 'AH Penne', unitSize: '500 g', prices: [{ retailer: 'ah', priceCents: 119 }] }, { name: 'Jumbo Penne', unitSize: '1 kg', prices: [{ retailer: 'jumbo', priceCents: 189 }] }], meta: {} } };
+        return { json: { data: [{ name: 'Penne met saus', brand: 'Merk', offers: [{ retailer: 'ah', priceCents: 99, observedAt: '2026-12-30T02:00:00Z' }] }, { name: 'Penne 500 g', brand: 'AH', offers: [{ retailer: 'ah', priceCents: 119, observedAt: '2026-11-10T02:00:00Z' }] }, { name: 'Penne', brand: 'Jumbo', offers: [{ retailer: 'jumbo', priceCents: 189, url: 'https://www.jumbo.com/producten/jumbo-penne-1-kg-123456ZK', observedAt: '2027-01-04T02:00:00Z' }] }], meta: {} } };
       };
       await b.eigen('Voorraad');
       await b.zaai({ eet: [{ naam: 'Pasta', dagen: 1, ingredienten: [['Penne', 500, 'g']] }], menu: {}, budget: 2000 });
@@ -381,12 +381,14 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await b.klik('zoek-online');
       const rij = b.p.locator('.zoekresultaat button');
       await rij.first().waitFor();
-      gelijk((await rij.allInnerTexts()).map(recht), ['AH Penne AH, 500 g € 1,19'], 'alleen deze winkel');
+      gelijk((await rij.allInnerTexts()).map(recht), ['AH Penne 500 g AH, 500 g, gezien 10 nov € 1,19', 'Merk Penne met saus AH, inhoud onbekend, gezien 30 dec € 0,99'], 'alleen deze winkel, wat precies past eerst, met de datum');
       const v = b.bronvragen.slice(n);
       gelijk(v.map(function (x) { return x.adres; }), ['/api/v1/products/search?q=Penne&retailers=ah%2Cjumbo&sort=cheapest&limit=20'], 'alleen het zoekwoord');
       await b.foto('zoeken');
       await rij.first().click();
-      gelijk([await b.p.getByLabel('Naam op de verpakking').inputValue(), await b.p.getByLabel('Prijs', { exact: true }).inputValue(), await b.p.getByLabel('Inhoud van een pak').inputValue()], ['AH Penne', '1,19', '500'], 'ingevuld, nog niet bewaard');
+      gelijk([await b.p.getByLabel('Naam op de verpakking').inputValue(), await b.p.getByLabel('Prijs', { exact: true }).inputValue(), await b.p.getByLabel('Inhoud van een pak').inputValue()], ['AH Penne 500 g', '1,19', '500'], 'ingevuld, nog niet bewaard');
+      eis(/gezien op 10 nov/.test(await b.tekst('.zoekhulp')), 'een oude prijs zie je');
+      gelijk(await b.p.locator('.zoekhulp a').getAttribute('href'), 'https://www.koopwizer.com/search?q=Penne', 'bron met link');
       await b.dlg('Bewaar').click();
       await b.toast('Prijs bewaard');
       gelijk(cent(await b.tekst('[data-bedrag="ah"]')), 119, 'de bon rekent ermee');
@@ -500,6 +502,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await a.klik('controleer');
       await vraag.getByRole('button', { name: /^Ja/ }).click();
       await vraag.waitFor({ state: 'detached' });
+      await a.p.locator('.bedragen .bon-rij', { hasText: 'Nog te kopen' }).filter({ hasText: '2,50' }).waitFor(); // de bon volgt direct na de voorraad
       gelijk([await a.nog(), await partij()], [250, [2, 4]], 'ja: één doos minder');
       // Drie tot vijf: het antwoord verandert niets aan je boodschappen, dus geen vraag.
       await a.scherm('Voorraad');

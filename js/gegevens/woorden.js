@@ -23,7 +23,7 @@
   // Losse stuks die niet één op één een stuk van het ingrediënt zijn.
   const GEWICHT = { 'teen knoflook': 4, 'tenen knoflook': 4, 'knoflookteen': 4, 'knoflooktenen': 4, 'teentje knoflook': 4, 'teentjes knoflook': 4, 'bol knoflook': 40 };
   // Staat een van deze woorden erbij, dan is het een ander product.
-  const ANDER_PRODUCT = ['saus', 'soep', 'salade', 'maaltijd', 'chips', 'kroket', 'taart', 'sap', 'drink', 'puree', 'mix', 'spread', 'crackers', 'koek', 'ijs', 'burger', 'burgers', 'shampoo', 'kruiden', 'smaak', 'maaltijdpakket', 'pakket', 'schotel', 'pizza', 'baby', 'honden', 'katten'];
+  const ANDER_PRODUCT = ['saus', 'soep', 'salade', 'maaltijd', 'chips', 'kroket', 'taart', 'sap', 'drink', 'puree', 'mix', 'spread', 'crackers', 'koek', 'ijs', 'burger', 'burgers', 'shampoo', 'kruiden', 'smaak', 'maaltijdpakket', 'pakket', 'schotel', 'pizza', 'baby', 'honden', 'katten', 'whisky', 'dip', 'dips', 'chutney', 'pesto', 'taartje', 'taartjes', 'chocopasta', 'chocoladereep', 'ravioli', 'tortellini', 'amuse', 'amuses', 'tataki', 'tartaar', 'tartelette', 'galettes', 'rollade', 'bubbels', 'gerookte', 'gerookt', 'snippers', 'petit', 'rosti', 'rostisterren', 'sterretjes', 'dessert', 'toetje', 'likeur', 'thee', 'brie', 'carpaccio', 'kattenvoer', 'hondenvoer', 'pate', 'vegetarische', 'plantaardige', 'vega', 'gevulde', 'babyvoeding', 'olvarit'];
 
   const TELWOORD = { nul: 0, een: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, negen: 9, tien: 10, elf: 11, twaalf: 12, halve: 0.5, half: 0.5, kwart: 0.25, anderhalf: 1.5, anderhalve: 1.5 };
   const BREUK = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
