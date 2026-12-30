@@ -1,0 +1,200 @@
+/* Het scherm "Voorraad en bon". Telefoon eerst: alles onder elkaar, de drie bedragen blijven onderin in beeld. */
+.schermen { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; margin: .35rem 0 .75rem; border-bottom: 2px solid var(--emaille); }
+.schermen button {
+  min-height: 46px;
+  padding: 0 .5rem;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  margin-bottom: -2px;
+  background: none;
+  font-weight: 600;
+  color: var(--inkt-zacht);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.schermen button[aria-current] { color: var(--inkt); border-bottom-color: var(--den); }
+
+.alleen-lezer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.getal, .tafel td, .bon-rij span:last-child, .bon-keuze strong { font-variant-numeric: tabular-nums; }
+.getal { white-space: nowrap; }
+.tafel small { display: block; color: var(--inkt-zacht); font-size: .9375rem; font-weight: 400; }
+
+.tafel { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 1rem; }
+.tafel h2 { margin-bottom: .6rem; }
+.tafel-kop { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-bottom: 1rem; }
+.tafel-kop h1 { font-size: 1.9rem; }
+.tafel-kop h1 { flex: 1; }
+.tafel-kop p { color: var(--inkt-zacht); order: 1; flex-basis: 100%; }
+.tafel-kop .weekkiezer { margin: 0; align-self: center; }
+.vak-eten .klein + .knop { margin-top: .6rem; }
+.vak-eten, .vak-winkel { margin-top: 2rem; }
+
+/* Voorraad */
+.kasten { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }
+.planken { display: grid; grid-template-columns: 1fr 1.35fr; gap: 0 1rem; margin-bottom: .75rem; }
+.plank { border-top: 5px solid var(--emaille); padding-top: .5rem; }
+.plank.voorraadkast { border-top-color: #b98552; }
+.plank.vriezer { border-top-color: #9fb6c2; }
+.plank li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .5rem; padding: .35rem 0; }
+.plank li .getal { font-weight: 600; text-align: right; }
+.plank li.op .getal { color: var(--tomaat); }
+.proef-penne .stapper { flex: 1 0 100%; }
+.stapper { display: flex; align-items: center; gap: .35rem; margin-top: .25rem; }
+.stapper .knop.rond { flex: none; width: 44px; min-height: 44px; background: var(--papier); }
+.stapper input { width: 4.2rem; flex: 1; max-width: 6rem; min-height: 44px; padding: 0 .4rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Eetmomenten */
+.eten-lijst { display: grid; gap: 1rem; }
+.eten-lijst + .knop { margin-top: .5rem; }
+.eetmoment { display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; align-items: center; }
+.eetmoment .eten-tabel, .eetmoment > .knop, .eetmoment > .klein { grid-column: 1 / -1; }
+.eetmoment > .knop { justify-self: start; padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
+.eetmoment h3 { font-size: 1.2rem; line-height: 1.2; }
+.geweest { opacity: .75; }
+.blaadje { width: 4.6rem; border-radius: 8px; overflow: hidden; background: var(--papier); box-shadow: 0 1px 0 #d9cfb6, 0 0 0 1px #e6dec9; text-align: center; line-height: 1.15; }
+.blaadje span { display: block; padding: .15rem 0; background: var(--den); color: #fff; font-size: .875rem; }
+.blaadje strong { display: block; padding: .1rem 0 .2rem; font-size: 1.5rem; }
+.eten-tabel { width: 100%; border-collapse: collapse; }
+.eten-tabel th, .eten-tabel td { padding: .35rem 0 .35rem .6rem; border-bottom: 1px solid #e3dac3; text-align: right; font-weight: 400; white-space: nowrap; }
+.eten-tabel th:first-child { padding-left: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.eten-tabel thead th { color: var(--inkt-zacht); font-size: .9375rem; }
+.eten-tabel td:last-child { font-weight: 700; }
+
+/* Winkel */
+.tafel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tafel legend { padding: 0; font-weight: 600; margin-bottom: .3rem; }
+.winkel-keuzes { display: grid; align-items: start; gap: 1rem; margin-bottom: 1rem; }
+.winkel-keuzes .veld input { width: 100%; }
+.dagen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 .35rem; }
+.dagen legend { grid-column: 1 / -1; }
+.dagen label { position: relative; cursor: pointer; }
+.dagen input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.dagen span { display: grid; place-items: center; min-height: 46px; border: 1.5px solid var(--den); border-radius: 10px; background: var(--papier); font-weight: 600; }
+.dagen input:checked + span { background: var(--den); color: #fff; }
+.dagen input:focus-visible + span { outline: 3px solid var(--den); outline-offset: 2px; }
+/* de band loopt precies onder de dagen waarop de actie geldt */
+.actieband { grid-column: 1 / 4; margin-top: .35rem; padding: .15rem .5rem; border-radius: 6px; background: var(--boter); font-size: .9375rem; line-height: 1.3; text-align: center; }
+.schakelaar { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; font-weight: 400; }
+.schakelaar input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--den);
+  border-radius: 14px;
+  background: radial-gradient(circle at 12px 12px, var(--den) 8px, transparent 8.5px) var(--papier);
+  cursor: pointer;
+}
+.schakelaar input:checked { background: radial-gradient(circle at 30px 12px, #fff 8px, transparent 8.5px) var(--den); }
+.prijzen { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.prijzen th, .prijzen td { padding: .4rem .5rem .5rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid #e3dac3; }
+.prijzen thead th { padding-top: 0; font-weight: 700; }
+.prijzen th:first-child { width: 5.4rem; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+.prijzen tbody th { padding-top: .95rem; font-weight: 600; }
+.prijsvak { display: flex; align-items: center; gap: .35rem; }
+.prijsvak + .prijsvak { margin-top: .3rem; }
+.prijsvak > span:first-child { flex: none; width: 1.7rem; text-align: right; color: var(--inkt-zacht); }
+.prijsvak input { width: 100%; max-width: 6rem; min-height: 44px; padding: 0 .5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.prijsvak:not(.inhoud) input { font-weight: 700; }
+.tafel input[aria-invalid="true"] { border-color: var(--tomaat); background: var(--tomaat-licht); }
+.actielabel { display: inline-block; margin-top: .4rem; padding: .1rem .45rem; border-radius: 6px; background: var(--boter); font-size: .9375rem; line-height: 1.3; }
+.prijs-eigen { display: block; margin-bottom: .4rem; }
+.prijzen .knop:not(.tekst) { padding-inline: .7rem; }
+.knop.tekst { min-height: 44px; border: 0; padding: 0; border-radius: 4px; text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.knop.tekst.klein { font-weight: 400; }
+
+/* De bon. De drie bedragen plakken op de telefoon onderin, tot je bij de bon zelf bent. */
+.vak-bon { display: contents; }
+.bon-keuze {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .35rem;
+  margin: 2rem -1rem 0;
+  padding: .6rem 1rem calc(.6rem + var(--veilig-onder));
+  background: var(--emaille);
+}
+.bon-keuze label { position: relative; display: grid; align-content: center; min-height: 60px; padding: .35rem .5rem; border-radius: 10px; background: #dde7da; line-height: 1.2; cursor: pointer; }
+.bon-keuze input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.bon-keuze label:has(:checked) { background: var(--papier); box-shadow: inset 0 -4px 0 var(--tomaat); }
+.bon-keuze label:has(:focus-visible) { outline: 3px solid var(--den); outline-offset: 2px; }
+.bon-keuze span { font-size: .9375rem; }
+.bon-keuze strong { font-size: 1.2rem; }
+.bon-papier {
+  position: relative;
+  margin: 0 -1rem;
+  padding: 1.4rem 1.25rem 2.6rem;
+  background: var(--papier);
+  scroll-margin-top: .5rem;
+}
+.tafel .bon-kop h2 { margin: 0; }
+.bon-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .6rem; border-bottom: 2px dashed #b9c4b5; }
+.bon-kop p, .bon-leeg { color: var(--inkt-zacht); }
+.bon-leeg { padding: 1.25rem 0; }
+.bon-winkel, .bon-resten { padding: .7rem 0 .5rem; }
+.bon-rij { display: flex; justify-content: space-between; gap: 1rem; padding: .14rem 0; }
+.bon-rij span:last-child { white-space: nowrap; text-align: right; }
+.bon-rij.korting { color: var(--tomaat); padding-left: 1rem; }
+.bon-rij.subtotaal { margin-top: .2rem; font-weight: 600; }
+.bon-rij.mist span:last-child { color: var(--tomaat); font-weight: 600; }
+.bon-totaal { display: flex; justify-content: space-between; align-items: baseline; margin-top: .3rem; padding: .5rem 0 .3rem; border-top: 2px solid var(--inkt); font-weight: 700; font-size: 1.25rem; }
+.bon-totaal strong { font-size: 2.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.bon-totaal.open strong { font-size: 1.4rem; color: var(--tomaat); }
+.bon-advies { font-weight: 600; padding-bottom: .8rem; border-bottom: 2px dashed #b9c4b5; }
+.bon-advies small { margin-top: .15rem; }
+.bon-opmerkingen { padding: .6rem 0; color: var(--inkt-zacht); border-top: 1px solid #dfe6dc; }
+.bon-opmerkingen li + li { margin-top: .3rem; }
+.bon-papier > .knop.stil { padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
+.bon-kopie { margin: 0; padding: 1rem; background: var(--muur); border-radius: 12px; white-space: pre-wrap; font: inherit; user-select: all; }
+
+@media (min-width: 620px) {
+  .prijzen th:first-child { width: 7rem; }
+  .tafel-kop h1 { flex: none; }
+  .tafel-kop p { order: 0; flex: 1; }
+  .winkel-keuzes { grid-template-columns: 1fr auto; column-gap: 1.75rem; }
+}
+@media (min-width: 620px) and (max-width: 859px) {
+  .eten-lijst { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 860px) {
+  .kasten { max-width: 340px; }
+  .kop { max-width: 1240px; grid-template-columns: auto auto 1fr auto; column-gap: 2rem; }
+  .schermen { grid-column: 2; grid-row: 1; display: flex; gap: 1.25rem; margin: 0; border: 0; }
+  .schermen button { padding: 0; margin: 0; }
+  .kop .status { grid-column: 3; }
+  .kop #meer { grid-column: 4; }
+  .balk { max-width: 1208px; }
+
+  .tafel { display: grid; grid-template-columns: minmax(0, 1fr) 350px; grid-template-rows: auto auto auto 1fr; gap: 0 2.25rem; padding: 0 1.5rem 2.5rem; }
+  .tafel > section { min-width: 0; }
+  .tafel-kop { grid-column: 1; align-self: start; }
+  .vak-voorraad, .vak-eten, .vak-winkel { grid-column: 1; }
+  .vak-bon { grid-column: 2; grid-row: 1 / 5; display: block; position: sticky; top: 1rem; align-self: start; }
+  .eten-lijst { grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 1.25rem 1.5rem; align-items: start; }
+  .eten-tabel th, .eten-tabel td { padding-left: .45rem; }
+  .bon-keuze { position: static; margin: 0; padding: .5rem; border-radius: 14px 14px 0 0; }
+  .bon-papier {
+    margin: 0 .5rem;
+    padding: 1.1rem 1.25rem 2rem;
+    filter: drop-shadow(0 1px 1px rgb(29 46 37 / .18));
+    /* afgescheurde onderrand */
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 6.5px) no-repeat;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 6.5px) no-repeat;
+  }
+}
+
+@media (min-width: 1120px) {
+  .tafel { grid-template-columns: 280px minmax(0, 1fr) 350px; grid-template-rows: auto auto 1fr; }
+  .tafel-kop { grid-column: 1 / 3; }
+  .vak-voorraad { grid-column: 1; grid-row: 2 / 4; }
+  .vak-eten { grid-column: 2; grid-row: 2; margin-top: 0; }
+  .vak-winkel { grid-column: 2; grid-row: 3; margin-top: 1.5rem; }
+  .vak-bon { grid-column: 3; grid-row: 1 / 4; }
+}

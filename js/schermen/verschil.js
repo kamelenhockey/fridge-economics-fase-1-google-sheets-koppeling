@@ -2,7 +2,7 @@
 (function (FE) {
   'use strict';
 
-  const { geld, datum, hoeveelheid, schema } = FE.kern;
+  const { geld, datum, hoeveelheid, schema, soorten } = FE.kern;
   const { el, venster, toast } = FE.schermen.dom;
 
   const VELDNAMEN = { budgetCent: 'weekbudget', naam: 'naam', hoeveelheid: 'hoeveelheid', afgevinkt: 'vinkje', week: 'week', winkel: 'winkel' };
@@ -13,6 +13,8 @@
     if (verschil.veld === 'hoeveelheid') return hoeveelheid.alsTekst(waarde) || 'Geen hoeveelheid';
     if (verschil.veld === 'afgevinkt') return waarde ? 'Afgevinkt' : 'Niet afgevinkt';
     if (verschil.veld === 'week') return 'Week ' + datum.weeknummer(waarde).week;
+    const veld = soorten.VELDEN[verschil.veld];
+    if (veld && veld[1]) return veld[1](waarde);
     return waarde == null ? 'Leeg' : String(waarde);
   }
 
@@ -26,9 +28,10 @@
   function kopTekst(stand, verschil) {
     const record = stand.records.get(verschil.recordId);
     const week = record.velden.week ? 'week ' + datum.weeknummer(record.velden.week).week : '';
+    const standVan = function (id) { const r = stand.records.get(id); return r ? r.velden : null; };
     if (verschil.veld === 'budgetCent') return 'Weekbudget voor ' + week;
-    const wat = verschil.veld === schema.VERWIJDERD ? 'verwijderd en gewijzigd' : VELDNAMEN[verschil.veld] || verschil.veld;
-    return schema.TYPES[record.recordType].omschrijf(record.velden) + ' (' + wat + ', ' + week + ')';
+    const wat = verschil.veld === schema.VERWIJDERD ? 'verwijderd en gewijzigd' : VELDNAMEN[verschil.veld] || (soorten.VELDEN[verschil.veld] || [verschil.veld])[0];
+    return schema.TYPES[record.recordType].omschrijf(record.velden, standVan) + ' (' + [wat, week].filter(Boolean).join(', ') + ')';
   }
 
   /** Losse beschrijving, ook gebruikt in de samenvatting vóór het samenvoegen. */
@@ -58,5 +61,5 @@
     });
   }
 
-  FE.schermen.verschil = { open, beschrijf, waardeTekst, bronTekst };
+  FE.schermen.verschil = { open, beschrijf, kopTekst, waardeTekst, bronTekst };
 })(FE);

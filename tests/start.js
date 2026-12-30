@@ -2,16 +2,16 @@
 (function () {
   'use strict';
   const EXTERN = [
-    ['T49', 'Echte Google Sheet: zeven tabbladen, alleen voor jou, zelfde bestand na hernoemen'],
-    ['T50', 'Echte laptop en echte iPhone: € 35 en Penne heen, vinkje terug'],
-    ['T51', 'Echte iPhone in vliegtuigstand: wijziging wacht en gaat daarna één keer'],
-    ['T52', 'Echte apparaten: verschil in budget kiezen'],
-    ['T56', 'Eerste koppeling via de website in Safari en apart via het app-icoon op de iPhone']
+    ['Fase 2', 'Echte laptop en iPhone: hoeveelheid op het ene apparaat wijzigen, dezelfde bon op het andere', 'nog niet uitgevoerd'],
+    ['Fase 2', 'Voorbeeld op een echte iPhone: € 5,90, € 4,30 en € 7,30', 'nog niet uitgevoerd'],
+    ['T52', 'Echte apparaten: verschil in budget kiezen', 'nog niet uitgevoerd'],
+    ['T49', 'Echte Google Sheet: hetzelfde bestand na hernoemen', 'nog niet uitgevoerd'],
+    ['T50, T51', 'Echte laptop en iPhone: lijst, vinkje en offline werken (versie 1.0.0)', 'geslaagd volgens jou, 30 december 2026']
   ];
   const cel = function (tekst, klasse) { const c = document.createElement('td'); c.textContent = tekst; if (klasse) c.className = klasse; return c; };
   const rij = function (a, b, c, klasse) { const r = document.createElement('tr'); r.append(cel(a), cel(b), cel(c, klasse)); return r; };
 
-  EXTERN.forEach(function (x) { document.getElementById('extern').append(rij(x[0], x[1], 'nog niet uitgevoerd', 'extern')); });
+  EXTERN.forEach(function (x) { document.getElementById('extern').append(rij(x[0], x[1], x[2], /^geslaagd/.test(x[2]) ? 'ja' : 'extern')); });
   window.testVoortgang = function (uit) {
     const x = uit[uit.length - 1];
     document.getElementById('uitkomsten').append(rij(x.nr, x.naam, x.geslaagd ? 'geslaagd' : 'mislukt: ' + x.fout, x.geslaagd ? 'ja' : 'nee'));

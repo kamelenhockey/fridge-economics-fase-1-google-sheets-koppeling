@@ -7,13 +7,27 @@
 
   const app = {
     eigen: null, demo: null, verbinding: null, demoOpen: true, maandag: null, nieuweVersie: null,
+    scherm: 'lijst', // 'lijst' (boodschappen) of 'bon' (voorraad en kassabon)
 
     blad: function () { return app.demoOpen ? app.demo : app.eigen; },
 
     toon: function () {
-      weekscherm.toon();
+      const bon = app.scherm === 'bon';
+      document.getElementById('scherm-lijst').hidden = bon;
+      document.getElementById('scherm-bon').hidden = !bon;
+      [['naar-lijst', !bon], ['naar-bon', bon]].forEach(function (x) {
+        if (x[1]) document.getElementById(x[0]).setAttribute('aria-current', 'page'); else document.getElementById(x[0]).removeAttribute('aria-current');
+      });
+      if (bon) tafel.toon(); else weekscherm.toon();
       FE.schermen.balk.toon(app);
       FE.schermen.google.ververs();
+    },
+
+    kiesScherm: function (naam) {
+      app.scherm = naam;
+      if (!app.demoOpen) app.eigen.opslag.zetInstelling('scherm', naam);
+      app.toon();
+      window.scrollTo(0, 0);
     },
 
     kiesWeek: function (maandag) {
@@ -35,16 +49,20 @@
       if (!app.demoOpen) return;
       app.demoOpen = false;
       app.eigen.opslag.zetInstelling('eigenGestart', true);
-      app.eigen.opslag.leesInstelling('laatsteWeek').then(function (w) {
-        app.kiesWeek(w || datum.maandagVan(datum.vandaag()));
+      Promise.all([app.eigen.opslag.leesInstelling('laatsteWeek'), app.eigen.opslag.leesInstelling('scherm')]).then(function (r) {
+        app.scherm = r[1] === 'bon' ? 'bon' : 'lijst';
+        app.kiesWeek(r[0] || datum.maandagVan(datum.vandaag()));
       });
     },
     naarDemo: async function () {
       app.demoOpen = true;
+      app.scherm = 'bon'; // het voorbeeld begint bij de kassabon
+      tafel.herstelDemo();
       await FE.gegevens.demo.zorgVoor(app.demo, datum.maandagVan(datum.vandaag()));
       app.kiesWeek(datum.maandagVan(datum.vandaag()));
     },
     herstelDemo: async function () {
+      tafel.herstelDemo();
       await FE.gegevens.demo.zorgVoor(app.demo, datum.maandagVan(datum.vandaag()), true);
       app.kiesWeek(datum.maandagVan(datum.vandaag()));
     },
@@ -73,9 +91,11 @@
   };
 
   let weekscherm = null;
+  let tafel = null;
 
   async function start() {
     weekscherm = FE.schermen.week.maak(app);
+    tafel = FE.schermen.tafel.maak(app);
     const eigenDb = await FE.opslag.open('fridge-economics');
     const demoDb = await FE.opslag.open('fridge-economics-demo');
     await eigenDb.bewaarWerkruimte('lokaal', {});
@@ -118,6 +138,8 @@
 
     if (await eigenDb.leesInstelling('eigenGestart')) app.naarEigen(); else await app.naarDemo();
 
+    document.getElementById('naar-lijst').addEventListener('click', function () { app.kiesScherm('lijst'); });
+    document.getElementById('naar-bon').addEventListener('click', function () { app.kiesScherm('bon'); });
     document.getElementById('meer').addEventListener('click', function () { FE.schermen.meer.open(app); });
     document.getElementById('status').addEventListener('click', function () {
       if (app.demoOpen) { FE.schermen.meer.open(app); return; }

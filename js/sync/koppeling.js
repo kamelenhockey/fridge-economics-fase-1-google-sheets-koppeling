@@ -9,8 +9,6 @@
   const { schema, samenvoegen, ids } = FE.kern;
   const ONZEKER_MS = 60000;
 
-  function heeftGegevens(t) { return t.boodschappen + t.budgetten > 0; }
-
   function maakKoppeling(opties) {
     const { opslag, api, motor } = opties;
     const nu = opties.nu || function () { return new Date(); };
@@ -103,12 +101,13 @@
       const google = await opslag.leesBewerkingen(wrId);
       const standLokaal = samenvoegen.leidAf(lokaal);
       const standGoogle = samenvoegen.leidAf(google);
+      const samen = samenvoegen.leidAf(google.concat(lokaal.filter(function (x) {
+        return !google.some(function (y) { return y.operationId === x.operationId; });
+      })));
       return {
         stap: 'vergelijk', wr: wrId, bron: bron, email: ik.email, bestand: b,
         lokaal: samenvoegen.telling(standLokaal), google: samenvoegen.telling(standGoogle),
-        verschillen: samenvoegen.leidAf(google.concat(lokaal.filter(function (x) {
-          return !google.some(function (y) { return y.operationId === x.operationId; });
-        }))).verschillen,
+        verschillen: samen.verschillen, samen: samen,
         dubbel: dubbeleNamen(standLokaal, standGoogle)
       };
     }
@@ -121,7 +120,7 @@
         if (!id || id === doel) continue;
         const w = await opslag.leesWerkruimte(id);
         if (!w || (w.soort === 'google' && w.accountId !== doelWr.accountId)) continue;
-        if (heeftGegevens(samenvoegen.telling(samenvoegen.leidAf(await opslag.leesBewerkingen(id))))) return id;
+        if (samenvoegen.telling(samenvoegen.leidAf(await opslag.leesBewerkingen(id))).totaal) return id;
       }
       return null;
     }

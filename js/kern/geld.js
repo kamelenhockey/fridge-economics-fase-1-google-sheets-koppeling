@@ -32,6 +32,15 @@
     return { ok: true, cent: cent };
   }
 
+  /** Een winkelprijs is nooit leeg, nul of negatief. Geeft { ok: true, cent } of { ok: false, fout }. */
+  function leesPrijs(tekst) {
+    if (/^\s*[€\s]*-/.test(String(tekst == null ? '' : tekst))) return { ok: false, fout: 'Een prijs kan niet negatief zijn.' };
+    const r = leesEuro(tekst);
+    if (!r.ok) return { ok: false, fout: r.fout.replace('35 of 35,50', '1,90') };
+    if (r.cent == null) return { ok: false, fout: 'Vul een prijs in.' };
+    return r.cent > 0 ? r : { ok: false, fout: 'Een prijs van € 0,00 kan niet kloppen.' };
+  }
+
   function metPunten(getal) {
     return String(getal).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
@@ -53,5 +62,5 @@
     return Number.isSafeInteger(waarde) && waarde >= 0 && waarde <= MAX_CENT;
   }
 
-  FE.kern.geld = { leesEuro, alsInvoer, alsEuro, isCent, MAX_CENT };
+  FE.kern.geld = { leesEuro, leesPrijs, alsInvoer, alsEuro, isCent, MAX_CENT };
 })(FE);

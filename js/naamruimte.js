@@ -2,13 +2,14 @@
 (function (wereld) {
   'use strict';
   wereld.FE = {
-    versie: '1.0.0',
-    fase: 1,
-    kern: {},      // rekenen, datums, schema, samenvoegen (geen DOM, geen opslag)
+    versie: '2.0.0',
+    fase: 2,
+    kern: {},      // bedragen, datums, schema, samenvoegen (geen DOM, geen opslag)
+    reken: {},     // behoefte, voorraad, acties, prijzen en winkels (geen DOM, geen opslag, geen klok)
     opslag: {},    // IndexedDB
     google: {},    // toegang en API-aanroepen
     sync: {},      // ophalen, versturen, koppelen, timing
     schermen: {},  // alles wat je ziet
-    gegevens: {}   // demo
+    gegevens: {}   // voorbeeld en eigen keuken
   };
 })(typeof window !== 'undefined' ? window : globalThis);

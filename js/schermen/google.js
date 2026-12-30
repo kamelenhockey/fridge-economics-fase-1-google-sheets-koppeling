@@ -6,12 +6,18 @@
   const { el, knop, venster, toast } = FE.schermen.dom;
 
   function meervoud(n, een, meer) { return n + ' ' + (n === 1 ? een : meer); }
+  function opsomming(delen) { return delen.length > 1 ? delen.slice(0, -1).join(', ') + ' en ' + delen[delen.length - 1] : delen.join(''); }
   function inhoudTekst(t) {
     const delen = [];
     if (t.budgetten) delen.push(meervoud(t.budgetten, 'weekbudget', 'weekbudgetten'));
     if (t.boodschappen) delen.push(meervoud(t.boodschappen, 'boodschap', 'boodschappen'));
-    if (!delen.length) return 'nog leeg';
-    return delen.join(' en ') + ' in week ' + t.weken.map(function (w) { return datum.weeknummer(w).week; }).join(', ');
+    if (t.eetmomenten) delen.push(meervoud(t.eetmomenten, 'eetmoment', 'eetmomenten'));
+    const perWeek = delen.length && t.weken.length ? ' in week ' + t.weken.map(function (w) { return datum.weeknummer(w).week; }).join(', ') : '';
+    const los = [];
+    if (t.voorraad) los.push(meervoud(t.voorraad, 'product', 'producten') + ' in huis');
+    if (t.prijzen) los.push(meervoud(t.prijzen, 'prijs', 'prijzen'));
+    if (!delen.length && !los.length) return t.totaal ? 'alleen instellingen' : 'nog leeg';
+    return [opsomming(delen) + perWeek, opsomming(los)].filter(Boolean).join(', en verder ');
   }
   function isLosseApp() {
     return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -46,11 +52,11 @@
     function uitleg() {
       const b = vb.toegang.belemmering();
       huidig.v.toon('Koppel Google Sheets', [
-        el('p', null, 'Je weekbudget en boodschappenlijst komen in één privéspreadsheet in je eigen Google Drive. Zo zie je op je laptop en je telefoon hetzelfde.'),
+        el('p', null, 'Je weekbudget, boodschappen, voorraad, eetmomenten en prijzen komen in één privéspreadsheet in je eigen Google Drive. Zo zie je op je laptop en je telefoon hetzelfde.'),
         el('ul', { class: 'punten' },
           el('li', null, 'Je hebt alleen je eigen Google-account nodig.'),
           el('li', null, 'De app kan alleen bij het bestand dat ze zelf maakt, niet bij je andere bestanden.'),
-          el('li', null, 'Later komen je voorraad, weekmenu, recepten, voorkeuren en uitgaven in hetzelfde bestand.'),
+          el('li', null, 'Later komen je recepten en uitgaven in hetzelfde bestand.'),
           el('li', null, 'Het voorbeeld wordt nooit verstuurd.')),
         b ? instelhulp(b) : toestemming('Kies mijn Google-account', 'hoofd', { kies: true }),
         el('div', { class: 'knoppen' }, knop('Alleen op dit apparaat', '', function () { huidig.v.sluit(); }))
@@ -165,14 +171,14 @@
     }
 
     function vergelijk(r) {
-      const googleLeeg = r.google.boodschappen + r.google.budgetten === 0;
-      toon('stap', googleLeeg ? 'Zet je lijst in Google Sheets' : 'Er staat op twee plekken iets', [
+      const googleLeeg = r.google.totaal === 0;
+      toon('stap', googleLeeg ? 'Zet je gegevens in Google Sheets' : 'Er staat op twee plekken iets', [
         el('dl', { class: 'feiten' }, el('dt', null, 'Dit apparaat'), el('dd', null, inhoudTekst(r.lokaal)),
           el('dt', null, 'Google Sheets'), el('dd', null, inhoudTekst(r.google)), el('dt', null, 'Account'), el('dd', null, r.email)),
         r.verschillen.length ? el('div', { class: 'kader waarschuwing' }, el('h3', null, 'Hierna moet je kiezen'),
           el('ul', { class: 'punten' }, r.verschillen.map(function (x) {
             const week = /^weekbudget:(.+)$/.exec(x.recordId);
-            return el('li', null, (week ? 'Budget week ' + datum.weeknummer(week[1]).week + ': ' : '') + FE.schermen.verschil.beschrijf(x));
+            return el('li', null, (week ? 'Budget week ' + datum.weeknummer(week[1]).week : FE.schermen.verschil.kopTekst(r.samen, x)) + ': ' + FE.schermen.verschil.beschrijf(x));
           }))) : null,
         r.dubbel.length ? el('p', { class: 'kader' }, 'Staat op beide lijsten en komt er dus dubbel op: ' + r.dubbel.join(', ') + '.') : null,
         el('p', { class: 'klein' }, 'De app bewaart eerst een herstelkopie op dit apparaat. Je vindt die onder Meer.'),

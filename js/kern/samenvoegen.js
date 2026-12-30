@@ -72,12 +72,15 @@
       begonnen: bewerkingen.reduce(function (t, b) { return b.tijd < t ? b.tijd : t; }, bewerkingen[0].tijd)
     };
 
+    const hoogste = (schema.TYPES[record.recordType] || {}).hoogste || [];
     perVeld.forEach(function (schrijvers, naam) {
       const koppen = koppenVan(schrijvers);
       record.koppen[naam] = koppen.map(function (b) { return b.versie; });
       const opties = optiesVan(koppen, function (b) { return b.velden[naam]; });
       record.velden[naam] = opties[0].waarde;
-      if (opties.length > 1) record.verschillen.push(maakVerschil(record, naam, 'waarde', opties));
+      if (opties.length > 1 && hoogste.indexOf(naam) !== -1) { // zoals een controledatum: daar valt niets te kiezen
+        record.velden[naam] = opties.map(function (o) { return o.waarde; }).sort().pop();
+      } else if (opties.length > 1) record.verschillen.push(maakVerschil(record, naam, 'waarde', opties));
     });
     record.verwijderd = record.velden[VERWIJDERD] === true;
 
@@ -165,11 +168,12 @@
 
   /** Telling voor de samenvatting vóór een eerste samenvoeging. */
   function telling(stand) {
-    const t = { boodschappen: 0, budgetten: 0, weken: weken(stand) };
+    const t = { boodschappen: 0, budgetten: 0, voorraad: 0, eetmomenten: 0, prijzen: 0, overig: 0, totaal: stand.onbekend, weken: weken(stand) };
+    const vak = { boodschap: 'boodschappen', weekbudget: 'budgetten', voorraadpartij: 'voorraad', eetmoment: 'eetmomenten', winkelproduct: 'prijzen' };
     stand.records.forEach(function (r) {
-      if (r.verwijderd) return;
-      if (r.recordType === 'boodschap') t.boodschappen++;
-      if (r.recordType === 'weekbudget' && r.velden.budgetCent != null) t.budgetten++;
+      if (r.verwijderd || (r.recordType === 'weekbudget' && r.velden.budgetCent == null)) return;
+      t[vak[r.recordType] || 'overig']++;
+      t.totaal++;
     });
     return t;
   }

@@ -14,8 +14,8 @@
       return el('div', { class: 'menu' },
         regel('Google Sheets', app.verbinding.status().tekst, naar(function () { app.naarEigen(); FE.schermen.google.open(app); })),
         app.demoOpen
-          ? [regel('Mijn eigen week', 'Je eigen budget en boodschappen', naar(app.naarEigen)),
-            regel('Herstel het voorbeeld', 'Begin opnieuw met de verzonnen boodschappen', naar(app.herstelDemo))]
+          ? [regel('Mijn eigen week', 'Je eigen boodschappen, voorraad en bon', naar(app.naarEigen)),
+            regel('Herstel het voorbeeld', 'Begin opnieuw met de verzonnen gegevens', naar(app.herstelDemo))]
           : regel('Bekijk het voorbeeld', 'Verzonnen gegevens, los van je eigen week', naar(app.naarDemo)),
         regel('Reservekopie downloaden', 'Een JSON-bestand met je eigen gegevens', async function () {
           const kopie = await eigen.opslag.exporteer(eigen.wr);

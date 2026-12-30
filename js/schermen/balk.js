@@ -23,7 +23,7 @@
       return balk('', 'Er is een nieuwe versie van de app. Je gegevens blijven bewaard.', knop('Vernieuwen', 'hoofd', app.vernieuwApp));
     }
     if (app.demoOpen) {
-      return balk('', 'Dit is een voorbeeld met verzonnen boodschappen.', [
+      return balk('', 'Dit is een voorbeeld met verzonnen prijzen en boodschappen.', [
         knop('Mijn eigen week', 'hoofd', app.naarEigen),
         knop('Koppel Google Sheets', '', function () { app.naarEigen(); naarGoogle(); })]);
     }

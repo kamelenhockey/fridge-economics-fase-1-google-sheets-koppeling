@@ -1,108 +1,27 @@
 /*
-  Schermtest voor de bouwer. Jij hoeft dit niet te gebruiken; tests/index.html is genoeg.
+  Schermtest voor de bouwer: koppelen, synchroniseren, offline en vernieuwen. Jij hoeft dit niet te gebruiken; tests/index.html is genoeg.
 
-  Start: node tests/e2e/run.js wachten   en tegelijk   node tests/e2e/run.js rest
+  Start: node tests/e2e/run.js wachten   en tegelijk   node tests/e2e/run.js rest   en   node tests/e2e/bon.js
   "wachten" doet E01 t/m E06 met de echte 30 seconden wachttijd. "rest" doet alles, maar ververst in E06 met de knop.
   Vereist Playwright met Chromium.
   Twee gescheiden browsers (laptop en iPhone-emulatie) openen de echte app via http://localhost.
   Google is vervangen door tests/testbron.js. Dit is dus geen live test en geen echte iPhone.
 */
 'use strict';
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { chromium, devices } = require('playwright');
-const maakTestGoogle = require('../testbron.js');
-
-const ROOT = path.join(__dirname, '..', '..');
-const MAP = '/een-andere-map/'; // bewust niet /fridge-economics/
-const ANNE = { permissionId: '111', email: 'anne@test.invalid' };
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-const FOTO = process.env.FOTO;
+const { begin, stap, eis, levert, ROOT, ANNE, CLIENT_ID } = require('./opzet.js');
 const DEEL = process.argv[2] || 'rest';
 
-let clientId = '123456789-abc123def.apps.googleusercontent.com';
-let swVersie = null;
-const server = http.createServer(function (q, a) {
-  const pad = decodeURIComponent(q.url.split('?')[0]);
-  if (!pad.startsWith(MAP)) { a.writeHead(404); a.end(); return; }
-  const bestand = path.join(ROOT, pad.slice(MAP.length) || 'index.html');
-  if (!bestand.startsWith(ROOT) || !fs.existsSync(bestand) || fs.statSync(bestand).isDirectory()) { a.writeHead(404); a.end(); return; }
-  let inhoud = fs.readFileSync(bestand);
-  if (pad.endsWith('config.js')) inhoud = String(inhoud).replace('GOOGLE_CLIENT_ID: ""', 'GOOGLE_CLIENT_ID: "' + clientId + '"');
-  if (pad.endsWith('/sw.js') && swVersie) inhoud = String(inhoud).replace(/const VERSIE = '[^']+'/, "const VERSIE = '" + swVersie + "'");
-  a.writeHead(200, { 'Content-Type': TYPES[path.extname(bestand)] || 'text/plain' });
-  a.end(inhoud);
-});
-
-const uitslag = [];
-async function stap(naam, doe) {
-  try { await doe(); uitslag.push([naam, null]); console.log('geslaagd ', naam); }
-  catch (e) { uitslag.push([naam, e]); console.log('MISLUKT  ', naam, '\n   ', e.message.split('\n').slice(0, 6).join('\n    ')); }
-}
-function eis(w, tekst) { if (!w) throw new Error(tekst); }
-
 (async function () {
-  await new Promise(function (ok) { server.listen(0, 'localhost', ok); });
-  const basis = 'http://localhost:' + server.address().port + MAP;
-  const google = maakTestGoogle();
-  const browser = await chromium.launch();
-  const fouten = [];
-  const tokens = [];
-
-  async function apparaat(naam, opties) {
-    const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, opties));
-    const a = { naam, c, google: 'open', offline: false };
-    // Nagebouwd Google-venster: antwoordt kort na de klik, zoals het echte.
-    await c.exposeFunction('testToestemming', function () { const t = google.token(ANNE); tokens.push(t); return t; });
-    await c.route('https://accounts.google.com/gsi/client', function (r) {
-      if (a.google === 'geblokkeerd' || a.offline) return r.abort();
-      return r.fulfill({ contentType: 'text/javascript', body: `window.google={accounts:{oauth2:{
-        hasGrantedAllScopes:()=>true,
-        initTokenClient:(c)=>({requestAccessToken(){ window.laatsteVraag={prompt:c.prompt,hint:c.login_hint,scope:c.scope,actief:navigator.userActivation.isActive};
-          setTimeout(async()=>c.callback({access_token:await window.testToestemming(),expires_in:3599}),150);}})}}};` });
-    });
-    await c.route(/https:\/\/(www|sheets)\.googleapis\.com\//, async function (r) {
-      const q = r.request();
-      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
-      if (a.offline) return r.abort('internetdisconnected');
-      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
-      let x;
-      try { x = google.verwerk(q.method(), q.url(), await q.allHeaders(), q.postData()); } catch (e) { return r.abort('connectionreset'); }
-      return r.fulfill({ status: x.status, headers: Object.assign({ 'Content-Type': 'application/json' }, cors, x.koppen), body: JSON.stringify(x.lichaam) });
-    });
-    a.open = async function () {
-      const p = await c.newPage();
-      p.on('pageerror', function (e) { fouten.push(naam + ': ' + e.message); });
-      p.on('console', function (m) { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fouten.push(naam + ': ' + m.text()); });
-      await p.goto(basis);
-      a.p = p;
-      return p;
-    };
-    a.zetOffline = async function (w) { a.offline = w; await c.setOffline(w); };
-    a.status = function (tekst) { return a.p.waitForFunction(function (t) { return document.getElementById('status').textContent.startsWith(t); }, tekst, { timeout: 8000 }); };
-    a.foto = async function (n) { if (FOTO) await a.p.screenshot({ path: path.join(FOTO, naam + '-' + n + '.png') }); };
-    a.knop = function (n) { return a.p.getByRole('button', { name: n, exact: true }); };
-    a.budget = async function (w) { await a.p.fill('#budget-invoer', w); await a.p.press('#budget-invoer', 'Enter'); };
-    a.zetErop = async function (n, h, e) {
-      await a.p.fill('#nieuw-naam', n);
-      if (h) await a.p.fill('#nieuw-aantal', h);
-      if (e) await a.p.selectOption('#nieuw-eenheid', e);
-      await a.knop('Zet erop').click();
-      await a.p.locator('.regel', { hasText: n }).last().waitFor();
-    };
-    await a.open();
-    return a;
-  }
-
-  const iphone = Object.assign({}, devices['iPhone 14']);
-  delete iphone.defaultBrowserType;
+  const { basis, google, tokens, apparaat, iphone, klaar } = await begin();
   const laptop = await apparaat('laptop', { viewport: { width: 1280, height: 800 } });
   const tel = await apparaat('telefoon', iphone);
 
   await stap('E01 Eerste gebruik toont het voorbeeld met beide knoppen', async function () {
     await laptop.status('Voorbeeld');
+    eis(await laptop.p.locator('#bon-totaal').isVisible(), 'het voorbeeld opent met de kassabon');
+    await laptop.scherm('Boodschappen');
     eis(await laptop.p.locator('.regel').count() === 6, 'zes voorbeeldregels');
     await laptop.knop('Mijn eigen week').waitFor();
     await laptop.knop('Koppel Google Sheets').waitFor();
@@ -150,18 +69,9 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
     eis(google.bestanden.size === 1, 'geen tweede spreadsheet');
   });
 
-  /** Meer → Google Sheets → Nu synchroniseren */
-  const nu = async function (a) {
-    await a.knop('Meer').click();
-    await a.p.getByRole('button', { name: /^Google Sheets/ }).click();
-    await a.knop('Nu synchroniseren').click();
-    await a.p.waitForTimeout(300);
-    if (await a.knop('Sluit').count()) await a.knop('Sluit').click();
-  };
-
   await stap('E06 T50 Vinkje op de telefoon komt op de laptop (' + (DEEL === 'wachten' ? 'vanzelf, echte wachttijd' : 'met de knop') + ')', async function () {
     await tel.p.getByRole('checkbox', { name: 'Penne afvinken' }).tap();
-    if (DEEL !== 'wachten') { await tel.p.waitForTimeout(1600); await nu(laptop); }
+    if (DEEL !== 'wachten') { await tel.verstuurd(); await laptop.nu(); }
     await laptop.p.waitForFunction(function () { return document.querySelector('.regel input').checked; }, null, { timeout: 36000 });
     eis(await laptop.p.inputValue('#budget-invoer') === '35,00', 'budget blijft');
     eis(await laptop.p.locator('.regel').count() === 1, 'één regel');
@@ -194,12 +104,12 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
   });
 
   await stap('E08 T52 Twee budgetten: verschil zichtbaar op beide, keuze geldt overal', async function () {
-    await nu(laptop);
+    await laptop.nu();
     await laptop.budget('45');
     await tel.budget('30');
-    await laptop.p.waitForTimeout(1600);
-    await tel.p.waitForTimeout(400);
-    await nu(tel); await nu(laptop);
+    await laptop.verstuurd();
+    await tel.verstuurd();
+    await tel.nu(); await laptop.nu();
     await laptop.p.locator('#status', { hasText: 'Controleer 1 verschil' }).waitFor();
     await tel.p.locator('#status', { hasText: 'Controleer 1 verschil' }).waitFor();
     await tel.foto('balk-verschil');
@@ -207,8 +117,8 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
     await tel.foto('verschil');
     eis(await tel.p.locator('.keuze').count() === 2, 'beide keuzes');
     await tel.p.locator('.keuze', { hasText: '30,00' }).tap();
-    await tel.p.waitForTimeout(1600);
-    await nu(laptop);
+    await tel.verstuurd();
+    await laptop.nu();
     for (const a of [laptop, tel]) {
       await a.status('Bijgewerkt om');
       eis(await a.p.inputValue('#budget-invoer') === '30,00', a.naam + ' toont de keuze');
@@ -249,10 +159,12 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
     laptop.p = eerste;
     await laptop.zetErop('Melk', '1', 'l');
     await tweede.locator('.regel', { hasText: 'Melk' }).waitFor({ timeout: 3000 });
-    await eerste.waitForTimeout(2000);
+    await laptop.verstuurd();
+    await eerste.waitForTimeout(2000); // tijd waarin een dubbele verzending zou opvallen
     await tweede.close();
     const b = Array.from(google.bestanden.keys())[0];
-    eis(google.blad(b, 'Boodschappen').cellen.filter(function (r) { return r.some(function (x) { return x && x.waarde === 'Melk'; }); }).length === 1, 'één rij Melk');
+    const rijen = google.blad(b, 'Boodschappen').cellen.filter(function (r) { return r.some(function (x) { return x && x.waarde === 'Melk'; }); }).length;
+    eis(rijen === 1, 'één rij Melk, maar het zijn er ' + rijen);
   });
 
   await stap('E11 Verwijderen en terugzetten', async function () {
@@ -264,12 +176,14 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
   });
 
   await stap('E12 Voorbeeld blijft los: wijzigingen daarin gaan niet naar Google', async function () {
+    await laptop.verstuurd();
     const voor = google.logboek.filter(function (x) { return x.methode === 'POST'; }).length;
     await laptop.p.waitForTimeout(1800);
     const na = google.logboek.filter(function (x) { return x.methode === 'POST'; }).length;
     await laptop.knop('Meer').click();
     await laptop.p.getByRole('button', { name: /^Bekijk het voorbeeld/ }).click();
     await laptop.status('Voorbeeld');
+    await laptop.scherm('Boodschappen');
     await laptop.zetErop('Alleen in de demo');
     await laptop.p.waitForTimeout(1800);
     eis(google.logboek.filter(function (x) { return x.methode === 'POST'; }).length === na, 'niets verstuurd (' + voor + ', ' + na + ')');
@@ -292,14 +206,14 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
   });
 
   await stap('E14 Nieuwe config.js laadt na herpublicatie, gegevens blijven', async function () {
-    clientId = '';
+    levert.clientId = '';
     await laptop.p.reload();
     await laptop.p.locator('.regel', { hasText: 'Penne' }).waitFor();
     eis(await laptop.p.evaluate(function () { return window.FRIDGE_ECONOMICS_CONFIG.GOOGLE_CLIENT_ID; }) === '', 'nieuwe config');
     await laptop.p.locator('#status').click();
     await laptop.p.getByText('Er is nog geen client-ID ingevuld').waitFor();
     eis(await laptop.p.locator('code').innerText() === new URL(basis).origin, 'toont de juiste herkomst, zonder map');
-    clientId = '123456789-abc123def.apps.googleusercontent.com';
+    levert.clientId = CLIENT_ID;
     await laptop.p.reload();
     await laptop.knop('Opnieuw verbinden').waitFor();
   });
@@ -307,14 +221,14 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
   await stap('E15 Nieuwe appversie: melding, vernieuwen, gegevens en wachtrij blijven', async function () {
     await laptop.zetErop('Brood');
     await laptop.status('Google-toegang vernieuwen · 1 wijziging wacht');
-    swVersie = '9.9.9';
+    levert.swVersie = '9.9.9';
     await laptop.p.reload();
     await laptop.knop('Vernieuwen').click();
     await laptop.p.waitForEvent('load');
     await laptop.status('Google-toegang vernieuwen · 1 wijziging wacht');
     const namen = await laptop.p.evaluate(function () { return caches.keys(); });
     eis(namen.length === 1 && /9\.9\.9/.test(namen[0]), 'oude cache weg: ' + namen);
-    swVersie = null;
+    levert.swVersie = null;
   });
 
   await stap('E16 Ontkoppelen waarschuwt bij wachtend werk en verwijdert niets', async function () {
@@ -365,6 +279,8 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
     const nodig = Array.from(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/(?:src|href)="([^"#]+)"/g), function (x) { return x[1]; });
     const lijst = Array.from(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/'([\w./-]+\.(?:html|js|css|png|svg|woff2|webmanifest))'/g), function (x) { return x[1]; });
     eis(nodig.every(function (n) { return lijst.includes(n); }), 'ontbreekt in sw.js: ' + nodig.filter(function (n) { return !lijst.includes(n); }));
+    const inMap = ['css', 'img'].flatMap(function (m) { return fs.readdirSync(path.join(ROOT, m)).map(function (n) { return m + '/' + n; }); });
+    eis(inMap.every(function (n) { return lijst.includes(n); }), 'ontbreekt in sw.js: ' + inMap.filter(function (n) { return !lijst.includes(n); }));
     eis(lijst.every(function (n) { return fs.existsSync(path.join(ROOT, n)); }), 'sw.js noemt een bestand dat niet bestaat');
     const cdp = await laptop.c.newCDPSession(laptop.p);
     const r = await cdp.send('Page.getAppManifest');
@@ -375,11 +291,5 @@ function eis(w, tekst) { if (!w) throw new Error(tekst); }
 
   }
 
-  await stap('E18 Geen scriptfouten in de console', async function () { eis(!fouten.length, fouten.join('\n')); });
-
-  await browser.close();
-  server.close();
-  const mis = uitslag.filter(function (x) { return x[1]; }).length;
-  console.log('\n' + (uitslag.length - mis) + ' van ' + uitslag.length + ' schermtests geslaagd');
-  process.exit(mis ? 1 : 0);
+  await klaar();
 })();

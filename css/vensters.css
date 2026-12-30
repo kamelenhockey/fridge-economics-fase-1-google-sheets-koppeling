@@ -30,7 +30,8 @@ dialog::backdrop { background: rgb(29 46 37 / .55); }
 .kader.waarschuwing { background: var(--tomaat-licht); }
 
 .veld { display: grid; gap: .25rem; font-weight: 600; }
-.velden { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.veld small { font-weight: 400; color: var(--inkt-zacht); }
+.velden { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: .75rem; }
 
 .feiten { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
 .feiten dt { color: var(--inkt-zacht); }

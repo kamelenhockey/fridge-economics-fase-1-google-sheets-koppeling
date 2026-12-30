@@ -1,0 +1,127 @@
+/* De kassabon. Toont precies wat de rekenmotor teruggeeft en rekent zelf niets uit. */
+(function (FE) {
+  'use strict';
+
+  const { geld, datum } = FE.kern;
+  const { el, knop, venster, toast } = FE.schermen.dom;
+  const { WINKELS } = FE.reken.structuur;
+  const { alsTekst } = FE.reken.eenheden;
+  const { bontekst, regelnaam } = FE.reken.bontekst;
+
+  const SOORTEN = [['vrij', 'Vrij kiezen'], ['ah', 'Alles bij AH'], ['jumbo', 'Alles bij Jumbo']];
+
+  function rij(links, rechts, soort) { return el('p', { class: 'bon-rij' + (soort ? ' ' + soort : '') }, el('span', null, links), el('span', null, rechts)); }
+
+  /** Geeft { delen, toon(uitkomst, leeg) }. leeg is de tekst als er nog niets te kopen valt. */
+  function maak(naam) {
+    let gekozen = 'vrij';
+    let laatst = null;
+    const bedragen = {};
+    const keuze = el('div', { class: 'bon-keuze', role: 'radiogroup', 'aria-label': 'Welke bon wil je zien?' }, SOORTEN.map(function (s) {
+      bedragen[s[0]] = el('strong', { 'data-bedrag': s[0] });
+      return el('label', null, el('input', { type: 'radio', name: naam, value: s[0], checked: s[0] === 'vrij', onchange: function () {
+        gekozen = s[0];
+        toon(laatst.uitkomst, laatst.leeg);
+        if (matchMedia('(max-width: 859px)').matches) papier.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      } }), el('span', null, s[1]), bedragen[s[0]]);
+    }));
+    const papier = el('div', { class: 'bon-papier' });
+    const melding = el('p', { class: 'alleen-lezer', role: 'status' }); // leest een nieuw totaal voor
+
+    function toon(uitkomst, leeg) {
+      laatst = { uitkomst: uitkomst, leeg: leeg };
+      SOORTEN.forEach(function (s) {
+        const m = uitkomst.manden[s[0]];
+        bedragen[s[0]].textContent = m && !leeg ? (m.volledig ? geld.alsEuro(m.cent) : 'Niet compleet') : '–';
+      });
+      papier.replaceChildren.apply(papier, inhoud(uitkomst, leeg).flat(3).filter(Boolean));
+      const m = leeg ? null : uitkomst.manden[gekozen];
+      const zin = m ? 'Totaal ' + (m.volledig ? geld.alsEuro(m.cent) : 'niet compleet') : '';
+      if (zin !== melding.textContent) melding.textContent = zin;
+    }
+
+    function inhoud(u, leeg) {
+      const kop = el('div', { class: 'bon-kop' }, el('h2', null, 'Kassabon'), el('p', null, datum.isDatum(u.keuze.datum) ? datum.lang(u.keuze.datum) : ''));
+      if (leeg) return [kop, el('p', { class: 'bon-leeg' }, leeg)];
+      if (u.problemen.length) {
+        return [kop, el('div', { class: 'bon-leeg', role: 'alert' }, el('p', null, 'Er is nog geen bedrag.'), u.problemen.map(function (p) { return el('p', { class: 'fout' }, p); }))];
+      }
+      const m = u.manden[gekozen];
+      return [kop, m.regels.length || m.ontbreekt.length ? m.winkels.map(function (w) { return winkel(m, w); }) : el('p', { class: 'bon-leeg' }, 'Je hebt alles al in huis.'),
+        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), resten(m), opmerkingen(u, m),
+        m.regels.length ? knop('Kopieer bon', 'stil', function () { kopieer(bontekst(u, gekozen)); }) : null];
+    }
+
+    return { delen: [keuze, papier, melding], toon: toon };
+  }
+
+  function winkel(m, w) {
+    const regels = m.regels.filter(function (r) { return r.winkel === w; });
+    return el('section', { class: 'bon-winkel', 'data-winkel': w }, el('h3', null, WINKELS[w].naam),
+      regels.map(function (r) {
+        return [rij(regelnaam(r), geld.alsEuro(r.volCent)),
+          r.korting ? rij(r.acties.map(function (a) { return a.tekst; }).join(', '), '−\u00a0' + geld.alsEuro(r.korting), 'korting') : null];
+      }),
+      rij('Samen bij ' + WINKELS[w].naam, geld.alsEuro(regels.reduce(function (s, r) { return s + r.cent; }, 0)), 'subtotaal'));
+  }
+
+  function naamVan(m, id) { const r = m.resten.find(function (x) { return x.ingredientId === id; }); return r ? r.naam : 'Een ingrediënt'; }
+
+  function ontbrekend(m, u) {
+    return m.ontbreekt.map(function (x) {
+      const waar = m.soort === 'vrij' ? '' : ' bij ' + WINKELS[m.soort].naam;
+      const eenheid = m.resten.find(function (r) { return r.ingredientId === x.ingredientId; }).eenheid;
+      return rij(naamVan(m, x.ingredientId) + ', ' + alsTekst(x.aantal, eenheid), 'geen prijs' + waar, 'mist');
+    });
+  }
+
+  function totaal(m) {
+    return m.volledig
+      ? el('p', { class: 'bon-totaal' }, el('span', null, 'Totaal'), el('strong', { id: 'bon-totaal' }, geld.alsEuro(m.cent)))
+      : el('p', { class: 'bon-totaal open' }, el('span', null, 'Totaal'), el('strong', { id: 'bon-totaal' }, 'Niet compleet'));
+  }
+
+  function advies(u, m) {
+    if (!m.volledig) return ['Vul de ontbrekende prijs in om het totaal te zien.'];
+    if (!m.regels.length) return ['Voor dit menu hoef je niets te kopen.'];
+    if (m.soort !== 'vrij') {
+      const duurder = m.cent - u.manden.vrij.cent;
+      return [duurder ? geld.alsEuro(duurder) + ' duurder dan vrij kiezen.' : 'Dit is ook de voordeligste bon.'];
+    }
+    const v = u.voordeel;
+    const kop = !v ? 'Geen van beide winkels heeft voor alles een bekende prijs.'
+      : v.cent ? geld.alsEuro(v.cent) + ' goedkoper dan alles bij ' + WINKELS[v.winkel].naam + '.'
+        : 'Alles bij ' + WINKELS[v.winkel].naam + ' is het voordeligst.';
+    return [kop, u.claim === 'laagste' ? null : el('small', null, 'De laagste prijs volgens wat je hebt ingevuld. Er kan iets goedkopers zijn.')];
+  }
+
+  function resten(m) {
+    const klaar = m.resten.filter(function (r) { return !m.ontbreekt.some(function (o) { return o.ingredientId === r.ingredientId; }); });
+    return klaar.length ? el('section', { class: 'bon-resten' }, el('h3', null, 'Blijft over na dit menu'), klaar.map(function (r) {
+      return el('p', { class: 'bon-rij', 'data-rest': r.ingredientId }, el('span', null, r.naam), el('span', null, alsTekst(r.totaal, r.eenheid)));
+    })) : null;
+  }
+
+  /** Waarom iets niet meetelt. Hooguit één keer per reden. */
+  function opmerkingen(u, m) {
+    const uit = [];
+    const zet = function (t) { if (uit.indexOf(t) === -1) uit.push(t); };
+    u.vervallen.concat(u.controles).forEach(function (x) {
+      if (m.soort === 'vrij' || m.soort === x.winkel) zet((x.actieId ? 'Actie op ' : '') + x.naam + ' bij ' + WINKELS[x.winkel].naam + ' telt niet mee: ' + x.reden.charAt(0).toLowerCase() + x.reden.slice(1) + '.');
+    });
+    if (m.regels.some(function (r) { return r.onzeker; })) zet('De kassa kan door afronding een cent anders uitkomen.');
+    if (!u.volledigGezocht) zet('Niet alle combinaties zijn doorgerekend.');
+    return uit.length ? el('ul', { class: 'bon-opmerkingen' }, uit.map(function (t) { return el('li', null, t); })) : null;
+  }
+
+  async function kopieer(tekst) {
+    try {
+      await navigator.clipboard.writeText(tekst);
+      toast('Bon gekopieerd');
+    } catch (e) {
+      venster('Kopieer je bon', function () { return el('pre', { class: 'bon-kopie', tabindex: '0' }, tekst); });
+    }
+  }
+
+  FE.schermen.kassabon = { maak };
+})(FE);

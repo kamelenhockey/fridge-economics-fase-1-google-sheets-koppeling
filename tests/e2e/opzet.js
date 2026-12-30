@@ -1,0 +1,126 @@
+/*
+  Gedeelde opzet van de schermtests: een webserver op localhost, een nagebouwde Google en gescheiden browsers.
+  Gebruikt door run.js en bon.js.
+*/
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium, devices } = require('playwright');
+const maakTestGoogle = require('../testbron.js');
+
+const ROOT = path.join(__dirname, '..', '..');
+const MAP = '/een-andere-map/'; // bewust niet /fridge-economics/
+const ANNE = { permissionId: '111', email: 'anne@test.invalid' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const FOTO = process.env.FOTO;
+
+const CLIENT_ID = '123456789-abc123def.apps.googleusercontent.com';
+const levert = { clientId: CLIENT_ID, swVersie: null }; // wat de server onderweg vervangt
+const server = http.createServer(function (q, a) {
+  const pad = decodeURIComponent(q.url.split('?')[0]);
+  if (!pad.startsWith(MAP)) { a.writeHead(404); a.end(); return; }
+  const bestand = path.join(ROOT, pad.slice(MAP.length) || 'index.html');
+  if (!bestand.startsWith(ROOT) || !fs.existsSync(bestand) || fs.statSync(bestand).isDirectory()) { a.writeHead(404); a.end(); return; }
+  let inhoud = fs.readFileSync(bestand);
+  if (pad.endsWith('config.js')) inhoud = String(inhoud).replace(/GOOGLE_CLIENT_ID: "[^"]*"/, 'GOOGLE_CLIENT_ID: "' + levert.clientId + '"');
+  if (pad.endsWith('/sw.js') && levert.swVersie) inhoud = String(inhoud).replace(/const VERSIE = '[^']+'/, "const VERSIE = '" + levert.swVersie + "'");
+  a.writeHead(200, { 'Content-Type': TYPES[path.extname(bestand)] || 'text/plain' });
+  a.end(inhoud);
+});
+
+const uitslag = [];
+async function stap(naam, doe) {
+  try { await doe(); uitslag.push([naam, null]); console.log('geslaagd ', naam); }
+  catch (e) { uitslag.push([naam, e]); console.log('MISLUKT  ', naam, '\n   ', e.message.split('\n').slice(0, 6).join('\n    ')); }
+}
+function eis(w, tekst) { if (!w) throw new Error(tekst); }
+
+async function begin() {
+  await new Promise(function (ok) { server.listen(0, 'localhost', ok); });
+  const basis = 'http://localhost:' + server.address().port + MAP;
+  const google = maakTestGoogle();
+  const browser = await chromium.launch();
+  const fouten = [];
+  const tokens = [];
+
+  async function apparaat(naam, opties) {
+    const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, opties));
+    c.setDefaultTimeout(9000); // vlot melden als iets ontbreekt
+    const a = { naam, c, google: 'open', offline: false };
+    // Nagebouwd Google-venster: antwoordt kort na de klik, zoals het echte.
+    await c.exposeFunction('testToestemming', function () { const t = google.token(ANNE); tokens.push(t); return t; });
+    await c.route('https://accounts.google.com/gsi/client', function (r) {
+      if (a.google === 'geblokkeerd' || a.offline) return r.abort();
+      return r.fulfill({ contentType: 'text/javascript', body: `window.google={accounts:{oauth2:{
+        hasGrantedAllScopes:()=>true,
+        initTokenClient:(c)=>({requestAccessToken(){ window.laatsteVraag={prompt:c.prompt,hint:c.login_hint,scope:c.scope,actief:navigator.userActivation.isActive};
+          setTimeout(async()=>c.callback({access_token:await window.testToestemming(),expires_in:3599}),150);}})}}};` });
+    });
+    await c.route(/https:\/\/(www|sheets)\.googleapis\.com\//, async function (r) {
+      const q = r.request();
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
+      if (a.offline) return r.abort('internetdisconnected');
+      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      let x;
+      try { x = google.verwerk(q.method(), q.url(), await q.allHeaders(), q.postData()); } catch (e) { return r.abort('connectionreset'); }
+      return r.fulfill({ status: x.status, headers: Object.assign({ 'Content-Type': 'application/json' }, cors, x.koppen), body: JSON.stringify(x.lichaam) });
+    });
+    a.open = async function () {
+      const p = await c.newPage();
+      p.on('pageerror', function (e) { fouten.push(naam + ': ' + e.message); });
+      p.on('console', function (m) { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fouten.push(naam + ': ' + m.text()); });
+      await p.goto(basis);
+      a.p = p;
+      return p;
+    };
+    a.zetOffline = async function (w) { a.offline = w; await c.setOffline(w); };
+    a.status = function (tekst) { return a.p.waitForFunction(function (t) { return document.getElementById('status').textContent.startsWith(t); }, tekst, { timeout: 8000 }); };
+    a.foto = async function (n) { if (FOTO) await a.p.screenshot({ path: path.join(FOTO, naam + '-' + n + '.png') }); };
+    a.knop = function (n) { return a.p.getByRole('button', { name: n, exact: true }); };
+    a.scherm = async function (n) { await a.p.locator('.schermen').getByRole('button', { name: n }).click(); };
+    a.budget = async function (w) { await a.p.fill('#budget-invoer', w); await a.p.press('#budget-invoer', 'Enter'); };
+    /** Wacht tot er niets meer in de wachtrij staat. Na veel wijzigingen spaart de app haar verzoeken even op voor de limiet van Google. */
+    a.verstuurd = async function () {
+      await a.p.waitForTimeout(300);
+      await a.p.waitForFunction(function () {
+        const t = document.getElementById('status').textContent;
+        return /^(Bijgewerkt om|Controleer)/.test(t) && !/wacht/.test(t);
+      }, null, { timeout: 25000 });
+    };
+    /** Meer, Google Sheets, Nu synchroniseren */
+    a.nu = async function () {
+      await a.knop('Meer').click();
+      await a.p.getByRole('button', { name: /^Google Sheets/ }).click();
+      await a.knop('Nu synchroniseren').click();
+      await a.p.waitForTimeout(300);
+      if (await a.knop('Sluit').count()) await a.knop('Sluit').click();
+      await a.verstuurd();
+    };
+    a.zetErop = async function (n, h, e) {
+      await a.p.fill('#nieuw-naam', n);
+      if (h) await a.p.fill('#nieuw-aantal', h);
+      if (e) await a.p.selectOption('#nieuw-eenheid', e);
+      await a.knop('Zet erop').click();
+      await a.p.locator('.regel', { hasText: n }).last().waitFor();
+    };
+    await a.open();
+    return a;
+  }
+
+  const iphone = Object.assign({}, devices['iPhone 14']);
+  delete iphone.defaultBrowserType;
+
+  async function klaar() {
+    await stap('E18 Geen scriptfouten in de console', async function () { eis(!fouten.length, fouten.join('\n')); });
+    await browser.close();
+    server.close();
+    const mis = uitslag.filter(function (x) { return x[1]; }).length;
+    console.log('\n' + (uitslag.length - mis) + ' van ' + uitslag.length + ' schermtests geslaagd');
+    process.exit(mis ? 1 : 0);
+  }
+  return { basis, google, tokens, apparaat, iphone, klaar };
+}
+
+module.exports = { begin, stap, eis, levert, ROOT, ANNE, CLIENT_ID };

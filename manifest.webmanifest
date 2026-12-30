@@ -1,14 +1,14 @@
 {
   "name": "Fridge Economics",
   "short_name": "Fridge",
-  "description": "Je weekbudget en boodschappenlijst, op je laptop en je telefoon.",
+  "description": "Je weekbudget, voorraad en voordeligste kassabon, op je laptop en je telefoon.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "background_color": "#eef2ea",
-  "theme_color": "#eef2ea",
+  "background_color": "#f8f4e8",
+  "theme_color": "#f8f4e8",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

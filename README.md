@@ -1,14 +1,27 @@
 # Fridge Economics
 
-Je weekbudget en boodschappenlijst op je laptop en je iPhone. Dit is versie 1.0.0, fase 1 van 7.
+Je weekbudget, boodschappen, voorraad en voordeligste kassabon op je laptop en je iPhone. Dit is versie 2.0.0, fase 2 van 7.
 
 De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig.
 
 ## Meteen uitproberen
 
-Pak de ZIP uit en dubbelklik op `index.html`. Je ziet een voorbeeld met verzonnen boodschappen. Met **Mijn eigen week** begin je je eigen, lege week.
+Pak de ZIP uit en dubbelklik op `index.html`. Je ziet een voorbeeld met verzonnen prijzen: links de voorraad, in het midden twee keer eten en rechts de kassabon. Op je telefoon staat alles onder elkaar en blijven de drie bedragen onderin in beeld. Met **Mijn eigen week** open je je eigen week.
 
 Zo werkt alles op dat ene apparaat. Koppelen met Google en installeren op je iPhone kan alleen via een website. Dat zijn de stappen hieronder.
+
+## Je eigen kassabon
+
+Bovenin wissel je tussen **Boodschappen** (je lijst en budget) en **Voorraad en bon**.
+
+1. **Zet in voorraad** wat je al hebt, bijvoorbeeld rijst, 400 g.
+2. Voeg een **Nieuw eetmoment** toe en daarna wat je ervoor nodig hebt.
+3. Kies de dag waarop je boodschappen doet en zet je klantkaarten aan.
+4. Vul bij AH en Jumbo de prijs en de inhoud van het pak in. Staat er een aanbieding bij, vul die dan ook in.
+
+De bon laat daarna drie bedragen zien: vrij kiezen, alles bij AH en alles bij Jumbo. Ontbreekt er een prijs, dan staat er "Niet compleet" en nooit een te laag bedrag.
+
+De app kent nog geen echte winkelprijzen. Ze rekent met wat jij invult. "Laagste prijs" betekent dus: volgens wat je hebt ingevuld.
 
 ## De website online zetten met GitHub Pages
 
@@ -33,9 +46,24 @@ Daarna volg je **GOOGLE-SHEETS.md**. Daar koppel je Google, ook één keer.
 
 Safari en het icoon hebben elk hun eigen opslag. Koppel daarom in het icoon zelf. Lukt het Google-venster daar niet, lees dan "Als het icoon niet wil koppelen" onderaan.
 
+## Controle van fase 2
+
+Schrijf op wat je ziet. De eerste vier kunnen meteen, ook zonder Google.
+
+| Nr | Wat je doet | Wat je hoort te zien | Gezien |
+|---|---|---|---|
+| 1 | Open het voorbeeld (**Meer**, **Bekijk het voorbeeld**) | Vrij kiezen € 5,90, alles bij AH € 6,70, alles bij Jumbo € 7,30. Penne: 400 g over | |
+| 2 | Zet penne in de voorraadkast op 300 g | Vrij kiezen € 4,30. Penne: 0 g over | |
+| 3 | Tik op **Herstel voorbeeld** en zet de AH Bonuskaart uit | Vrij kiezen € 7,30, alleen Jumbo op de bon | |
+| 4 | Tik op **Herstel voorbeeld** en kies **do 7** | Weer € 7,30. Onder de bon staat dat de actie niet meetelt en waarom | |
+| 5 | Laptop, eigen week: vul één product in huis, één eetmoment en twee prijzen in | De bon toont wat je moet kopen en de status wordt "Bijgewerkt om …" | |
+| 6 | iPhone: open **Voorraad en bon**, tik zo nodig op **Opnieuw verbinden** | Precies dezelfde bon | |
+| 7 | iPhone: verander hoeveel je in huis hebt. Laat de laptop open staan | Binnen ongeveer 30 seconden toont de laptop dezelfde nieuwe bon | |
+| 8 | Kijk in je spreadsheet bij Voorraad, Weekmenu en Historie | Je eigen gegevens. Geen passata of penne uit het voorbeeld, tenzij je die zelf hebt ingevuld | |
+
 ## Korte controle met € 35 en Penne
 
-Doe dit na het koppelen. Schrijf op wat je ziet.
+Deze hoort bij fase 1. Doe dit na het koppelen. Schrijf op wat je ziet.
 
 | Nr | Wat je doet | Wat je hoort te zien | Gezien |
 |---|---|---|---|
@@ -57,7 +85,9 @@ Doe dit na het koppelen. Schrijf op wat je ziet.
 - **Bijwerken gebeurt als de app open is.** Je ziet wijzigingen van je andere apparaat binnen ongeveer 30 seconden. Een gesloten app werkt niet bij.
 - **De spreadsheet is om in te kijken.** Wijzig, sorteer of wis daar geen rijen. Gebeurt het toch, dan pauzeert de app en helpt ze je herstellen.
 - **Niet wissen.** Wis je de websitegegevens in je browser, dan verdwijnt wat nog niet in Google staat. Een reservekopie maak je via **Meer**.
-- **Een vinkje is geen aankoop.** Het boekt niets af van je budget.
+- **Een vinkje is geen aankoop.** Het boekt niets af van je budget en verandert je voorraad niet.
+- **Tel zelf opnieuw na het koken.** Een eetmoment dat geweest is, telt niet meer mee op de bon. Je voorraad past de app nog niet vanzelf aan.
+- **De bon komt niet vanzelf op je lijst.** Met **Kopieer bon** neem je hem mee.
 
 ## Als het icoon niet wil koppelen
 

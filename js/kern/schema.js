@@ -92,8 +92,10 @@
    *   tab: naam van het tabblad,
    *   velden: { veldnaam: controlefunctie },
    *   verplicht: [veldnamen bij aanmaken],
-   *   leesbaar: function (velden) → { kolomnaam: waarde },
-   *   omschrijf: function (velden) → korte naam voor meldingen
+   *   hoogste: [veldnamen waarbij twee waarden geen verschil zijn; de hoogste geldt],
+   *   leesbaar: function (velden, standVan) → { kolomnaam: waarde },
+   *   omschrijf: function (velden, standVan) → korte naam voor meldingen
+   *   standVan(recordId) geeft de velden van een ander record, bijvoorbeeld voor de naam van een ingrediënt
    * }
    */
   function registreerType(naam, type) {
@@ -230,7 +232,7 @@
       const type = TYPES[b.recordType]; // onbekend = afkomstig van een nieuwere app
       const t = tab(type ? type.tab : b.tab);
       const lees = Object.assign({},
-        type ? type.leesbaar(Object.assign({}, standVan ? standVan(b.recordId) : null, b.velden)) : null,
+        type ? type.leesbaar(Object.assign({}, standVan ? standVan(b.recordId) : null, b.velden), standVan) : null,
         { Wijziging: wijzigingstekst(b), Apparaat: b.apparaat });
       const technisch = [
         b.transactieId, i + 1, stukken.length, b.operationId, s.stuk, s.stukken, b.recordType, b.recordId,

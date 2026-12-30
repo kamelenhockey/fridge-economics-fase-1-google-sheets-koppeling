@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fridge Economics</title>
-  <meta name="description" content="Je weekbudget en boodschappenlijst, op je laptop en je telefoon.">
-  <meta name="theme-color" content="#eef2ea">
+  <meta name="description" content="Je weekbudget, voorraad en voordeligste kassabon, op je laptop en je telefoon.">
+  <meta name="theme-color" content="#f8f4e8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fridge">
@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/basis.css">
   <link rel="stylesheet" href="css/week.css">
+  <link rel="stylesheet" href="css/tafel.css">
   <link rel="stylesheet" href="css/vensters.css">
 
   <!-- Vaste volgorde. Elk script vult alleen de naamruimte FE. -->
@@ -26,6 +27,17 @@
   <script defer src="js/kern/hoeveelheid.js"></script>
   <script defer src="js/kern/schema.js"></script>
   <script defer src="js/kern/samenvoegen.js"></script>
+  <script defer src="js/kern/soorten.js"></script>
+  <script defer src="js/reken/structuur.js"></script>
+  <script defer src="js/reken/eenheden.js"></script>
+  <script defer src="js/reken/behoefte.js"></script>
+  <script defer src="js/reken/voorraad.js"></script>
+  <script defer src="js/reken/acties.js"></script>
+  <script defer src="js/reken/prijs.js"></script>
+  <script defer src="js/reken/mand.js"></script>
+  <script defer src="js/reken/winkels.js"></script>
+  <script defer src="js/reken/prijsbron.js"></script>
+  <script defer src="js/reken/bontekst.js"></script>
   <script defer src="js/opslag/db.js"></script>
   <script defer src="js/opslag/opslag.js"></script>
   <script defer src="js/opslag/werkblad.js"></script>
@@ -39,8 +51,18 @@
   <script defer src="js/sync/status.js"></script>
   <script defer src="js/sync/verbinding.js"></script>
   <script defer src="js/gegevens/demo.js"></script>
+  <script defer src="js/gegevens/pasta.js"></script>
+  <script defer src="js/gegevens/keuken.js"></script>
+  <script defer src="js/gegevens/invullen.js"></script>
   <script defer src="js/schermen/dom.js"></script>
   <script defer src="js/schermen/week.js"></script>
+  <script defer src="js/schermen/voorraad.js"></script>
+  <script defer src="js/schermen/eten.js"></script>
+  <script defer src="js/schermen/kassabon.js"></script>
+  <script defer src="js/schermen/proef.js"></script>
+  <script defer src="js/schermen/vragen.js"></script>
+  <script defer src="js/schermen/keuken.js"></script>
+  <script defer src="js/schermen/tafel.js"></script>
   <script defer src="js/schermen/verschil.js"></script>
   <script defer src="js/schermen/google.js"></script>
   <script defer src="js/schermen/meer.js"></script>
@@ -52,10 +74,14 @@
     <p class="merk">Fridge Economics</p>
     <button type="button" class="knop stil" id="meer">Meer</button>
     <button type="button" class="status" id="status" aria-live="polite">Laden…</button>
+    <nav class="schermen" aria-label="Scherm kiezen">
+      <button type="button" id="naar-lijst">Boodschappen</button>
+      <button type="button" id="naar-bon">Voorraad en bon</button>
+    </nav>
   </header>
   <div id="balk"></div>
 
-  <main class="week">
+  <main class="week" id="scherm-lijst">
     <section class="keuken" aria-label="Week en budget">
       <img class="koelkast" src="img/koelkast.svg" alt="" width="260" height="300">
       <div class="keuken-tekst">
@@ -92,6 +118,7 @@
       </form>
     </section>
   </main>
+  <main class="tafel" id="scherm-bon" hidden></main>
 
   <div id="toast" class="toast" role="status"></div>
   <noscript><p class="balk">Zet JavaScript aan om Fridge Economics te gebruiken.</p></noscript>

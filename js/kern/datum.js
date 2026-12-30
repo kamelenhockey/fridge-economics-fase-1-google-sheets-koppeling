@@ -4,6 +4,7 @@
 
   const ZONE = 'Europe/Amsterdam';
   const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const DAGNAMEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
   const DAG = 86400000;
 
   function delenIn(moment) {
@@ -55,6 +56,11 @@
     return parseInt(datum.slice(8), 10) + ' ' + MAANDEN[parseInt(datum.slice(5, 7), 10) - 1];
   }
 
+  function dagnaam(datum) { return DAGNAMEN[new Date(naarUtc(datum)).getUTCDay()]; }
+
+  /** "donderdag 7 jan" */
+  function lang(datum) { return dagnaam(datum) + ' ' + kort(datum); }
+
   function periode(maandag) {
     const zondag = verschuif(maandag, 6);
     const zelfdeMaand = maandag.slice(0, 7) === zondag.slice(0, 7);
@@ -74,6 +80,6 @@
   }
 
   FE.kern.datum = {
-    ZONE, vandaag, isDatum, isMaandag, verschuif, maandagVan, weeknummer, periode, kort, tijd, tijdstip
+    ZONE, vandaag, isDatum, isMaandag, verschuif, maandagVan, weeknummer, periode, kort, dagnaam, lang, tijd, tijdstip
   };
 })(FE);
