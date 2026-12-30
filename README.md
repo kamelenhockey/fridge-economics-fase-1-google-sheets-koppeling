@@ -61,7 +61,7 @@ Doe dit na het koppelen. Schrijf op wat je ziet.
 
 ## Als het icoon niet wil koppelen
 
-Op sommige iPhones blijft het Google-venster leeg of komt het niet terug als je de app via het icoon opent. Dat ligt aan hoe iOS vensters van zulke apps behandelt en is hier niet getest. Gebruik de app dan voorlopig in Safari zelf en meld het bij de volgende fase.
+Op sommige iPhones blijft het Google-venster leeg of komt het niet terug als je de app via het icoon opent. Dat ligt aan hoe iOS vensters van zulke apps behandelt. Gebruik de app dan voorlopig in Safari zelf en meld het bij de volgende fase.
 
 ## Tests
 
