@@ -543,6 +543,24 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await a.foto('restjes');
       await a.c.close();
     });
+
+    await stap('V05 De browser mag niets bewaren: een duidelijke waarschuwing, alles werkt deze keer en een reservekopie kan', async function () {
+      const a = breid(await apparaat('zonderopslag', Object.assign({ zonderOpslag: true }, telefoon)));
+      await a.eigen();
+      eis(/bewaar/i.test(await a.tekst('#balk')), 'waarschuwing: ' + await a.tekst('#balk'));
+      await a.scherm('Boodschappen');
+      await a.zetErop('Melk', '1', 'l');
+      await a.budget('25');
+      await a.p.waitForTimeout(300);
+      eis(/Melk/.test(await a.p.locator('#scherm-lijst').innerText()), 'Melk staat op de lijst');
+      await a.foto('waarschuwing');
+      const [bestand] = await Promise.all([a.p.waitForEvent('download'), a.p.locator('#balk').getByRole('button', { name: /reservekopie/i }).click()]);
+      const k = JSON.parse(require('fs').readFileSync(await bestand.path(), 'utf8'));
+      eis(/Melk/.test(JSON.stringify(k)) && /2500/.test(JSON.stringify(k)), 'reservekopie met lijst en budget');
+      await a.herlaad();
+      eis(!/Melk/.test(await a.p.locator('body').innerText()), 'na herladen is het weg, zoals de waarschuwing zegt');
+      await a.c.close();
+    });
   }
 
   // ==================== De winkellijst meenemen ====================

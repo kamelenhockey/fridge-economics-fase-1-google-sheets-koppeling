@@ -50,10 +50,11 @@ async function begin() {
   const tokens = [];
 
   async function apparaat(naam, opties) {
-    const { klok, ...rest } = opties || {};
+    const { klok, zonderOpslag, ...rest } = opties || {};
     const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, rest));
     c.setDefaultTimeout(9000); // vlot melden als iets ontbreekt
     if (klok) await c.clock.install({ time: new Date(klok) }); // een vaste dag, zodat de week altijd hetzelfde is
+    if (zonderOpslag) await c.addInitScript(function () { IDBFactory.prototype.open = function () { throw new DOMException('geblokkeerd', 'SecurityError'); }; Object.defineProperty(window, 'localStorage', { get: function () { throw new DOMException('geblokkeerd', 'SecurityError'); } }); });
     // prijsbron: null is geblokkeerd, zoals zonder toestemming van de site. Een functie geeft per adres een vast antwoord.
     const a = { naam, c, google: 'open', offline: false, prijsbron: null, bronvragen: [] };
     await c.route('https://www.koopwizer.com/**', async function (r) {
