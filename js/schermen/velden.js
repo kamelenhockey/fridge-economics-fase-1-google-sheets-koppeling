@@ -40,6 +40,21 @@
     return el('label', { class: 'veld' }, tekst, el('span', { class: 'met-eenheid' }, i, o.eenheid ? el('span', null, o.eenheid) : null), fout);
   }
 
+  const openGezet = new Map(); // een uitgeklapt deel blijft open als het scherm opnieuw tekent
+  /** Een regel die je openklapt. Zo staat alleen wat je vaak nodig hebt meteen in beeld. o: { open: begin open, klasse, kop: een echte kop van dit scherm } */
+  function uitklap(naam, titel, uitleg, inhoud, o) {
+    if (!openGezet.has(naam)) openGezet.set(naam, !!(o && o.open));
+    return el('details', { class: 'uitklap' + (o && o.klasse ? ' ' + o.klasse : ''), 'data-uitklap': naam, open: openGezet.get(naam), ontoggle: function (e) { if (e.target.dataset.uitklap === naam) openGezet.set(naam, e.target.open); } },
+      el('summary', { 'data-focus': 'klap-' + naam }, el('span', null, el(o && o.kop ? 'h2' : 'strong', null, titel), uitleg ? el('small', null, uitleg) : null)), inhoud);
+  }
+  /** Zorgt dat dit deel open staat als het scherm straks verschijnt. */
+  function klapOpen(naam) { openGezet.set(naam, true); document.querySelectorAll('[data-uitklap="' + naam + '"]').forEach(function (d) { d.open = true; }); }
+  /** Een knop met een regel uitleg eronder, voor in een uitgeklapt deel. */
+  function keuzeregel(titel, uitleg, klik, focus, extra) {
+    const id = 'kr-' + focus;
+    return el('button', Object.assign({ type: 'button', class: 'keuzeregel', onclick: klik, 'data-focus': focus, 'aria-labelledby': id, 'aria-describedby': id + '-uitleg' }, extra), el('strong', { id: id }, titel), el('span', { id: id + '-uitleg' }, uitleg));
+  }
+
   /**
    * Een venster dat zichzelf na elke wijziging opnieuw tekent en de focus vasthoudt.
    * bouw(w) geeft { titel, delen }. w.teken() tekent opnieuw, w.sluit() sluit.
@@ -66,5 +81,5 @@
     return w;
   }
 
-  FE.schermen.velden = { stapper, keuzerij, schakel, lijst, getal, levend };
+  FE.schermen.velden = { stapper, keuzerij, schakel, lijst, getal, uitklap, klapOpen, keuzeregel, levend };
 })(FE);

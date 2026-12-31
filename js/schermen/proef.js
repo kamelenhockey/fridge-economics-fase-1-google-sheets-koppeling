@@ -11,7 +11,7 @@
   function maak() {
     let stand = pasta.begin();
     const fouten = {};           // veld → uitleg, zolang de invoer niet klopt
-    const bon = FE.schermen.kassabon.maak('proef-bon');
+    const bon = FE.schermen.kassabon.maak('proef-bon', false, null, true);
     const eten = el('div', { class: 'eten-lijst' });
     const foutvak = el('div', { class: 'fout', role: 'alert' });
     const velden = el('div', { class: 'proef-winkel' });

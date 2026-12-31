@@ -1,0 +1,151 @@
+/*
+  Het tabblad "Lekker": zoek op wat je graag eet en zet het op je lijstje. Het weekmenu houdt daar rekening mee.
+  Bij elk ding staat wat het deze week kost. Wat je liever niet eet, staat eronder.
+*/
+(function (FE) {
+  'use strict';
+
+  const { geld } = FE.kern;
+  const { el, knop, toast } = FE.schermen.dom;
+  const { keuzerij, uitklap } = FE.schermen.velden;
+  const { wensen, kansen } = FE.plan;
+  const { weekmenu, keuken, lekker } = FE.gegevens;
+  const plaatje = FE.schermen.plaatjes.gerecht;
+  const BIJ = { diner: 'Avondeten', lunch: 'Lunch', ontbijt: 'Ontbijt' };
+  const TIPS = ['Kip', 'Pasta', 'Pizza', 'Zalm', 'Curry', 'Soep'];
+
+  function maak(app) {
+    const houder = document.getElementById('scherm-smaak');
+    const veld = el('input', { type: 'search', id: 'lekker-zoek', 'data-focus': 'lekker-zoek', placeholder: 'Bijvoorbeeld zalm of lasagne', autocomplete: 'off', enterkeyhint: 'done', oninput: function () { toonGevonden(); } });
+    const vakGevonden = el('div', { class: 'gevonden' });
+    const vakLijst = el('div');
+    const vakNiet = el('div');
+    const vakSnel = el('div', { class: 'snelkeuzes' });
+    const alles = [
+      el('div', { class: 'smaak-kop' }, el('h1', null, 'Wat vind ik lekker?'), el('p', null, 'Zet hier neer wat je graag eet. Je weekmenu geeft dat voorrang, ook als het iets duurder is.')),
+      el('form', { class: 'smaak-zoek', role: 'search', novalidate: true, onsubmit: function (e) { e.preventDefault(); veld.blur(); } }, el('label', { for: 'lekker-zoek' }, 'Zoek een ingrediënt, gerecht of keuken'), veld, vakGevonden),
+      el('section', { class: 'briefje lekker-lijst', 'aria-labelledby': 'lekker-titel' }, vakLijst),
+      el('div', { class: 'smaak-rest' }, vakSnel, vakNiet)
+    ];
+    let gemeten = null; // de prijzen horen bij één stand van zaken
+
+    async function zet(x, oordeel) {
+      return app.wijzig(function (blad) { const l = weekmenu.zetSmaak(blad.stand, x.soort, x.waarde, x.naam, oordeel); return l.length ? blad.voerUit(l) : null; });
+    }
+    function oordeelVan(x) { return weekmenu.profiel(app.blad().stand).voorkeur[x.soort][x.waarde] || 'prima'; }
+    async function erop(x, oordeel) {
+      const was = oordeelVan(x);
+      if (!(await zet(x, oordeel))) return;
+      toast(x.naam + (oordeel === 'favoriet' ? ' staat op je lijstje' : ' eet je liever niet'), 'Ongedaan maken', function () { zet(x, was); });
+    }
+    async function eraf(x) {
+      if (await zet(x, 'prima')) toast(x.naam + ' is van je lijstje af', 'Zet terug', function () { zet(x, x.oordeel); });
+    }
+
+    // ---------- Zoeken ----------
+
+    function toonGevonden() {
+      const t = veld.value.trim();
+      const stand = app.blad().stand;
+      if (t.length < 2) { vakGevonden.replaceChildren(); return; }
+      const l = lekker.zoek(t, keuken.ingredienten(stand), weekmenu.recepten(stand), 8);
+      vakGevonden.replaceChildren(l.length ? el('ul', { 'aria-label': 'Gevonden' }, l.map(function (x) {
+        const nu = oordeelVan(x);
+        const kies = function (oordeel) { return async function () { if (nu === oordeel) await eraf(Object.assign({ oordeel: nu }, x)); else { await erop(x, oordeel); veld.value = ''; toonGevonden(); veld.focus({ preventScroll: true }); } }; };
+        return el('li', { 'data-gevonden': x.waarde }, el('span', { class: 'ding-naam' }, el('strong', null, x.naam), el('small', null, x.wat)),
+          knop('Lekker', nu === 'favoriet' ? 'hoofd' : '', kies('favoriet'), { 'aria-pressed': String(nu === 'favoriet'), 'aria-label': x.naam + ' vind ik lekker', 'data-focus': 'ja-' + x.waarde }),
+          knop('Liever niet', nu === 'liever' || nu === 'nooit' ? 'hoofd' : 'stil', kies('liever'), { 'aria-pressed': String(nu === 'liever' || nu === 'nooit'), 'aria-label': x.naam + ' eet ik liever niet', 'data-focus': 'nee-' + x.waarde }));
+      })) : el('p', { role: 'status' }, 'De app kent geen gerecht of ingrediënt met “' + t + '”. Probeer een ander woord.'));
+    }
+
+    // ---------- Je lijstjes ----------
+
+    function naamVan(soort, id) {
+      const stand = app.blad().stand;
+      if (soort === 'ingredient') { const i = keuken.ingredienten(stand).find(function (x) { return x.id === id; }); return i ? i.naam : null; }
+      const r = weekmenu.recepten(stand).find(function (x) { return x.id === id; }) || FE.gegevens.gerechten.lees(id);
+      return r ? r.naam : null;
+    }
+    /** Wat kost dit nu? Alleen met de echte prijzen van deze week, nooit in het voorbeeld. */
+    function kost(x) {
+      const lev = app.levering();
+      if (app.demoOpen || !lev || !lev.live || x.soort === 'smaak') return null;
+      const b = app.voorstel.basis();
+      if (!gemeten || gemeten.ctx !== b.ctx) gemeten = { ctx: b.ctx, prijzen: kansen.prijzen(b.ctx), per: new Map() };
+      const sleutel = x.soort + '|' + x.waarde;
+      if (!gemeten.per.has(sleutel)) gemeten.per.set(sleutel, kansen.vanaf(b.ctx, { soort: x.soort, id: x.waarde }, gemeten.prijzen));
+      return { uit: gemeten.per.get(sleutel) };
+    }
+    function weg(x) { return knop('×', 'rond weg', function () { eraf(x); }, { 'aria-label': x.naam + ' van je lijstje halen', 'data-focus': 'weg-' + x.waarde }); }
+
+    function toonLijst(voorkeur) {
+      const l = lekker.lijst(voorkeur, naamVan, ['favoriet']);
+      vakLijst.replaceChildren(el('div', { class: 'briefje-kop' }, el('h2', { id: 'lekker-titel' }, 'Dit vind ik lekker'), l.length ? el('p', null, l.length + (l.length === 1 ? ' ding' : ' dingen')) : null),
+        l.length ? el('ul', { class: 'dingen' }, l.map(function (x) {
+          const k = kost(x);
+          return el('li', { 'data-lekker': x.waarde }, el('span', { class: 'ding-naam' }, el('strong', null, x.naam),
+            k && k.uit ? knop(BIJ[k.uit.soort] + ' vanaf ' + geld.alsEuro(k.uit.cent) + ' per persoon', 'tekst klein', function () { FE.schermen.goedkoop.open(app, { ding: x, soort: k.uit.soort }); }, { 'data-focus': 'prijs-' + x.waarde, 'aria-label': 'Gerechten met ' + x.naam + ' bekijken, ' + BIJ[k.uit.soort].toLowerCase() + ' vanaf ' + geld.alsEuro(k.uit.cent) + ' per persoon' })
+              : el('small', null, k ? 'Nu geen gerecht dat bij je past' : lekker.WAT[x.soort])), weg(x));
+        })) : el('div', { class: 'lekker-leeg' }, el('p', null, 'Je lijstje is nog leeg. Zoek hierboven iets op, of begin hiermee:'), el('div', { class: 'knoppen' }, TIPS.map(function (t) {
+          return knop(t, '', function () { const x = lekker.zoek(t, keuken.ingredienten(app.blad().stand), [], 1)[0]; if (x) erop(x, 'favoriet'); }, { 'data-focus': 'tip-' + t, 'aria-label': t + ' vind ik lekker' });
+        }))));
+    }
+    function toonNiet(voorkeur) {
+      const l = lekker.lijst(voorkeur, naamVan, ['liever', 'nooit']);
+      vakNiet.replaceChildren.apply(vakNiet, [el('h2', null, 'Dit eet ik liever niet'),
+        l.length ? el('ul', { class: 'dingen' }, l.map(function (x) {
+          return el('li', { 'data-niet': x.waarde }, el('span', { class: 'ding-naam' }, el('strong', null, x.naam),
+            x.soort === 'smaak' ? el('small', null, 'Liever niet') : keuzerij('Hoe erg is ' + x.naam + '?', [['liever', 'Liever niet'], ['nooit', 'Nooit']], x.oordeel, function (o) { zet(x, o); }, 'erg-' + x.waarde)), weg(x));
+        })) : el('p', { class: 'klein' }, 'Nog niets. Zoek iets op en tik op Liever niet. Eet je het nooit, dan kun je dat hier daarna aangeven.'),
+        knop('Dieet en wat ik nooit gebruik', 'tekst', function () { FE.schermen.profiel.open(app, 'dieet'); }, { 'data-focus': 'naar-dieet' })]);
+    }
+
+    // ---------- Snel aantikken ----------
+
+    const beelden = new Map();
+    /** Een plaatje van een gerecht dat hierbij hoort. */
+    function voorbeeld(soort, id) {
+      if (!beelden.has(id)) {
+        const G = FE.gegevens.gerechten;
+        const past = function (r) { return soort === 'keuken' ? r.keuken === id : r.gerecht === id; };
+        const vast = FE.gegevens.recepten.RECEPTEN.find(past);
+        const s = vast ? null : G.SJABLONEN.find(past) || G.SJABLONEN.find(function (x) { return (x.ook || []).indexOf(id) !== -1; });
+        const v = s ? G.vul(s, Object.keys(s.kies).reduce(function (k, plek) { k[plek] = s.kies[plek][0]; return k; }, {})) || G.vul(s, G.vullingen(s)[0]) : null;
+        beelden.set(id, vast ? vast.beeld : v ? v.beeld : { vorm: 'leeg' });
+      }
+      return beelden.get(id);
+    }
+    function tegels(soort, kaart, voorkeur) {
+      return el('div', { class: 'smaaktegels' }, Object.keys(kaart).map(function (id) {
+        const nu = voorkeur[soort][id] || 'prima';
+        const x = { soort: soort, waarde: id, naam: kaart[id], oordeel: nu };
+        return el('button', { type: 'button', class: 'smaaktegel ' + nu, 'aria-pressed': String(nu === 'favoriet'), 'data-focus': soort + '-' + id, onclick: function () { zet(x, nu === 'favoriet' ? 'prima' : 'favoriet'); } }, plaatje(voorbeeld(soort, id)), el('strong', null, x.naam));
+      }));
+    }
+    function toonSnel(p) {
+      const v = p.voorkeur;
+      const gekozen = function (soort, kaart) { return Object.keys(kaart).filter(function (id) { return v[soort][id] === 'favoriet'; }).map(function (id) { return kaart[id]; }).slice(0, 3).join(', '); };
+      const pit = p.pit == null ? '' : wensen.PIT[p.pit];
+      vakSnel.replaceChildren(el('h2', null, 'Snel aantikken'),
+        uitklap('snel-gerecht', 'Soorten eten', gekozen('gerecht', wensen.GERECHTEN) || 'Pasta, soep, wraps…', tegels('gerecht', wensen.GERECHTEN, v)),
+        uitklap('snel-keuken', 'Keukens', gekozen('keuken', wensen.KEUKENS) || 'Italiaans, Mexicaans, Indiaas…', tegels('keuken', wensen.KEUKENS, v)),
+        uitklap('snel-smaak', 'Smaken en hoe pittig', [gekozen('smaak', wensen.SMAKEN), pit].filter(Boolean).join(', ') || 'Romig, fris, kruidig…', [
+          el('div', { class: 'keuzerij', role: 'group', 'aria-label': 'Smaken' }, Object.keys(wensen.SMAKEN).map(function (id) { const aan = v.smaak[id] === 'favoriet'; return el('button', { type: 'button', 'aria-pressed': String(aan), 'data-focus': 'smaak-' + id, onclick: function () { zet({ soort: 'smaak', waarde: id, naam: wensen.SMAKEN[id] }, aan ? 'prima' : 'favoriet'); } }, wensen.SMAKEN[id]); })),
+          el('h3', null, 'Hoe pittig?'), keuzerij('Pittigheid', [['', 'Maakt niet uit']].concat(wensen.PIT.map(function (t, i) { return [String(i), t]; })), p.pit == null ? '' : String(p.pit), function (x) { app.wijzig(function (blad) { const l = weekmenu.zetProfiel(blad.stand, { pit: x === '' ? null : Number(x) }); return l.length ? blad.voerUit(l) : null; }); }, 'pit')]));
+    }
+
+    function toon() {
+      if (houder.children.length !== alles.length) houder.replaceChildren.apply(houder, alles);
+      const terug = FE.schermen.dom.onthoudFocus();
+      const p = weekmenu.profiel(app.blad().stand);
+      toonGevonden();
+      toonLijst(p.voorkeur);
+      toonSnel(p);
+      toonNiet(p.voorkeur);
+      terug(houder);
+    }
+    return { toon: toon };
+  }
+
+  FE.schermen.smaak = { maak };
+})(FE);

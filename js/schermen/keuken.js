@@ -4,6 +4,7 @@
 
   const { geld, datum, ids, hoeveelheid } = FE.kern;
   const { el, knop } = FE.schermen.dom;
+  const { uitklap } = FE.schermen.velden;
   const { alsTekst } = FE.reken.eenheden;
   const { WINKELS, KAARTEN } = FE.reken.structuur;
   const { keuken, invullen, administratie } = FE.gegevens;
@@ -101,7 +102,8 @@
       const eten = keuken.eetmomenten(stand).filter(function (m) { return m.week === app.maandag; });
       const gepland = uitkomst.behoefte.reduce(function (s, r) { if (/^weekplan:/.test(r.eetmomentId)) s.add(r.eetmomentId); return s; }, new Set()).size;
       const gekookt = function (m) { return FE.schermen.aankoop.gekookt(stand, app.maandag, m.id); };
-      return [el('h2', null, gepland ? 'Andere eetmomenten' : 'Eetmomenten'),
+      const hoeveel = eten.length ? eten.length + (eten.length === 1 ? ' eetmoment' : ' eetmomenten') : gepland ? 'Iets eten dat niet in je weekmenu staat' : 'Zonder weekmenu rekenen';
+      return [uitklap('eten', gepland ? 'Andere eetmomenten' : 'Eetmomenten', hoeveel, [
         gepland ? el('p', { class: 'kader' }, 'De ' + (gepland === 1 ? 'maaltijd' : gepland + ' maaltijden') + ' uit je weekmenu ' + (gepland === 1 ? 'telt' : 'tellen') + ' mee op de bon. ', link('Bekijk je weekmenu', function () { app.kiesScherm('menu'); }, 'naar-weekmenu')) : null,
         eten.length ? el('div', { class: 'eten-lijst' }, eten.map(function (m) {
           const geweest = m.datum < vandaag;
@@ -120,7 +122,7 @@
             el('div', { class: 'knoppen' }, m.ingredienten.length && app.maandag <= vandaag ? knop('Gekookt', '', function () { FE.schermen.aankoop.koken(app, app.maandag, m.id); }, { 'data-focus': 'kook-' + m.id, 'aria-label': m.naam + ' is gekookt' }) : null,
               geweest ? null : knop('Ingrediënt erbij', 'stil', function () { vraag('behoefte')(app, m); }, { 'data-focus': 'i-' + m.id, 'aria-label': 'Ingrediënt erbij voor ' + m.naam })));
         })) : el('p', { class: 'klein' }, gepland ? 'Eet je nog iets dat niet in je weekmenu staat? Voeg het hier toe.' : 'Wat ga je eten, en hoeveel heb je daarvoor nodig? Voeg een eetmoment toe.'),
-        knop('Nieuw eetmoment', eten.length || gepland ? '' : 'hoofd', function () { vraag('eetmoment')(app); }, { 'data-focus': 'eten-nieuw' })];
+        knop('Nieuw eetmoment', eten.length || gepland ? '' : 'hoofd', function () { vraag('eetmoment')(app); }, { 'data-focus': 'eten-nieuw' })], { kop: true, open: eten.length > 0 })];
     }
 
     // ---------- Winkel ----------
@@ -170,7 +172,7 @@
       const dag = el('input', { type: 'date', value: invoer.keuze.datum, 'data-focus': 'dag', max: uitkomst.eersteTekort || null, onchange: function () {
         if (datum.isDatum(dag.value)) app.wijzig(function (blad) { return blad.voerUit(invullen.boodschappendag(blad.stand, app.maandag, dag.value)); });
       } });
-      return [el('h2', null, 'In de winkel'),
+      return [uitklap('winkel', 'Prijzen en aanbiedingen', 'Boodschappendag, kaarten en wat alles kost', [
         el('div', { class: 'winkel-keuzes' }, el('label', { class: 'veld' }, 'Boodschappen doen op', dag),
           el('fieldset', { class: 'kaarten' }, el('legend', null, 'Je hebt een'), Object.keys(KAARTEN).map(function (k) {
             return el('label', { class: 'schakelaar' }, el('input', { type: 'checkbox', checked: invoer.keuze.kaarten[k], 'data-focus': 'kaart-' + k, onchange: function (e) {
@@ -183,7 +185,7 @@
           Object.keys(WINKELS).map(function (w) { return el('th', { scope: 'col' }, WINKELS[w].naam); }))),
           el('tbody', null, nodig.map(function (i) {
             return el('tr', null, el('th', { scope: 'row' }, i.naam), Object.keys(WINKELS).map(function (w) { return app.demoOpen ? voorbeeldcel(i, w, invoer) : invoer.levering.live ? lijstcel(i, w) : prijscel(stand, i, w, producten, acties); }));
-          }))) : el('p', { class: 'klein' }, 'Hier vul je straks de prijzen in van wat je nodig hebt.')];
+          }))) : el('p', { class: 'klein' }, 'Hier vul je straks de prijzen in van wat je nodig hebt.')], { kop: true })];
     }
 
     // ---------- Alles samen ----------

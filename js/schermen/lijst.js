@@ -4,7 +4,7 @@
 
   const { geld, datum, hoeveelheid, soorten } = FE.kern;
   const { el, knop } = FE.schermen.dom;
-  const { levend } = FE.schermen.velden;
+  const { levend, uitklap, klapOpen } = FE.schermen.velden;
   const { week: W } = FE.plan;
   const { keuken, weekmenu, administratie, ingredienten, overdracht } = FE.gegevens;
   const { alsTekst, rond } = FE.reken.eenheden;
@@ -57,34 +57,47 @@
       const klaar = l[x].filter(function (r) { return r.gepakt >= r.aantal; }).length + eigen.filter(function (r) { return r.velden.afgevinkt; }).length;
       const per = new Map(ingredienten.AFDELINGEN.map(function (a) { return [a, []]; }));
       l[x].forEach(function (r) { const a = ingredienten.afdelingVan(r.ingredientId); if (!per.has(a)) per.set(a, []); per.get(a).push(r); });
-      const groepen = Array.from(per).filter(function (g) { return g[1].length; }).map(function (g) { return [g[0], g[1].map(function (r) { return regel(app, week, r, p); })]; });
+      const gewoon = meestal(l[x].map(function (r) { return r.bron; }));
+      const groepen = Array.from(per).filter(function (g) { return g[1].length; }).map(function (g) { return [g[0], g[1].map(function (r) { return regel(app, week, r, p, gewoon); })]; });
       if (eigen.length) groepen.push(['Zelf toegevoegd', eigen.map(los)]);
-      uit.push(el('section', { class: 'winkeldeel', 'data-winkeldeel': x, 'aria-label': WINKELNAAM[x] }, el('div', { class: 'briefje-kop' }, el('h2', null, WINKELNAAM[x]), el('p', null, klaar + ' van ' + (l[x].length + eigen.length) + ' gepakt')),
+      uit.push(el('section', { class: 'winkeldeel', 'data-winkeldeel': x, 'aria-label': WINKELNAAM[x] }, el('div', { class: 'briefje-kop' }, el('h2', null, WINKELNAAM[x]), el('p', null, klaar + ' van ' + (l[x].length + eigen.length) + ' gepakt')), l[x].length ? el('p', { class: 'herkomst', 'data-herkomst': gewoon }, herkomstregel(l[x], gewoon, p)) : null,
         el('ul', { class: 'menuregels', 'data-winkel': x }, groepen.map(function (g) { return el('li', { class: 'afdeling' }, el('h3', null, g[0]), el('ul', null, g[1])); })),
         FE.schermen.overdracht.knoppen(app, x)));
     });
     if (l.bon && l.bon.ontbreekt.length) {
       const namen = new Map(keuken.ingredienten(stand).map(function (i) { return [i.id, i.naam]; }));
-      uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Nog zonder prijs, dus nog niet bij een winkel: ' + l.bon.ontbreekt.map(function (id) { return (namen.get(id) || '').toLowerCase(); }).join(', ') + '.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app), knop('Vul de prijs zelf in', '', function () { app.kiesScherm('bon'); }, { 'data-focus': 'naar-prijzen' }))));
+      uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Nog zonder prijs, dus nog niet bij een winkel: ' + l.bon.ontbreekt.map(function (id) { return (namen.get(id) || '').toLowerCase(); }).join(', ') + '.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app), knop('Vul de prijs zelf in', '', function () { klapOpen('winkel'); app.kiesScherm('bon'); }, { 'data-focus': 'naar-prijzen' }))));
     }
     if (l.over.length) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je vinkte ook af: ' + l.over.map(function (v) { return v.naam; }).join(', ') + '. Dat hoort niet meer bij je menu.')));
     return uit;
   }
 
-  function regel(app, week, r, p) {
+  /** Waar komen de meeste prijzen vandaan? Dat staat één keer boven de lijst. Alleen wat anders is, staat bij het product zelf. */
+  function meestal(bronnen) {
+    const tel = new Map();
+    bronnen.forEach(function (b) { tel.set(b, (tel.get(b) || 0) + 1); });
+    return Array.from(tel).sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0]; })[0];
+  }
+  function herkomstregel(regels, bron, p) {
+    const dag = bron === 'ah' || bron === 'jumbo' ? regels.filter(function (r) { return r.bron === bron; }).map(function (r) { const a = p.artikel.get(r.productId); return a && a.herkomst ? a.herkomst.gecontroleerd : null; }).filter(Boolean).sort()[0] : null;
+    return 'Prijzen: ' + bronnaam({ bron: bron }) + (dag ? ', ' + FE.schermen.prijszoeker.wanneer(bron, dag) : '');
+  }
+
+  function regel(app, week, r, p, gewoon) {
     const klaar = r.gepakt >= r.aantal;
     const vink = el('input', { type: 'checkbox', checked: klaar, 'data-focus': 'mv-' + r.productId, 'aria-label': r.naam + ' afvinken', onchange: function (e) {
       const aan = e.target.checked;
       app.wijzig(function (blad) { const l = weekmenu.zetVinkje(blad.stand, week, r, aan ? r.aantal : 0); return l.length ? blad.voerUit(l) : null; });
     } });
-    const inhoud = hoeveelheid.alsTekst(r.inhoud);
+    const inhoud = hoeveelheid.alsTekst(r.inhoud).replace(' ', '\u00a0'); // het getal en de maat blijven samen op één regel
     const pakken = r.aantal === 1 ? inhoud : r.aantal + ' keer ' + inhoud;
     const a = p.actie.get(r.productId);
     const actie = actietekst(r, a);
     const bedrag = r.cent ? geld.alsEuro(r.cent) : 'gratis';
+    const bij = [r.aantal > 1 ? geld.alsEuro(Math.round(r.volCent / r.aantal)) + ' per stuk' : null, r.bron === gewoon ? null : bronnaam(r)].filter(Boolean).join(', ');
     return el('li', { class: 'regel' + (klaar ? ' klaar' : ''), 'data-product': r.productId }, el('label', { class: 'vink' }, vink),
       el('p', { class: 'regel-tekst', onclick: function () { vink.click(); } }, el('strong', null, r.naam), el('span', null, pakken + (r.gepakt && !klaar ? ', nog ' + (r.aantal - r.gepakt) + ' pakken' : '')),
-        el('small', null, (r.aantal > 1 ? geld.alsEuro(Math.round(r.volCent / r.aantal)) + ' per stuk, ' : '') + bronnaam(r)), actie ? el('span', { class: 'actielabel' }, actie) : null),
+        bij ? el('small', null, bij) : null, actie ? el('span', { class: 'actielabel' }, actie) : null),
       el('button', { type: 'button', class: 'regel-prijs getal', 'data-focus': 'mp-' + r.productId, 'aria-label': bedrag + ' voor ' + r.naam + '. Reken na of verbeter de prijs', onclick: function () { rekenNa(app, r.productId); } }, bedrag));
   }
 

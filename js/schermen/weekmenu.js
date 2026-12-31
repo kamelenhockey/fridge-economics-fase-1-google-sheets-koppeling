@@ -4,6 +4,7 @@
 
   const { geld, datum, samenvoegen, soorten } = FE.kern;
   const { el, knop, toast } = FE.schermen.dom;
+  const { uitklap, keuzeregel } = FE.schermen.velden;
   const { week: W, wensen, uitleg } = FE.plan;
   const { weekmenu } = FE.gegevens;
   const plaatjes = FE.schermen.plaatjes;
@@ -31,14 +32,18 @@
     const titel = el('h1');
     const periode = el('p');
     const veld = el('input', { id: 'menu-budget', inputmode: 'decimal', autocomplete: 'off', enterkeyhint: 'done', placeholder: '0,00', 'aria-describedby': 'menu-budget-fout', onchange: function () { bewaarBudget(); } });
-    const regelaar = el('input', { type: 'range', id: 'menu-budget-regelaar', min: '0', step: '1', 'aria-label': 'Weekbudget in hele euro’s', oninput: function () { veld.value = geld.alsInvoer(regelaar.value * 100); }, onchange: function () { bewaarBudget(); } });
+    const regelaar = el('input', { type: 'range', id: 'menu-budget-regelaar', min: '0', step: '1', 'aria-label': 'Weekbudget in hele euro’s', 'data-focus': 'regelaar', oninput: function () { veld.value = geld.alsInvoer(regelaar.value * 100); }, onchange: function () { bewaarBudget(); } });
     const budgetFout = el('p', { class: 'fout', id: 'menu-budget-fout', role: 'alert' });
     const kiesBudget = knop('', 'let-op', function () { FE.schermen.verschil.open(app); }, { hidden: true });
-    const vergelijk = knop('Vergelijk budgetten', '', function () { FE.schermen.budgetten.open(app); }, { 'data-focus': 'budgetten' });
+    const budgetstand = el('div', { class: 'budgetstand' }); // hoeveel is er over?
     let budgetGetoond = '';
     let budgetBasis = [];
-    const prioriteitenKnop = el('button', { type: 'button', class: 'knop prioriteiten-knop', 'aria-expanded': 'false', 'aria-controls': 'prioriteiten', onclick: function () { paneel.wissel(); } });
+    const prioriteitenKnop = el('button', { type: 'button', class: 'keuzeregel prioriteiten-knop', 'aria-expanded': 'false', 'aria-controls': 'prioriteiten', onclick: function () { paneel.wissel(); } });
     const knoppen = el('div', { class: 'planner-knoppen' });
+    // Alles wat je niet elke keer nodig hebt, zit achter één regel.
+    const keuzes = el('div', { class: 'keuzes' });
+    const schuif = el('div', { class: 'keuze-budget' }, el('label', { for: 'menu-budget-regelaar' }, 'Schuif je weekbudget'), regelaar);
+    const meer = uitklap('meer-keuzes', 'Meer keuzes', null, [schuif, prioriteitenKnop, keuzes], { klasse: 'meer-keuzes' });
     const vakVoorstel = el('div', { class: 'vak-voorstel' });
     const vakRaster = el('div', { class: 'vak-raster' });
     const boven = el('div', { class: 'bon-boven' });
@@ -50,9 +55,8 @@
           knop('‹', 'rond', function () { app.kiesWeek(datum.verschuif(app.maandag, -7)); }, { 'aria-label': 'Vorige week' }),
           knop('›', 'rond', function () { app.kiesWeek(datum.verschuif(app.maandag, 7)); }, { 'aria-label': 'Volgende week' }))),
         el('form', { class: 'planner-budget', novalidate: true, onsubmit: function (e) { e.preventDefault(); veld.blur(); } },
-          el('label', { for: 'menu-budget' }, 'Weekbudget'), el('span', { class: 'budget-veld' }, el('span', { 'aria-hidden': 'true' }, '€'), veld), kiesBudget, regelaar, vergelijk, budgetFout),
-        prioriteitenKnop),
-      el('div', { class: 'planner-midden' }, paneel.el, vakVoorstel, knoppen, vakRaster),
+          el('label', { for: 'menu-budget' }, 'Weekbudget'), el('span', { class: 'budget-veld' }, el('span', { 'aria-hidden': 'true' }, '€'), veld), kiesBudget, budgetstand, budgetFout)),
+      el('div', { class: 'planner-midden' }, knoppen, meer, paneel.el, vakVoorstel, vakRaster),
       el('section', { class: 'vak-bon', 'aria-label': 'Kassabon' }, boven, bon.delen, onder)
     ];
 
@@ -62,7 +66,7 @@
       const record = samenvoegen.week(b.stand, b.week).budget;
       const verschil = record && record.verschillen.find(function (x) { return x.veld === 'budgetCent'; });
       kiesBudget.hidden = !verschil;
-      veld.parentElement.hidden = regelaar.hidden = !!verschil;
+      veld.parentElement.hidden = schuif.hidden = !!verschil;
       if (verschil) kiesBudget.textContent = 'Kies: ' + verschil.opties.map(function (o) { return o.waarde == null ? 'leeg' : geld.alsEuro(o.waarde); }).join(' of ');
       if (document.activeElement !== veld || veld.value === budgetGetoond) {
         veld.value = budgetGetoond = geld.alsInvoer(b.ctx.weekbudget);
@@ -114,6 +118,8 @@
       }
       const acties = a.cijfers.volledig ? metActie(a.uitkomst) : null;
       if (acties) delen.push(acties);
+      const fijn = lekkerRegel(a, b);
+      if (fijn) delen.push(fijn);
       if (!a.wissels.length) delen.push(el('p', null, a.soort === 'goedkoopste' ? 'Je hebt de goedkoopste gevonden week al.' : 'Je huidige menu blijft ook met deze prioriteiten het beste dat we vonden.'));
       else delen.push(wasLeeg ? null : lijstje(anders, 'verschillen'), wisselLijst(a, b, wasLeeg));
       if (v.bezig) delen.push(el('p', { class: 'klein', role: 'status' }, 'We zoeken nog verder…'));
@@ -125,6 +131,16 @@
         terug(), geldig ? knop(kijk === 'nu' ? 'Laat het voorstel zien' : 'Laat mijn huidige menu zien', 'tekst', function () { kijk = kijk === 'nu' ? 'voorstel' : 'nu'; toon(); }, { 'data-focus': 'voorstel-kijk' }) : null));
       vakVoorstel.replaceChildren(el('section', { class: 'voorstel', 'aria-label': 'Voorstel' }, delen.flat(3).filter(Boolean)));
     }
+    /** Wat staat er van je lijstje "lekker" in dit voorstel? Zit er niets in, dan zeggen we dat ook. */
+    function lekkerRegel(a, b) {
+      if (!b.ctx.kiesbaar || !FE.plan.kansen.dingen(b.ctx.profiel.voorkeur).length) return null;
+      const l = [];
+      W.lijst(a.plan).forEach(function (m) { const c = a.cijfers.perMoment[m.id]; if (c && c.r) mijn(c.r, b.ctx).forEach(function (n) { if (l.indexOf(n) === -1) l.push(n); }); });
+      return el('p', { class: 'klein', 'data-lekker': String(l.length) }, l.length ? 'Van je lijstje: ' + l.slice(0, 5).join(', ').toLowerCase() + (l.length > 5 ? ' en nog ' + (l.length - 5) : '') + '.'
+        : 'Er zit deze keer niets van je lijstje bij. ', l.length ? null : FE.schermen.goedkoop.kiesknop(app));
+    }
+    /** Welke dingen van je lijstje zitten er in dit gerecht? → [naam] */
+    function mijn(r, ctx) { return FE.gegevens.lekker.inGerecht(r, ctx.profiel, ctx.ingredienten); }
     /** Welke aanbiedingen maken dit voorstel goedkoper? */
     function metActie(u) {
       const l = u.manden.vrij.regels.filter(function (r) { return r.volCent > r.cent; }).sort(function (x, y) { return (y.volCent - y.cent) - (x.volCent - x.cent); });
@@ -164,16 +180,17 @@
       const klaar = m.klaar ? (m.wat === 'rest' ? 'Gegeten' : 'Gekookt') : null;
       const merk = [klaar, m.vast && !klaar ? 'Vast' : null, m.wat === 'maken' && m.vooraf ? 'Avond ervoor' : null, m.soort === 'lunch' && m.plek === 'mee' && m.wat !== 'over' && m.wat !== 'elders' ? 'Mee' : null].filter(Boolean);
       const geweest = m.datum < b.vandaag;
+      const graag = r ? mijn(r, b.ctx) : [];
       const x = el('button', {
         type: 'button', class: 'maal ' + m.wat + (anders ? ' anders' : '') + (fout ? ' fout-rand' : '') + (geweest ? ' geweest' : '') + (klaar ? ' gedaan' : ''), 'data-moment': m.id, 'data-focus': 'm-' + m.id, draggable: m.wat === 'maken' && m.recept && !v.actief && !geweest && !klaar ? 'true' : null,
-        'aria-label': datum.dagnaam(m.datum) + ' ' + soort.toLowerCase() + ': ' + naam + (merk.length ? ', ' + merk.join(', ').toLowerCase() : '') + (anders ? ', nieuw in het voorstel' : ''),
+        'aria-label': datum.dagnaam(m.datum) + ' ' + soort.toLowerCase() + ': ' + naam + (merk.length ? ', ' + merk.join(', ').toLowerCase() : '') + (graag.length ? ', van je lijstje' : '') + (anders ? ', nieuw in het voorstel' : ''),
         onclick: function () { if (v.actief) { toast('Kies eerst Toepassen of Terug.'); return; } FE.schermen.maaltijd.open(app, m.id); },
         ondragstart: function (e) { sleep = m.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', m.id); },
         ondragend: function () { sleep = null; vakRaster.querySelectorAll('.doel').forEach(function (y) { y.classList.remove('doel'); }); },
         ondragover: function (e) { if (mag(m)) { e.preventDefault(); e.currentTarget.classList.add('doel'); } },
         ondragleave: function (e) { e.currentTarget.classList.remove('doel'); },
         ondrop: function (e) { if (!mag(m)) return; e.preventDefault(); const van = sleep; sleep = null; verplaats(van, m.id); }
-      }, plaatjes.gerecht(beeld), el('span', { class: 'maal-tekst' }, el('span', { class: 'maal-soort' }, soort), el('span', { class: 'maal-naam' }, naam), el('span', { class: 'maal-info' }, info(m, cijfers)),
+      }, plaatjes.gerecht(beeld), el('span', { class: 'maal-tekst' }, el('span', { class: 'maal-soort' }, soort), el('span', { class: 'maal-naam' + (graag.length ? ' graag' : ''), title: graag.length ? 'Van je lijstje: ' + graag.join(', ').toLowerCase() : null }, naam), el('span', { class: 'maal-info' }, info(m, cijfers)),
         anders ? el('span', { class: 'maal-was' }, 'was ' + anders.van.charAt(0).toLowerCase() + anders.van.slice(1)) : null,
         merk.length ? el('span', { class: 'maal-merken' }, merk.map(function (t) { return el('span', { class: t === klaar ? 'merk-klaar' : null }, t); })) : null));
       return x;
@@ -194,14 +211,16 @@
       const fouten = a ? [] : b.fouten;
       const taken = uitleg.dagtaken(plan, b.ctx);
       const alle = W.lijst(plan);
+      const gepland = W.SOORTEN.filter(function (s) { return alle.some(function (m) { return m.soort === s && m.wat !== 'over'; }); });
+      if (gepland.length < 2 || (filter !== 'alles' && gepland.indexOf(filter) === -1)) filter = 'alles';
       const soorten = W.SOORTEN.filter(function (s) { return filter === 'alles' || filter === s; });
-      const zichtbaar = soorten.filter(function (s) { return filter === s || alle.some(function (m) { return m.soort === s && m.wat !== 'over'; }); });
+      const zichtbaar = soorten.filter(function (s) { return gepland.indexOf(s) !== -1; });
       const t = W.telling(plan);
-      const kiezer = el('div', { class: 'kiezer', role: 'group', 'aria-label': 'Welke maaltijden wil je zien?' }, [['alles', 'Alles'], ['ontbijt', 'Ontbijt'], ['lunch', 'Lunch'], ['diner', 'Avondeten']].map(function (x) {
+      const kiezer = el('div', { class: 'kiezer', role: 'group', 'aria-label': 'Welke maaltijden wil je zien?' }, [['alles', 'Alles'], ['ontbijt', 'Ontbijt'], ['lunch', 'Lunch'], ['diner', 'Avondeten']].filter(function (x) { return x[0] === 'alles' || gepland.indexOf(x[0]) !== -1; }).map(function (x) {
         return el('button', { type: 'button', 'aria-pressed': String(filter === x[0]), 'data-focus': 'f-' + x[0], onclick: function () { filter = x[0]; toon(); } }, x[1]);
       }));
       vakRaster.replaceChildren.apply(vakRaster, [
-        el('div', { class: 'raster-kop' }, kiezer, knop('Week instellen', 'tekst', function () { FE.schermen.weekinstellen.open(app); }, { 'data-focus': 'instellen' })),
+        gepland.length > 1 ? el('div', { class: 'raster-kop' }, kiezer) : null,
         meldingen(b, a, t),
         el('div', { class: 'raster', 'data-kolommen': String(Math.max(1, zichtbaar.length)) }, W.DAGEN.map(function (d, i) {
           const dag = datum.verschuif(plan.week, i);
@@ -213,7 +232,7 @@
             (taken[dag] || []).length ? el('ul', { class: 'dagtaken' }, taken[dag].map(function (x) { return el('li', { 'data-taak': x.code }, x.tekst); })) : null);
         })),
         el('p', { class: 'telling', id: 'telling' }, telwoord(t.eetmomenten, 'eetmoment', 'eetmomenten') + ', ' + telwoord(t.porties, 'portie', 'porties') + ', ' + t.koken + ' keer koken' + (cijfers.actief ? ', ' + cijfers.actief + ' minuten werk' : '') + '.'),
-        el('ul', { class: 'afwisseling' }, uitleg.afwisseling(cijfers).map(function (x) { return el('li', null, x.tekst); }))
+        uitklap('afwisseling', 'Hoeveel afwisseling?', null, el('ul', { class: 'afwisseling' }, uitleg.afwisseling(cijfers).map(function (x) { return el('li', null, x.tekst); })))
       ].flat().filter(Boolean));
     }
 
@@ -258,6 +277,7 @@
       const budget = b.ctx.weekbudget;
       const betaald = b.ctx.betaald;
       const delen = [];
+      const staat = [];
       if (v.actief && v.actief.plan && v.actief.wissels.length) {
         delen.push(el('div', { class: 'bon-wissel', role: 'group', 'aria-label': 'Welk menu wil je op de bon zien?' }, [['nu', 'Nu', b.cijfers], ['voorstel', 'Voorstel', v.actief.cijfers]].map(function (x) {
           return el('button', { type: 'button', 'aria-pressed': String(kijk === x[0]), 'data-focus': 'k-' + x[0], onclick: function () { kijk = x[0]; toon(); } }, el('span', null, x[1]), el('strong', null, x[2].volledig ? geld.alsEuro(x[2].cent) : '–'));
@@ -265,9 +285,9 @@
       }
       if (c && c.volledig && budget != null && u.behoefte.length) {
         const over = budget - betaald - c.cent;
-        delen.push(el('p', { class: 'budgetregel' + (over < 0 ? ' te-veel' : ''), id: 'budgetregel' }, betaald ? 'Samen met de ' + geld.alsEuro(betaald) + ' die je al betaalde: ' : '', over < 0 ? geld.alsEuro(-over) + ' boven je budget van ' + geld.alsEuro(budget) + '.' : geld.alsEuro(over) + ' minder dan je budget van ' + geld.alsEuro(budget) + '.'));
-      } else if (c && !c.volledig && u.behoefte.length) delen.push(el('p', { class: 'budgetregel te-veel', id: 'budgetregel' }, 'Nog geen totaal, want niet elke prijs is bekend.'));
-      if (tePlannen(b) && (!v.actief || v.actief.soort !== 'goedkoopste')) delen.push(knop('Toon goedkoopste gevonden week', 'tekst', function () { kijk = 'voorstel'; if (paneel.open) paneel.klap(); v.concept = null; v.goedkoopste(); }, { 'data-focus': 'goedkoopste' }));
+        staat.push(el('p', { class: 'budgetregel' + (over < 0 ? ' te-veel' : ''), id: 'budgetregel' }, betaald ? 'Samen met de ' + geld.alsEuro(betaald) + ' die je al betaalde: ' : '', over < 0 ? geld.alsEuro(-over) + ' boven je budget van ' + geld.alsEuro(budget) + '.' : geld.alsEuro(over) + ' minder dan je budget van ' + geld.alsEuro(budget) + '.'));
+      } else if (c && !c.volledig && u.behoefte.length) staat.push(el('p', { class: 'budgetregel te-veel', id: 'budgetregel' }, 'Nog geen totaal, want niet elke prijs is bekend.'));
+      budgetstand.replaceChildren.apply(budgetstand, staat);
       boven.replaceChildren.apply(boven, delen);
       bon.toon(u, u.behoefte.length || u.problemen.length ? null : b.plan ? (u.manden.vrij && !W.telling(b.plan).eetmomenten ? 'Je hebt niets gepland. Dan hoef je ook niets te kopen: € 0,00.' : !W.telling(b.plan).zonderGerecht ? 'Voor deze week hoef je niets meer te kopen.' : 'Kies gerechten. Dan zie je hier wat je moet kopen en wat het kost.') : 'Plan eerst je week. Dan zie je hier wat je moet kopen en wat het kost.');
       onder.replaceChildren.apply(onder, b.plan && u.behoefte.length && !v.actief ? [
@@ -280,15 +300,20 @@
 
     function toonKnoppen(b) {
       const kan = tePlannen(b);
-      vergelijk.hidden = !kan;
       knoppen.replaceChildren.apply(knoppen, [
         kan && !v.actief ? knop(v.bezig && !paneel.open ? 'Zoeken…' : 'Optimaliseer mijn week', 'hoofd', function () { kijk = 'voorstel'; v.optimaliseer(); }, { 'data-focus': 'optimaliseer', disabled: v.bezig && !paneel.open }) : null,
         !v.actief ? FE.schermen.goedkoop.startknop(app) : null,
-        b.plan ? knop('Wat kan ik vanavond al maken?', '', function () { FE.schermen.vanavond.open(app); }, { 'data-focus': 'vanavond' }) : null,
-        kan && !v.actief ? knop('Mijn plannen zijn veranderd', '', function () { FE.schermen.veranderd.open(app); }, { 'data-focus': 'veranderd' }) : null,
         v.kanTerug() && !v.actief ? knop('Ongedaan maken', 'tekst', v.ongedaan, { 'data-focus': 'ongedaan' }) : null
       ].filter(Boolean));
       knoppen.hidden = !knoppen.children.length;
+      meer.hidden = !b.plan; // zonder menu is er nog niets te kiezen
+      keuzes.replaceChildren.apply(keuzes, [
+        b.plan ? keuzeregel('Week instellen', 'Welke maaltijden eet je thuis, en met hoeveel mensen?', function () { FE.schermen.weekinstellen.open(app); }, 'instellen') : null,
+        b.plan ? keuzeregel('Wat kan ik vanavond al maken?', 'Met wat je al in huis hebt', function () { FE.schermen.vanavond.open(app); }, 'vanavond') : null,
+        kan && !v.actief ? keuzeregel('Mijn plannen zijn veranderd', 'Later thuis, meer eters of toch geen zin', function () { FE.schermen.veranderd.open(app); }, 'veranderd') : null,
+        kan ? keuzeregel('Vergelijk budgetten', 'Wat krijg je voor meer of minder geld?', function () { FE.schermen.budgetten.open(app); }, 'budgetten') : null,
+        kan && (!v.actief || v.actief.soort !== 'goedkoopste') ? keuzeregel('Toon goedkoopste gevonden week', 'Los van je andere wensen', function () { kijk = 'voorstel'; if (paneel.open) paneel.klap(); v.concept = null; v.goedkoopste(); }, 'goedkoopste') : null
+      ].filter(Boolean));
     }
 
     // ---------- Alles samen ----------

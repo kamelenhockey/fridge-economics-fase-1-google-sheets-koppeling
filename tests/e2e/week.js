@@ -443,8 +443,10 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' ').trim(); };
         await a.klik('vanavond'); await kijk(a, 'vanavond'); await a.sluit();
         await a.klik('kosten'); await kijk(a, 'kosten'); await a.sluit();
         await a.knop('Meer').click(); await a.p.getByRole('button', { name: /^Mijn eetprofiel/ }).click(); await kijk(a, 'profiel');
-        for (const d of ['smaak', 'dieet', 'gezond', 'afwisseling', 'moeite', 'ontbijt', 'lunch', 'richt']) { await a.klik('deel-' + d); if (d === 'gezond') await a.klik('doel-diner'); if (d === 'ontbijt') await a.klik('nieuw-ontbijt'); await kijk(a, d); await a.klik('terug'); }
+        for (const d of ['dieet', 'gezond', 'afwisseling', 'moeite', 'ontbijt', 'lunch', 'richt']) { await a.klik('deel-' + d); if (d === 'gezond') await a.klik('doel-diner'); if (d === 'ontbijt') await a.klik('nieuw-ontbijt'); await kijk(a, d); await a.klik('terug'); }
         await a.klik('deel-keuken'); await kijk(a, 'keuken'); await a.dlg('Annuleren').click(); if (await a.p.locator('dialog').count()) await a.sluit();
+        await a.knop('Meer').click(); await a.p.getByRole('button', { name: /^Mijn eetprofiel/ }).click(); await a.klik('deel-smaak'); await a.p.locator('#lekker-zoek').fill('kaas'); await kijk(a, 'lekker');
+        await a.p.locator('#lekker-zoek').fill(''); await a.scherm('Voorraad'); await kijk(a, 'voorraad'); await a.scherm('Boodschappen'); await kijk(a, 'boodschappen'); await a.scherm('Weekmenu');
         await a.knop('Meer').click(); await a.p.getByRole('button', { name: /^Gegevens verwijderen/ }).click(); await kijk(a, 'verwijderen');
       }));
       eis(!fout.length, fout.join('\n'));
@@ -910,12 +912,15 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' ').trim(); };
       await laptop.p.locator('[data-spul=airfryer] .spul-knop').click();
       await laptop.dlg('Bewaar mijn keuken').click();
       if (await laptop.p.locator('dialog').count()) await laptop.sluit();
+      await laptop.scherm('Lekker');
+      await laptop.klik('tip-Kip');
+      await laptop.scherm('Weekmenu');
       await laptop.verstuurd();
       await tel.nu();
       await tel.knop('Meer').tap();
       await tel.p.getByRole('button', { name: /^Mijn eetprofiel/ }).tap();
       const t = await tel.tekst('dialog');
-      eis(/Vegetarisch/.test(t) && /Zelf ingesteld/.test(t), t);
+      eis(/Vegetarisch/.test(t) && /Zelf ingesteld/.test(t) && /1 ding op je lijstje/.test(t), t);
       await tel.klik('deel-keuken');
       eis(await tel.p.locator('[data-spul=airfryer].aan').count() === 1, 'airfryer staat aan');
       await tel.dlg('Annuleren').tap();

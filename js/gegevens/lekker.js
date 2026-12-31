@@ -78,5 +78,13 @@
     return uit;
   }
 
-  FE.gegevens.lekker = { TITELS, zoek, lijst, WAT };
+  /** Welke dingen van je lijstje zitten er in dit gerecht? → [naam] */
+  function inGerecht(r, profiel, ingredienten) {
+    return FE.plan.meten.lekker(r, profiel, ingredienten).map(function (id) {
+      const k = id.slice(id.indexOf(':') + 1);
+      return id === r.id ? r.naam : id.indexOf('soort:') === 0 ? wensen.GERECHTEN[k] : id.indexOf('keuken:') === 0 ? wensen.KEUKENS[k] : wensen.HOOFD[id] || wensen.GROEPEN[id] || TITELS.get(id) || (ingredienten.get(id) || {}).naam;
+    }).filter(function (n, i, l) { return n && l.indexOf(n) === i; });
+  }
+
+  FE.gegevens.lekker = { TITELS, zoek, lijst, inGerecht, WAT };
 })(FE);

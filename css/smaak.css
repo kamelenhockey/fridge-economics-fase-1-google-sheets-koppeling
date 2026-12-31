@@ -1,0 +1,42 @@
+/* Het tabblad "Lekker": zoeken, je lijstje op een briefje, en daaronder wat je snel kunt aantikken. */
+.smaak { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 1rem 2.5rem; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.5rem; }
+.smaak-kop { display: grid; gap: .4rem; }
+.smaak-kop h1 { font-size: 2.1rem; }
+.smaak-kop p { max-width: 38rem; color: var(--inkt-zacht); }
+.smaak-zoek { display: grid; gap: .35rem; }
+.smaak-zoek label { font-weight: 600; }
+.smaak-zoek input { width: 100%; min-height: 52px; font-size: 1.125rem; }
+.gevonden:empty { display: none; }
+.gevonden > p { padding: .5rem 0; }
+.gevonden li, .dingen li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .15rem .5rem; padding: .4rem 0; border-bottom: 1px solid #e3dac3; }
+.gevonden .knop { padding-inline: .7rem; }
+.ding-naam { display: grid; justify-items: start; line-height: 1.3; }
+.ding-naam strong { overflow-wrap: anywhere; }
+.ding-naam small { color: var(--inkt-zacht); font-size: .9688rem; }
+
+.smaak .briefje { max-width: none; margin: .75rem 0 0; padding: 1.5rem 1.1rem .8rem; }
+.lekker-lijst .briefje-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0 0 .4rem; }
+.lekker-lijst .briefje-kop p { color: var(--inkt-zacht); }
+.dingen li { grid-template-columns: minmax(0, 1fr) auto; border-bottom-color: #dfe6dc; }
+.dingen li:last-child { border-bottom: 0; }
+.dingen .knop.tekst.klein { min-height: 32px; color: var(--inkt-zacht); }
+.knop.rond.weg { border-color: transparent; color: var(--inkt-zacht); margin-right: -.6rem; }
+.lekker-leeg { display: grid; gap: .7rem; padding-bottom: .5rem; }
+
+.smaak-rest { display: grid; gap: 1.75rem; }
+.smaak-rest > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; justify-items: stretch; }
+.smaak-rest .knop.tekst { justify-self: start; }
+.snelkeuzes h3 { margin: 1rem 0 .4rem; }
+.smaaktegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: .4rem; }
+.smaaktegel { display: grid; align-content: start; justify-items: center; gap: .3rem; padding: .6rem .3rem; border: 0; border-radius: 14px; background: none; cursor: pointer; line-height: 1.2; touch-action: manipulation; }
+.smaaktegel .plaatje { width: 60px; height: 60px; }
+.smaaktegel strong { hyphens: auto; -webkit-hyphens: auto; }
+.smaaktegel.favoriet { background: var(--boter); }
+.smaaktegel.liever .plaatje, .smaaktegel.nooit .plaatje { opacity: .4; }
+
+@media (min-width: 860px) {
+  .smaak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; padding-inline: 1.5rem; }
+  .smaak-kop, .smaak-zoek { grid-column: 1 / -1; }
+  .smaak-zoek { max-width: 40rem; }
+  .smaak .briefje { align-self: start; }
+}

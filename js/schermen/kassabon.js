@@ -4,6 +4,7 @@
 
   const { geld, datum } = FE.kern;
   const { el, knop, venster, toast } = FE.schermen.dom;
+  const { uitklap } = FE.schermen.velden;
   const { WINKELS } = FE.reken.structuur;
   const { alsTekst } = FE.reken.eenheden;
   const { bontekst, regelnaam } = FE.reken.bontekst;
@@ -13,8 +14,8 @@
   function rij(links, rechts, soort) { return el('p', { class: 'bon-rij' + (soort ? ' ' + soort : '') }, el('span', null, links), el('span', null, rechts)); }
 
   /** Geeft { delen, toon(uitkomst, leeg) }. leeg is de tekst als er nog niets te kopen valt. kort: laat weg wat precies opgaat.
-   *  mist(): een knop voor onder een bon waar nog een prijs op ontbreekt. */
-  function maak(naam, kort, mist) {
+   *  mist(): een knop voor onder een bon waar nog een prijs op ontbreekt. open: ook op de telefoon meteen uitgeklapt. */
+  function maak(naam, kort, mist, open) {
     let gekozen = 'vrij';
     let laatst = null;
     const bedragen = {};
@@ -23,10 +24,17 @@
       return el('label', null, el('input', { type: 'radio', name: naam, value: s[0], checked: s[0] === 'vrij', onchange: function () {
         gekozen = s[0];
         toon(laatst.uitkomst, laatst.leeg);
+        rol.open = true;
         if (matchMedia('(max-width: 859px)').matches) papier.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       } }), el('span', null, s[1]), bedragen[s[0]]);
     }));
     const papier = el('div', { class: 'bon-papier' });
+    // Op de telefoon klap je de bon zelf open. De drie bedragen staan altijd in beeld. Op de laptop is er ruimte genoeg.
+    const breed = matchMedia('(min-width: 860px)');
+    const rol = uitklap(naam, 'Bekijk de kassabon', null, papier, { klasse: 'bon-rol', open: open });
+    const pasAan = function () { if (breed.matches) rol.open = true; };
+    breed.addEventListener('change', pasAan);
+    pasAan();
     const melding = el('p', { class: 'alleen-lezer', role: 'status' }); // leest een nieuw totaal voor
 
     function toon(uitkomst, leeg) {
@@ -49,11 +57,11 @@
       }
       const m = u.manden[gekozen];
       return [kop, m.regels.length || m.ontbreekt.length ? m.winkels.map(function (w) { return winkel(m, w); }) : el('p', { class: 'bon-leeg' }, 'Je hebt alles al in huis.'),
-        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), !m.volledig && mist ? mist() : null, resten(m, kort), opmerkingen(u, m),
+        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), !m.volledig && mist ? mist() : null, belangrijk(m), resten(m, kort), opmerkingen(u, m),
         m.regels.length ? knop('Kopieer bon', 'stil', function () { kopieer(bontekst(u, gekozen)); }) : null];
     }
 
-    return { delen: [keuze, papier, melding], toon: toon };
+    return { delen: [keuze, rol, melding], toon: toon };
   }
 
   function winkel(m, w) {
@@ -102,29 +110,42 @@
     const alle = m.resten.filter(function (r) { return !m.ontbreekt.some(function (o) { return o.ingredientId === r.ingredientId; }); });
     const op = kort ? alle.filter(function (r) { return !r.totaal; }) : [];
     const klaar = kort ? alle.filter(function (r) { return r.totaal; }) : alle;
-    return alle.length ? el('section', { class: 'bon-resten' }, el('h3', null, 'Blijft over na dit menu'), klaar.map(function (r) {
+    return alle.length ? uitklap('bon-resten', 'Blijft over na dit menu', null, el('section', { class: 'bon-resten' }, klaar.map(function (r) {
       return el('p', { class: 'bon-rij', 'data-rest': r.ingredientId }, el('span', null, r.naam), el('span', null, alsTekst(r.totaal, r.eenheid)));
-    }), op.length ? el('p', { class: 'klein' }, 'Precies op: ' + op.map(function (r) { return r.naam.toLowerCase(); }).join(', ') + '.') : null) : null;
+    }), op.length ? el('p', { class: 'klein' }, 'Precies op: ' + op.map(function (r) { return r.naam.toLowerCase(); }).join(', ') + '.') : null)) : null;
   }
 
-  /** Waarom iets niet meetelt. Hooguit één keer per reden. */
+  /** Wat je moet weten voor je naar de winkel gaat. Dit staat altijd in beeld. */
+  function belangrijk(m) {
+    const uit = [];
+    const richt = m.regels.filter(function (r) { return r.bron === 'schatting'; }).length;
+    if (richt) uit.push((richt === 1 ? 'Eén prijs is een richtprijs' : richt + ' prijzen zijn een richtprijs') + '. Het bedrag in de winkel kan dus anders zijn.');
+    [['ah', -9], ['jumbo', -7]].forEach(function (x) {
+      const dag = oudste(m, x[0]);
+      if (dag && dag < datum.verschuif(datum.vandaag(), x[1])) uit.push('De prijzen van ' + WINKELS[x[0]].naam + ' zijn al wat ouder. Kijk eerst of er nieuwe prijzen zijn.');
+    });
+    if (m.regels.some(function (r) { return r.bron === 'koopwizer' && !r.acties.length; })) uit.push('Hier staan nog oude prijzen van KoopWizer bij. De prijs in de winkel kan anders zijn.');
+    return lijstje(uit);
+  }
+  function oudste(m, winkel) { return m.regels.filter(function (r) { return r.bron === winkel && r.prijsVan; }).map(function (r) { return r.prijsVan; }).sort()[0]; }
+  function lijstje(uit) { return uit.length ? el('ul', { class: 'bon-opmerkingen' }, uit.map(function (t) { return el('li', null, t); })) : null; }
+
+  /** Waar de prijzen vandaan komen en waarom iets niet meetelt. Hooguit één keer per reden. */
   function opmerkingen(u, m) {
     const uit = [];
     const zet = function (t) { if (uit.indexOf(t) === -1) uit.push(t); };
     u.vervallen.concat(u.controles).forEach(function (x) {
       if (m.soort === 'vrij' || m.soort === x.winkel) zet((x.actieId ? 'Actie op ' : '') + x.naam + ' bij ' + WINKELS[x.winkel].naam + ' telt niet mee: ' + x.reden.charAt(0).toLowerCase() + x.reden.slice(1) + '.');
     });
-    const richt = m.regels.filter(function (r) { return r.bron === 'schatting'; }).length;
-    if (richt) zet((richt === 1 ? 'Eén prijs is een richtprijs' : richt + ' prijzen zijn een richtprijs') + '. Het bedrag in de winkel kan dus anders zijn.');
-    // Hoe vers zijn de prijzen? Die uit de prijslijsten krijgen hun dag of week erbij, die van KoopWizer zijn oud.
-    [['ah', 'Prijzen van AH volgens AH Prijsindex, ', -9], ['jumbo', 'Prijzen van Jumbo.com ', -7]].forEach(function (x) {
-      const dag = m.regels.filter(function (r) { return r.bron === x[0] && r.prijsVan; }).map(function (r) { return r.prijsVan; }).sort()[0];
-      if (dag) zet(x[1] + FE.schermen.prijszoeker.wanneer(x[0], dag) + '.' + (dag < datum.verschuif(datum.vandaag(), x[2]) ? ' Kijk eerst of er nieuwe prijzen zijn.' : ''));
+    const acties = uit.length;
+    // Hoe vers zijn de prijzen? Die uit de prijslijsten krijgen hun dag of week erbij.
+    [['ah', 'Prijzen van AH volgens AH Prijsindex, '], ['jumbo', 'Prijzen van Jumbo.com ']].forEach(function (x) {
+      const dag = oudste(m, x[0]);
+      if (dag) zet(x[1] + FE.schermen.prijszoeker.wanneer(x[0], dag) + '.');
     });
-    if (m.regels.some(function (r) { return r.bron === 'koopwizer' && !r.acties.length; })) zet('Hier staan nog oude prijzen van KoopWizer bij. De prijs in de winkel kan anders zijn.');
     if (m.regels.some(function (r) { return r.onzeker; })) zet('De kassa kan door afronding een cent anders uitkomen.');
     if (!u.volledigGezocht) zet('Niet alle combinaties zijn doorgerekend.');
-    return uit.length ? el('ul', { class: 'bon-opmerkingen' }, uit.map(function (t) { return el('li', null, t); })) : null;
+    return uit.length ? uitklap('bon-over', 'Over deze prijzen', !acties ? null : acties === 1 ? 'Eén prijs of aanbieding telt niet mee' : acties + ' prijzen of aanbiedingen tellen niet mee', lijstje(uit)) : null;
   }
 
   async function kopieer(tekst) {

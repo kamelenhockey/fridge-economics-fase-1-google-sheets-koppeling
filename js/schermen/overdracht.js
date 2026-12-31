@@ -6,7 +6,7 @@
   'use strict';
 
   const { el, knop, venster, toast } = FE.schermen.dom;
-  const { keuzerij, schakel, levend } = FE.schermen.velden;
+  const { keuzerij, schakel, uitklap, levend } = FE.schermen.velden;
   const { overdracht, weekmenu, invullen } = FE.gegevens;
   const { LINKS, WINKELS } = overdracht;
   const { winkelkoppeling } = FE.prijzen;
@@ -115,10 +115,10 @@
     } else if (n) {
       if (uit) delen.push(el('p', { class: 'overdracht-let', role: 'status' }, uit.tekst));
       if (uit && uit.status === 'onzeker') delen.push(el('div', { class: 'knoppen' }, anker(w), knop('Ik heb gekeken', '', function () { watOntbreekt(app, w, l[w]); }, { 'data-focus': 'gekeken-' + w })));
-      delen.push(el('div', { class: 'knoppen' },
+      delen.push(uitklap('deel-' + w, 'Kopieer of deel deze lijst', null, el('div', { class: 'knoppen' },
         knop('Kopieer ' + x.kort + '-lijst', '', function () { veilig(app, [w], function (nu) { kopieer(overdracht.kopie(nu, w), 'Gekopieerd', [w], function () { onthoud(app, [w], nu); }); }); }, { 'data-focus': 'kopieer-' + w }),
         kanDelen() ? knop('Deel ' + x.kort + '-lijst', '', function () { veilig(app, [w], function (nu) { deel(overdracht.bericht(nu, w), [w], function () { onthoud(app, [w], nu); }); }); }, { 'data-focus': 'deel-' + w })
-          : knop('Kopieer bericht met link', '', function () { veilig(app, [w], function (nu) { kopieer(overdracht.bericht(nu, w), 'Bericht gekopieerd', [w], function () { onthoud(app, [w], nu); }); }); }, { 'data-focus': 'deel-' + w, 'aria-label': 'Kopieer bericht met link voor ' + x.kop })));
+          : knop('Kopieer bericht met link', '', function () { veilig(app, [w], function (nu) { kopieer(overdracht.bericht(nu, w), 'Bericht gekopieerd', [w], function () { onthoud(app, [w], nu); }); }); }, { 'data-focus': 'deel-' + w, 'aria-label': 'Kopieer bericht met link voor ' + x.kop }))));
     } else if (uit && uit.status === 'klaar') delen.push(el('p', { class: 'overdracht-let', role: 'status' }, 'Alles staat op je lijst bij ' + x.kop + '.'));
     if (laatst && !k.heeft(w)) {
       delen.push(anders.length ? el('div', { class: 'overdracht-let' }, el('p', null, 'Je lijst is anders dan die je meenam:'), verschillijst(anders))
@@ -178,7 +178,7 @@
     const n = weg.ah + weg.jumbo;
     const los = l.zonderWinkel;
     const beide = vol.length === WINKELS.length;
-    return el('section', { class: 'meenemen', 'aria-label': 'Open je boodschappenlijstje' }, el('h2', null, 'Open je boodschappenlijstje'),
+    return el('section', { class: 'meenemen', 'aria-label': 'Open je boodschappenlijstje' }, uitklap('meenemen', 'Open je boodschappenlijstje', 'In de app of op de site van AH of Jumbo', [
       el('p', null, 'De link opent je winkellijst. Voeg de producten daar zelf toe.'),
       el('div', { class: 'winkellinks' }, WINKELS.map(function (w) { return anker(w); })),
       el('p', { class: 'klein' }, 'Bij Albert Heijn heet die pagina Winkelmandje. Jumbo vraagt soms of je wilt inloggen.'),
@@ -189,7 +189,7 @@
       beide ? el('div', { class: 'knoppen' },
         kanDelen() ? knop('Deel beide lijsten', 'hoofd', function () { veilig(app, WINKELS, function (nu) { deel(overdracht.berichtBeide(nu), WINKELS, function () { onthoud(app, WINKELS, nu); }); }); }, { 'data-focus': 'deel-beide' })
           : knop('Kopieer bericht met beide links', 'hoofd', function () { veilig(app, WINKELS, function (nu) { kopieer(overdracht.berichtBeide(nu), 'Bericht gekopieerd', WINKELS, function () { onthoud(app, WINKELS, nu); }); }); }, { 'data-focus': 'deel-beide' }),
-        knop('Kopieer beide lijsten', '', function () { veilig(app, WINKELS, function (nu) { kopieer(overdracht.kopieBeide(nu), 'Gekopieerd', WINKELS, function () { onthoud(app, WINKELS, nu); }); }); }, { 'data-focus': 'kopieer-beide' })) : null);
+        knop('Kopieer beide lijsten', '', function () { veilig(app, WINKELS, function (nu) { kopieer(overdracht.kopieBeide(nu), 'Gekopieerd', WINKELS, function () { onthoud(app, WINKELS, nu); }); }); }, { 'data-focus': 'kopieer-beide' })) : null], { kop: true }));
   }
 
   FE.schermen.overdracht = { knoppen, blok, kopieer, deel, indelen, koppeling, lees };

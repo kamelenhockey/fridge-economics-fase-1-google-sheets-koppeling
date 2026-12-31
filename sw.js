@@ -27,14 +27,14 @@ const BESTANDEN = [
   'js/sync/slot.js', 'js/sync/motor.js', 'js/sync/koppeling.js', 'js/sync/planner.js', 'js/sync/status.js', 'js/sync/verbinding.js',
   'js/schermen/dom.js', 'js/schermen/week.js', 'js/schermen/voorraad.js', 'js/schermen/eten.js', 'js/schermen/kassabon.js', 'js/schermen/proef.js',
   'js/schermen/vragen.js', 'js/schermen/keuken.js', 'js/schermen/tafel.js', 'js/schermen/plaatjes.js', 'js/schermen/velden.js', 'js/schermen/voorstel.js',
-  'js/schermen/prioriteiten.js', 'js/schermen/maaltijd.js', 'js/schermen/weekinstellen.js', 'js/schermen/inventaris.js', 'js/schermen/profiel.js',
+  'js/schermen/prioriteiten.js', 'js/schermen/maaltijd.js', 'js/schermen/weekinstellen.js', 'js/schermen/inventaris.js', 'js/schermen/profiel.js', 'js/schermen/smaak.js',
   'js/schermen/budgetten.js', 'js/schermen/vanavond.js', 'js/schermen/cijfers.js', 'js/schermen/weekmenu.js', 'js/schermen/verschil.js', 'js/schermen/google.js',
   'js/schermen/meer.js', 'js/schermen/balk.js',
   'js/kern/winkelsoorten.js', 'js/reken/grens.js', 'js/plan/restgerecht.js', 'js/plan/veranderd.js', 'js/opslag/geheugen.js',
   'js/gegevens/woorden.js', 'js/gegevens/lekker.js', 'js/gegevens/lezen.js', 'js/gegevens/administratie.js', 'js/gegevens/historie.js', 'js/gegevens/overdracht.js',
   'js/gegevens/aanbiedingen.js', 'js/gegevens/prijslaag.js', 'js/prijzen/koopwizer.js', 'js/prijzen/cache.js', 'js/prijzen/prijslijst.js', 'js/prijzen/winkelkoppeling.js', 'js/schermen/invoer.js',
   'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/prijszoeker.js', 'js/schermen/goedkoop.js', 'js/schermen/overdracht.js',
-  'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js', 'css/winkel.css'
+  'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js', 'css/winkel.css', 'css/smaak.css'
 ];
 
 const BASIS = new URL('./', self.location).href; // werkt in elke projectmap

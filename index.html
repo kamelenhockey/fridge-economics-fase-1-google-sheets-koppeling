@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/vensters.css">
   <link rel="stylesheet" href="css/plan.css">
   <link rel="stylesheet" href="css/winkel.css">
+  <link rel="stylesheet" href="css/smaak.css">
 
   <!-- Vaste volgorde. Elk script vult alleen de naamruimte FE. -->
   <script defer src="config.js"></script>
@@ -124,6 +125,7 @@
   <script defer src="js/schermen/weekinstellen.js"></script>
   <script defer src="js/schermen/inventaris.js"></script>
   <script defer src="js/schermen/profiel.js"></script>
+  <script defer src="js/schermen/smaak.js"></script>
   <script defer src="js/schermen/budgetten.js"></script>
   <script defer src="js/schermen/vanavond.js"></script>
   <script defer src="js/schermen/cijfers.js"></script>
@@ -143,6 +145,7 @@
       <button type="button" id="naar-menu">Weekmenu</button>
       <button type="button" id="naar-lijst">Boodschappen</button>
       <button type="button" id="naar-bon" aria-label="Voorraad en bon">Voorraad<span class="op-laptop"> en bon</span></button>
+      <button type="button" id="naar-smaak">Lekker</button>
     </nav>
   </header>
   <div id="balk"></div>
@@ -191,6 +194,7 @@
     </section>
   </main>
   <main class="tafel" id="scherm-bon" hidden></main>
+  <main class="smaak" id="scherm-smaak" hidden></main>
 
   <div id="afdruk" hidden></div>
   <div id="toast" class="toast" role="status"></div>

@@ -7,7 +7,7 @@
 
   const { geld, datum, soorten } = FE.kern;
   const { el, knop, toast } = FE.schermen.dom;
-  const { keuzerij, levend } = FE.schermen.velden;
+  const { keuzerij, schakel, levend } = FE.schermen.velden;
   const { week: W, kansen, recept } = FE.plan;
   const { weekmenu } = FE.gegevens;
   const { alsTekst } = FE.reken.eenheden;
@@ -16,19 +16,21 @@
   const PER_KEER = 12;
   const klein = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
 
+  /** begin.ding: alleen gerechten met dit ding van je lijstje. begin.lijstje: alles wat op je lijstje staat. */
   function open(app, begin) {
-    const s = Object.assign({ soort: 'diner', term: '', gerecht: null, aantal: PER_KEER }, begin);
+    const s = Object.assign({ soort: 'diner', term: '', gerecht: null, aantal: PER_KEER, ding: null, lijstje: false }, begin);
     const v = app.voorstel;
     let vorig = null;
 
     /** Alle gerechten met hun prijs, het goedkoopst eerst. Rekent alleen opnieuw als er iets verandert. */
     function lijst() {
       const b = v.basis();
-      if (vorig && vorig.b === b && vorig.soort === s.soort && vorig.term === s.term) return vorig.uit;
+      if (vorig && vorig.b === b && vorig.soort === s.soort && vorig.term === s.term && vorig.ding === s.ding && vorig.lijstje === s.lijstje) return vorig.uit;
       const prijzen = kansen.prijzen(b.ctx);
-      const uit = kansen.zoek(b.ctx, s.soort, { prijzen: prijzen, per: 3, term: s.term.trim() }).map(function (x) { return Object.assign({ r: x.r }, kansen.perPersoon(x.r, b.ctx.profiel.eters, b.ctx, prijzen)); })
+      const o = { prijzen: prijzen, per: 3, term: s.term.trim() };
+      const uit = (s.lijstje ? kansen.lekker(b.ctx, s.soort, Object.assign(o, { max: 200 })) : kansen.zoek(b.ctx, s.soort, Object.assign(o, s.ding ? { ding: { soort: s.ding.soort, id: s.ding.waarde }, per: 6 } : null))).map(function (x) { return Object.assign({ r: x.r }, kansen.perPersoon(x.r, b.ctx.profiel.eters, b.ctx, prijzen)); })
         .sort(function (x, y) { return x.cent - y.cent || (x.r.id < y.r.id ? -1 : 1); });
-      vorig = { b: b, soort: s.soort, term: s.term, uit: uit };
+      vorig = { b: b, soort: s.soort, term: s.term, ding: s.ding, lijstje: s.lijstje, uit: uit };
       return uit;
     }
 
@@ -54,14 +56,17 @@
         const n = w.el.querySelector('[data-focus="zoek"]');
         n.setSelectionRange(p, p);
       } });
-      return { titel: TITEL, delen: [
+      const heeft = kansen.dingen(v.basis().ctx.profiel.voorkeur).length;
+      return { titel: s.ding ? 'Goedkoop met ' + klein(s.ding.naam) : TITEL, delen: [
+        s.ding ? knop('Toon alle gerechten', 'tekst', function () { s.ding = null; s.aantal = PER_KEER; w.teken(); }, { 'data-focus': 'alle-dingen' }) : null,
         el('p', null, 'Met de prijzen en aanbiedingen van nu, het goedkoopst eerst.'), FE.schermen.prijszoeker.kaartvraag(app, function () { w.teken(); }),
         keuzerij('Welke maaltijd?', [['diner', 'Avondeten'], ['lunch', 'Lunch'], ['ontbijt', 'Ontbijt']], s.soort, function (x) { s.soort = x; s.aantal = PER_KEER; w.teken(); }, 'soort'), veld,
+        heeft && !s.ding ? schakel('Alleen wat ik lekker vind', s.lijstje, function (aan) { s.lijstje = aan; s.aantal = PER_KEER; w.teken(); }, 'lijstje') : null,
         l.length ? el('div', { class: 'opties', 'data-gerechten': String(l.length) }, l.slice(0, s.aantal).map(function (x) {
           return el('button', { type: 'button', class: 'optie prijsgerecht', 'data-gerecht': x.r.id, 'data-focus': 'g-' + x.r.id, onclick: function () { s.gerecht = x.r.id; w.teken(true); } }, plaatje(x.r.beeld),
             el('span', null, el('strong', null, x.r.naam), waarom(x).map(function (t) { return el('small', { class: 'reden' }, t); }), x.r.tijd.actief == null ? null : el('small', null, x.r.tijd.actief + ' min werk')),
             el('span', { class: 'pp getal' }, el('strong', null, geld.alsEuro(x.cent)), el('small', null, 'per persoon')));
-        })) : el('p', null, s.term.trim() ? 'Geen gerecht gevonden met “' + s.term.trim() + '” dat bij je eetprofiel past.' : 'Geen gerecht gevonden dat bij je eetprofiel past.'),
+        })) : el('p', null, s.term.trim() ? 'Geen gerecht gevonden met “' + s.term.trim() + '” dat bij je eetprofiel past.' : s.lijstje ? 'Voor deze maaltijd staat er niets op je lijstje. Kies een andere maaltijd, of zet er iets bij in het tabblad Lekker.' : 'Geen gerecht gevonden dat bij je eetprofiel past.'),
         l.length > s.aantal ? knop('Toon meer', '', function () { s.aantal += PER_KEER; w.teken(); }, { 'data-focus': 'meer' }) : null,
         el('p', { class: 'klein' }, 'De prijs telt wat je van een pak gebruikt. Op je bon staan hele pakken. Wat je overhoudt, kun je later in de week gebruiken.')] };
     }
@@ -97,17 +102,21 @@
         const dag = W.datumVan(b.week, id);
         const met = W.kies(plan, id, r, b.ctx);
         const o = W.beoordeel(met, id, r, b.ctx);
+        const zelfde = W.controles(met, b.ctx.zoek, b.ctx).some(function (y) { return y.code === 'zelfde-dag' && W.datumVan(b.week, y.id) === dag; }); // mag, maar je weet het dan wel
         const nu = m.wat === 'maken' && m.recept ? (m.recept.id === r.id ? 'Staat hier al' : 'Nu ' + klein(m.recept.naam)) : m.wat === 'rest' ? 'Nu een restje' : m.wat === 'elders' ? 'Nu elders eten' : 'Nog vrij';
         return el('button', { type: 'button', class: 'optie', disabled: !o.ok || (m.recept && m.recept.id === r.id && m.wat === 'maken'), 'data-dag': id, 'data-focus': 'dag-' + id, onclick: async function () {
           if (v.actief) v.terug();
           if (await v.bewaar(met, { tekst: r.naam + ' staat op ' + datum.dagnaam(dag) })) w.sluit();
-        } }, el('span', null, el('strong', null, datum.lang(dag)), el('small', null, o.ok ? nu : o.redenen[0].tekst)));
+        } }, el('span', null, el('strong', null, datum.lang(dag)), el('small', null, !o.ok ? o.redenen[0].tekst : zelfde ? nu + '. Dan lijken lunch en avondeten op elkaar' : nu)));
       });
     }
   }
 
   /** De knop voor het weekmenu. In het voorbeeld is hij er niet: daar zijn de prijzen verzonnen. */
-  function startknop(app, soort) { return app.demoOpen ? null : knop(TITEL, soort || '', function () { if (app.voorstel.actief) { toast('Kies eerst Toepassen of Terug.'); return; } open(app); }, { 'data-focus': 'goedkoop' }); }
+  function startknop(app, soort, begin) { return app.demoOpen ? null : knop(TITEL, soort || '', function () { if (app.voorstel.actief) { toast('Kies eerst Toepassen of Terug.'); return; } open(app, begin); }, { 'data-focus': 'goedkoop' }); }
 
-  FE.schermen.goedkoop = { open, startknop };
+  /** Zelf iets van je lijstje in je week zetten. */
+  function kiesknop(app) { return app.demoOpen ? null : knop('Kies zelf iets', 'tekst', function () { open(app, { lijstje: true }); }, { 'data-focus': 'kies-lekker' }); }
+
+  FE.schermen.goedkoop = { open, startknop, kiesknop };
 })(FE);

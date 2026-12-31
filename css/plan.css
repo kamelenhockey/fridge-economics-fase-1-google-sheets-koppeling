@@ -1,17 +1,19 @@
 /* Het weekmenu en zijn vensters. Telefoon eerst: dagen onder elkaar, de drie bedragen onderin. */
-.schermen { grid-template-columns: repeat(3, auto); }
+.schermen { grid-template-columns: repeat(4, auto); }
+@media (max-width: 859px) { .schermen { gap: 0; } .schermen button { padding-inline: .2rem; font-size: 1rem; } }
 
 .planner { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 1rem; }
-.planner-kop { display: grid; gap: .9rem; margin-bottom: 1.25rem; }
+.planner-kop { display: grid; gap: .7rem; margin-bottom: 1rem; }
 .planner-titel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; }
 .planner-titel h1 { font-size: 2.1rem; }
 .planner-titel > p { grid-row: 2; color: var(--inkt-zacht); }
 .planner-titel .weekkiezer { grid-row: 1 / 3; grid-column: 2; margin: 0; }
-.planner-budget { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .1rem 1rem; }
-.planner-budget label { font-weight: 600; grid-column: 1 / -1; }
-.planner-budget .budget-veld input { width: 7rem; }
-.planner-budget .fout { grid-column: 1 / -1; }
-.planner-budget > .knop:not(.let-op) { grid-column: 1 / -1; }
+.planner-budget { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .1rem .9rem; }
+.planner-budget label { font-weight: 600; }
+.planner-budget .budget-veld { font-size: 1.6rem; }
+.planner-budget .budget-veld input { width: 6.5rem; font-size: 1.6rem; }
+.planner-budget .fout, .budgetstand { grid-column: 1 / -1; }
+.budgetstand:empty { display: none; }
 .op-laptop { display: none; }
 
 /* Alle regelaars: een dun spoor met een duidelijke greep */
@@ -39,10 +41,23 @@ input[type="range"]:focus-visible { outline: 3px solid var(--den); outline-offse
 #menu-budget-regelaar::-webkit-slider-runnable-track { background: #c9d3c4; }
 #menu-budget-regelaar::-moz-range-progress { background: #c9d3c4; }
 
-.prioriteiten-knop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; align-content: center; gap: 0 1rem; width: 100%; text-align: left; background: var(--papier); }
-.prioriteiten-knop strong { font-size: 1.125rem; }
-.prioriteiten-knop span { font-weight: 400; color: var(--inkt-zacht); }
-.prioriteiten-knop[aria-expanded="true"] { background: var(--emaille-licht); }
+/* Eén regel die openklapt. Daarachter staat wat je niet elke keer nodig hebt. */
+.uitklap { border-top: 1.5px solid #ddd3b9; border-bottom: 1.5px solid #ddd3b9; }
+.uitklap + .uitklap, .uitklap .uitklap { border-top: 0; }
+.uitklap > summary { min-height: 52px; padding: .45rem 0; }
+.uitklap > summary h2 { font-size: 1.25rem; margin: 0; }
+.uitklap > summary strong, .uitklap > summary small { display: block; }
+.uitklap > summary small { color: var(--inkt-zacht); font-size: .9688rem; font-weight: 400; }
+.uitklap[open] { padding-bottom: 1rem; }
+.keuzeregel { display: grid; width: 100%; min-height: 56px; padding: .5rem 0; border: 0; border-top: 1px solid #e3dac3; background: none; text-align: left; line-height: 1.3; cursor: pointer; touch-action: manipulation; }
+.keuzeregel span { color: var(--inkt-zacht); }
+.keuzeregel strong { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; justify-self: start; }
+.prioriteiten-knop[aria-expanded="true"] strong { text-decoration-thickness: 4px; text-decoration-color: var(--boter); }
+.meer-keuzes { margin-bottom: 1.25rem; }
+.meer-keuzes[open] { padding-bottom: 0; }
+.keuze-budget { padding: .2rem 0 .1rem; }
+.keuze-budget label { font-weight: 700; }
+.maal-naam.graag::after { content: "\00a0♥"; content: "\00a0♥" / ""; color: var(--tomaat); } /* van je lijstje */
 
 .prioriteiten { margin-bottom: 1.5rem; padding: 1.1rem 1rem 1.25rem; border-radius: 18px; background: var(--papier); }
 .prioriteiten-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
@@ -61,7 +76,7 @@ input[type="range"]:focus-visible { outline: 3px solid var(--den); outline-offse
 .prioriteit p { margin-top: -.35rem; color: var(--inkt-zacht); font-size: .9688rem; line-height: 1.3; }
 .prioriteiten > .knoppen { margin-top: 1.25rem; }
 
-.planner-knoppen { margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.planner-knoppen { margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
 .zoekt { padding: .7rem 0; color: var(--inkt-zacht); font-weight: 600; }
 
 /* Een voorstel is een geel briefje: tijdelijk, tot je het toepast */
@@ -91,7 +106,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .melding { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; margin-bottom: .75rem; padding: .6rem .6rem .6rem 1rem; border-radius: 12px; background: var(--emaille-licht); }
 .melding > p { flex: 1 1 14rem; }
 .melding.fout-melding { background: var(--tomaat-licht); }
-.dag { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .15rem .85rem; align-items: start; padding: .85rem 0; border-top: 1.5px solid #ddd3b9; }
+.dag { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0 .85rem; align-items: start; padding: .7rem 0; border-top: 1.5px solid #ddd3b9; }
 .dag .blaadje { grid-row: 1 / 9; }
 .dag.vandaag .blaadje span { background: var(--tomaat); }
 .dag.vrij { align-items: center; }
@@ -113,14 +128,15 @@ details[open] > summary::before { transform: rotate(45deg); }
 .dagtaken li { padding-left: 1rem; text-indent: -1rem; }
 .dagtaken li::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-right: .5rem; border-radius: 2px; background: var(--boter); box-shadow: 0 0 0 1px #c49a1f; }
 .telling { margin-top: .5rem; padding-top: .9rem; border-top: 1.5px solid #ddd3b9; font-weight: 600; }
-.afwisseling { color: var(--inkt-zacht); margin-bottom: 1rem; }
+.afwisseling { color: var(--inkt-zacht); }
+.telling + .uitklap { margin-top: .6rem; }
 .nieuwe-week { display: grid; gap: 1rem; padding: 1.5rem 0 2.5rem; max-width: 40rem; }
 
 /* Bon naast het menu */
 .vak-bon .bon-wissel { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
 .bon-wissel button { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 48px; padding: .3rem .8rem; border: 1.5px solid var(--den); border-radius: 10px; background: transparent; cursor: pointer; }
 .bon-wissel button[aria-pressed="true"] { background: #fdf0c0; box-shadow: inset 0 0 0 1.5px var(--den); }
-.budgetregel { padding: .5rem 0; font-weight: 600; }
+.budgetregel { padding: .3rem 0 0; font-weight: 600; }
 .budgetregel.te-veel { color: var(--tomaat); }
 .bon-onder { display: grid; justify-items: start; padding: .75rem 0 1.5rem; }
 
@@ -186,14 +202,6 @@ dialog.breed { max-width: 760px; }
 .spul .keuzerij { justify-content: center; }
 .spul .keuzerij button { padding: .2rem .5rem; font-size: .9375rem; }
 
-.smaaktegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: .5rem; }
-.smaaktegel { display: grid; justify-items: center; border-radius: 14px; }
-.smaaktegel > button:first-child { display: grid; justify-items: center; gap: .3rem; width: 100%; padding: .7rem .3rem .2rem; border: 0; border-radius: 14px; background: none; cursor: pointer; line-height: 1.2; }
-.smaaktegel .plaatje { width: 72px; height: 72px; }
-.smaaktegel.favoriet { background: var(--boter); }
-.smaaktegel.liever { background: #ece7da; }
-.smaaktegel.liever .plaatje { opacity: .5; }
-
 /* Budgetten vergelijken */
 .verschilkeuze { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
 .verschilkeuze .met-eenheid input { width: 6rem; }
@@ -242,11 +250,12 @@ dialog.breed { max-width: 760px; }
   .balk { max-width: 1288px; }
   .planner { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 2rem; align-items: start; padding: 0 1.5rem 2.5rem; }
   .op-laptop { display: inline; }
-  .planner-kop { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr) 340px; align-items: center; gap: 0 2rem; }
+  .planner-kop { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 3rem; }
   .planner-titel .weekkiezer { margin-left: .75rem; }
-  .planner-budget { grid-template-columns: auto minmax(5rem, 12rem) auto; justify-content: start; gap: 0 1.25rem; }
-  .planner-budget > .knop:not(.let-op) { grid-column: auto; }
-  .prioriteiten-knop { display: grid; }
+  .planner-budget { grid-template-columns: auto auto minmax(0, 1fr); gap: 0 1.1rem; }
+  .planner-budget .fout, .budgetstand { grid-column: auto; }
+  .planner-budget .fout { grid-column: 1 / -1; }
+  .budgetregel { padding: 0; }
   .planner .vak-bon { grid-column: 2; grid-row: auto; }
   .bon-boven .bon-wissel { margin-bottom: .5rem; }
   .prioriteiten { padding: 1.25rem 1.5rem 1.5rem; }
@@ -254,15 +263,12 @@ dialog.breed { max-width: 760px; }
 }
 @media (min-width: 860px) and (max-width: 1119px) {
   .planner { grid-template-columns: minmax(0, 1fr) 310px; gap: 0 1.25rem; }
-  .planner-kop { grid-template-columns: auto minmax(0, 1fr); gap: .75rem 2rem; }
-  .prioriteiten-knop { grid-column: 1 / -1; display: flex; }
   .maal { grid-template-columns: 1fr; }
   .maal .plaatje { width: 48px; height: 48px; }
 }
 /* Heel smalle telefoons, vanaf 320 pixels */
 @media (max-width: 379px) {
-  .schermen { gap: 0; }
-  .schermen button { padding-inline: .3rem; font-size: 1rem; }
+  .schermen button { padding-inline: .1rem; font-size: .9063rem; }
   .weekvakken th { font-size: .9375rem; }
   .weekvakken .soortknop { padding-inline: .2rem; font-size: .9375rem; }
   .weekvakken td input { margin-inline: 4px; }

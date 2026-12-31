@@ -64,6 +64,28 @@
 
   // Eén hartje voor alle gerechten waarin dit de hoofdrol speelt, in plaats van tien soorten kip los.
   const HOOFD = { 'hoofd:kip': 'Kip', 'hoofd:gehakt': 'Gehakt', 'hoofd:rund': 'Rundvlees', 'hoofd:varken': 'Varkensvlees', 'hoofd:bonen': 'Bonen', 'hoofd:kikkererwten': 'Gerechten met kikkererwten', 'hoofd:linzen': 'Gerechten met linzen', 'hoofd:tofu': 'Tofu en tempeh', 'hoofd:kaas': 'Kaasgerechten' };
+  // Eet je iets nooit, dan telt ook waar het in zit. Half-om-halfgehakt is ook varkensvlees.
+  const ZIT_IN = {
+    'hoofd:kip': ['Kipgehakt', 'Hele kip', 'Kippenbouillon'], 'hoofd:gehakt': ['Hamburgers', 'Kipburgers'],
+    'hoofd:rund': ['Rundergehakt', 'Half-om-halfgehakt', 'Runderstoofvlees', 'Slavinken', 'Soepballetjes', 'Knakworst', 'Salami', 'Runderbouillon'],
+    'hoofd:varken': ['Half-om-halfgehakt', 'Slavinken', 'Soepballetjes']
+  };
+  let onder = null; // hoofd:… → de id's van alles wat daaronder valt
+  function valtOnder(hoofd, id) {
+    if (!onder) {
+      const { ingredientId } = FE.kern.soorten;
+      const T = FE.gegevens.gerechten.TABEL;
+      onder = new Map(Object.keys(HOOFD).map(function (h) { return [h, new Set((ZIT_IN[h] || []).map(ingredientId))]; }));
+      Object.keys(T).forEach(function (plek) { Object.keys(T[plek]).forEach(function (naam) { const s = onder.get('hoofd:' + T[plek][naam].hoofd); if (s) s.add(ingredientId(naam)); }); });
+    }
+    return onder.has(hoofd) && onder.get(hoofd).has(id);
+  }
+  /** Een soort eten of keuken die je nooit wilt. r mag een recept zijn of een gerecht met vrije plekken. → de naam, of null */
+  function nooit(r, voorkeur) {
+    const v = voorkeur || {};
+    const g = [].concat(r.gerecht || [], r.ook || []).find(function (x) { return (v.gerecht || {})[x] === 'nooit'; });
+    return g ? GERECHTEN[g] || g : (v.keuken || {})[r.keuken] === 'nooit' ? KEUKENS[r.keuken] || r.keuken : null;
+  }
   /** Wat vind je van dit recept? Een gerecht met vrije plekken kun je ook in het algemeen lekker vinden: 'gerecht:lasagne'. */
   function oordeel(r, voorkeur) { const v = (voorkeur || {}).recept || {}; return v[r.id] || (r.sjabloon && v['gerecht:' + r.sjabloon]) || undefined; }
 
@@ -87,5 +109,5 @@
     return uit;
   }
 
-  FE.plan.wensen = { DOELEN, IDS, BEGIN, PROFIELEN, KOOKZIN, KEUKENS, GERECHTEN, SMAKEN, PIT, OORDELEN, DIETEN, GROEPEN, HOOFD, oordeel, WENSEN, LEEG, standen, isStand, zijnStanden, gelijk, profielVan, soort, samenvatting, profiel };
+  FE.plan.wensen = { DOELEN, IDS, BEGIN, PROFIELEN, KOOKZIN, KEUKENS, GERECHTEN, SMAKEN, PIT, OORDELEN, DIETEN, GROEPEN, HOOFD, oordeel, nooit, valtOnder, WENSEN, LEEG, standen, isStand, zijnStanden, gelijk, profielVan, soort, samenvatting, profiel };
 })(FE);

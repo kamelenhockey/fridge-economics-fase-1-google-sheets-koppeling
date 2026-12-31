@@ -87,11 +87,16 @@
     const verboden = VERBODEN[p.dieet || 'alles'] || [];
     const groepen = Object.keys(nooit).filter(function (id) { return nooit[id] === 'nooit' && id.indexOf('groep:') === 0; }).map(function (id) { return id.slice(6); });
     if (FE.plan.wensen.oordeel(r, p.voorkeur) === 'nooit') zeg('recept', 'Dit recept heb je geblokkeerd.');
+    const soort = FE.plan.wensen.nooit(r, p.voorkeur);
+    if (soort) zeg('uitgesloten', 'Dit hoort bij ' + soort + '. Dat eet je nooit.');
+    const hoofden = Object.keys(nooit).filter(function (id) { return nooit[id] === 'nooit' && id.indexOf('hoofd:') === 0; });
     r.ingredienten.forEach(function (x) {
       const i = ctx.ingredienten.get(x.ingredientId);
       const naam = i ? i.naam.toLowerCase() : 'een onbekend ingrediënt';
       if (FE.reken.eenheden.naarBasis(x, i) == null) zeg('eenheid', i ? 'Het recept rekent ' + naam + ' in ' + x.eenheid + ', maar jij telt in ' + i.eenheid + '.' : 'Bevat een onbekend ingrediënt.');
       if (nooit[x.ingredientId] === 'nooit') { zeg('uitgesloten', 'Bevat ' + naam + '. Dat gebruik je nooit.'); return; }
+      const onder = hoofden.find(function (h) { return FE.plan.wensen.valtOnder(h, x.ingredientId); });
+      if (onder) { zeg('uitgesloten', 'Bevat ' + naam + '. Je eet nooit iets met ' + FE.plan.wensen.HOOFD[onder].replace('Gerechten met ', '').toLowerCase() + '.'); return; }
       const dier = i && i.dier ? i.dier : null;
       const mis = verboden.concat(groepen).find(function (d) { return dier && dier.indexOf(d) !== -1; });
       if (mis) { zeg(verboden.indexOf(mis) !== -1 ? 'dieet' : 'uitgesloten', 'Bevat ' + naam + ' en past niet bij je keuze ' + (verboden.indexOf(mis) !== -1 ? p.dieet : 'geen ' + DIER[mis]) + '.'); return; }

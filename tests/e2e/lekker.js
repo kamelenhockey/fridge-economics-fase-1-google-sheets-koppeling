@@ -1,0 +1,212 @@
+/*
+  Schermtests voor versie 4.6: het tabblad Lekker, nooit twee keer hetzelfde op één dag en rustige schermen.
+    node tests/e2e/lekker.js
+  De prijslijsten zijn verzonnen. De klok staat vast op dinsdag 5 januari 2027. Ingeklapte delen blijven hier dicht, zoals bij een gebruiker.
+*/
+'use strict';
+const { begin, stap, eis } = require('./opzet.js');
+const { lijst } = require('./lijsten.js');
+
+const KLOK = '2027-01-05T10:00:00+01:00';
+const recht = function (s) { return s.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim(); };
+const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b), (wat || '') + ': verwacht ' + JSON.stringify(b) + ', zag ' + JSON.stringify(a)); };
+
+(async function () {
+  const { apparaat, iphone, klaar } = await begin();
+  const telefoon = Object.assign({}, iphone, { klok: KLOK, dicht: true });
+  const laptop = { viewport: { width: 1360, height: 900 }, klok: KLOK, dicht: true };
+
+  const maak = async function (naam, soort) {
+    const a = await apparaat(naam, soort);
+    a.prijslijst = function (w) { return { json: lijst(w) }; };
+    a.op = function (focus) { return a.p.locator('[data-focus="' + focus + '"]'); };
+    a.klik = async function (focus) { await a.op(focus).first().click(); };
+    a.tekst = async function (s) { return recht(await a.p.locator(s).first().innerText()); };
+    a.toast = function (t) { return a.p.locator('#toast').getByText(t).first().waitFor(); };
+    a.rust = async function () { await a.p.waitForTimeout(300); await a.p.waitForFunction(function () { return !document.querySelector('.zoekt') && !FE.app.voorstel.bezig; }, null, { timeout: 40000 }); };
+    a.lijstje = function () { return a.p.locator('.lekker-lijst [data-lekker] strong').allInnerTexts(); };
+    a.begin = async function () {
+      await a.knop('Mijn eigen week').click();
+      await a.p.waitForFunction(function () { return FE.app && !FE.app.demoOpen && FE.app.prijslijsten.length === 2 && !FE.app.prijsstand.bezig; });
+    };
+    /** De hele week op volgorde: [dag, lunch, avondeten], met hoeveel ze op elkaar lijken. */
+    a.dagen = function () { return a.p.evaluate(function () {
+      const b = FE.app.voorstel.basis();
+      const W = FE.plan.week;
+      return W.DAGEN.map(function (d) {
+        const r = ['lunch', 'diner'].map(function (s) { const m = W.moment(b.plan, d + '-' + s); const x = m.wat === 'rest' ? W.moment(b.plan, m.van) : m; return x.recept ? b.ctx.zoek(x.recept.id, x.recept.versie, x.recept.variant) : null; });
+        return { dag: d, lunch: r[0] && r[0].naam, diner: r[1] && r[1].naam, lijkt: r[0] && r[1] ? FE.plan.meten.lijktOp(r[0], r[1]) : 0 };
+      });
+    }); };
+    a.past = async function (waar) { const m = await a.p.evaluate(function () { const w = document.documentElement; return w.scrollWidth - w.clientWidth; }); eis(m <= 0, waar + ' is ' + m + ' pixels te breed'); };
+    return a;
+  };
+
+  const tel = await maak('telefoon', telefoon);
+
+  await stap('K01 Lekker: iets opzoeken, op je lijstje zetten, de prijs van deze week zien, eraf halen en terugzetten. Na herladen staat het er nog', async function () {
+    const a = tel;
+    await a.begin();
+    await a.scherm('Lekker');
+    eis(/Je lijstje is nog leeg/.test(await a.tekst('.lekker-lijst')), await a.tekst('.lekker-lijst'));
+    await a.klik('tip-Kip');
+    await a.toast('Kip staat op je lijstje');
+    gelijk(await a.lijstje(), ['Kip'], 'na aantikken');
+    eis(/Avondeten vanaf € \d,\d\d per persoon/.test(await a.tekst('.lekker-lijst')), await a.tekst('.lekker-lijst'));
+    await a.p.fill('#lekker-zoek', 'lasa');
+    await a.p.getByRole('button', { name: 'Lasagne vind ik lekker' }).click();
+    await a.toast('Lasagne staat op je lijstje');
+    gelijk(await a.p.locator('#lekker-zoek').inputValue(), '', 'zoekveld leeg');
+    await a.p.fill('#lekker-zoek', 'xyzzy');
+    eis(/De app kent geen gerecht of ingrediënt met “xyzzy”/.test(await a.tekst('.gevonden')), 'eerlijk als er niets is');
+    await a.p.fill('#lekker-zoek', '');
+    gelijk((await a.lijstje()).sort(), ['Kip', 'Lasagne'], 'twee dingen');
+    await a.p.getByRole('button', { name: 'Kip van je lijstje halen' }).click();
+    await a.toast('Kip is van je lijstje af');
+    gelijk(await a.lijstje(), ['Lasagne'], 'eraf');
+    await a.p.locator('#toast').getByRole('button', { name: 'Zet terug' }).click();
+    await a.p.waitForFunction(function () { return document.querySelectorAll('.lekker-lijst [data-lekker]').length === 2; });
+    await a.past('Lekker');
+    await a.p.reload();
+    await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag && !FE.app.demoOpen; });
+    await a.scherm('Lekker');
+    gelijk((await a.lijstje()).sort(), ['Kip', 'Lasagne'], 'na herladen');
+  });
+
+  await stap('K02 Je weekmenu geeft voorrang aan je lijstje en zegt welke dingen erin zitten. Bij die gerechten staat een hartje', async function () {
+    const a = tel;
+    await a.p.waitForFunction(function () { return FE.app.prijslijsten.length === 2 && !FE.app.prijsstand.bezig; });
+    await a.scherm('Weekmenu');
+    await a.knop('Alleen avondeten').click();
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    const zin = await a.tekst('.voorstel [data-lekker]');
+    eis(/^Van je lijstje: /.test(zin) && /kip/.test(zin) && /lasagne/.test(zin), zin);
+    await a.klik('voorstel-toepassen');
+    await a.toast('Weekmenu bijgewerkt');
+    const goed = await a.p.evaluate(function () { return Array.from(document.querySelectorAll('.maal .maal-naam.graag'), function (x) { return [x.textContent, x.closest('.maal').getAttribute('aria-label') || '']; }); });
+    eis(goed.length >= 2 && goed.every(function (x) { return /, van je lijstje/.test(x[1]); }), JSON.stringify(goed));
+    eis(goed.some(function (x) { return /lasagne/i.test(x[0]); }) && goed.some(function (x) { return /kip/i.test(x[0]); }), JSON.stringify(goed));
+  });
+
+  await stap('K03 Wat je nooit eet, komt nergens meer langs. Nooit varkensvlees geldt ook voor spek, ham en half-om-half', async function () {
+    const a = tel;
+    await a.scherm('Lekker');
+    await a.p.fill('#lekker-zoek', 'varken');
+    await a.p.getByRole('button', { name: 'Varkensvlees eet ik liever niet' }).click();
+    await a.toast('Varkensvlees eet je liever niet');
+    await a.p.locator('[data-niet]').getByRole('button', { name: 'Nooit' }).click();
+    await a.p.locator('[data-niet] [aria-pressed="true"]', { hasText: 'Nooit' }).waitFor();
+    const mis = await a.p.evaluate(function () {
+      const ctx = FE.app.voorstel.basis().ctx;
+      const varken = /spek|ham\b|hamlappen|half-om-half|slavink|rookworst|varken|procureur|chorizo|salami|bacon|pancetta/i;
+      return ['diner', 'lunch'].reduce(function (uit, s) { return uit.concat(FE.plan.kansen.zoek(ctx, s, { prijzen: FE.plan.kansen.prijzen(ctx), per: 6, term: '' }).filter(function (x) { return x.r.ingredienten.some(function (i) { const n = ctx.ingredienten.get(i.ingredientId).naam; return varken.test(n) && !/vega/i.test(n); }); }).map(function (x) { return x.r.naam; })); }, []);
+    });
+    gelijk(mis, [], 'gerechten met varkensvlees');
+    await a.p.getByRole('button', { name: 'Varkensvlees van je lijstje halen' }).click();
+    await a.toast('Varkensvlees is van je lijstje af');
+  });
+
+  await stap('K04 Zit er niets van je lijstje in, dan zegt de app dat. Met Kies zelf iets zie je alleen gerechten van je lijstje', async function () {
+    const a = await maak('niets', telefoon);
+    await a.begin();
+    await a.p.evaluate(function () { return FE.app.wijzig(function (b) { const h = FE.gegevens.ingredienten.LIJST.find(function (i) { return i.naam === 'Muesli'; }); return b.voerUit(FE.gegevens.weekmenu.zetSmaak(b.stand, 'ingredient', h.id, h.naam, 'favoriet')); }); });
+    await a.scherm('Weekmenu');
+    await a.knop('Alleen avondeten').click();
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    eis(/^Er zit deze keer niets van je lijstje bij\. Kies zelf iets$/.test(await a.tekst('.voorstel [data-lekker]')), await a.tekst('.voorstel [data-lekker]'));
+    await a.klik('kies-lekker');
+    await a.p.locator('dialog', { hasText: 'Voor deze maaltijd staat er niets op je lijstje.' }).waitFor();
+    await a.p.locator('dialog').getByRole('button', { name: 'Ontbijt', exact: true }).click();
+    await a.p.locator('dialog [data-gerecht]').first().waitFor();
+    const namen = await a.p.locator('dialog [data-gerecht] strong').allInnerTexts();
+    eis(namen.length && namen.filter(function (n) { return !/^€/.test(n); }).every(function (n) { return /muesli/i.test(n); }), namen.join(' | '));
+    await a.c.close();
+  });
+
+  await stap('K05 Een hele week: lunch en avondeten zijn op geen enkele dag hetzelfde. Zet je het zelf toch zo neer, dan zegt de app het', async function () {
+    const a = await maak('laptop', laptop);
+    await a.begin();
+    await a.scherm('Weekmenu');
+    await a.knop('Hele week').click();
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    await a.klik('voorstel-toepassen');
+    await a.toast('Weekmenu bijgewerkt');
+    const dagen = await a.dagen();
+    eis(dagen.filter(function (d) { return d.lunch && d.diner; }).length >= 5, 'er zijn dagen met lunch en avondeten: ' + JSON.stringify(dagen));
+    gelijk(dagen.filter(function (d) { return d.lijkt >= 2; }), [], 'dagen met twee keer hetzelfde');
+    // Zelf twee keer bijna hetzelfde neerzetten mag, maar je krijgt het te horen.
+    const namen = await a.p.evaluate(async function () {
+      const v = FE.app.voorstel; const b = v.basis(); const W = FE.plan.week;
+      const p = FE.plan.kansen.prijzen(b.ctx);
+      const l = ['lunch', 'diner'].map(function (s) { return FE.plan.kansen.zoek(b.ctx, s, { prijzen: p, per: 6, term: 'soep' }).map(function (x) { return x.r; }); });
+      let paar = null;
+      l[0].forEach(function (x) { l[1].forEach(function (y) { if (!paar && FE.plan.meten.lijktOp(x, y) >= 2) paar = [x, y]; }); });
+      await v.bewaar(W.kies(W.kies(b.plan, 'do-lunch', paar[0], b.ctx), 'do-diner', paar[1], b.ctx), {});
+      return paar.map(function (x) { return x.naam.toLowerCase(); });
+    });
+    await a.p.getByText('Donderdag lijken lunch en avondeten op elkaar: ' + namen[0] + ' en ' + namen[1] + '.').first().waitFor();
+    // Laat de app het daarna oplossen.
+    await a.klik('optimaliseer');
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    await a.klik('voorstel-toepassen');
+    await a.p.waitForFunction(function () { return !FE.app.voorstel.actief && !/lijken lunch en avondeten op elkaar/.test(document.getElementById('scherm-menu').innerText); });
+    gelijk((await a.dagen()).filter(function (d) { return d.lijkt >= 2; }), [], 'na optimaliseren');
+    // Op de laptop staat de kassabon er altijd.
+    eis(await a.p.locator('#scherm-menu .bon-papier').isVisible() && !(await a.p.locator('#scherm-menu .bon-rol > summary').isVisible()), 'de bon staat er op de laptop altijd');
+    await a.c.close();
+  });
+
+  await stap('K06 Rustig scherm op de telefoon: bon en extra keuzes zijn dicht, een bedrag aantikken opent de bon, en wat je opent blijft open', async function () {
+    const a = tel;
+    await a.scherm('Weekmenu');
+    const zicht = function (s) { return a.p.locator(s).first().isVisible(); };
+    gelijk([await zicht('#scherm-menu .bon-papier'), await zicht('[data-focus="budgetten"]'), await zicht('[data-focus="optimaliseer"]'), await zicht('[data-bedrag="vrij"]')], [false, false, true, true], 'begin');
+    const knoppen = await a.p.locator('#scherm-menu .planner-knoppen button:visible').allInnerTexts();
+    eis(knoppen.length <= 3, 'hooguit drie knoppen boven het menu: ' + knoppen.join(', '));
+    await a.p.locator('#scherm-menu input[name="menu-bon"][value="ah"]').click();
+    await a.p.locator('#scherm-menu .bon-papier').waitFor();
+    await a.klik('klap-meer-keuzes');
+    await a.p.locator('[data-focus="budgetten"]').waitFor();
+    await a.p.fill('#menu-budget', '40'); await a.p.press('#menu-budget', 'Enter');
+    await a.p.locator('#budgetregel', { hasText: /van €\s?40,00/ }).waitFor();
+    gelijk([await zicht('#scherm-menu .bon-papier'), await zicht('[data-focus="budgetten"]')], [true, true], 'blijft open na een wijziging');
+    await a.klik('klap-menu-bon');
+    await a.klik('klap-meer-keuzes');
+    gelijk([await zicht('#scherm-menu .bon-papier'), await zicht('[data-focus="budgetten"]')], [false, false], 'weer dicht');
+    await a.past('Weekmenu');
+    await a.scherm('Voorraad');
+    eis(!(await zicht('[data-focus="plak"]')), 'prijzen en aanbiedingen zijn dicht');
+    await a.op('klap-winkel').focus();
+    await a.p.keyboard.press('Enter');
+    await a.p.locator('[data-focus="plak"]').waitFor();
+    await a.past('Voorraad');
+  });
+
+  await stap('K07 Boodschappen: waar de prijs vandaan komt staat één keer per winkel, en alleen een andere bron staat bij het product zelf', async function () {
+    const a = tel;
+    await a.scherm('Boodschappen');
+    const koppen = (await a.p.locator('.herkomst').allInnerTexts()).map(recht);
+    eis(koppen.length && koppen.every(function (t) { return /^Prijzen: (AH Prijsindex, uit de week van maandag 4 jan|Jumbo\.com, van dinsdag 5 jan)$/.test(t); }), koppen.join(' | '));
+    eis(!/AH Prijsindex|Jumbo\.com/.test((await a.p.locator('[data-winkel] .regel').allInnerTexts()).join(' ')), 'niet nog eens bij elk product');
+    // Een eigen prijs die lager is, wint. Dan staat dat erbij.
+    const naam = await a.p.evaluate(async function () {
+      const id = document.querySelector('[data-winkel="ah"] [data-product]').dataset.product;
+      const p = FE.app.levering().artikelen ? FE.app.levering().artikelen.find(function (x) { return x.id === id; }) : null;
+      const i = FE.gegevens.ingredienten.PER_ID.get(p.ingredientId);
+      await FE.app.wijzig(function (blad) { return blad.voerUit(FE.gegevens.aanbiedingen.bewaar(blad.stand, [{ winkel: 'ah', naam: 'Mijn vondst', ingredientId: i.id, inhoud: { aantal: 1000, eenheid: i.eenheid }, prijs: { cent: 15, per: 'verpakking', soort: 'normaal' }, regel: null, tijdelijk: false, periode: null, bron: 'zelf', gezien: '2027-01-05', link: null }], '2027-01-05', true)); });
+      return i.naam;
+    });
+    await a.p.locator('.regel', { hasText: 'Mijn vondst' }).waitFor();
+    eis(/eigen prijs|zelf/i.test(await a.tekst('.regel:has-text("Mijn vondst") small')), naam + ': ' + await a.tekst('.regel:has-text("Mijn vondst")'));
+    eis(!(await a.op('kopieer-ah').isVisible()), 'kopieerknoppen zitten achter één regel');
+    await a.klik('klap-deel-ah');
+    await a.op('kopieer-ah').waitFor();
+    await a.past('Boodschappen');
+  });
+
+  await klaar();
+})();

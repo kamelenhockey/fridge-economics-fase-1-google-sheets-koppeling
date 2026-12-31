@@ -49,12 +49,13 @@
           stand[w] = Object.assign({}, stand[w], { poging: nu(), fout: { code: e.code || 'antwoord', tekst: e.message || 'Onbekende fout.' }, wachtTot: e.wacht ? nu() + e.wacht * 1000 : null });
         };
         let codes = stand.codes;
+        let geenCodes = null; // waarom we de winkels niet konden opvragen
         if (doen.some(function (w) { return !codes[w]; }) || !stand.codesOp || nu() - stand.codesOp > 7 * 86400000) {
           try { codes = Object.assign({}, codes, await o.bron.winkels()); stand.codes = codes; stand.codesOp = nu(); }
-          catch (e) { doen.forEach(function (w) { if (!codes[w]) zetFout(w, e); }); }
+          catch (e) { geenCodes = e; }
         }
         await Promise.all(doen.map(async function (w) {
-          if (!codes[w]) { if (!stand[w] || !stand[w].fout || stand[w].poging !== nu()) zetFout(w, (stand[w] && stand[w].fout && stand[w].poging === nu()) ? stand[w].fout : new FE.prijzen.koopwizer.Bronfout('winkel', 'KoopWizer heeft deze winkel nu niet.')); return; }
+          if (!codes[w]) { zetFout(w, geenCodes || new FE.prijzen.koopwizer.Bronfout('winkel', 'KoopWizer heeft deze winkel nu niet.')); return; }
           try {
             const r = await o.bron.aanbiedingen(w, codes[w]);
             stand[w] = { tijd: nu(), poging: nu(), deals: r.deals, totaal: r.totaal, deels: r.deels, dubbel: r.dubbel, verlopen: r.verlopen, onleesbaar: r.onleesbaar, gemaakt: r.gemaakt, bronvermelding: r.bronvermelding,

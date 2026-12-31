@@ -27,10 +27,11 @@
 .tafel-kop p { color: var(--inkt-zacht); order: 1; flex-basis: 100%; }
 .tafel-kop .weekkiezer { margin: 0; align-self: center; }
 .vak-eten .klein + .knop { margin-top: .6rem; }
-.vak-eten, .vak-winkel { margin-top: 2rem; }
+.vak-eten { margin-top: 1.75rem; }
+.vak-eten .uitklap { border-bottom: 0; }
 
 /* Voorraad */
-.kasten { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }
+.kasten { display: block; width: 100%; max-width: 200px; height: auto; margin: 0 auto; }
 .planken { display: grid; grid-template-columns: 1fr 1.35fr; gap: 0 1rem; margin-bottom: .75rem; }
 .plank { border-top: 5px solid var(--emaille); padding-top: .5rem; }
 .plank.voorraadkast { border-top-color: #b98552; }
@@ -148,10 +149,19 @@
 .bon-totaal.open strong { font-size: 1.4rem; color: var(--tomaat); }
 .bon-advies { font-weight: 600; padding-bottom: .8rem; border-bottom: 2px dashed #b9c4b5; }
 .bon-advies small { display: block; margin-top: .15rem; }
-.bon-opmerkingen { padding: .6rem 0; color: var(--inkt-zacht); border-top: 1px solid #dfe6dc; }
+.bon-opmerkingen { padding: .6rem 0; color: var(--inkt-zacht); }
 .bon-opmerkingen li + li { margin-top: .3rem; }
 .bon-papier > .knop.stil { padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
 .bon-kopie { margin: 0; padding: 1rem; background: var(--muur); border-radius: 12px; white-space: pre-wrap; font: inherit; user-select: all; }
+
+/* Op de telefoon klap je de bon open, op de laptop staat hij er altijd */
+.uitklap.bon-rol { margin: 0 -1rem; border: 0; background: var(--papier); }
+.uitklap.bon-rol[open] { padding-bottom: 0; }
+.uitklap.bon-rol > summary { padding: .5rem 1.25rem; min-height: 56px; }
+.bon-rol .bon-papier { margin: 0; }
+@media (min-width: 860px) { .uitklap.bon-rol { margin: 0; background: none; } .uitklap.bon-rol > summary { display: none; } }
+.bon-papier .uitklap { border-color: #dfe6dc; }
+.bon-papier .bon-resten { padding: 0; }
 
 @media (min-width: 620px) {
   .prijzen th:first-child { width: 7rem; }
@@ -180,7 +190,7 @@
   .eten-lijst { grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 1.25rem 1.5rem; align-items: start; }
   .eten-tabel th, .eten-tabel td { padding-left: .45rem; }
   .bon-keuze { position: static; margin: 0; padding: .5rem; border-radius: 14px 14px 0 0; }
-  .bon-papier {
+  .bon-rol .bon-papier {
     margin: 0 .5rem;
     padding: 1.1rem 1.25rem 2rem;
     filter: drop-shadow(0 1px 1px rgb(29 46 37 / .18));

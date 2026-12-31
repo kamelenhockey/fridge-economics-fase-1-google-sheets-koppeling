@@ -135,7 +135,7 @@
    * De voordeligste gerechten per maaltijdsoort, het goedkoopst eerst. Alleen met de prijslijsten van nu: zonder prijzen valt er niets te kiezen.
    * De vaste recepten doen gewoon mee op prijs.
    * o: { per: zoveel per sjabloon, kan(recept, soort): past het in je keuken en je tijd, term: zoek op naam of ingrediënt,
-   *      met(sjabloon): alleen dit soort gerechten → false slaat over, true mag alles, { plek: [namen] } alleen met deze ingrediënten op die plek }
+   *      ding: { soort, id }: alleen gerechten met dit ding dat je lekker vindt, zie js/gegevens/lekker.js }
    * → [{ r: recept, telt: centen per persoon, met een deel van wat je overhoudt }]
    */
   function zoek(ctx, soort, o) {
@@ -155,9 +155,10 @@
     };
     const uit = [];
     const term = o && o.term ? o.term.toLowerCase() : '';
-    const raakt = function (r) { return !term || r.naam.toLowerCase().indexOf(term) !== -1 || r.ingredienten.some(function (x) { const i = ctx.ingredienten.get(x.ingredientId); return !!i && i.naam.toLowerCase().indexOf(term) !== -1; }); };
+    const met = o && o.ding ? metDing(ctx, o.ding) : null;
+    const raakt = function (r) { return o && o.ding && !heeftDing(ctx, r, o.ding) ? false : !term || r.naam.toLowerCase().indexOf(term) !== -1 || r.ingredienten.some(function (x) { const i = ctx.ingredienten.get(x.ingredientId); return !!i && i.naam.toLowerCase().indexOf(term) !== -1; }); };
     G.SJABLONEN.forEach(function (s) {
-      if ((s.soort || 'diner') !== soort) return;
+      if ((s.soort || 'diner') !== soort || FE.plan.wensen.nooit(s, ctx.profiel.voorkeur)) return;
       const vast = (s.naam + ' ' + s.vast.map(function (x) { return x[0]; }).join(' ')).toLowerCase();
       const kan = function (keuze) { return !term || vast.indexOf(term) !== -1 || Object.keys(keuze).some(function (x) { return keuze[x].toLowerCase().indexOf(term) !== -1; }); };
       const gekozen = [];
@@ -165,12 +166,12 @@
       const anders = Object.keys(s.kies).filter(function (x) { return G.BIJZAAK.indexOf(x) === -1; });
       let pogingen = 0;
       if (term && vast.indexOf(term) === -1 && !Object.keys(s.kies).some(function (x) { return s.kies[x].some(function (n) { return n.toLowerCase().indexOf(term) !== -1; }); })) return;
-      const met = o && o.met ? o.met(s) : true;
-      if (!met) return;
-      for (const v of vullingen(s, p, ctx, eters, mag, met)) {
+      const alleen = met ? met(s) : true;
+      if (!alleen) return;
+      for (const v of vullingen(s, p, ctx, eters, mag, alleen)) {
         if (gekozen.length >= ((o && o.per) || PER_SJABLOON)) break;
         // Zoek je op een ingrediënt, dan mag dat ingrediënt natuurlijk vaker.
-        if (gekozen.some(function (g) { return anders.some(function (x) { return g.keuze[x] === v.keuze[x] && !(term && v.keuze[x].toLowerCase().indexOf(term) !== -1); }); })) continue;
+        if (gekozen.some(function (g) { return anders.some(function (x) { return g.keuze[x] === v.keuze[x] && !(term && v.keuze[x].toLowerCase().indexOf(term) !== -1) && !(alleen !== true && alleen[x]); }); })) continue;
         if (!kan(v.keuze)) continue;
         if (++pogingen > POGINGEN + gekozen.length) break;
         const ruw = G.vul(s, v.keuze);
@@ -180,8 +181,8 @@
         uit.push({ r: r, telt: v.telt / eters });
       }
     });
-    if (!o || !o.met) ctx.recepten.forEach(function (ruw) {
-      if (ruw.soorten.indexOf(soort) === -1 || ruw.sjabloon || ctx.profiel.voorkeur.recept[ruw.id] === 'nooit') return;
+    ctx.recepten.forEach(function (ruw) {
+      if (ruw.soorten.indexOf(soort) === -1 || ruw.sjabloon || ctx.profiel.voorkeur.recept[ruw.id] === 'nooit' || FE.plan.wensen.nooit(ruw, ctx.profiel.voorkeur)) return;
       let beste = null;
       recept.manieren(ruw).forEach(function (r) {
         if (o && o.kan && !o.kan(r, soort)) return;
@@ -201,32 +202,58 @@
     return uit;
   }
 
+  /** Welke gerechten met vrije plekken passen bij dit ding? → met(sjabloon): false slaat over, true mag alles, { plek: [namen] } alleen met deze ingrediënten op die plek */
+  function metDing(ctx, ding) {
+    const id = ding.id;
+    if (ding.soort === 'recept') { const d = id.split(':'); return function (s) { return d[0] === 'gerecht' && d.length === 2 && s.id === d[1]; }; }
+    if (ding.soort === 'gerecht') return function (s) { return s.gerecht === id || (s.ook || []).indexOf(id) !== -1; };
+    if (ding.soort === 'keuken') return function (s) { return s.keuken === id; };
+    if (ding.soort === 'smaak') return function (s) { return s.smaken.indexOf(id) !== -1; };
+    const T = FE.gegevens.gerechten.TABEL;
+    const hoofd = id.indexOf('hoofd:') === 0 ? id.slice(6) : null;
+    const groep = id.indexOf('groep:') === 0 ? id.slice(6) : null;
+    const hoort = function (naam) { const i = ingredientId(naam); return groep ? ((ctx.ingredienten.get(i) || {}).dier || []).indexOf(groep) !== -1 : i === id; };
+    return function (s) {
+      if (hoofd ? s.hoofd === hoofd : s.vast.some(function (x) { return hoort(x[0]); })) return true;
+      for (const plek of Object.keys(s.kies)) {
+        const l = s.kies[plek].filter(function (n) { return hoofd ? (T[plek] && T[plek][n] || {}).hoofd === hoofd : hoort(n); });
+        if (l.length) { const m = {}; m[plek] = l; return m; }
+      }
+      return false;
+    };
+  }
+  /** Zit dit ding echt in dit recept? */
+  function heeftDing(ctx, r, ding) {
+    if (ding.soort === 'smaak') return r.smaken.indexOf(ding.id) !== -1;
+    const v = { recept: {}, gerecht: {}, ingredient: {}, keuken: {}, smaak: {} };
+    v[ding.soort][ding.id] = 'favoriet';
+    return meten.lekker(r, { voorkeur: v }, ctx.ingredienten).length > 0;
+  }
+  /** Alles wat je lekker vindt → [{ soort, id }], altijd in dezelfde volgorde */
+  function dingen(voorkeur) {
+    return ['recept', 'gerecht', 'ingredient', 'keuken'].reduce(function (uit, soort) {
+      return uit.concat(Object.keys(voorkeur[soort]).filter(function (id) { return voorkeur[soort][id] === 'favoriet'; }).sort().map(function (id) { return { soort: soort, id: id }; }));
+    }, []);
+  }
   /**
    * Bij elk ding dat je lekker vindt het voordeligste gerecht, ook als dat niet bij de allergoedkoopste hoort. Anders zou zalm of lasagne nooit langskomen.
-   * → [{ r, telt }] hooguit LEKKER per maaltijdsoort, om de beurt van elk ding één
+   * → [{ r, telt }] hooguit o.max per maaltijdsoort, om de beurt van elk ding één
    */
   function lekker(ctx, soort, o) {
-    const v = ctx.profiel.voorkeur;
-    const T = FE.gegevens.gerechten.TABEL;
-    const uit = [];
-    const doe = function (met) { uit.push(zoek(ctx, soort, Object.assign({ per: 1, met: met }, o)).slice(0, 3)); };
-    const favoriet = function (kaart) { return Object.keys(kaart).filter(function (id) { return kaart[id] === 'favoriet'; }).sort(); };
-    favoriet(v.recept).forEach(function (id) { const d = id.split(':'); if (d[0] === 'gerecht' && d.length === 2) doe(function (s) { return s.id === d[1]; }); });
-    favoriet(v.gerecht).forEach(function (id) { doe(function (s) { return s.gerecht === id || (s.ook || []).indexOf(id) !== -1; }); });
-    favoriet(v.ingredient).forEach(function (id) {
-      if (id.indexOf('groep:') === 0) return;
-      const hoofd = id.indexOf('hoofd:') === 0 ? id.slice(6) : null;
-      const goed = function (plek, naam) { return hoofd ? (T[plek] && T[plek][naam] || {}).hoofd === hoofd : ingredientId(naam) === id; };
-      doe(function (s) {
-        if (hoofd ? s.hoofd === hoofd : s.vast.some(function (x) { return ingredientId(x[0]) === id; })) return true;
-        for (const plek of Object.keys(s.kies)) { const l = s.kies[plek].filter(function (n) { return goed(plek, n); }); if (l.length) { const m = {}; m[plek] = l; return m; } }
-        return false;
-      });
-    });
-    favoriet(v.keuken).forEach(function (id) { doe(function (s) { return s.keuken === id; }); });
+    const max = (o && o.max) || LEKKER[soort];
+    const uit = dingen(ctx.profiel.voorkeur).map(function (d) { return zoek(ctx, soort, Object.assign({ per: 1 }, o, { ding: d })).slice(0, 3); });
     const klaar = new Map();
-    for (let n = 0; n < 3; n++) uit.forEach(function (l) { if (l[n] && klaar.size < LEKKER[soort] && !klaar.has(l[n].r.id)) klaar.set(l[n].r.id, l[n]); });
+    for (let n = 0; n < 3; n++) uit.forEach(function (l) { if (l[n] && klaar.size < max && !klaar.has(l[n].r.id)) klaar.set(l[n].r.id, l[n]); });
     return Array.from(klaar.values());
+  }
+  /** Wat kost dit ding nu, op zijn goedkoopst? Eerst het avondeten, dan de lunch, dan het ontbijt. → { r, soort, cent } of null */
+  function vanaf(ctx, ding, bron) {
+    const p = bron || prijzen(ctx);
+    for (const soort of ['diner', 'lunch', 'ontbijt']) {
+      const l = zoek(ctx, soort, { prijzen: p, per: 1, ding: ding }).map(function (x) { return { r: x.r, soort: soort, cent: perPersoon(x.r, ctx.profiel.eters, ctx, p).cent }; });
+      if (l.length) return l.reduce(function (a, b) { return b.cent < a.cent ? b : a; });
+    }
+    return null;
   }
 
   /**
@@ -256,5 +283,5 @@
     }, []).map(function (x) { return x.r.sjabloon ? FE.gegevens.gerechten.lees(x.r.id) : ctx.recepten.find(function (r) { return r.id === x.r.id; }); });
   }
 
-  FE.plan.kansen = { prijzen, perPersoon, zoek, kandidaten, lekker, AANTAL };
+  FE.plan.kansen = { prijzen, perPersoon, zoek, kandidaten, lekker, dingen, vanaf, AANTAL };
 })(FE);

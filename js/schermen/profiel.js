@@ -7,7 +7,6 @@
   const { stapper, keuzerij, schakel, lijst, getal, levend } = FE.schermen.velden;
   const { week: W, wensen, recept } = FE.plan;
   const { weekmenu, invullen, keuken } = FE.gegevens;
-  const plaatje = FE.schermen.plaatjes.gerecht;
   const namen = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }); };
 
   function open(app, eerste) {
@@ -22,16 +21,11 @@
       const zetIn = function (vak, velden) { const x = {}; x[vak] = Object.assign({}, p[vak], velden); return zet(x); };
       const smaak = async function (soort, id, naam, oordeel) { if (await app.wijzig(function (blad) { const l = weekmenu.zetSmaak(blad.stand, soort, id, naam, oordeel); return l.length ? blad.voerUit(l) : null; })) w.teken(); };
       const naar = function (d) { deel = d; w.teken(true); };
-      const favorieten = function () {
-        const v = p.voorkeur;
-        const uit = [];
-        [['keuken', wensen.KEUKENS], ['gerecht', wensen.GERECHTEN]].forEach(function (g) { Object.keys(v[g[0]]).forEach(function (k) { if (v[g[0]][k] === 'favoriet' && g[1][k]) uit.push(g[1][k]); }); });
-        return uit.length ? uit.slice(0, 3).join(', ') : 'Nog niets gekozen';
-      };
+      const lekker = ['recept', 'gerecht', 'ingredient', 'keuken', 'smaak'].reduce(function (n, s) { return n + Object.keys(p.voorkeur[s]).filter(function (id) { return p.voorkeur[s][id] === 'favoriet'; }).length; }, 0);
       const nooit = Object.keys(p.voorkeur.ingredient).filter(function (k) { return p.voorkeur.ingredient[k] === 'nooit'; }).length;
 
       const DELEN = [
-        ['smaak', 'Wat vind ik lekker?', favorieten(), smaakdeel],
+        ['smaak', 'Wat vind ik lekker?', lekker ? lekker + (lekker === 1 ? ' ding' : ' dingen') + ' op je lijstje' : 'Nog niets gekozen', null],
         ['dieet', 'Wat eet ik niet?', wensen.DIETEN[p.dieet] + (nooit ? ', ' + nooit + ' uitgesloten' : ''), dieetdeel],
         ['gezond', 'Hoe gezond wil ik het?', p.voeding.wensen.length ? p.voeding.wensen.map(function (x) { return wensen.WENSEN[x]; }).join(', ') : 'Geen eigen doelen', gezonddeel],
         ['afwisseling', 'Hoeveel afwisseling?', Object.keys(p.variatie).some(function (s) { return p.variatie[s]; }) ? 'Eigen grenzen' : 'Hooguit ' + W.GEWOON.diner + ' keer hetzelfde diner', afwisseldeel],
@@ -48,45 +42,9 @@
         el('p', { class: 'klein' }, 'Dit geldt voor al je weken. Afwijken voor één maaltijd kan bij die maaltijd zelf.'),
         el('div', { class: 'rijtje' }, el('h3', null, 'Gewoonlijk aantal personen'), stapper('Gewoonlijk aantal personen', p.eters, 1, 12, function (n) { zet({ eters: n }); }, 'eters')),
         el('div', { class: 'menu' }, DELEN.map(function (d) {
-          return knop([d[1], el('span', null, d[2])], '', function () { if (d[0] === 'keuken') { w.sluit(); FE.schermen.inventaris.open(app, function () { open(app); }); } else naar(d[0]); }, { 'data-focus': 'deel-' + d[0] });
+          return knop([d[1], el('span', null, d[2])], '', function () { if (d[0] === 'keuken') { w.sluit(); FE.schermen.inventaris.open(app, function () { open(app); }); } else if (d[0] === 'smaak') { w.sluit(); app.kiesScherm('smaak'); } else naar(d[0]); }, { 'data-focus': 'deel-' + d[0] });
         }))
       ] };
-
-      // ---------- Smaak ----------
-
-      function voorbeeld(test) { const r = FE.gegevens.recepten.RECEPTEN.find(test); return r ? r.beeld : { vorm: 'leeg' }; }
-      function tegels(soort, kaart, test) {
-        return el('div', { class: 'smaaktegels' }, namen(kaart).map(function (x) {
-          const nu = p.voorkeur[soort][x[0]] || 'prima';
-          return el('div', { class: 'smaaktegel ' + nu }, el('button', { type: 'button', 'aria-pressed': String(nu === 'favoriet'), 'data-focus': soort + '-' + x[0], onclick: function () { smaak(soort, x[0], x[1], nu === 'favoriet' ? 'prima' : 'favoriet'); } }, plaatje(voorbeeld(function (r) { return test(r, x[0]); })), el('strong', null, x[1])),
-            knop(nu === 'liever' ? 'Liever niet' : 'Liever niet?', 'tekst klein', function () { smaak(soort, x[0], x[1], nu === 'liever' ? 'prima' : 'liever'); }, { 'aria-pressed': String(nu === 'liever'), 'aria-label': x[1] + ' liever niet', 'data-focus': soort + '-min-' + x[0] }));
-        }));
-      }
-      function smaakdeel() {
-        return [el('p', { class: 'klein' }, 'Tik aan wat je lekker vindt. Je mag meer dan één ding kiezen.'),
-          el('h3', null, 'Keukens'), tegels('keuken', wensen.KEUKENS, function (r, k) { return r.keuken === k; }),
-          el('h3', null, 'Gerechten'), tegels('gerecht', wensen.GERECHTEN, function (r, k) { return r.gerecht === k || (r.ookGerecht || []).indexOf(k) !== -1; }),
-          el('h3', null, 'Smaken'), el('div', { class: 'keuzerij los', role: 'group', 'aria-label': 'Smaken' }, namen(wensen.SMAKEN).map(function (x) { const aan = p.voorkeur.smaak[x[0]] === 'favoriet'; return el('button', { type: 'button', 'aria-pressed': String(aan), 'data-focus': 'smaak-' + x[0], onclick: function () { smaak('smaak', x[0], x[1], aan ? 'prima' : 'favoriet'); } }, x[1]); })),
-          el('h3', null, 'Hoe pittig?'), keuzerij('Pittigheid', [['', 'Maakt niet uit']].concat(wensen.PIT.map(function (t, i) { return [String(i), t]; })), p.pit == null ? '' : String(p.pit), function (x) { zet({ pit: x === '' ? null : Number(x) }); }, 'pit'),
-          el('h3', null, 'Ingrediënten'), ingredienten(), gerechten()];
-      }
-      function ingredienten() {
-        const alle = keuken.ingredienten(stand);
-        const t = zoekterm.trim().toLowerCase();
-        const v = p.voorkeur.ingredient;
-        const zichtbaar = alle.filter(function (i) { return t ? i.naam.toLowerCase().indexOf(t) !== -1 : v[i.id]; });
-        const tips = t ? [] : ['Kip', 'Zalm', 'Kikkererwten', 'Champignons', 'Feta', 'Spinazie'].map(function (n) { return alle.find(function (i) { return i.naam.toLowerCase().indexOf(n.toLowerCase()) === 0 && !v[i.id]; }); }).filter(Boolean);
-        const veld = el('input', { type: 'search', value: zoekterm, placeholder: 'Zoek een ingrediënt', 'aria-label': 'Zoek een ingrediënt', 'data-focus': 'zoek', oninput: function () { zoekterm = veld.value; const plek = veld.selectionStart; w.teken(); w.el.querySelector('[data-focus="zoek"]').setSelectionRange(plek, plek); } });
-        return [veld, tips.length ? el('div', { class: 'knoppen' }, tips.map(function (i) { return knop(i.naam, 'klein-knop', function () { zoekterm = i.naam; w.teken(); }); })) : null,
-          el('div', { class: 'oordelen' }, zichtbaar.slice(0, 12).map(function (i) { return lijst(i.naam, namen(wensen.OORDELEN), v[i.id] || 'prima', function (x) { smaak('ingredient', i.id, i.naam, x); }, 'ing-' + i.id); })),
-          t && !zichtbaar.length ? el('p', { class: 'klein' }, 'Dat ingrediënt komt niet voor in de recepten van deze app.') : null];
-      }
-      function gerechten() {
-        const v = p.voorkeur.recept;
-        const vast = weekmenu.recepten(stand);
-        const lijstje = Object.keys(v).map(function (id) { return vast.find(function (r) { return r.id === id; }) || FE.gegevens.gerechten.lees(id); }).filter(Boolean);
-        return lijstje.length ? [el('h3', null, 'Recepten'), el('div', { class: 'oordelen' }, lijstje.map(function (r) { return lijst(r.naam, [['favoriet', 'Favoriet'], ['prima', 'Prima'], ['liever', 'Minder vaak'], ['nooit', 'Nooit meer']], v[r.id], function (x) { smaak('recept', r.id, r.naam, x); }, 'rec-' + r.id); }))] : null;
-      }
 
       // ---------- Dieet, gezond, afwisseling, moeite ----------
 
@@ -95,6 +53,15 @@
           namen(wensen.GROEPEN).map(function (x) { return schakel(x[1], p.voorkeur.ingredient[x[0]] === 'nooit', function (aan) { smaak('ingredient', x[0], x[1], aan ? 'nooit' : 'prima'); }, x[0]); }),
           el('h3', null, 'Of zoek een ingrediënt'), ingredienten(),
           el('p', { class: 'kader' }, 'De app kijkt naar wat er van de ingrediënten bekend is, ook in bouillon en saus. Merken verschillen. Heb je een allergie, lees dan altijd zelf de verpakking: de app kan je veiligheid niet garanderen.')];
+      }
+      /** Eén ingrediënt opzoeken en uitsluiten. Zonder zoekwoord zie je wat je al hebt uitgesloten. */
+      function ingredienten() {
+        const t = zoekterm.trim().toLowerCase();
+        const v = p.voorkeur.ingredient;
+        const zichtbaar = keuken.ingredienten(stand).filter(function (i) { return t ? i.naam.toLowerCase().indexOf(t) !== -1 : v[i.id] === 'nooit'; });
+        const veld = el('input', { type: 'search', value: zoekterm, placeholder: 'Zoek een ingrediënt', 'aria-label': 'Zoek een ingrediënt', 'data-focus': 'zoek', oninput: function () { zoekterm = veld.value; const plek = veld.selectionStart; w.teken(); w.el.querySelector('[data-focus="zoek"]').setSelectionRange(plek, plek); } });
+        return [veld, el('div', { class: 'oordelen' }, zichtbaar.slice(0, 12).map(function (i) { return lijst(i.naam, namen(wensen.OORDELEN), v[i.id] || 'prima', function (x) { smaak('ingredient', i.id, i.naam, x); }, 'ing-' + i.id); })),
+          t && !zichtbaar.length ? el('p', { class: 'klein' }, 'Dat ingrediënt komt niet voor in de recepten van deze app.') : null];
       }
       function gezonddeel() {
         const doel = function (s) {

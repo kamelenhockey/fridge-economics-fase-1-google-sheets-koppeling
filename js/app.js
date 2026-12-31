@@ -5,11 +5,11 @@
   const { datum, samenvoegen } = FE.kern;
   const { toast, naLoslaten } = FE.schermen.dom;
 
-  const SCHERMEN = { menu: true, lijst: true, bon: true };
+  const SCHERMEN = { menu: true, lijst: true, bon: true, smaak: true };
 
   const app = {
     eigen: null, demo: null, verbinding: null, demoOpen: true, maandag: null, nieuweVersie: null,
-    scherm: 'menu',  // 'menu' (weekmenu), 'lijst' (boodschappen) of 'bon' (voorraad en kassabon)
+    scherm: 'menu',  // 'menu' (weekmenu), 'lijst' (boodschappen), 'bon' (voorraad en kassabon) of 'smaak' (wat je lekker vindt)
     pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
     voorstel: null,  // zoeken en het voorstel, zie js/schermen/voorstel.js
     prijzen: null,   // de opgehaalde aanbiedingen op dit apparaat, zie js/prijzen/cache.js
@@ -37,7 +37,7 @@
       });
       if (app.scherm !== 'menu') menuscherm.verberg();
       if (app.scherm !== 'bon') tafel.verberg(); // er is altijd maar één kassabon op de pagina
-      ({ menu: menuscherm, lijst: weekscherm, bon: tafel })[app.scherm].toon();
+      ({ menu: menuscherm, lijst: weekscherm, bon: tafel, smaak: smaakscherm })[app.scherm].toon();
       FE.schermen.balk.toon(app);
       FE.schermen.google.ververs();
     },
@@ -186,11 +186,13 @@
   let menuscherm = null;
   let weekscherm = null;
   let tafel = null;
+  let smaakscherm = null;
 
   async function start() {
     menuscherm = FE.schermen.weekmenu.maak(app);
     weekscherm = FE.schermen.week.maak(app);
     tafel = FE.schermen.tafel.maak(app);
+    smaakscherm = FE.schermen.smaak.maak(app);
     const eigenDb = await FE.opslag.open('fridge-economics');
     const demoDb = await FE.opslag.open('fridge-economics-demo');
     await eigenDb.bewaarWerkruimte('lokaal', {});
