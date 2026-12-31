@@ -1,8 +1,8 @@
 # Fridge Economics
 
-Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.3.0, fase 4 van 7.
+Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.4.0, fase 4 van 7.
 
-De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. De prijzen van Jumbo komen elke dag van Jumbo.com, die van Albert Heijn elke week van AH Prijsindex. Aanbiedingen haalt de app op bij KoopWizer, een gratis prijssite, of je plakt ze zelf.
+De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. De prijzen van Jumbo komen vier keer per dag van Jumbo.com, die van Albert Heijn elke week van AH Prijsindex. Aanbiedingen haalt de app op bij KoopWizer, een gratis prijssite, of je plakt ze zelf.
 
 ## Meteen uitproberen
 
@@ -43,11 +43,12 @@ Je ziet AH en Jumbo onder elkaar, op een laptop naast elkaar, met de prijs per k
 
 Het zijn 93 vaste producten van Jumbo en 91 van AH, voor alle 52 ingrediënten, met de echte inhoud van het pak. Vooral het huismerk en waar het kan in twee maten. De app kiest zelf de voordeligste maat.
 
-- **De dag staat erbij.** Haal de prijzen opnieuw op voordat je boodschappen gaat doen. Je ziet dan alleen wat er veranderd is.
+- **Je krijgt een melding als er iets verandert.** De app kijkt bij het openen of de prijslijst anders is dan jouw prijzen. Je ziet dan bijvoorbeeld "4 prijzen zijn veranderd sinds je ze overnam", met de knop **Bekijk nieuwe prijzen**. Er verandert niets tot jij ze overneemt.
+- **De dag staat erbij**, en bij Jumbo ook hoe laat de prijs is gelezen.
 - **Aanbiedingen** op deze producten tellen mee op de dagen dat ze gelden. Geldt iets alleen online, dan staat het erbij en telt het niet mee op je bon.
 - **AH Bonus** telt alleen mee met een Bonuskaart. Heb je die, zet dan **Ik heb een AH Bonuskaart** aan.
 - **"Ongeveer"** staat er als de app iets omrekent, bijvoorbeeld een zak appels van 1,5 kilo naar 11 stuks.
-- **In jouw winkel** kan een prijs iets anders zijn.
+- **In jouw winkel** kan een prijs anders zijn dan op Jumbo.com of ah.nl. Tik dan bij **Boodschappen** op het bedrag en verbeter het, of vul bij **Aankoop bevestigen** in wat je echt betaalde. De app onthoudt die prijs voor precies dat pak. In het prijzenvenster kun je altijd terug naar de lijstprijs.
 - **Wat je zelf invult, blijft staan.** Dat doe je bij **Voorraad en bon** met **Vul prijs in**, of voor meerdere regels tegelijk met **Plak aanbiedingen**, bijvoorbeeld `AH | Penne | 500 g | normaal €1,60 | 1+1 gratis`. Wat niet duidelijk is, krijgt "Controle nodig" en telt niet mee.
 
 ### Waar de prijzen van Albert Heijn vandaan komen
@@ -69,7 +70,7 @@ Ontbreekt er een prijs, dan staat er "Niet compleet" en nooit een te laag bedrag
 1. Bij **Boodschappen** staat je lijst per winkel en per afdeling. Tik op een bedrag om het na te rekenen.
 2. Kopieer of deel de lijst per winkel. Met **Albert Heijn · Mijn lijst** en **Jumbo · Je lijstjes** open je je lijst bij de winkel. Je voegt de producten daar zelf toe.
 3. Vink in de winkel af wat je pakt.
-4. Tik na het afrekenen op **Aankoop bevestigen** en verbeter zo nodig de bedragen. Pas dan komt het in je voorraad en gaat het van je weekbudget af.
+4. Tik na het afrekenen op **Aankoop bevestigen** en verbeter zo nodig de bedragen. Pas dan komt het in je voorraad en gaat het van je weekbudget af. Betaalde je iets anders dan de app dacht, dan onthoudt hij dat als de prijs van jouw winkel. Was het een kortingssticker, zet die schakelaar dan uit.
 
 Met **Afdrukken** maak je een lijst op papier of een PDF, met je menu erbij.
 
@@ -95,9 +96,9 @@ Staat de code al in je repository, zodat je `index.html` in de lijst ziet? Begin
 
 Daarna volg je **GOOGLE-SHEETS.md**. Daar koppel je Google, ook één keer.
 
-## De prijzen, elke dag vers
+## De prijzen, vier keer per dag vers
 
-Een klein programma in je repository leest elke ochtend rond zes uur de prijzen van de vaste producten. Die van Jumbo komen in het bestand `jumbo.json`, die van AH in `ah.json`, op een aparte tak met de naam **prijzen**. De app haalt die twee bestanden op. Dit kost niets en je computer hoeft niet aan te staan.
+Een klein programma in je repository leest vier keer per dag de prijzen van de vaste producten: rond vijf uur 's ochtends, negen uur, één uur 's middags en vijf uur (in de zomer een uur later). GitHub begint soms wat later. De prijzen van Jumbo komen in het bestand `jumbo.json`, die van AH in `ah.json`, op een aparte tak met de naam **prijzen**. De winkels wachten niet op elkaar. De app haalt die twee bestanden op. Dit kost niets en je computer hoeft niet aan te staan.
 
 Zo kijk je of het werkt:
 
@@ -105,11 +106,11 @@ Zo kijk je of het werkt:
 2. Bovenaan hoort een regel met een groen vinkje van vandaag te staan.
 3. Wil je nu meteen nieuwe prijzen, klik dan op **Run workflow** en nog eens op **Run workflow**. Na ongeveer vijf minuten staat Jumbo klaar. AH duurt langer als er een nieuwe week is, soms twintig minuten.
 
-Staat er een rood kruis? Klik erop: je ziet dan of het bij Jumbo of bij AH misging. De andere winkel gaat gewoon door, en de vorige prijzen blijven staan met hun eigen dag. GitHub stuurt je dan ook een e-mail. Een dag overslaan kan geen kwaad. Gebeurt het een paar dagen achter elkaar, meld het dan. GitHub kan een dagelijkse taak ook uitzetten als er 60 dagen niets in de repository verandert. Er staat dan een knop **Enable workflow**.
+Staat er een rood kruis? Klik erop: je ziet dan of het bij Jumbo of bij AH misging. De andere winkel gaat gewoon door, en de vorige prijzen blijven staan met hun eigen dag. GitHub stuurt je dan ook een e-mail. Eén keer overslaan kan geen kwaad. Gebeurt het een paar dagen achter elkaar, meld het dan. GitHub kan zo'n vaste taak ook uitzetten als er 60 dagen niets in de repository verandert. Er staat dan een knop **Enable workflow**.
 
 Het programma opent alleen gewone productpagina's, één voor één en met een pauze ertussen. Een prijs van AH die al van deze week is, vraagt het niet nog eens op. Er gaat niets over jou mee. Wil je een ander product, pas dan `prijzen/producten.json` of `prijzen/producten-ah.json` aan of vraag het de bouwer.
 
-AH Prijsindex is gratis en van een hobbyist. Stuur de maker een berichtje dat je hun prijzen gebruikt, met een bedankje. Vinden ze het niet goed, haal dan de stap **Albert Heijn lezen** weg uit `.github/workflows/prijzen.yml`.
+AH Prijsindex is gratis en van een hobbyist. Stuur de maker een berichtje dat je hun prijzen gebruikt, met een bedankje. Vinden ze het niet goed, haal dan `ah` weg bij `winkel:` in `.github/workflows/prijzen.yml`.
 
 ## Op je iPhone zetten
 
@@ -130,7 +131,7 @@ Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Googl
 | 3 (T10) | Tik weer op het avondeten van maandag en op **Draai terug** | Penne staat weer op 200 g. Al betaald blijft € 29,42 | |
 | 4 (T12) | Herstel het voorbeeld. Tik bij **Boodschappen** op **Afdrukken** en kijk in het voorbeeld van de printer. Annuleer daarna | Lijst per winkel met samen € 29,42 en een menu met ontbijt, lunch en avondeten. Geen knoppen | |
 | 5 (T37) | **Weekmenu**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Laat zien wat er verandert**. Tik op **Toepassen** en daarna op **Ongedaan maken** | Voor en na: weektotaal van € 29,42 naar € 24,09, zonder couscous en kipfilet. Na ongedaan maken staat alles er weer | |
-| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.3.0, fase 4 van 7" | |
+| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.4.0, fase 4 van 7" | |
 | 7 (T11) | Eigen week, **Voorraad en bon**, **Plak aanbiedingen**. Plak de vier regels onder deze tabel, vul de dagen van deze week in, lees en bewaar | Vier prijzen. Staat het product in je menu, dan verandert de bon | |
 | 8 (T61, T64) | iPhone, **Boodschappen**: tik op **Kopieer AH-lijst** en plak in Notities. Doe hetzelfde met **Deel Jumbo-lijst** | Alleen de producten van die winkel. Het gedeelde bericht eindigt met de link naar Jumbo | |
 | 9 (T63) | iPhone: tik op **Albert Heijn · Mijn lijst** en op **Jumbo · Je lijstjes** | Je lijst bij de winkel, in Safari of in de app. Noteer welke van de twee. In Fridge Economics is niets veranderd | |
@@ -149,16 +150,17 @@ Jumbo | Passata | 500 ml | €1,80 | 2e halve prijs
 
 ### Na het online zetten
 
-Deze vier dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adres, op de laptop en op de iPhone.
+Deze vijf dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adres, op de laptop en op de iPhone.
 
 | Nr | Wat je doet | Wat je hoort te zien | Gezien |
 |---|---|---|---|
-| P (T30), prijzen | Eigen week, **Voorraad en bon**: tik op **Haal prijzen op**. Vergelijk vijf prijzen van Jumbo met Jumbo.com en vijf van AH met ah.nl. Tik op **Neem … prijzen over** en kijk op de bon | Bij AH staat "Prijzen van deze week" of de week ervoor, bij Jumbo "van vandaag" of gisteren. De prijzen van Jumbo kloppen. Die van AH ook, op een enkele na die deze week is veranderd. Op de bon staan drie bedragen | |
+| P (T30), prijzen | Eigen week, **Voorraad en bon**: tik op **Haal prijzen op**. Vergelijk vijf prijzen van Jumbo met Jumbo.com en vijf van AH met ah.nl. Tik op **Neem … prijzen over** en kijk op de bon | Bij AH staat "Prijzen van deze week" of de week ervoor, bij Jumbo "van vandaag, gelezen om …" of gisteren. De prijzen van Jumbo kloppen. Die van AH ook, op een enkele na die deze week is veranderd. Op de bon staan drie bedragen | |
+| W, prijs van jouw winkel | Na het boodschappen doen: **Boodschappen**, **Aankoop bevestigen**. Vul bij één product in wat er op je kassabon staat en tik op **Bevestig aankoop**. Tik daarna bij **Voorraad en bon** op **Haal prijzen op** of **Bekijk nieuwe prijzen** | Onder het totaal staat "Onthoud deze prijs van jouw winkel" met de oude en de nieuwe prijs. Daarna staat bij dat product "Jouw prijs van … blijft staan" | |
 | A (T30), aanbiedingen | Eigen week, **Voorraad en bon**, **Aanbiedingen verversen** | Per winkel "… online opgehaald" met de tijd, of "Ophalen lukte niet" met de reden. Noteer het per winkel en per apparaat. Lukt het niet, dan werkt plakken gewoon | |
 | B (T30), adres | Open je adres met de map erachter, zoals `https://jouwnaam.github.io/fridge-economics/`, en ververs. Zet daarna het internet uit en ververs nog eens | Drie keer dezelfde app, zonder lege pagina of "404" | |
 | C (T30), opslag | Zet iets op je lijst, sluit de browser helemaal en open je adres opnieuw | Het staat er nog. Boven in beeld staat niet "Je browser bewaart hier niets" | |
 
-**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en verzonnen prijzen. Dat geldt voor alle tests van het herladen, de opslag en de winkelknoppen. Drie dingen zijn wel echt getest. De dagelijkse taak bij GitHub haalde op 31 december 2026 alle 92 prijzen van Jumbo op die toen in de lijst stonden. Het leesprogramma haalde op de computer van de bouwer alle 91 prijzen van AH op, en de app rekende met beide lijsten een hele week door. En de app haalde 189 aanbiedingen van AH en 406 van Jumbo op bij KoopWizer. Op je iPhone is dat nog niet gezien, en de prijzen van AH zijn nog niet door GitHub zelf opgehaald. In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
+**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en verzonnen prijzen. Dat geldt voor alle tests van het herladen, de opslag en de winkelknoppen. Drie dingen zijn wel echt getest. De taak bij GitHub haalde op 31 december 2026 alle 93 prijzen van Jumbo en 88 van de 91 prijzen van AH op, en de website liet ze allemaal zien. De app rekende met beide lijsten een hele week door. En de app haalde 189 aanbiedingen van AH en 406 van Jumbo op bij KoopWizer. Op je iPhone is dat nog niet gezien. Dat de taak nu vier keer per dag draait en per winkel bewaart, is alleen lokaal getest. In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
 
 ## Controle van fase 3
 

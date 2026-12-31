@@ -201,6 +201,8 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
 .prijskeuze-vak input { width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--den); }
 .prijskeuze-vak strong { font-variant-numeric: tabular-nums; }
 .prijskeuze-vak small { display: block; color: var(--inkt-zacht); line-height: 1.35; }
+.onthoud { margin-top: .75rem; }
+.onthoud .punten { margin-top: .3rem; font-size: .95rem; }
 .winkelmerk { display: inline-block; min-width: 3.6rem; padding: 0 .35rem; border: 1px solid var(--den); border-radius: 6px; color: var(--den); font-size: .875rem; font-weight: 600; line-height: 1.4; text-align: center; }
 .laagst { padding: 0 .35rem; border-radius: 6px; background: var(--boter); font-size: .875rem; line-height: 1.4; white-space: nowrap; }
 .prijsbronnen p { margin: 0 0 .35rem; }

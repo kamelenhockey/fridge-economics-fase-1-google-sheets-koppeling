@@ -85,6 +85,17 @@ test('Geeft Jumbo niets terug, dan vragen we na acht keer niet verder', async ()
   assert.deepEqual([n, r.vers, r.lijst.producten], [8, 0, []]);
 });
 
+test('Is de tijd op, dan bewaren we wat er al is en vragen we niets meer', async () => {
+  let tijd = 0;
+  const gevraagd = [];
+  const rijen = Array.from({ length: 6 }, (_, i) => ({ ...RIJEN[0], pagina: `proef-${i}ZK` }));
+  const vorige = { producten: [{ voor: 'Penne', pagina: 'proef-5ZK', naam: 'Proefpenne 500 g', inhoud: 500, eenheid: 'g', cent: 90, gezien: '2026-12-29' }] };
+  const r = await maakLijst({ rijen, vorige, nu: NU, wacht: geen, nogEens: 3, duur: 25, klok: () => tijd, haal: async (p) => { gevraagd.push(p); tijd += 10; if (p === 'proef-1ZK') throw Object.assign(new Error('de site antwoordt met 502'), { storing: true }); return pagina({ nummer: nummerVan(p) }); } });
+  assert.deepEqual([gevraagd, r.vers], [['proef-0ZK', 'proef-1ZK', 'proef-2ZK'], 2]);
+  assert.deepEqual(r.lijst.producten.map((p) => [p.pagina, p.cent, p.gezien]), [['proef-0ZK', 100, VANDAAG], ['proef-2ZK', 100, VANDAAG], ['proef-5ZK', 90, '2026-12-29']]);
+  assert.ok(r.fouten.some((f) => /de tijd was op/.test(f)));
+});
+
 test('De vaste productlijst: elk product één keer, met een echt nummer en een inhoud', async () => {
   const rijen = JSON.parse(await readFile(new URL('../prijzen/producten.json', import.meta.url), 'utf8'));
   assert.ok(rijen.length >= 90);

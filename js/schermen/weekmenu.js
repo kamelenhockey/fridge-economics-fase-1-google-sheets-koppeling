@@ -206,6 +206,7 @@
       if (!b.actueel) uit.push(el('div', { class: 'melding' }, el('p', null, 'Je menu of voorraad is op een ander apparaat veranderd. De winkellijst hoort nog bij het vorige menu.'), knop('Werk de winkellijst bij', '', function () { app.werkBonBij(); }, { 'data-focus': 'werkbij' })));
       const mist = b.plan && b.uitkomst.manden.vrij ? b.uitkomst.manden.vrij.ontbreekt.length : 0;
       if (mist && !app.demoOpen) uit.push(el('div', { class: 'melding' }, el('p', null, 'Van ' + telwoord(mist, 'product', 'producten') + ' in je menu is de prijs nog niet bekend.'), FE.schermen.prijszoeker.startknop(app)));
+      else uit.push(FE.schermen.prijszoeker.nieuws(app, 'melding'));
       const leeg = b.fouten.filter(function (f) { return f.code === 'gerecht'; });
       if (leeg.length) uit.push(el('div', { class: 'melding' }, el('p', null, telwoord(leeg.length, 'maaltijd heeft', 'maaltijden hebben') + ' nog geen gerecht.'), knop('Vul aan', 'hoofd', function () { v.vulAan(); }, { 'data-focus': 'vulaan', disabled: v.bezig })));
       b.fouten.filter(function (f) { return f.code !== 'gerecht'; }).slice(0, 4).forEach(function (f) {

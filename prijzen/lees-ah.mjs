@@ -78,5 +78,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [van, naar] = process.argv.slice(2);
   const rijen = await leesBestand('./producten-ah.json');
   const vorige = await leesVorige(van);
-  await bewaar(await maakLijst({ rijen, vorige, haal: (nummer) => haalPagina(BASIS + nummer), pauze: 2500, nogEens: 4, geduld: 20 }), rijen.length, naar, vorige);
+  await bewaar(await maakLijst({ rijen, vorige, haal: (nummer) => haalPagina(BASIS + nummer), pauze: 2500, nogEens: 4, geduld: 20, duur: 20 * 60000 }), rijen.length, naar, vorige);
 }

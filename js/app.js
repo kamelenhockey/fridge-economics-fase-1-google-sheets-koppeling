@@ -13,6 +13,8 @@
     pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
     voorstel: null,  // zoeken en het voorstel, zie js/schermen/voorstel.js
     prijzen: null,   // de opgehaalde aanbiedingen op dit apparaat, zie js/prijzen/cache.js
+    prijslijsten: null, // de prijslijsten van AH en Jumbo zoals ze nu zijn, om te zien of jouw prijzen nog kloppen
+    prijzenGezien: new Set(), // wat je in die lijsten al zag en niet overnam
     later: new Set(), // voorraadvragen die je op dit apparaat naar later schoof
     winkelkeuze: '', // '' voor beide winkels, of de winkel waar je nu staat
 
@@ -70,6 +72,7 @@
         app.kiesWeek(r[0] || datum.maandagVan(datum.vandaag()));
         herstelPlek();
         app.prijzen.ververs(false); // alleen als wat we hebben te oud is. De app wacht hier niet op.
+        kijkPrijzen();
       });
     },
     naarDemo: async function () {
@@ -132,6 +135,18 @@
       sw.postMessage('activeer');
     }
   };
+
+  let gekeken = 0;
+  /** Haalde je al eens prijzen op, dan kijkt de app of de prijslijst intussen anders is. Er verandert niets vanzelf: je krijgt alleen een melding. */
+  async function kijkPrijzen() {
+    if (app.demoOpen || !app.prijslijst || navigator.onLine === false || Date.now() - gekeken < 2 * 3600000) return;
+    if (!['ah', 'jumbo'].some(function (w) { return FE.gegevens.prijszoek.peildag(app.eigen.stand, w); })) return;
+    gekeken = Date.now();
+    const r = await app.prijslijst.haal();
+    app.prijzenGezien = await app.prijslijst.leesGezien();
+    app.prijslijsten = r.filter(function (x) { return x.lijst && !x.fout; }).map(function (x) { return x.lijst; });
+    if (app.prijslijsten.length) app.toon(); else gekeken = 0; // geen verbinding: de volgende keer weer
+  }
 
   /** Kom je terug uit de winkelapp en heeft je telefoon de app intussen gesloten, dan sta je weer waar je was. */
   /** Eerst bewaren, dan tekenen. Wat je ziet, staat er dus ook nog als je meteen ververst. */
@@ -212,7 +227,7 @@
       if (app.eigen.stand.verschillen.length) FE.schermen.verschil.open(app); else FE.schermen.google.open(app);
     });
     document.addEventListener('visibilitychange', function () {
-      if (omgeving.zichtbaar()) app.verbinding.planner.wek(); else { app.verbinding.planner.rust(); bewaarPlek(); }
+      if (omgeving.zichtbaar()) { app.verbinding.planner.wek(); kijkPrijzen(); } else { app.verbinding.planner.rust(); bewaarPlek(); }
     });
     window.addEventListener('pagehide', bewaarPlek);
     window.addEventListener('online', function () { app.verbinding.planner.wek(); straksTonen(); });

@@ -442,7 +442,7 @@
 
   test('W12', 'Een prijslijst lezen: wat niet precies klopt valt weg, en een aanbieding telt alleen met een duidelijke regel en datum', function (t) {
     const goed = pak('Penne', 500, 65);
-    t.gelijk(PL.lees(lijst([goed]), 'jumbo', VANDAAG), { winkel: 'jumbo', gemaakt: VANDAAG, producten: [{ winkel: 'jumbo', ingredientId: ing('Penne'), naam: 'Proef Penne maat 500', cent: 65, inhoud: { aantal: 500, eenheid: 'g' }, ongeveer: false, actie: null, op: false, gezien: VANDAAG, link: 'https://www.jumbo.com/producten/proef-penne-500-1ZK' }] });
+    t.gelijk(PL.lees(lijst([goed]), 'jumbo', VANDAAG), { winkel: 'jumbo', gemaakt: VANDAAG, tijd: new Date(lijst([]).gemaakt), producten: [{ winkel: 'jumbo', ingredientId: ing('Penne'), naam: 'Proef Penne maat 500', cent: 65, inhoud: { aantal: 500, eenheid: 'g' }, ongeveer: false, actie: null, op: false, gezien: VANDAAG, link: 'https://www.jumbo.com/producten/proef-penne-500-1ZK' }] });
     const naam = function (voor, inhoud, n) { return gelezen([pak(voor, inhoud, 99, { naam: n })]).producten[0].naam; };
     t.gelijk([naam('Penne', 500, 'Penne 500 g'), naam('Rijst', 1000, 'Witte Rijst 1 kg'), naam('Appels', 4, 'Elstar 4 Stuks'), naam('Belegen kaas', 185, 'Belegen ca. 185 g'), naam('Kikkererwten', 230, 'Kikkererwten 405 g'), naam('Appels', 11, 'Jonagold 1,5 kg'), naam('Groentebouillon', 24, 'Bouillon 3 x 8 Stuks'), naam('Penne', 500, 'Penne 400 g')],
       ['Penne', 'Witte Rijst', 'Elstar', 'Belegen', 'Kikkererwten (met vocht 405 g)', 'Jonagold 1,5 kg', 'Bouillon 3 x 8 Stuks', 'Penne 400 g'], 'de inhoud staat er één keer');
@@ -585,6 +585,70 @@
     t.gelijk(keuken.levend(a.blad.stand, 'aanbieding').length, 2);
     const b = await a.heropen();
     t.gelijk(nu(b.blad.stand), klopt, 'na opnieuw openen');
+  });
+
+  test('W18', 'De prijs van jouw winkel: blijft staan voor precies dat pak, de andere pakken gaan gewoon mee, en jij kunt altijd terug naar de lijstprijs', async function (t) {
+    const a = await alleen();
+    const lijsten = function (extra) { return [PL.lees(ahLijst([ah('Penne', 500, 63, 1)]), 'ah', VANDAAG), gelezen([pak('Penne', 500, 65, extra), pak('Penne', 1000, 120)])]; };
+    const neem = async function (l, filter) { const v = PZ.voorstel(a.blad.stand, l, VANDAAG); await doe(a, PZ.neemOver(a.blad.stand, rijenVan(v).filter(filter || function (r) { return !r.vast; }), oudVan(v), VANDAAG)); return v; };
+    t.gelijk(PZ.nieuws(a.blad.stand, lijsten(), VANDAAG), { anders: 0, erbij: 3, winkels: ['ah', 'jumbo'] });
+    await neem(lijsten());
+    t.gelijk(PZ.nieuws(a.blad.stand, lijsten(), VANDAAG), { anders: 0, erbij: 0, winkels: [] }, 'alles is al bekend');
+    const alle = function (stand) { return keuken.levend(stand, 'winkelproduct').map(function (r) { const x = r.velden; return [x.winkel, x.inhoud.aantal, x.prijs.cent, x.bron].join(' '); }).sort(); };
+    const klein = function () { return keuken.levend(a.blad.stand, 'winkelproduct').find(function (r) { return r.velden.winkel === 'jumbo' && r.velden.inhoud.aantal === 500; }); };
+    // Met de hand verbeterd, net als de knop Verbeter de prijs.
+    const v0 = klein().velden;
+    await doe(a, invullen.prijs(a.blad.stand, { ingredientId: v0.ingredientId, winkel: 'jumbo', naam: v0.naam, inhoud: v0.inhoud, prijs: { cent: 60, per: 'verpakking', soort: 'normaal' }, actie: null, bron: 'zelf' }, klein(), VANDAAG));
+    const duurder = [lijsten()[0], gelezen([pak('Penne', 500, 69), pak('Penne', 1000, 130)])];
+    t.gelijk(PZ.nieuws(a.blad.stand, duurder, VANDAAG), { anders: 1, erbij: 0, winkels: [] }, 'alleen het grote pak: bij het kleine telt jouw prijs');
+    const g = PZ.voorstel(a.blad.stand, duurder, VANDAAG).groepen.find(function (x) { return x.naam === 'Penne'; });
+    t.gelijk([g.eigen, g.rijen.map(function (r) { return [r.winkel, r.inhoud.aantal, r.cent, r.nieuw, r.was, r.vast && r.vast.cent, r.vast && r.vast.dag]; })], [[], [['ah', 500, 63, false, null, null, null], ['jumbo', 500, 69, false, null, 60, VANDAAG], ['jumbo', 1000, 130, true, 120, null, null]]]);
+    t.gelijk(PZ.laagste(g, VANDAAG, {}).sleutel, g.rijen[1].sleutel, 'vergelijken gaat met jouw prijs van 60, niet met de lijstprijs van 69');
+    t.gelijk(PZ.laagste({ rijen: [g.rijen[0], Object.assign({}, g.rijen[1], { vast: null })] }, VANDAAG, {}).winkel, 'ah');
+    t.gelijk(PZ.laagste({ rijen: [g.rijen[0], Object.assign({}, g.rijen[1], { vast: { cent: 120, inhoud: { aantal: 1000, eenheid: 'g' } } })] }, VANDAAG, {}).winkel, 'jumbo', 'met de inhoud die jij invulde');
+    await neem(duurder);
+    t.gelijk(alle(a.blad.stand), ['ah 500 63 ah', 'jumbo 1000 130 jumbo', 'jumbo 500 60 zelf']);
+    const b = await a.heropen();
+    t.gelijk(alle(b.blad.stand), ['ah 500 63 ah', 'jumbo 1000 130 jumbo', 'jumbo 500 60 zelf'], 'na opnieuw openen');
+    // Kies je toch de lijstprijs, dan vervangt die de jouwe en gaat hij daarna weer vanzelf mee.
+    await neem(duurder, function () { return true; });
+    t.gelijk(alle(a.blad.stand), ['ah 500 63 ah', 'jumbo 1000 130 jumbo', 'jumbo 500 69 jumbo'], 'niets dubbel');
+    t.gelijk(PZ.nieuws(a.blad.stand, lijsten(), VANDAAG).anders, 2);
+    // Wat je zag en oversloeg, is geen nieuws meer tot de prijs weer verandert.
+    const gezien = new Set(PZ.overgeslagen(a.blad.stand, lijsten(), VANDAAG));
+    t.gelijk([gezien.size, PZ.nieuws(a.blad.stand, lijsten(), VANDAAG, gezien).anders, PZ.nieuws(a.blad.stand, [lijsten()[0], gelezen([pak('Penne', 500, 66), pak('Penne', 1000, 120)])], VANDAAG, gezien).anders], [2, 0, 1]);
+    // Alleen een andere aanbieding is ook nieuws.
+    await neem(lijsten());
+    t.gelijk(PZ.nieuws(a.blad.stand, lijsten({ acties: [{ tekst: '1+1 gratis', van: VANDAAG, tm: '2027-01-03', online: false }] }), VANDAAG), { anders: 1, erbij: 0, winkels: [] });
+  });
+
+  test('W19', 'Betaalde je iets anders dan de app dacht, dan onthoudt hij die prijs voor jouw winkel. Alleen als de prijs per pak zeker is', async function (t) {
+    const a = await alleen();
+    await bewaar(a, plan({ 'ma-diner': kook('penne-tomaat', { eters: 6 }) }), levering([]));
+    const nodig = weekmenu.huidigeBon(a.blad.stand, WEEK, VANDAAG).uitkomst.manden.vrij.ontbreekt.map(function (x) { return FE.gegevens.ingredienten.PER_ID.get(x.ingredientId).naam; });
+    const lijstje = gelezen(nodig.map(function (n) { return pak(n, n === 'Penne' ? 250 : 1000, 100, n === 'Passata' ? { acties: [{ tekst: 'voor 0,80', van: VANDAAG, tm: '2027-01-03', online: false }], nuCent: 80 } : null); }));
+    await doe(a, PZ.neemOver(a.blad.stand, rijenVan(PZ.voorstel(a.blad.stand, [lijstje], VANDAAG)), [], VANDAAG));
+    await doe(a, weekmenu.werkBonnenBij(a.blad.stand, VANDAAG));
+    const k = A.kassa(a.blad.stand, WEEK, VANDAAG);
+    const van = function (naam) { return k.regels.find(function (r) { return r.regel.ingredientId === ing(naam); }); };
+    const penne = van('Penne');
+    t.waar(penne.aantal > 1, 'meer pakken penne');
+    const n = penne.aantal;
+    const prijs = function (r, aantal, cent, dag) { const x = A.winkelprijs(a.blad.stand, r, aantal, cent, dag || VANDAAG); return x && [x.winkel, x.cent, x.was]; };
+    t.gelijk(prijs(penne, n, 110 * n), ['jumbo', 110, 100]);
+    t.gelijk([prijs(penne, n, 100 * n), prijs(penne, n, 110 * n + 1), prijs(penne, n, 0), prijs(penne, 0, 100), prijs(penne, 1, 49), prijs(penne, 1, 201), prijs(penne, n, null)], [null, null, null, null, null, null, null], 'gelijk, niet te delen, niets of een tikfout');
+    t.gelijk([prijs(penne, 1, 50), prijs(penne, 1, 200)], [['jumbo', 50, 100], ['jumbo', 200, 100]]);
+    t.gelijk([prijs(van('Passata'), 1, 90), prijs(van('Passata'), 1, 90, '2027-01-04')], [null, ['jumbo', 90, 100]], 'zolang de aanbieding loopt weten we de gewone prijs niet');
+    const ander = k.regels.filter(function (r) { return r !== penne && r !== van('Passata'); })[0];
+    const kies = function (r, cent, onthoud) { return { regel: r, aantal: r.aantal, cent: cent, onthoud: onthoud }; };
+    await doe(a, A.koop(a.blad.stand, k, [kies(penne, 110 * n, true), kies(ander, 115 * ander.aantal, false)], '2026-12-30'));
+    const nu = function (stand, r) { const v = keuken.waarde(stand, r.regel.productId); return [v.prijs.cent, v.bron, v.gecontroleerd, !!v.productlink]; };
+    t.gelijk([nu(a.blad.stand, penne), nu(a.blad.stand, ander)], [[110, 'winkel', '2026-12-30', true], [100, 'jumbo', VANDAAG, true]], 'alleen wat je wilde onthouden, met de dag van je aankoop');
+    await doe(a, invullen.gewijzigd(a.blad.stand.records.get(ander.regel.productId), { prijs: { cent: 100, per: 'verpakking', soort: 'verkoop' } }));
+    t.gelijk(prijs(ander, 1, 110), null, 'een actieprijs zegt niets over de gewone prijs');
+    t.gelijk(A.betaald(a.blad.stand, WEEK).cent, 110 * n + 115 * ander.aantal, 'je uitgaven kloppen allebei');
+    const v = PZ.voorstel(a.blad.stand, [lijstje], VANDAAG);
+    t.gelijk(rijenVan(v).filter(function (r) { return r.vast; }).map(function (r) { return [r.vast.cent, r.nieuw]; }), [[110, false]], 'en die prijs blijft staan bij nieuwe prijzen');
   });
 
   test('W17', 'AH en Jumbo vergelijken: de bon rekent met beide winkels, Bonus telt alleen met kaart, en per product zie je de goedkoopste per kilo', async function (t) {

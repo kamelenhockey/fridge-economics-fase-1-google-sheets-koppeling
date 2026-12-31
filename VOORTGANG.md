@@ -1,6 +1,33 @@
 # Voortgang
 
-**Versie 4.3.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Online sinds 31 december 2026.**
+**Versie 4.4.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet online: online staat versie 4.3.0.**
+
+## Nieuw in versie 4.4.0
+
+Gemeld door de gebruiker over versie 4.3.0: "Ah prijzen zijn nog niet binnen. De jumbo prijzen kloppen vaak overigens ook niet."
+
+**Waarom AH er nog niet was.** De taak bij GitHub las eerst Jumbo, dan AH, en bewaarde pas aan het eind. AH duurt lang door de storingen op die site, en al die tijd stond er niets klaar. Sinds 31 december 2026, 11.22 uur staan er 88 van de 91 prijzen van AH.
+
+**Waarom prijzen van Jumbo niet klopten.** 90 van de 93 prijzen uit de lijst zijn vergeleken met wat er tien uur later op Jumbo.com stond:
+
+| Uitkomst | Aantal |
+|---|---|
+| Gelijk op de cent | 86 |
+| Intussen veranderd door Jumbo | 4: halfvolle melk 2 l (€ 1,99 naar € 2,25), passata (€ 0,58 naar € 0,55), snelkookrijst (€ 0,69 naar € 0,79) en Gelderse rookworst (€ 2,49 naar € 3,95) |
+| Verkeerd gelezen | 0 |
+
+Het lezen klopt dus, maar één keer per dag is te weinig. Ook vertelde de app niet dat er iets was veranderd. Daarnaast kan de prijs in een winkel afwijken van Jumbo.com. Hoe vaak dat gebeurt, is niet gemeten.
+
+Wat er nu anders is:
+
+- **Vier keer per dag lezen**, en elke winkel bewaart zijn lijst meteen. Is AH traag of stuk, dan merkt Jumbo daar niets van.
+- **Een melding als prijzen veranderd zijn**, bij je weekmenu, je boodschappen en je prijzen, met de knop **Bekijk nieuwe prijzen**. Er verandert niets tot jij ze overneemt. Wat je bewust overslaat, meldt de app niet opnieuw.
+- **De prijs van jouw winkel.** Betaalde je iets anders dan de app dacht, dan onthoudt hij dat bij **Aankoop bevestigen** voor precies dat pak. Dat gebeurt alleen als de prijs per pak zeker is: niet tijdens een aanbieding, en niet bij een bedrag dat meer dan de helft lager of meer dan twee keer zo hoog is. Met een schakelaar zet je het uit.
+- **Jouw prijs blijft staan, de rest gaat gewoon mee.** Eerder hield één eigen prijs alle andere pakken van dat product bij die winkel tegen. In het prijzenvenster kun je per pak terug naar de lijstprijs.
+- Bij Jumbo staat hoe laat de prijzen zijn gelezen.
+
+Een kassabon plakken of fotograferen is niet gebouwd. Er is geen betrouwbare beschrijving gevonden van hoe de bonnen van AH en Jumbo eruitzien, en gokken levert weer foute prijzen op.
+
 
 ## Nieuw in versie 4.3.0
 
@@ -63,6 +90,23 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 ## Tests
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 4.4.0, 31 december 2026
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| Prijslijst van Jumbo vergeleken met Jumbo.com, tien uur later | 86 van 90 gelijk, 4 intussen veranderd. Drie van die vier zes keer opnieuw opgehaald, steeds de nieuwe prijs | Echte productpagina's |
+| De taak van versie 4.3.0 bij GitHub | 93 van 93 prijzen van Jumbo, 88 van 91 van AH | Echte bronnen, GitHub |
+| De website met een lege browser geopend en de prijzen overgenomen | 88 prijzen van AH en 93 van Jumbo | Echte website, Chromium met iPhone-emulatie |
+| `prijzen/bewaar.sh`: eerste keer, niets nieuws, twee winkels tegelijk en een onbereikbare server | Werkt, beide lijsten goed bewaard en `main` onveranderd | Lokaal, niet bij GitHub |
+| `tests/index.html`: 176 tests, ook met de klok van New York en Tokyo | 176 geslaagd | Testbron, Chromium |
+| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
+| Alle schermtests: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 44 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js` met de lijsten van GitHub, laptopformaat en telefoonformaat | 13 van 13, twee keer. Een hele week kwam uit op € 24,52 met vrij kiezen, € 25,88 alles bij AH en € 32,02 alles bij Jumbo | Echte prijzen, Chromium |
+| Versie 4.3.0 gebruiken met alleen Jumbo, daarna 4.4.0 op hetzelfde adres zetten | Gegevens gelijk, openen schrijft niets. De melding vond precies de 4 veranderde prijzen en de nieuwe van AH. Na overnemen € 13,54 vrij kiezen, € 14,40 bij AH en € 14,52 bij Jumbo | Testbron met echte prijzen, Chromium |
+| 22 bewust ingebouwde fouten in de nieuwe onderdelen | 18 meteen gemerkt. Voor 3 zijn de tests strenger gemaakt. De laatste zat in een overbodige regel, die is weggehaald. Nu alle 22 gemerkt | Chromium en Node |
+
+Niet uitgevoerd: de nieuwe taak bij GitHub zelf (dat kan pas als deze versie online staat), Safari, een echte iPhone en je echte Google Sheet. Prijzen in een echte winkel zijn niet bekeken.
 
 ### Echt uitgevoerd voor versie 4.3.0, 31 december 2026
 
@@ -147,7 +191,7 @@ Fouten die tijdens het testen boven kwamen en zijn hersteld:
 
 ### Uitkomst per opdracht
 
-In `tests/index.html` staan T-nummers en W01 tot en met W17. In de schermtests staat K voor kopen en koken, P voor prijzen, V voor voorraad en plannen, L voor de lijst en S voor samen op twee apparaten.
+In `tests/index.html` staan T-nummers en W01 tot en met W19. In de schermtests staat K voor kopen en koken, P voor prijzen, V voor voorraad en plannen, L voor de lijst en S voor samen op twee apparaten.
 
 | Nr | Automatisch | Wat via het scherm is bediend |
 |---|---|---|
@@ -155,6 +199,7 @@ In `tests/index.html` staan T-nummers en W01 tot en met W17. In de schermtests s
 | T11 één winkel uit, vier regels plakken, offline, verlopen | geslaagd | geslaagd (P01, P04, P05). Offline is nagebootst |
 | T12 regels, totaal, kopie en afdruk gelijk; voorbeeld apart | geslaagd | geslaagd (L07). De afdruk is bekeken, niet op papier gezet |
 | Prijzen van AH en Jumbo ophalen, vergelijken en overnemen | geslaagd (W12, W14 tot en met W17) | geslaagd (P08 tot en met P12) |
+| Melding bij veranderde prijzen, en de prijs van jouw winkel | geslaagd (W18, W19) | geslaagd (P13, P14, K04) |
 | T30 prijsbron geblokkeerd | geslaagd | geslaagd (P06), lokaal. Op GitHub Pages: externe controle nodig |
 | T36 grensvraag over twee eieren | geslaagd | geslaagd (V02) |
 | T37 diner met lunch afgezegd, € 12 en € 18 | geslaagd | geslaagd (V03) |
@@ -173,7 +218,7 @@ In `tests/index.html` staan T-nummers en W01 tot en met W17. In de schermtests s
 | Jumbo, gewone prijzen | Leesprogramma op de computer van de bouwer, 31 december 2026 | **Ontvangen**: 92 van de 92 prijzen, rechtstreeks van Jumbo.com |
 | Jumbo, gewone prijzen | Dagelijkse taak bij GitHub, 31 december 2026 | **Ontvangen**: 92 van de 92 prijzen, de hele lijst van versie 4.2.0 |
 | AH, gewone prijzen | AH Prijsindex, leesprogramma op de computer van de bouwer, 31 december 2026 | **Ontvangen**: 91 van de 91 prijzen van deze week |
-| AH, gewone prijzen | Dagelijkse taak bij GitHub | Nog niet uitgevoerd. Dat kan pas als versie 4.3.0 online staat |
+| AH en Jumbo, gewone prijzen | Taak bij GitHub, 31 december 2026, versie 4.3.0 | **Ontvangen**: 88 van de 91 prijzen van AH en 93 van de 93 van Jumbo. Bij 3 pagina's van AH bleef de storing (502) |
 | AH, gewone prijzen | Rechtstreeks bij ah.nl en de dienst achter de app, 30 december 2026 | **Geblokkeerd** (403), ook met een eerlijke programmanaam. Niet omzeild |
 | AH, folder | Echte KoopWizer, app geopend op de computer van de bouwer, laptopformaat en telefoonformaat in Chromium | **Ontvangen**: 189 aanbiedingen |
 | Jumbo, folder | Zelfde proef | **Ontvangen**: 406 aanbiedingen |
@@ -222,9 +267,9 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 
 ## Open punten
 
-1. **De prijzen van Albert Heijn hangen af van een hobbysite.** AH Prijsindex is niet van AH en geeft vaak storingen. Er zijn geen gebruiksvoorwaarden gevonden. De robots.txt weert een lijst zoek- en AI-robots. Het dagelijkse programma is daar geen van en opent hooguit de 91 vaste pagina's, elk één keer per week. Netjes is om de maker een berichtje te sturen. Stopt de site, dan blijven de laatste prijzen staan met hun week erbij. Beter wordt het alleen met officiële toegang van AH: dan passen `prijzen/lees-ah.mjs` en de bronvermelding aan.
+1. **De prijzen van Albert Heijn hangen af van een hobbysite.** AH Prijsindex is niet van AH en geeft vaak storingen. Er zijn geen gebruiksvoorwaarden gevonden. De robots.txt weert een lijst zoek- en AI-robots. Het leesprogramma is daar geen van en opent hooguit de 91 vaste pagina's, elk één keer per week. Netjes is om de maker een berichtje te sturen. Stopt de site, dan blijven de laatste prijzen staan met hun week erbij. Beter wordt het alleen met officiële toegang van AH: dan passen `prijzen/lees-ah.mjs` en de bronvermelding aan.
 2. **Rechtstreeks op de lijst van AH of Jumbo zetten is niet bewezen** en staat daarom uit. Kopiëren, delen en de links werken wel.
-3. **De prijzen van Jumbo hangen af van hoe hun pagina's eruitzien.** Verandert Jumbo de site, dan faalt de dagelijkse taak en blijven de vorige prijzen staan, met hun dag erbij. `prijzen/lees-jumbo.mjs` moet dan worden aangepast. Hun robots.txt staat productpagina's toe en de zoekfunctie niet. Het programma zoekt dus niet. KoopWizer, nu alleen nog voor folders, noemt de eigen voorwaarden een concept. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
+3. **De prijzen van Jumbo hangen af van hoe hun pagina's eruitzien.** Verandert Jumbo de site, dan faalt de taak en blijven de vorige prijzen staan, met hun dag erbij. `prijzen/lees-jumbo.mjs` moet dan worden aangepast. Hun robots.txt staat productpagina's toe en de zoekfunctie niet. Het programma zoekt dus niet. KoopWizer, nu alleen nog voor folders, noemt de eigen voorwaarden een concept. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
 4. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
 5. **Voedingswaarden zijn afgeronde schattingen.** Heb je een allergie, lees dan het etiket.
 6. **De begeleide kookstand en je oordeel na het koken** komen in fase 5 en 6. De knop **Gekookt** werkt al.
@@ -257,6 +302,7 @@ Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten
 - `js/prijzen/koopwizer.js` leest de folderaanbiedingen. De velden zijn vergeleken met de echte antwoorden en met `https://www.koopwizer.com/api/v1/openapi.json`. Hij vertrouwt niets: alleen bekende velden, alleen links naar de juiste site, hooguit twaalf seconden wachten. `js/prijzen/cache.js` bewaart per winkel, alleen op dit apparaat. Na zes uur of op een nieuwe dag is de cache oud. Bij 429 wacht de app zo lang als de bron vraagt. Verversen kost ongeveer 14 vragen, de grens is 60 per minuut.
 - **De prijslijsten.** `prijzen/producten.json` is de vaste lijst van Jumbo: `voor` is het ingrediënt, `pagina` het laatste deel van het adres op Jumbo.com, `inhoud` en `eenheid` zoals de app rekent, `jumbo` de inhoud volgens hun kiloprijs en `ongeveer` als we omrekenen. Een nieuw ingrediënt krijgt daar minstens één regel, `tests/prijslezer.test.mjs` bewaakt dat. `prijzen/producten-ah.json` is die van AH: `nummer` is het nummer in het adres op ah.nl, `maat` de tekst op het pak. `prijzen/lees-jumbo.mjs` en `prijzen/lees-ah.mjs` maken er `jumbo.json` en `ah.json` van, `prijzen/lijst.mjs` bevat wat ze delen. `.github/workflows/prijzen.yml` zet ze elke dag op de tak `prijzen`.
 - `js/prijzen/prijslijst.js` haalt die twee bestanden op, laat alles weg wat niet precies klopt en bewaart ze alleen op dit apparaat. `js/gegevens/prijszoek.js` vergelijkt het met je eigen gegevens en maakt een voorstel. `laagste` in dat bestand kiest de goedkoopste winkel per product. Zo'n prijs krijgt bron `jumbo` of `ah` en de dag waarop hij is gezien. Bij AH is dat altijd de maandag van de week. Een volgende keer herkennen we het pak aan de link.
+- Bron `winkel` is wat de gebruiker echt betaalde (`winkelprijs` in `js/gegevens/administratie.js`). Net als bij bron `zelf` blijft die prijs staan, tenzij de rij `vervang: true` heeft. `nieuws` in `js/gegevens/prijszoek.js` telt wat er anders is; wat de gebruiker oversloeg, staat in de instelling `prijzenGezien` op dit apparaat.
 - Bron `schatting` met het veld `productlink` komt uit versie 4.1 en mag worden vervangen. Zonder dat veld is het een schatting van de gebruiker zelf.
 - Een opgehaalde aanbieding komt pas in je gegevens als je hem kiest (`js/gegevens/aanbiedingen.js`). Wat je zelf verbeterde, blijft staan.
 - `js/gegevens/lezen.js` leest geplakte regels, `js/gegevens/woorden.js` herkent producten.
@@ -349,6 +395,23 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 
 ## Gewijzigde bestanden
 
+### Van 4.3.0 naar 4.4.0
+
+Vervallen: geen bestanden. De spreadsheet is niet van vorm veranderd. Nieuw is de bron `winkel` bij een prijs. Oudere versies tonen die als eigen prijs.
+
+| Bestand | Wat |
+|---|---|
+| `.github/workflows/prijzen.yml` | Vier keer per dag, en een eigen taak per winkel |
+| `prijzen/bewaar.sh` (nieuw) | Zet de lijst van één winkel op de tak `prijzen`, ook als de andere winkel net iets bewaarde |
+| `prijzen/lijst.mjs`, `prijzen/lees-ah.mjs`, `prijzen/lees-jumbo.mjs` | Stoppen op tijd en bewaren wat er dan is |
+| `js/gegevens/prijszoek.js`, `js/gegevens/aanbiedingen.js` | Jouw prijs per pak, en wat er veranderd is |
+| `js/gegevens/administratie.js`, `js/schermen/aankoop.js` | De prijs van jouw winkel onthouden |
+| `js/prijzen/prijslijst.js`, `js/app.js` | Kijken of de lijst veranderd is, en onthouden wat je oversloeg |
+| `js/schermen/` prijszoeker, aanbiedingen, keuken, lijst, weekmenu | De melding en de nieuwe regels in het venster |
+| `css/winkel.css`, `sw.js`, `js/naamruimte.js` | Uiterlijk en versie 4.4.0 |
+| `tests/winkel.test.js`, `tests/prijslezer.test.mjs`, `tests/e2e/` opzet, winkel, live | W18, W19, P13 en P14 zijn nieuw. K04 zet de nieuwe schakelaar uit |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
+
 ### Van 4.2.0 naar 4.3.0
 
 Vervallen: geen bestanden. De gegevens en de spreadsheet zijn niet van vorm veranderd.
@@ -435,7 +498,7 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Kijken of de taak **Prijzen van AH en Jumbo** elke ochtend een groen vinkje krijgt.
+1. Versie 4.4.0 online zetten, en kijken of de taak **Prijzen van AH en Jumbo** vier keer per dag twee groene vinkjes krijgt.
 2. Stap P uit "Na het online zetten" in `README.md`.
 3. De maker van AH Prijsindex een berichtje sturen.
 4. Daarna de rest van de controle van fase 4, en fase 5.

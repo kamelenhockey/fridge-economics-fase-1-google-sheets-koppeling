@@ -10,7 +10,7 @@
   const { alsTekst, rond } = FE.reken.eenheden;
   const { WINKELNAAM, KAARTNAAM } = soorten;
   const WINKELS = Object.keys(WINKELNAAM);
-  const KORT = { zelf: 'eigen prijs', geplakt: 'geplakte prijs', ah: 'AH Prijsindex', jumbo: 'Jumbo.com', koopwizer: 'KoopWizer', schatting: 'richtprijs', demo: 'voorbeeldprijs', voorbeeld: 'voorbeeldprijs', test: 'testprijs' };
+  const KORT = { zelf: 'eigen prijs', winkel: 'prijs in jouw winkel', geplakt: 'geplakte prijs', ah: 'AH Prijsindex', jumbo: 'Jumbo.com', koopwizer: 'KoopWizer', schatting: 'richtprijs', demo: 'voorbeeldprijs', voorbeeld: 'voorbeeldprijs', test: 'testprijs' };
 
   // ---------- Opzoeken ----------
 
@@ -47,6 +47,8 @@
     const uit = [];
     const h = l.bon ? weekmenu.huidigeBon(stand, week, app.vandaag(), app.levering()) : null;
     if (h && !h.actueel && week >= datum.maandagVan(app.vandaag()) && (h.bon.regels.length || l.bon.regels.length)) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je menu of voorraad is veranderd. Deze lijst hoort nog bij het vorige menu.'), knop('Werk bij', '', app.werkBonBij, { 'data-focus': 'werk-lijst-bij' })));
+    const nieuws = l.bon && l.bon.regels.length ? FE.schermen.prijszoeker.nieuws(app, 'menu-let') : null; // juist voordat je gaat kopen telt dit
+    if (nieuws) uit.push(nieuws);
     WINKELS.forEach(function (x) {
       const eigen = w.regels.filter(function (r) { return r.velden.winkel === x; });
       if (!l[x].length && !eigen.length) return;

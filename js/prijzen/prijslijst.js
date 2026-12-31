@@ -1,5 +1,5 @@
 /*
-  De prijzen van Albert Heijn en Jumbo. Een programma bij GitHub leest elke ochtend Jumbo.com en AH Prijsindex, en maakt per winkel één klein bestand. Zie de map prijzen.
+  De prijzen van Albert Heijn en Jumbo. Een programma bij GitHub leest vier keer per dag Jumbo.com en AH Prijsindex, en maakt per winkel één klein bestand. Zie de map prijzen.
   De app haalt die twee bestanden in hun geheel op. Er gaat dus nooit iets mee over wat jij eet, hebt of zoekt.
   Er staat niets in dat we zomaar vertrouwen: een regel die niet precies klopt, valt weg.
 */
@@ -40,7 +40,7 @@
     return regel && !(regel.soort === 'vaste-prijs' && regel.cent >= p.cent) ? { tekst: a.tekst.slice(0, 60), regel: regel, van: a.van, tm: a.tm, online: a.online === true } : null;
   }
 
-  /** → { winkel, gemaakt: datum, producten: [{ winkel, ingredientId, naam, cent, inhoud, ongeveer, actie, op: nu niet te koop, gezien, link }] } of null als dit de lijst van deze winkel niet is */
+  /** → { winkel, gemaakt: datum, tijd: Date, producten: [{ winkel, ingredientId, naam, cent, inhoud, ongeveer, actie, op: nu niet te koop, gezien, link }] } of null als dit de lijst van deze winkel niet is */
   function lees(j, winkel, vandaag) {
     const soort = LIJSTEN[winkel];
     if (!j || j.vorm !== 1 || j.winkel !== winkel || !Array.isArray(j.producten)) return null;
@@ -54,7 +54,7 @@
       uit.push({ winkel: winkel, ingredientId: i.id, naam: kort(p.naam.replace(/\s+/g, ' ').trim(), i, p.inhoud).slice(0, 120), cent: p.cent, inhoud: { aantal: p.inhoud, eenheid: p.eenheid }, ongeveer: p.ongeveer === true, actie: actie(p, vandaag), op: p.op === true, gezien: p.gezien, link: soort.link + p.pagina });
     });
     const dag = new Date(j.gemaakt);
-    return uit.length && !isNaN(dag) ? { winkel: winkel, gemaakt: datum.vandaag(dag), producten: uit } : null;
+    return uit.length && !isNaN(dag) ? { winkel: winkel, gemaakt: datum.vandaag(dag), tijd: dag, producten: uit } : null;
   }
 
   /** o: { fetch, opslag, nu: () → Date, wachttijd } */
@@ -80,7 +80,12 @@
       return { winkel: winkel, lijst: lees(oud, winkel, vandaag), fout: fout };
     }
     /** Beide winkels tegelijk. Gaat het bij de ene mis, dan heb je de andere nog. */
-    return { haal: function () { return Promise.all(Object.keys(LIJSTEN).map(een)); } };
+    return {
+      haal: function () { return Promise.all(Object.keys(LIJSTEN).map(een)); },
+      /** Wat je zag en niet overnam. Staat alleen op dit apparaat. */
+      leesGezien: async function () { const l = await o.opslag.leesInstelling('prijzenGezien').catch(function () { return null; }); return new Set(Array.isArray(l) ? l : []); },
+      bewaarGezien: function (l) { return o.opslag.zetInstelling('prijzenGezien', l).catch(function () {}); }
+    };
   }
 
   FE.prijzen.prijslijst = { maak, lees, LIJSTEN };

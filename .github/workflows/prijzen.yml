@@ -1,23 +1,31 @@
-# Leest elke ochtend de prijzen van Jumbo en Albert Heijn en zet ze op de tak "prijzen". De app haalt ze daar op.
+# Leest vier keer per dag de prijzen van Jumbo en Albert Heijn en zet ze op de tak "prijzen". De app haalt ze daar op.
 # De app zelf staat op main en verandert hier nooit door.
 name: Prijzen van AH en Jumbo
 
 on:
   schedule:
-    - cron: '23 4 * * *'   # 05.23 uur in de winter, 06.23 uur in de zomer
-  workflow_dispatch:        # met de hand: Actions, Prijzen van AH en Jumbo, Run workflow
+    - cron: '23 4,8,12,16 * * *'   # 05.23, 09.23, 13.23 en 17.23 uur in de winter, een uur later in de zomer
+  workflow_dispatch:                # met de hand: Actions, Prijzen van AH en Jumbo, Run workflow
 
 permissions:
   contents: write
 
-concurrency:
-  group: prijzen
-  cancel-in-progress: false
-
 jobs:
+  # Elke winkel is een eigen taak en bewaart zijn eigen lijst. Is de ene traag of stuk, dan merkt de andere daar niets van.
+  # Van Albert Heijn vragen we alleen wat we deze week nog niet hebben. Meestal is dat na de eerste keer niets.
   lezen:
+    strategy:
+      fail-fast: false
+      matrix:
+        winkel: [jumbo, ah]
+    name: Prijzen van ${{ matrix.winkel }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    concurrency:
+      group: prijzen-${{ matrix.winkel }}
+      cancel-in-progress: false
+    env:
+      WINKEL: ${{ matrix.winkel }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,34 +36,14 @@ jobs:
       - name: Vorige prijzen klaarzetten
         run: |
           mkdir -p "$RUNNER_TEMP/vorige" "$RUNNER_TEMP/nieuw"
+          cp prijzen/bewaar.sh "$RUNNER_TEMP/bewaar.sh"
           if git ls-remote --exit-code --heads origin prijzen > /dev/null; then
             git fetch --depth 1 origin prijzen
-            for w in jumbo ah; do git show "FETCH_HEAD:$w.json" > "$RUNNER_TEMP/vorige/$w.json" || true; done
+            git show "FETCH_HEAD:$WINKEL.json" > "$RUNNER_TEMP/vorige/$WINKEL.json" || true
           fi
-      # Gaat het bij de ene winkel mis, dan gaat de andere gewoon door. De mislukte stap houdt zijn rode kruisje.
-      - name: Jumbo lezen
-        id: jumbo
-        timeout-minutes: 12
-        run: node prijzen/lees-jumbo.mjs "$RUNNER_TEMP/vorige/jumbo.json" "$RUNNER_TEMP/nieuw/jumbo.json"
-      - name: Albert Heijn lezen, via AH Prijsindex
-        id: ah
+      - name: Lezen
+        run: node "prijzen/lees-$WINKEL.mjs" "$RUNNER_TEMP/vorige/$WINKEL.json" "$RUNNER_TEMP/nieuw/$WINKEL.json"
+      # Ook na een rood kruisje: wat wel lukte, bewaren we.
+      - name: Bewaren
         if: ${{ !cancelled() }}
-        timeout-minutes: 25
-        run: node prijzen/lees-ah.mjs "$RUNNER_TEMP/vorige/ah.json" "$RUNNER_TEMP/nieuw/ah.json"
-      - name: Prijzen bewaren
-        if: ${{ !cancelled() }}
-        run: |
-          ls "$RUNNER_TEMP"/nieuw/*.json > /dev/null 2>&1 || { echo 'Er zijn geen nieuwe prijzen.'; exit 0; }
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if git ls-remote --exit-code --heads origin prijzen > /dev/null; then
-            git fetch --depth 1 origin prijzen
-            git checkout -f -B prijzen FETCH_HEAD
-          else
-            git checkout -f --orphan prijzen
-            git rm -rfq .
-          fi
-          cp "$RUNNER_TEMP"/nieuw/*.json .
-          git add -- *.json
-          git diff --cached --quiet || git commit -qm "Prijzen van $(TZ=Europe/Amsterdam date +%F)"
-          git push origin prijzen
+        run: sh "$RUNNER_TEMP/bewaar.sh" "$WINKEL" "$RUNNER_TEMP/nieuw/$WINKEL.json"

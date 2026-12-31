@@ -40,6 +40,7 @@
     const eigen = keuken.eigenIngredienten(stand);
     let dag = app.vandaag();
     let bezig = false;
+    let onthoud = true;
     const f = k.regels.map(function (r) {
       const b = administratie.bedrag(k, r, r.aantal);
       const h = r.soort === 'los' ? r.regel.inhoud : null;
@@ -54,8 +55,14 @@
       return f.filter(function (x) { return x.aan; }).reduce(function (s, x) { const c = lees(x); s.n++; if (c.ok && c.cent != null) s.cent += c.cent; else s.open++; return s; }, { n: 0, cent: 0, open: 0 });
     }
 
+    /** Prijzen die jij hebt verbeterd en die we per pak kunnen onthouden. */
+    function verbeterd() {
+      return f.map(function (x) { const c = x.aan && x.zelf ? lees(x) : null; return c && c.ok && c.cent ? administratie.winkelprijs(stand, x.regel, x.aantal, c.cent, dag) : null; }).filter(Boolean);
+    }
+
     const w = levend(function () {
       const s = som();
+      const beter = app.demoOpen ? [] : verbeterd();
       const groepen = administratie.WINKELS.concat('').map(function (x) { return [x, f.filter(function (y) { return (y.regel.soort === 'menu' ? y.regel.winkel : y.regel.winkel || '') === x; })]; }).filter(function (g) { return g[1].length; });
       return { titel: 'Aankoop bevestigen', delen: [
         el('p', null, 'Vink aan wat je echt hebt gekocht en betaald. Dit komt in je voorraad en gaat van je weekbudget af.'),
@@ -63,6 +70,8 @@
         groepen.map(function (g) { return el('section', { class: 'kassagroep', 'data-winkel': g[0] || 'geen' }, el('h3', null, WINKELNAAM[g[0]] || 'Nog geen winkel gekozen'), el('ul', null, g[1].map(regel))); }),
         el('p', { class: 'bon-totaal' }, el('span', null, 'Samen'), el('strong', { id: 'aankoop-totaal' }, s.n && s.open === s.n ? 'Onbekend' : geld.alsEuro(s.cent))),
         s.open ? el('p', { class: 'klein' }, 'Van ' + s.open + (s.open === 1 ? ' product' : ' producten') + ' vulde je geen bedrag in. Dat telt niet mee in dit totaal.') : null,
+        beter.length ? el('div', { class: 'onthoud' }, schakel(beter.length === 1 ? 'Onthoud deze prijs van jouw winkel' : 'Onthoud deze prijzen van jouw winkel', onthoud, function (x) { onthoud = x; }, 'onthoud'),
+          el('ul', { class: 'punten' }, beter.map(function (x) { return el('li', null, x.naam + ' bij ' + WINKELNAAM[x.winkel] + ': ' + geld.alsEuro(x.cent) + ' per pak. Dat was ' + geld.alsEuro(x.was) + '.'); }))) : null,
         el('div', { class: 'knoppen plakkend' }, knop('Bevestig aankoop', 'hoofd', bevestig, { disabled: !s.n, 'data-focus': 'bevestig' }), knop('Annuleren', '', function () { w.sluit(); }))] };
     }, { klasse: 'breed' });
 
@@ -95,7 +104,7 @@
       if (gekozen.some(function (x) { const c = lees(x); x.fout = c.ok ? '' : c.fout; return !c.ok; })) { w.teken(); return; }
       bezig = true;
       const lijstje = gekozen.map(function (x) {
-        return { regel: x.regel, aantal: x.aantal, cent: lees(x).cent, gebruikVoor: x.gebruikVoor || null, winkel: x.winkel || null,
+        return { regel: x.regel, aantal: x.aantal, cent: lees(x).cent, gebruikVoor: x.gebruikVoor || null, winkel: x.winkel || null, onthoud: onthoud && x.zelf && !app.demoOpen,
           voorraad: x.regel.soort === 'los' && x.voorraad && x.hoeveelheid ? { naam: x.ingredient ? x.ingredient.naam : x.regel.regel.naam, hoeveelheid: x.hoeveelheid } : null };
       });
       let n = 0;

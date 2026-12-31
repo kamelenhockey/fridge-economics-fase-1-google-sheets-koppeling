@@ -287,7 +287,7 @@
     const bronnen = st.filter(function (x) { return x.bronvermelding; });
     const van = Object.keys(WINKELS).map(function (w) { const d = prijszoek.peildag(stand, w); return d ? WINKELS[w].naam + ' ' + FE.schermen.prijszoeker.wanneer(w, d) : null; }).filter(Boolean);
     return el('section', { class: 'prijsbron', 'aria-label': 'Prijzen en aanbiedingen' }, el('h3', null, 'Prijzen'),
-      el('p', null, van.length ? 'Je prijzen: ' + van.join(', ') + '. Haal ze voor je boodschappen even opnieuw op.' : 'De app haalt voor alle recepten de echte prijzen van AH en Jumbo op. Daarna zie je waar je week het goedkoopst is.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app)),
+      el('p', null, van.length ? 'Je prijzen: ' + van.join(', ') + '.' : 'De app haalt voor alle recepten de echte prijzen van AH en Jumbo op. Daarna zie je waar je week het goedkoopst is.'), FE.schermen.prijszoeker.nieuws(app, null) || el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app)),
       el('p', { class: 'klein' }, 'Prijzen van Jumbo komen van Jumbo.com, die van AH van ', extern(FE.schermen.prijszoeker.AH_BRON.link, FE.schermen.prijszoeker.AH_BRON.naam), '.'), el('h3', null, 'Aanbiedingen'),
       el('dl', { class: 'bronstatus' }, st.map(function (s) {
         const t = aanbiedingen.telling(stand, s.winkel, app.vandaag());

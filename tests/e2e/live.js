@@ -81,7 +81,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   const venster = await tekst('dialog');
   const pakken = await p.locator('.prijskeuze-vak').count();
   eis(zonder === 'Nog niet compleet' && pakken >= 160 && !/Niet in de lijst/.test(venster), 'Prijzen van AH en Jumbo' + (LIJSTEN ? ' (lijsten van deze computer)' : ''), pakken + ' prijzen');
-  eis(/AH Prijzen van[^.]*AH Prijsindex\./.test(venster) && /Jumbo Prijzen van[^.]*Jumbo\.com\./.test(venster), 'Bij elke winkel staat van welke dag of week en waar het vandaan komt', (/AH Prijzen van.*?Jumbo\.com\./.exec(venster) || [venster.slice(0, 200)])[0]);
+  eis(/AH Prijzen van[^.]*AH Prijsindex\./.test(venster) && /Jumbo Prijzen van[^.]*Jumbo\.com(, gelezen om \d\d\.\d\d uur)?\./.test(venster), 'Bij elke winkel staat van welke dag of week en waar het vandaan komt', (/AH Prijzen van.*?Jumbo\.com(, gelezen om \d\d\.\d\d uur)?\./.exec(venster) || [venster.slice(0, 200)])[0]);
   const telt = /AH bij (\d+) en Jumbo bij (\d+) producten/.exec(venster);
   eis(!!telt && +telt[1] > 0 && +telt[2] > 0, 'Vergeleken', telt ? 'AH ' + telt[1] + ' keer het goedkoopst, Jumbo ' + telt[2] + ' keer' : '');
   const lijst = vragen.slice(n).filter(function (v) { return v.host === 'raw.githubusercontent.com'; });

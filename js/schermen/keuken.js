@@ -186,7 +186,7 @@
       const invoer = keuken.invoer(stand, app.maandag, bewaard && bewaard.actueel ? bewaard.bon.vanaf : vandaag, levering); // dezelfde bon als bij je weekmenu
       const eten = keuken.eetmomenten(stand).filter(function (m) { return m.week === app.maandag; });
       // Alleen opnieuw tekenen als er iets veranderd is. Zo blijft een open datumkiezer staan als de status wijzigt.
-      const nieuw = ids.stabiel([app.demoOpen, app.maandag, vandaag, invoer, eten, keuken.levend(stand, 'bereiding').length, app.demoOpen ? null : FE.prijzen.cache.WINKELS.map(function (w) { return FE.schermen.aanbiedingen.statustekst(app.prijzen.status(w)); }).concat(app.prijzen.bezig()),
+      const nieuw = ids.stabiel([app.demoOpen, app.maandag, vandaag, invoer, eten, keuken.levend(stand, 'bereiding').length, FE.schermen.prijszoeker.aantalNieuws(app), app.demoOpen ? null : FE.prijzen.cache.WINKELS.map(function (w) { return FE.schermen.aanbiedingen.statustekst(app.prijzen.status(w)); }).concat(app.prijzen.bezig()),
         keuken.levend(stand, 'winkelproduct').map(function (r) { return [r.recordId, r.velden.bron]; }), keuken.levend(stand, 'aanbieding').map(function (r) { return [r.recordId, r.velden.status, r.velden.periode]; })]);
       if (nieuw === vinger) return;
       vinger = nieuw;

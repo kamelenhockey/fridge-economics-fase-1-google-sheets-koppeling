@@ -80,7 +80,22 @@
   }
 
   /**
-   * k: van kassa(). gekozen: [{ regel, aantal, cent | null, gebruikVoor, winkel, voorraad: null | { naam, hoeveelheid } }]
+   * Je betaalde iets anders dan de app dacht. Wat kost één pak dan in jouw winkel? → { record, naam, winkel, cent, was } of null als dat niet zeker is.
+   * Met een aanbieding, of als het bedrag niet door het aantal te delen is, weten we de gewone prijs niet. Een heel ander bedrag is vaak een tikfout.
+   */
+  function winkelprijs(stand, regel, aantal, cent, dag) {
+    const r = regel.soort === 'menu' ? stand.records.get(regel.regel.productId) : null;
+    if (!r || r.verwijderd || !(cent > 0) || !(aantal > 0) || cent % aantal) return null;
+    const v = r.velden;
+    const a = waarde(stand, soorten.aanbiedingId(r.recordId));
+    const pak = cent / aantal;
+    if (!v.prijs || v.prijs.per !== 'verpakking' || v.prijs.soort !== 'normaal' || (a && a.status !== 'uit' && a.periode.van <= dag && a.periode.tm >= dag) || v.geldig) return null;
+    if (pak === v.prijs.cent || pak < v.prijs.cent / 2 || pak > v.prijs.cent * 2) return null;
+    return { record: r, naam: v.naam, winkel: v.winkel, cent: pak, was: v.prijs.cent };
+  }
+
+  /**
+   * k: van kassa(). gekozen: [{ regel, aantal, cent | null, gebruikVoor, winkel, voorraad: null | { naam, hoeveelheid }, onthoud: bewaar de betaalde prijs als prijs van jouw winkel }]
    * voorraad is alleen voor een eigen boodschap: zo komt die ook in je voorraad.
    * Aankoop, voorraad, vinkjes en vergelijking horen bij elkaar en gaan in één keer.
    */
@@ -118,6 +133,8 @@
         partijen.push({ id: soorten.partijVanAankoop(g.regel.id), ingredientId: ing, begin: naarBasis(begin, namen.get(ing)), mutaties: [], reserveringen: [], gebruikVoor: p.gebruikVoor });
         uit = uit.concat(invullen.zet(stand, 'voorraadpartij', soorten.partijVanAankoop(g.regel.id), p));
       }
+      const eigen = g.onthoud ? winkelprijs(stand, g.regel, g.aantal, g.cent, dag) : null;
+      if (eigen) uit = uit.concat(invullen.gewijzigd(eigen.record, { prijs: { cent: eigen.cent, per: 'verpakking', soort: 'normaal' }, bron: 'winkel', gecontroleerd: dag }));
       if (r.productId) {
         const v = stand.records.get(soorten.menuvinkjeId(k.week, r.productId));
         if (v && !v.verwijderd && v.velden.aantal) uit = uit.concat(invullen.gewijzigd(v, { aantal: 0 }));
@@ -278,5 +295,5 @@
     }).map(function (p) { return 'Van ' + namen.get(p.ingredientId).naam.toLowerCase() + ' is meer gebruikt dan er lag. Tel even na wat je nog hebt.'; });
   });
 
-  FE.gegevens.administratie = { WINKELS, kassaprijs, betaald, kassa, bedrag, gekochteLosse, koop, voorraadvoordeel, kookvoorstel, kook, eetRestje, tel, verbruik, afhankelijk, terug };
+  FE.gegevens.administratie = { WINKELS, kassaprijs, betaald, kassa, bedrag, winkelprijs, gekochteLosse, koop, voorraadvoordeel, kookvoorstel, kook, eetRestje, tel, verbruik, afhankelijk, terug };
 })(FE);

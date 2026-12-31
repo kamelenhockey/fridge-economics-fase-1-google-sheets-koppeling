@@ -1,6 +1,6 @@
 /*
   Van de prijslijsten van Albert Heijn en Jumbo naar jouw eigen prijzen. Dit maakt alleen een voorstel: er verandert pas iets als je het overneemt.
-  Prijzen die je zelf hebt ingevuld, blijven staan. Eerder opgehaalde prijzen worden vervangen.
+  Prijzen die je zelf hebt ingevuld of in de winkel hebt betaald, blijven staan. Eerder opgehaalde prijzen worden vervangen.
 */
 (function (FE) {
   'use strict';
@@ -37,7 +37,8 @@
     groep.rijen.forEach(function (r) {
       if (r.op) return;
       const actie = metActie(r, vandaag, kaarten);
-      const per = Math.round(perMaat(actie == null ? r.cent : Math.min(actie, r.cent), r.inhoud));
+      const cent = r.vast ? r.vast.cent : actie == null ? r.cent : Math.min(actie, r.cent); // je eigen prijs gaat voor
+      const per = Math.round(perMaat(cent, (r.vast || r).inhoud));
       if (!best[r.winkel] || per < best[r.winkel].per) best[r.winkel] = { winkel: r.winkel, sleutel: r.sleutel, per: per };
     });
     if (!best.ah || !best.jumbo) return null;
@@ -46,8 +47,9 @@
 
   /**
    * lijsten: van prijslijst.lees, één per winkel.
-   * → { groepen: [{ id, naam, eigen: [winkel], rijen: [{ sleutel, winkel, naam, cent, inhoud, ongeveer, actie, gezien, link, was, nieuw, rij }], oud: [record] }], rest: [record] }
-   * eigen: bij deze winkels heb je zelf een prijs ingevuld. oud: eerder opgehaald en nu vervangen. rest: oude opgehaalde prijzen waarvoor de lijst niets nieuws heeft.
+   * → { groepen: [{ id, naam, eigen: [winkel], rijen: [{ sleutel, winkel, naam, cent, inhoud, ongeveer, actie, gezien, link, was, nieuw, al, vast, rij }], oud: [record] }], rest: [record] }
+   * eigen: bij deze winkels heb je zelf een prijs ingevuld voor een ander pak dan in de lijst. Dan blijft de lijst daar weg.
+   * vast: { cent, inhoud, dag } is jouw prijs voor precies dit pak. Die blijft staan, tenzij je de lijstprijs kiest. oud: eerder opgehaald en nu vervangen. rest: oude opgehaalde prijzen waarvoor de lijst niets nieuws heeft.
    */
   function voorstel(stand, lijsten, vandaag) {
     const alle = keuken.levend(stand, 'winkelproduct').filter(function (r) { return r.velden.prijs; });
@@ -61,16 +63,22 @@
         const winkel = lijst.winkel;
         const hier = alle.filter(function (r) { return r.velden.winkel === winkel && r.velden.ingredientId === i.id; });
         const nieuw = lijst.producten.filter(function (p) { return p.ingredientId === i.id; });
-        if (hier.some(function (r) { return !aanbiedingen.opgehaald(r.velden); })) { g.eigen.push(winkel); return; }
+        const adres = function (p) { return pagina(overdracht.productlink(p.link, winkel)); };
+        const inLijst = new Set(nieuw.map(adres).filter(Boolean));
+        const vanJou = hier.filter(function (r) { return !aanbiedingen.opgehaald(r.velden); });
+        if (vanJou.some(function (r) { return r.velden.prijs.per !== 'verpakking' || !inLijst.has(pagina(r.velden.productlink)); })) { g.eigen.push(winkel); return; }
         if (!nieuw.length) return;
         gedekt.add(winkel + i.id);
         const mee = new Set();
         g.rijen = g.rijen.concat(nieuw.map(function (p) {
-          const link = pagina(overdracht.productlink(p.link, winkel));
-          const al = hier.find(function (r) { return link && pagina(r.velden.productlink) === link && !mee.has(r.recordId); });
+          const link = adres(p);
+          const zelfde = function (r) { return !!link && pagina(r.velden.productlink) === link && !mee.has(r.recordId); };
+          const jouw = vanJou.find(zelfde);
+          const al = jouw || hier.find(zelfde);
           if (al) mee.add(al.recordId);
-          return Object.assign({}, p, { sleutel: p.link, was: al && al.velden.prijs.cent !== p.cent ? al.velden.prijs.cent : null, nieuw: anders(stand, al, p),
-            rij: { winkel: winkel, naam: p.naam, ingredientId: i.id, inhoud: p.inhoud, prijs: { cent: p.cent, per: 'verpakking', soort: 'normaal' }, regel: p.actie ? p.actie.regel : null, tijdelijk: !!p.actie,
+          const v = jouw && jouw.velden;
+          return Object.assign({}, p, { sleutel: p.link, al: !!al, was: al && !jouw && al.velden.prijs.cent !== p.cent ? al.velden.prijs.cent : null, nieuw: !jouw && anders(stand, al, p), vast: v ? { cent: v.prijs.cent, inhoud: v.inhoud, dag: v.gecontroleerd || null } : null,
+            rij: { vervang: !!jouw, winkel: winkel, naam: p.naam, ingredientId: i.id, inhoud: p.inhoud, prijs: { cent: p.cent, per: 'verpakking', soort: 'normaal' }, regel: p.actie ? p.actie.regel : null, tijdelijk: !!p.actie,
               periode: p.actie ? { van: p.actie.van, tm: p.actie.tm } : null, kaart: p.actie ? FE.prijzen.prijslijst.LIJSTEN[winkel].kaart : null, alleenOnline: !!(p.actie && p.actie.online), bron: winkel, link: p.link, gezien: p.gezien, recordId: al ? al.recordId : null } });
         }));
         g.oud = g.oud.concat(hier.filter(function (r) { return !mee.has(r.recordId) && vervangbaar(r); }));
@@ -98,5 +106,23 @@
     return keuken.levend(stand, 'winkelproduct').reduce(function (d, r) { const v = r.velden; return v.bron === winkel && v.gecontroleerd && (!d || v.gecontroleerd < d) ? v.gecontroleerd : d; }, null);
   }
 
-  FE.gegevens.prijszoek = { voorstel, neemOver, peildag, laagste, metActie, perMaat };
+  /** Zo herkennen we een regel uit de lijst terug, zolang de prijs en de aanbieding gelijk blijven. */
+  function merkteken(r) { return [r.winkel, r.link, r.cent, r.actie ? r.actie.tekst + ' ' + r.actie.van : ''].join(' '); }
+  /** De regels die je zag maar niet overnam. Daar begint de app niet steeds opnieuw over. */
+  function overgeslagen(stand, lijsten, vandaag) {
+    return voorstel(stand, lijsten, vandaag).groepen.reduce(function (uit, g) { return uit.concat(g.rijen.filter(function (r) { return r.nieuw; }).map(merkteken)); }, []);
+  }
+  /** Wat is er in de lijsten anders dan wat jij hebt? gezien: Set uit overgeslagen(). → { anders: andere prijs of aanbieding, erbij: nog niet bij jou, winkels: waar er iets bij komt } */
+  function nieuws(stand, lijsten, vandaag, gezien) {
+    const uit = { anders: 0, erbij: 0, winkels: [] };
+    voorstel(stand, lijsten, vandaag).groepen.forEach(function (g) {
+      g.rijen.forEach(function (r) {
+        if (!r.nieuw || (gezien && gezien.has(merkteken(r)))) return;
+        if (r.al) uit.anders++; else { uit.erbij++; if (uit.winkels.indexOf(r.winkel) === -1) uit.winkels.push(r.winkel); }
+      });
+    });
+    return uit;
+  }
+
+  FE.gegevens.prijszoek = { nieuws, overgeslagen, voorstel, neemOver, peildag, laagste, metActie, perMaat };
 })(FE);

@@ -34,6 +34,7 @@ const server = http.createServer(function (q, a) {
 const uitslag = [];
 const paginas = new Set();
 async function stap(naam, doe) {
+  if (process.env.ALLEEN && !new RegExp(process.env.ALLEEN).test(naam)) return; // ALLEEN=P13 draait één stap
   try { await doe(); uitslag.push([naam, null]); console.log('geslaagd ', naam); }
   catch (e) {
     let n = 0;

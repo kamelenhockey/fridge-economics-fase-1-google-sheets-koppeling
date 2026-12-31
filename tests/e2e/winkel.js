@@ -167,6 +167,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await zeep.getByRole('checkbox').first().check();
       await zeep.locator('input[inputmode=decimal]').fill('2,15');
       await zeep.locator('select').selectOption('jumbo');
+      await d.locator('[data-focus="onthoud"]').uncheck(); // dit was een kortingssticker, dus niet onthouden
       await a.foto('deel-kopen');
       await a.dlg('Bevestig aankoop').click();
       await a.toast('Aankoop bewaard');
@@ -476,8 +477,8 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       const v = a.lijstvragen;
       gelijk(v.map(function (x) { return [x.adres.split('/prijzen/').pop(), x.adres.startsWith('https://raw.githubusercontent.com/kamelenhockey/fridge-economics-fase-1-google-sheets-koppeling/prijzen/'), x.methode, x.inhoud, x.koppen.cookie, x.koppen.referer]; }).sort(), [['ah.json', true, 'GET', null, undefined, undefined], ['jumbo.json', true, 'GET', null, undefined, undefined]], 'één verzoek per winkel, en niets over jou');
       const t = await a.tekst('dialog');
-      eis(/^Prijzen van AH en Jumbo Sluit AH Prijzen van deze week, verzameld door AH Prijsindex\. Jumbo Prijzen van vandaag, van Jumbo\.com\. Goedkoopst per kilo, liter of stuk: AH bij \d+ en Jumbo bij \d+ producten\./.test(t), t.slice(0, 400));
-      eis(/Je eigen prijs blijft staan voor havermout bij Jumbo\./.test(t) && /In jouw winkel kan een prijs iets anders zijn\. AH Prijsindex is geen site van Albert Heijn\./.test(t) && !/Niet in de lijst|oude prij/.test(t), 'eigen prijs en bron: ' + t.slice(-600));
+      eis(/^Prijzen van AH en Jumbo Sluit AH Prijzen van deze week, verzameld door AH Prijsindex\. Jumbo Prijzen van vandaag, van Jumbo\.com, gelezen om 05\.23 uur\. Goedkoopst per kilo, liter of stuk: AH bij \d+ en Jumbo bij \d+ producten\./.test(t), t.slice(0, 400));
+      eis(/Je eigen prijs blijft staan voor havermout bij Jumbo\./.test(t) && /In jouw winkel kan een prijs anders zijn\. Tik dan bij Boodschappen op het bedrag en verbeter het\. Jouw prijs blijft daarna staan\. AH Prijsindex is geen site van Albert Heijn\./.test(t) && !/Niet in de lijst|oude prij/.test(t), 'eigen prijs en bron: ' + t.slice(-600));
       const bron = a.p.locator('dialog a', { hasText: 'AH Prijsindex' });
       gelijk([await bron.getAttribute('href'), await bron.getAttribute('target'), /noreferrer/.test(await bron.getAttribute('rel'))], ['https://ahprijsindex.nl/', '_blank', true], 'de bron staat erbij');
       await a.foto('prijzen-uitslag');
@@ -540,7 +541,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await a.c.clock.fastForward(9 * 24 * 3600000);
       await a.herlaad();
       await a.scherm('Voorraad');
-      eis(/Je prijzen: AH uit de week van maandag 4 jan, Jumbo van dinsdag 5 jan\. Haal ze voor je boodschappen even opnieuw op\./.test(await a.tekst('.prijsbron')), await a.tekst('.prijsbron'));
+      eis(/Je prijzen: AH uit de week van maandag 4 jan, Jumbo van dinsdag 5 jan\./.test(await a.tekst('.prijsbron')), await a.tekst('.prijsbron'));
       nu = function (w) { const l = lijst(w, { dag: '2027-01-14' }); l.producten.forEach(function (p) { if (w === 'jumbo' && p.voor === 'Penne') p.cent += 40; }); return l; };
       await a.p.locator('.prijsbron [data-focus="zoek-prijzen"]').click();
       await a.uitslag();
@@ -606,7 +607,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await a.p.locator('.prijsbron [data-focus="zoek-prijzen"]').click();
       await a.uitslag();
       const half = await a.tekst('dialog');
-      eis(/AH: de prijslijst is er nu niet\. Dit zijn de prijzen die je eerder ophaalde\./.test(half) && /Jumbo Prijzen van vandaag, van Jumbo\.com\./.test(half) && !/Jumbo: de prijslijst/.test(half), half.slice(0, 500));
+      eis(/AH: de prijslijst is er nu niet\. Dit zijn de prijzen die je eerder ophaalde\./.test(half) && /Jumbo Prijzen van vandaag, van Jumbo\.com, gelezen om 05\.23 uur\./.test(half) && !/Jumbo: de prijslijst/.test(half), half.slice(0, 500));
       await a.foto('prijzen-half');
       await a.sluit();
       a.prijslijst = function (w) { return { json: lijst(w) }; };
@@ -675,6 +676,110 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await open();
       eis(!/oude prijs|oude prijzen/.test(await a.tekst('dialog')), 'de tweede keer staat het er niet meer');
       await a.sluit();
+      await a.c.close();
+    });
+
+    await stap('P13 Is er een prijs veranderd, dan meldt de app dat vanzelf op je menu en je boodschappen. Er verandert niets tot jij het overneemt', async function () {
+      const a = winkelt(breid(await apparaat('melding', telefoon)));
+      let nu = function (w) { return lijst(w); };
+      a.prijslijst = function (w) { const j = nu(w); return j ? { json: j } : { status: 404, tekst: 'x' }; };
+      const melding = a.p.locator('[data-nieuws]:visible');
+      await a.eigen('Voorraad');
+      await a.zaai({ menu: { 'di-diner': 'penne-tomaat', 'wo-diner': 'penne-tomaat' }, budget: 3000 });
+      await a.herlaad();
+      await a.p.waitForTimeout(500);
+      gelijk([a.lijstvragen.length, await melding.count()], [0, 0], 'nog nooit prijzen opgehaald: dan kijkt de app ook niet vanzelf');
+      // Eerst is alleen de lijst van Jumbo er, net als bij de start van versie 4.3.
+      nu = function (w) { return w === 'jumbo' ? lijst(w) : null; };
+      await a.p.locator('.prijsbron [data-focus="zoek-prijzen"]').click();
+      await a.uitslag();
+      await a.klik('neem-over');
+      await a.weg();
+      gelijk(await melding.count(), 0, 'net overgenomen, dus niets te melden');
+      const eerst = cent(await a.tekst('[data-bedrag="jumbo"]'));
+      // Dezelfde dag wordt de penne duurder, en de lijst van AH is er nu ook.
+      nu = function (w) { const l = lijst(w); l.producten.forEach(function (p) { if (w === 'jumbo' && p.voor === 'Penne') p.cent += 40; }); return l; };
+      await a.herlaad();
+      await melding.first().waitFor();
+      const n = ECHT.jumbo.filter(function (r) { return r.voor === 'Penne'; }).length;
+      const tekst = (n === 1 ? 'Eén prijs is' : n + ' prijzen zijn') + ' veranderd sinds je ze overnam. Er staan ook ' + ECHT.ah.length + ' nieuwe prijzen van AH klaar. Bekijk nieuwe prijzen';
+      gelijk([recht(await melding.innerText()), cent(await a.tekst('[data-bedrag="jumbo"]'))], [tekst, eerst], 'wel een melding, nog geen andere bon');
+      await a.foto('nieuws-voorraad');
+      for (const scherm of ['Boodschappen', 'Weekmenu']) {
+        await a.scherm(scherm);
+        gelijk([await melding.count(), recht(await melding.innerText())], [1, tekst], scherm);
+        eis(await a.p.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), 'past op het scherm');
+        await melding.evaluate(function (e) { e.scrollIntoView({ block: 'center' }); });
+        await a.foto('nieuws-' + scherm.toLowerCase());
+      }
+      await melding.getByRole('button').click();
+      await a.uitslag();
+      const ah1 = a.p.locator('dialog .prijskeuze-vak[data-winkel="ah"] input').first();
+      await ah1.uncheck(); // deze wil je niet
+      await a.klik('neem-over');
+      await a.weg();
+      gelijk(await melding.count(), 0, 'overgenomen, dus de melding is weg');
+      await a.herlaad();
+      await a.p.waitForTimeout(500);
+      gelijk([await melding.count(), (await a.winkelprijzen()).length], [0, SAMEN - 1], 'over wat je bewust oversloeg begint de app niet opnieuw');
+      await a.scherm('Voorraad');
+      eis(cent(await a.tekst('[data-bedrag="jumbo"]')) > eerst, 'nu rekent de bon met de nieuwe prijs');
+      // Zonder verbinding of met een kapotte lijst: geen melding en geen fout.
+      nu = function () { return null; };
+      await a.herlaad();
+      await a.p.waitForTimeout(500);
+      gelijk(await melding.count(), 0);
+      await a.c.close();
+    });
+
+    await stap('P14 Je betaalt in de winkel iets anders: de app onthoudt die prijs voor jouw winkel, en jij kunt terug naar de lijstprijs', async function () {
+      const a = winkelt(breid(await apparaat('kassa', telefoon)));
+      a.prijslijst = function (w) { return { json: lijst(w) }; };
+      await a.eigen('Voorraad');
+      await a.zaai({ menu: { 'di-diner': 'penne-tomaat' }, budget: 3000 });
+      await a.p.locator('.prijsbron [data-focus="zoek-prijzen"]').click();
+      await a.uitslag();
+      await a.klik('neem-over');
+      await a.weg();
+      await a.scherm('Boodschappen');
+      await a.klik('kopen');
+      const rij = a.p.locator('dialog .kassaregel', { hasText: 'penne' }).first();
+      const vak = rij.getByLabel(/^Betaald voor/);
+      const was = cent('€ ' + await vak.inputValue());
+      gelijk(await a.p.locator('.onthoud').count(), 0, 'zonder ander bedrag wordt er niets gevraagd');
+      const geef = async function (c) { await vak.focus(); await a.p.keyboard.press('Control+A'); await a.p.keyboard.type((c / 100).toFixed(2).replace('.', ',')); await a.p.keyboard.press('Tab'); await a.p.waitForTimeout(120); };
+      await geef(was * 5);
+      gelijk(await a.p.locator('.onthoud').count(), 0, 'een heel ander bedrag is vaak een tikfout');
+      await geef(was + 14);
+      const euro = function (c) { return '€ ' + (c / 100).toFixed(2).replace('.', ','); };
+      const vraag = await a.tekst('.onthoud');
+      eis(vraag.startsWith('Onthoud deze prijs van jouw winkel') && vraag.endsWith(': ' + euro(was + 14) + ' per pak. Dat was ' + euro(was) + '.'), vraag);
+      await a.p.locator('.onthoud').evaluate(function (e) { e.scrollIntoView({ block: 'center' }); });
+      await a.foto('winkelprijs-vraag');
+      await a.klik('bevestig');
+      await a.weg();
+      const mijn = async function () { return (await a.winkelprijzen()).filter(function (x) { return x[3] === 'winkel'; }).map(function (x) { return x[2]; }); };
+      gelijk(await mijn(), [was + 14]);
+      // Haal je daarna weer prijzen op, dan blijft jouw prijs staan.
+      await a.scherm('Voorraad');
+      const open = async function () { await a.p.locator('.prijsbron [data-focus="zoek-prijzen"]').click(); await a.uitslag(); };
+      await open();
+      eis(/Je prijzen kloppen nog\./.test(await a.tekst('dialog')), 'geen nieuws');
+      const jouw = a.p.locator('.prijskeuze-vak.van-jou');
+      gelijk([await jouw.count(), await jouw.locator('input').isChecked()], [1, false]);
+      eis(recht(await jouw.innerText()).endsWith('Jouw prijs van 5 jan blijft staan. Vink aan voor de lijstprijs van ' + euro(was) + '.'), await jouw.innerText());
+      await jouw.evaluate(function (e) { e.scrollIntoView({ block: 'center' }); });
+      await a.foto('winkelprijs-venster');
+      await a.klik('neem-over');
+      await a.weg();
+      gelijk(await mijn(), [was + 14], 'jouw prijs staat er nog');
+      await open();
+      await jouw.locator('input').check();
+      eis(recht(await jouw.innerText()).endsWith('De lijstprijs vervangt jouw prijs van ' + euro(was + 14) + '.'), await jouw.innerText());
+      gelijk(recht(await a.op('neem-over').innerText()), 'Neem 1 prijs over');
+      await a.klik('neem-over');
+      await a.weg();
+      gelijk([await mijn(), (await a.winkelprijzen()).length], [[], SAMEN], 'weer de lijstprijs, niets dubbel');
       await a.c.close();
     });
   }

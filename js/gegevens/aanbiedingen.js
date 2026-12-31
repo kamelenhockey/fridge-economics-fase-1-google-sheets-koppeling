@@ -1,7 +1,7 @@
 /*
   Van een gelezen of opgehaalde aanbieding naar je eigen prijzen. Alles gaat eerst langs jou.
 
-  Bronnen: 'zelf' typte je in, 'geplakt' las de app uit tekst, 'jumbo' komt van Jumbo.com, 'ah' komt van AH Prijsindex, 'koopwizer' is een aanbieding uit de folder, 'schatting' is een richtprijs.
+  Bronnen: 'zelf' typte je in, 'winkel' betaalde je echt bij je aankoop, 'geplakt' las de app uit tekst, 'jumbo' komt van Jumbo.com, 'ah' komt van AH Prijsindex, 'koopwizer' is een aanbieding uit de folder, 'schatting' is een richtprijs.
   Dezelfde winkel, hetzelfde ingrediënt en dezelfde inhoud geeft altijd hetzelfde record. Nog eens plakken werkt dus bij en maakt niets dubbel.
 */
 (function (FE) {
@@ -10,7 +10,7 @@
   const { soorten, datum, ids } = FE.kern;
   const { invullen, keuken, lezen, woorden } = FE.gegevens;
   const { waarde, levend } = keuken;
-  const BRON = { zelf: 'zelf ingevuld', geplakt: 'geplakt en nagekeken', ah: 'AH Prijsindex', jumbo: 'Jumbo.com', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', voorbeeld: 'verzonnen voorbeeldprijs', test: 'testprijs' };
+  const BRON = { zelf: 'zelf ingevuld', winkel: 'betaald in jouw winkel', geplakt: 'geplakt en nagekeken', ah: 'AH Prijsindex', jumbo: 'Jumbo.com', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', voorbeeld: 'verzonnen voorbeeldprijs', test: 'testprijs' };
 
   function kenmerk(winkel, ingredientId, inhoud) { return 'winkelproduct:' + winkel + '-' + ingredientId.replace(/^ingredient:/, '') + '-' + String(inhoud.aantal).replace('.', '_') + inhoud.eenheid; }
   /** Heeft de app deze prijs opgehaald? Dan mag een nieuwe hem vervangen. Wat jij zelf hebt ingevuld niet. Een richtprijs die versie 4.1 opzocht heeft het veld productlink, soms leeg. Je eigen schatting heeft dat veld niet. */
@@ -62,7 +62,7 @@
 
   /**
    * rijen: [{ winkel, naam, ingredientId | nieuw: { naam, eenheid }, inhoud, prijs: { cent, per, soort }, regel | null, periode, tijdelijk, kaart, persoonlijk, geactiveerd, alleenOnline, maxKeer, combineren, bron, link, gezien: dag waarop de bron de prijs zag }]
-   * behoud: true laat records staan die jij zelf hebt ingevuld of verbeterd (bij verversen).
+   * behoud: true laat records staan die jij zelf hebt ingevuld of verbeterd (bij verversen), behalve als een rij vervang: true heeft.
    */
   function bewaar(stand, rijen, vandaag, behoud) {
     let uit = [];
@@ -79,7 +79,7 @@
       if (gezien.has(id)) return; // twee keer dezelfde regel geplakt
       gezien.set(id, r.naam);
       const al = waarde(stand, id);
-      if (behoud && al && !opgehaald(al)) return;
+      if (behoud && al && !opgehaald(al) && !r.vervang) return;
       const zonderActie = r.tijdelijk && !r.regel;
       uit = uit.concat(invullen.zet(stand, 'winkelproduct', id, { ingredientId: ing, winkel: r.winkel, naam: r.naam, variant: r.variant || null, inhoud: r.inhoud, prijs: { cent: r.prijs.cent, per: r.prijs.per || 'verpakking', soort: r.prijs.soort || 'normaal' },
         artikelnummer: r.artikelnummer || null, bronnummer: r.nummer || null, bron: r.bron || 'zelf', gecontroleerd: r.gezien || vandaag, geldig: zonderActie ? { van: r.periode.van, tm: r.periode.tm } : null, productlink: FE.gegevens.overdracht.productlink(r.link, r.winkel) }));

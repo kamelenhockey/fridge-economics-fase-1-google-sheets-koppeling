@@ -1,7 +1,7 @@
 /*
   Leest de prijzen van een vaste, met de hand gecontroleerde lijst producten (producten.json) op de productpagina's van Jumbo.
 
-  Draait elke ochtend bij GitHub, zie .github/workflows/prijzen.yml. Niet in de app zelf: een winkelpagina is vanuit een browser niet te lezen.
+  Draait vier keer per dag bij GitHub, zie .github/workflows/prijzen.yml. Jumbo verandert prijzen ook overdag. Niet in de app zelf: een winkelpagina is vanuit een browser niet te lezen.
   Er gaat niets over jou mee. Jumbo ziet alleen dat een programma een paar openbare pagina's opent, één voor één en met een pauze ertussen.
   robots.txt van Jumbo staat productpagina's toe en de zoekfunctie niet. Zoeken doen we hier dus niet.
 
@@ -82,5 +82,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [van, naar] = process.argv.slice(2);
   const rijen = await leesBestand('./producten.json');
   const vorige = await leesVorige(van);
-  await bewaar(await maakLijst({ rijen, vorige, haal: (pagina) => haalPagina(BASIS + pagina), nogEens: 1 }), rijen.length, naar, vorige);
+  await bewaar(await maakLijst({ rijen, vorige, haal: (pagina) => haalPagina(BASIS + pagina), nogEens: 1, duur: 12 * 60000 }), rijen.length, naar, vorige);
 }
