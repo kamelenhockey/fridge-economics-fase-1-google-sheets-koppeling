@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   # Elke winkel is een eigen taak en bewaart zijn eigen lijst. Is de ene traag of stuk, dan merkt de andere daar niets van.
-  # Van Albert Heijn vragen we alleen wat we deze week nog niet hebben. De eerste keer in een week duurt dat een half uur, daarna is het alleen de Bonus.
+  # Van Albert Heijn vragen we alleen wat we deze week nog niet hebben. De eerste keer in een week duurt dat een half uur tot een uur, daarna is het alleen de Bonus.
   lezen:
     strategy:
       fail-fast: false
@@ -23,7 +23,7 @@ jobs:
         winkel: [jumbo, ah]
     name: Prijzen van ${{ matrix.winkel }}
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 90
     concurrency:
       group: prijzen-${{ matrix.winkel }}
       cancel-in-progress: false

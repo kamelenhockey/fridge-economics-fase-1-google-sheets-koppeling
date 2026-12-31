@@ -1,6 +1,37 @@
 # Voortgang
 
-**Versie 4.5.0, fase 4 van 7. Status: online sinds 31 december 2026, 13.08 uur. Gebouwd en getest met de testbron, met de echte prijzen van beide winkels en op de echte website. Versie 4.4.0 is nooit los online gezet en zit hierin.**
+**Versie 4.6.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet op de echte website bekeken. Daarvoor stond versie 4.5.0 online, sinds 31 december 2026, 13.08 uur.**
+
+## Nieuw in versie 4.6.0
+
+Gevraagd door de gebruiker: een veel grotere lijst met ingrediënten, nooit lunch en avondeten hetzelfde op één dag, een plek om op te schrijven wat je lekker vindt, en een overzichtelijker app.
+
+| | Eerst (4.5.0) | Nu (4.6.0) |
+|---|---|---|
+| Ingrediënten | 136 | 398 |
+| Basisgerechten met vrije plekken | 42 | 112 |
+| Gerechten om uit te kiezen | 5.950 | 67.356, met de 23 vaste recepten erbij |
+| Schappen die het leesprogramma leest | 62 bij Jumbo, 72 bij AH | 138 bij Jumbo, 88 bij AH |
+| Prijzen waarmee de app rekent | 2.402 | 5.682: 2.747 van Jumbo en 2.935 van AH |
+
+- **Meer ingrediënten.** Veel meer groente, aardappelen, pepers, verse kruiden, vlees, vis, vega, kaas, room, pasta, rijst, noedels, bonen, sauzen, pesto, noten en brood. Elk ingrediënt zit in minstens één gerecht. Snoep, frisdrank en kant-en-klaarmaaltijden doen nog steeds niet mee.
+- **Lunch en avondeten zijn op één dag nooit hetzelfde.** Ook twee keer soep of twee keer pasta kiest de app niet, en een restje telt mee. Zet je zelf iets neer dat erop lijkt, dan zegt de app het en laat ze het staan.
+- **Nieuw tabblad Lekker.** Zet er ingrediënten, gerechten, soorten eten en keukens neer. Je weekmenu geeft ze voorrang en zegt welke erin zitten. Bij elk ding staat wat het nu minstens kost. Wat je nooit eet, komt niet meer langs.
+- **Lekker mag iets kosten, niet alles.** Zalm van € 7 per pak komt in de week als je zalm lekker vindt, zalm van € 99 niet. Je weekbudget blijft altijd de grens.
+- **Rustiger schermen.** Het weekmenu begint met je budget, één grote knop en je maaltijden. De rest zit achter **Meer keuzes**. Op je telefoon is de kassabon dicht tot je op een bedrag tikt. Bij **Boodschappen** staat één keer per winkel waar de prijzen vandaan komen. Bij **Voorraad en bon** zitten prijzen en eetmomenten achter een regel die je openklapt. Wat je openklapt, blijft open.
+- **Goedkopere weken.** De app rekent de voorselectie nu uit voor het aantal mensen van je week en niet voor het aantal uit je profiel. Ze ziet ook dat een gerecht goedkoop wordt als je de rest van het pak op een andere dag opmaakt.
+
+Wat levert het op? Met dezelfde echte prijzen van 31 december 2026, de goedkoopste week die de app vindt:
+
+| Week | 4.5.0 | 4.6.0 |
+|---|---|---|
+| 1 persoon, ontbijt, lunch en avondeten | € 25,00 | € 22,28 |
+| 2 personen, ontbijt, lunch en avondeten | € 34,38 | € 33,53 |
+| 1 persoon, alleen avondeten | € 16,68 | € 16,41 |
+| 2 personen, alleen avondeten | € 20,16 | € 19,02 |
+| 4 personen, alleen avondeten | € 29,05 | € 28,07 |
+
+Grenzen: de nieuwe gerechten zijn bedacht en nagelezen, niet gekookt. Welk product bij welk ingrediënt hoort, bepalen regels. Bij zoveel producten zit er vast nog een verkeerde tussen. Gerookte makreel heeft bij Jumbo geen prijs die past.
 
 ## Nieuw in versie 4.5.0
 
@@ -107,13 +138,14 @@ In fase 4 gebouwd:
 - **Mijn weken**: wat je echt betaalde, kookte en opmaakte, per week, maand, drie maanden of eigen periode.
 - **Restjes**: per product dat overblijft één gerecht, met wat je er nog bij koopt.
 - Bewaart je browser niets, dan zegt de app dat en werkt ze die keer gewoon door, met een reservekopie.
-- 23 vaste recepten, en 42 basisgerechten met vrije plekken.
+- 23 vaste recepten, en 112 basisgerechten met vrije plekken.
+- **Lekker**: wat je graag eet en wat je liever niet eet. Je weekmenu houdt er rekening mee.
 
 Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelijken, eetprofiel, de drie bonnen, koppelen met Google Sheets, wachtrij, verschillen kiezen, offline werken, installeren en reservekopie. De voorbeeldweek geeft nog steeds € 29,42 en het pastavoorbeeld € 5,90, € 4,30 en € 7,30.
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.5.0. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.6.0. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
@@ -123,6 +155,25 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 ## Tests
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 4.6.0, 31 december 2026
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| Alle schappen lezen met de nieuwe regels | Jumbo 138 van 138 schappen, AH 88 van 88. Van de 398 ingrediënten hebben er 398 bij AH en 397 bij Jumbo een prijs | Echte bronnen, computer van de bouwer |
+| Welk product hoort bij welk ingrediënt | De nieuwe koppelingen met de hand nagelezen en de regels aangepast tot er geen verkeerde meer opvielen | Echte lijsten |
+| Alle 67.333 vullingen van de basisgerechten nagerekend | Elk gerecht heeft bekende ingrediënten, stappen, een tijd en spullen. Alle 5.927 gerechten van versie 4.5.0 bestaan nog, met dezelfde naam | Computer van de bouwer |
+| `tests/index.html`: 189 tests, in de tijdzones Amsterdam, New York en Tokyo | 189 geslaagd in elke tijdzone | Testbron, Chromium |
+| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
+| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 8 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js` met de lijsten die net waren gelezen, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 22,28 vrij kiezen, € 22,61 alles bij AH en € 26,35 alles bij Jumbo | Echte prijzen, Chromium |
+| Hoe lang zoeken duurt | 1,6 seconde voor zeven avonden, 6,4 seconden voor een hele week met drie maaltijden per dag | Echte prijzen, Node op de computer van de bouwer |
+| Versie 4.5.0 gebruiken met Google, daarna 4.6.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets. Wat je in 4.5.0 lekker vond, staat op je lijstje | Testbron met echte prijzen, Chromium |
+| Een tweede apparaat dat nog op 4.5.0 staat | Leest dezelfde gegevens, toont het weekmenu, en een wijziging daar komt over. Je lijstje blijft staan | Testbron met echte prijzen, Chromium |
+| Alle schermen op 320, 360, 390 en 1280 punten breed | Niets te breed, geen scriptfouten | Chromium |
+| 14 bewust ingebouwde fouten in de nieuwe regels | 6 meteen gemerkt. Voor de andere 8 zijn de tests strenger gemaakt, nu worden ze alle 14 gemerkt | Chromium |
+
+Niet uitgevoerd: Safari, een echte iPhone, je echte Google Sheet en de taak bij GitHub met de nieuwe schappen. De gerechten zijn niet gekookt en prijzen in een echte winkel zijn niet bekeken.
 
 ### Echt uitgevoerd voor versie 4.5.0, 31 december 2026
 
@@ -322,7 +373,7 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 
 ## Open punten
 
-1. **De prijzen van Albert Heijn hangen af van een hobbysite.** AH Prijsindex is niet van AH en geeft vaak storingen. Er zijn geen gebruiksvoorwaarden gevonden. De robots.txt weert een lijst zoek- en AI-robots. Het leesprogramma is daar geen van en opent hooguit 72 overzichten, elk één keer per week, en de pagina met de Bonus. Netjes is om de maker een berichtje te sturen. Stopt de site, dan blijven de laatste prijzen staan met hun week erbij. Beter wordt het alleen met officiële toegang van AH: dan passen `prijzen/lees-ah.mjs` en de bronvermelding aan.
+1. **De prijzen van Albert Heijn hangen af van een hobbysite.** AH Prijsindex is niet van AH en geeft vaak storingen. Er zijn geen gebruiksvoorwaarden gevonden. De robots.txt weert een lijst zoek- en AI-robots. Het leesprogramma is daar geen van en opent hooguit 88 overzichten, elk één keer per week, en de pagina met de Bonus. Netjes is om de maker een berichtje te sturen. Stopt de site, dan blijven de laatste prijzen staan met hun week erbij. Beter wordt het alleen met officiële toegang van AH: dan passen `prijzen/lees-ah.mjs` en de bronvermelding aan.
 2. **Rechtstreeks op de lijst van AH of Jumbo zetten is niet bewezen** en staat daarom uit. Kopiëren, delen en de links werken wel.
 3. **De prijzen van Jumbo hangen af van hoe hun pagina's eruitzien.** Verandert Jumbo de site, dan faalt de taak en blijven de vorige prijzen staan, met hun dag erbij. `prijzen/lees-jumbo.mjs` moet dan worden aangepast. Hun robots.txt staat productoverzichten toe en de zoekfunctie niet. Het programma zoekt dus niet. KoopWizer, nu alleen nog voor folders, noemt de eigen voorwaarden een concept. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
 4. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
@@ -358,7 +409,7 @@ Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten
 - **De prijslijsten.** `prijzen/lees-jumbo.mjs` en `prijzen/lees-ah.mjs` lezen de schappen. `prijzen/koppel.mjs` zet elk product bij een ingrediënt, met de regels uit `prijzen/regels.mjs`: wat in de naam moet staan, wat er niet in mag staan, en welke inhoud kan. `prijzen/lijst.mjs` bevat wat ze delen. Het resultaat is `jumbo.json` en `ah.json`, die `.github/workflows/prijzen.yml` op de tak `prijzen` zet. Verander je de regels, verhoog dan `VERSIE` in `prijzen/regels.mjs`: dan leest AH ook midden in de week alles opnieuw.
 - Een nieuw ingrediënt staat in `js/gegevens/ingredienten.js` en krijgt een regel in `prijzen/regels.mjs`. `tests/prijslezer.test.mjs` bewaakt dat.
 - `js/prijzen/prijslijst.js` haalt die twee bestanden op, laat alles weg wat niet precies klopt en bewaart ze alleen op dit apparaat. `js/gegevens/prijslaag.js` legt ze samen met je eigen prijzen: jouw prijs vervangt precies dat pak. De lijstprijzen komen nooit in je spreadsheet, alleen de regels van je winkellijst.
-- **Kiezen op prijs.** `js/gegevens/gerechten.js` bevat de basisgerechten. `js/plan/kansen.js` rekent alle vullingen door en geeft de voordeligste aan de planner (`kandidaten`) of aan het scherm (`zoek`). Een gerecht heet `gerecht:<basis>:<keuzes>` en is altijd uit die naam terug te maken. Verander een basisgerecht dus nooit; maak een nieuw en geef het oude `uit: true`.
+- **Kiezen op prijs.** `js/gegevens/gerechten.js` en `js/gegevens/meer-gerechten.js` bevatten de basisgerechten. `js/plan/kansen.js` rekent alle vullingen door en geeft de voordeligste aan de planner (`kandidaten`) of aan het scherm (`zoek`). Een gerecht heet `gerecht:<basis>:<keuzes>` en is altijd uit die naam terug te maken. Verander een basisgerecht dus nooit; maak een nieuw en geef het oude `uit: true`.
 - Bron `winkel` is wat de gebruiker echt betaalde (`winkelprijs` in `js/gegevens/administratie.js`). Net als bij bron `zelf` gaat die voor de lijst.
 - Bron `schatting` met het veld `productlink` komt uit versie 4.1 en mag worden vervangen. Zonder dat veld is het een schatting van de gebruiker zelf.
 - Een opgehaalde aanbieding komt pas in je gegevens als je hem kiest (`js/gegevens/aanbiedingen.js`). Wat je zelf verbeterde, blijft staan.
@@ -369,6 +420,8 @@ Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten
 ### Schermen
 
 - `levend` in `js/schermen/velden.js` tekent een venster opnieuw en houdt je plek en selectie vast. `naLoslaten` in `js/schermen/dom.js` wacht met tekenen tot je de knop loslaat. Teken daarom nooit rechtstreeks bij `change`.
+- `uitklap` in `js/schermen/velden.js` maakt een deel dat je openklapt en onthoudt of het open staat. In de schermtests staat alles standaard open, behalve met `dicht: true` in `opzet.js`.
+- `js/schermen/smaak.js` is het tabblad **Lekker**. Zoeken en de namen staan in `js/gegevens/lekker.js`. Het bewaart met `zetSmaak` uit `js/gegevens/weekmenu.js`, in dezelfde soort `smaak` als eerder. Een sleutel met `hoofd:` of `groep:` staat voor alles met bijvoorbeeld kip of vis, en `gerecht:<basis>` voor elke vulling van een basisgerecht.
 - `js/schermen/afdruk.js` bouwt de afdruk in `#afdruk`. Op het scherm is die verborgen.
 
 ### De planner
@@ -385,6 +438,8 @@ Alles staat in `js/plan/`, zonder scherm, opslag of klok. `FE.reken.bereken` bli
 | `uitleg.js`, `kosten.js`, `aanpassen.js`, `vanavond.js` | Uitleg, kostenverdeling, tips bij te duur en "vanavond al maken" |
 
 - Prijswaarde: `begrens(1 − (weekprijs − laagste gevonden prijs) / max(100, 0,25 × referentiebudget), 0, 1)` in centen (T23).
+- Lunch en avondeten op één dag: `lijktOp` in `meten.js` geeft 0 tot en met 3. 3 is hetzelfde gerecht en kan nooit. 2 is dezelfde soort, 1 hetzelfde hoofdingrediënt of dezelfde basis. `magAfwisseling` in `zoeken.js` laat 1 en daarna 2 pas toe als er anders geen week mogelijk is.
+- Je lijstje: `lekkerCenten` in `meten.js` zegt hoeveel cent per persoon elk volgend gerecht van je lijstje extra mag kosten. `smaakwaarde` in `rangschik.js` haalt die punten weer weg als een week veel te duur wordt.
 - Elk weekmenu krijgt eerst zijn eigen goedkoopste bon. De schuifregelaars kiezen daarna tussen weekmenu's, nooit tussen winkels (T08b).
 - Een voorstel leeft alleen in het schermgeheugen (`js/schermen/voorstel.js`) en hoort bij één week. Pas **Toepassen** bewaart het, samen met de bon.
 - Wijzigt een recept, maak dan een nieuwe versie in `js/gegevens/recepten.js` en laat de oude staan. Een bewaarde week noemt de versie.
@@ -452,6 +507,24 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 - Google staat 60 leesverzoeken per minuut per gebruiker toe. T56c bewaakt dat.
 
 ## Gewijzigde bestanden
+
+### Van 4.5.0 naar 4.6.0
+
+Vervallen: geen bestanden. De gegevens en de spreadsheet zijn niet van vorm veranderd. Versie 4.5.0 kan de gegevens gewoon lezen, maar toont van een nieuw gerecht alleen de naam.
+
+| Bestand | Wat |
+|---|---|
+| `js/gegevens/meer-gerechten.js` (nieuw) | 70 nieuwe basisgerechten en hun vrije plekken |
+| `js/gegevens/lekker.js`, `js/schermen/smaak.js`, `css/smaak.css` (nieuw) | Het tabblad **Lekker** |
+| `js/gegevens/` ingredienten, gerechten, recepten, woorden | Van 136 naar 398 ingrediënten, herkend bij het typen, en duidelijkere kookstappen |
+| `prijzen/regels.mjs`, `prijzen/koppel.mjs`, `prijzen/lees-jumbo.mjs`, `prijzen/lees-ah.mjs` | Meer schappen en regels voor elk nieuw ingrediënt |
+| `.github/workflows/prijzen.yml` | Langer de tijd, want er zijn meer schappen |
+| `js/plan/` geschikt, kansen, meten, planner, rangschik, vanavond, week, wensen, zoeken | De dagregel, je lijstje en goedkopere weken |
+| `js/prijzen/` cache, prijslijst | Lijsten van beide versies bruikbaar, en de juiste melding als ophalen misgaat |
+| `js/schermen/` goedkoop, kassabon, keuken, lijst, overdracht, proef, profiel, velden, weekmenu | Rustiger schermen met delen die je openklapt |
+| `index.html`, `js/app.js`, `sw.js`, `js/naamruimte.js`, `css/` plan, tafel, winkel | Nieuwe bestanden, vierde tabblad, uiterlijk en versie 4.6.0 |
+| `tests/` index, plan, winkel, prijslezer en `tests/e2e/` lekker en lijsten (nieuw), live, opzet, week, winkel | Z19 tot en met Z23 en K01 tot en met K07 van `lekker.js` zijn nieuw |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
 
 ### Van 4.4.0 naar 4.5.0
 
@@ -577,7 +650,8 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Kijken of de taak **Prijzen van AH en Jumbo** de laatste drie schappen van AH ophaalt en daarna vier keer per dag twee groene vinkjes krijgt.
-2. Stap P, G en O uit "Na het online zetten" in `README.md`.
-3. De maker van AH Prijsindex een berichtje sturen.
-4. Daarna de rest van de controle van fase 4, en fase 5.
+1. Versie 4.6.0 online zetten, als de gebruiker dat wil. Daarna kijken of de taak **Prijzen van AH en Jumbo** alle nieuwe schappen leest. Tot die tijd rekent de app met de lijst van 4.5.0 en kiest ze alleen gerechten waarvan ze de prijzen kent.
+2. Kijken of die taak ook vanzelf start. Op 31 december 2026, 19.23 uur was dat nog niet gebeurd: alle drie de keren startte ze door een nieuwe versie of met de hand. GitHub begint bij een nieuwe taak soms pas later. Start ze na een dag nog niet vanzelf, dan kan het met **Run workflow**, zie `README.md`.
+3. Stap P, G, O, L en D uit "Na het online zetten" in `README.md`.
+4. De maker van AH Prijsindex een berichtje sturen.
+5. Daarna de rest van de controle van fase 4, en fase 5.

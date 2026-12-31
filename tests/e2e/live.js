@@ -47,6 +47,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   eis(!vragen.length, 'Het voorbeeld vraagt niets op');
   await p.evaluate(function () { window.FE.app.naarEigen(); });
   await p.locator('#naar-bon').click();
+  await p.locator('[data-focus="klap-winkel"]').click(); // Prijzen en aanbiedingen
   for (const w of ['ah', 'jumbo']) {
     await p.locator('[data-bron="' + w + '"]:is([data-soort="online"], [data-soort="fout"], [data-soort="eerder"])').waitFor({ timeout: 60000 });
     eis(await p.locator('[data-bron="' + w + '"][data-soort="online"]').count() === 1, 'Aanbiedingen van ' + w, await tekst('[data-bron="' + w + '"] dd'));
@@ -74,7 +75,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   const lijst = vragen.filter(function (v) { return v.host === 'raw.githubusercontent.com'; });
   eis(lijst.length === 2 && lijst.every(function (v) { return v.methode === 'GET' && !v.inhoud && /\/prijzen\/(ah|jumbo)\.json$/.test(v.adres); }), 'Eén verzoek per winkel, zonder iets over jou');
   const inLijst = await p.evaluate(function () { return window.FE.app.prijslijsten.map(function (l) { return [l.winkel, l.producten.length, new Set(l.producten.map(function (x) { return x.ingredientId; })).size]; }); });
-  eis(inLijst.length === 2 && inLijst.every(function (x) { return x[1] >= 800 && x[2] >= 125; }), 'Alle prijzen van AH en Jumbo' + (LIJSTEN ? ' (lijsten van deze computer)' : ''), inLijst.map(function (x) { return x[0] + ' ' + x[1] + ' pakken voor ' + x[2] + ' ingrediënten'; }).join(', '));
+  eis(inLijst.length === 2 && inLijst.every(function (x) { return x[1] >= 2000 && x[2] >= 380; }), 'Alle prijzen van AH en Jumbo' + (LIJSTEN ? ' (lijsten van deze computer)' : ''), inLijst.map(function (x) { return x[0] + ' ' + x[1] + ' pakken voor ' + x[2] + ' ingrediënten'; }).join(', '));
 
   await p.locator('.prijsbron [data-focus="zoek-prijzen"]').click();
   await p.locator('dialog [data-focus="klaar"]').waitFor();

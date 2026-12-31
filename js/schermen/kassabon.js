@@ -64,11 +64,14 @@
     return { delen: [keuze, rol, melding], toon: toon };
   }
 
+  /** Het getal en de maat blijven samen op één regel: niet "520" en daaronder "g". */
+  function heleMaat(tekst) { return tekst.replace(/(\d) (?=\S+$)/, '$1\u00a0'); }
+
   function winkel(m, w) {
     const regels = m.regels.filter(function (r) { return r.winkel === w; });
     return el('section', { class: 'bon-winkel', 'data-winkel': w }, el('h3', null, WINKELS[w].naam),
       regels.map(function (r) {
-        return [rij(r.bron === 'schatting' ? [regelnaam(r), el('small', { class: 'richt' }, ' richtprijs')] : regelnaam(r), geld.alsEuro(r.volCent)),
+        return [rij(r.bron === 'schatting' ? [heleMaat(regelnaam(r)), el('small', { class: 'richt' }, ' richtprijs')] : heleMaat(regelnaam(r)), geld.alsEuro(r.volCent)),
           r.korting ? rij(r.acties.map(function (a) { return a.tekst; }).join(', '), '−\u00a0' + geld.alsEuro(r.korting), 'korting') : null];
       }),
       rij('Samen bij ' + WINKELS[w].naam, geld.alsEuro(regels.reduce(function (s, r) { return s + r.cent; }, 0)), 'subtotaal'));
