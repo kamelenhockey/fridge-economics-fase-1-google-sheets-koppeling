@@ -24,7 +24,8 @@
       vrij.set(p.ingredientId, (vrij.get(p.ingredientId) || 0) + n);
     });
     const vast = zonder.manden.vrij;
-    const gerechten = zoeken.mogelijkheden(plek, id, nu).filter(function (x) { return x.b.ok && !x.b.vooraf; }).map(function (x) {
+    const lunch = week.families(plan, ctx.zoek, 'lunch').find(function (x) { return x.id === dag + '-lunch'; });
+    const gerechten = zoeken.mogelijkheden(plek, id, nu).filter(function (x) { return x.b.ok && !x.b.vooraf && !(lunch && lunch.r && meten.lijktOp(lunch.r, x.r) > 1); }).map(function (x) {
       const porties = week.porties(plek, id);
       const mist = recept.hoeveelheden(x.r, porties).map(function (h) {
         const i = ctx.ingredienten.get(h.ingredientId);

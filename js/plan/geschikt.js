@@ -86,7 +86,7 @@
     const nooit = (p.voorkeur || {}).ingredient || {};
     const verboden = VERBODEN[p.dieet || 'alles'] || [];
     const groepen = Object.keys(nooit).filter(function (id) { return nooit[id] === 'nooit' && id.indexOf('groep:') === 0; }).map(function (id) { return id.slice(6); });
-    if (((p.voorkeur || {}).recept || {})[r.id] === 'nooit') zeg('recept', 'Dit recept heb je geblokkeerd.');
+    if (FE.plan.wensen.oordeel(r, p.voorkeur) === 'nooit') zeg('recept', 'Dit recept heb je geblokkeerd.');
     r.ingredienten.forEach(function (x) {
       const i = ctx.ingredienten.get(x.ingredientId);
       const naam = i ? i.naam.toLowerCase() : 'een onbekend ingrediënt';

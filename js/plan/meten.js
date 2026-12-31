@@ -37,7 +37,7 @@
     const v = profiel.voorkeur;
     const redenen = [];
     let s = 0.5;
-    const o = v.recept[r.id];
+    const o = wensen.oordeel(r, v);
     if (o === 'favoriet') { s += 0.35; redenen.push('favoriet gerecht'); }
     if (o === 'liever') { s -= 0.4; redenen.push('dit wil je minder vaak'); }
     let plus = 0;
@@ -49,6 +49,9 @@
       if (w === 'favoriet') { plus += 0.15; redenen.push('met ' + i.naam.toLowerCase()); }
       if (w === 'liever') { min += 0.2; redenen.push('liever geen ' + i.naam.toLowerCase()); }
     });
+    const alles = v.ingredient['hoofd:' + r.hoofd];
+    if (alles === 'favoriet') { plus += 0.15; redenen.push(wensen.HOOFD['hoofd:' + r.hoofd].toLowerCase()); }
+    if (alles === 'liever' || alles === 'nooit') min += 0.2;
     s += Math.min(plus, 0.3) - Math.min(min, 0.4);
     const groep = function (kaart, ids, stap, namen) {
       ids.forEach(function (id) {
@@ -62,6 +65,27 @@
     if (profiel.pit != null) s -= r.pit > profiel.pit ? 0.15 * (r.pit - profiel.pit) : r.gerecht.indexOf('brood') === -1 && r.pit > 0 ? 0.04 * (profiel.pit - r.pit) : 0;
     return { score: klem(s), redenen: redenen };
   }
+
+  /** Wat van je lijstje "lekker" zit hierin? → ['gerecht:lasagne', 'ingredient:zalmfilet', ...] */
+  function lekker(r, profiel, ingredienten) {
+    const v = profiel.voorkeur;
+    const uit = [];
+    if (v.recept[r.id] === 'favoriet') uit.push(r.id);
+    if (r.sjabloon && v.recept['gerecht:' + r.sjabloon] === 'favoriet') uit.push('gerecht:' + r.sjabloon);
+    r.gerecht.forEach(function (g) { if (v.gerecht[g] === 'favoriet') uit.push('soort:' + g); });
+    if (v.ingredient['hoofd:' + r.hoofd] === 'favoriet') uit.push('hoofd:' + r.hoofd);
+    r.ingredienten.forEach(function (x) {
+      const i = ingredienten.get(x.ingredientId);
+      if (v.ingredient[x.ingredientId] === 'favoriet') uit.push(x.ingredientId);
+      else if (i && i.dier) i.dier.forEach(function (d) { if (v.ingredient['groep:' + d] === 'favoriet' && uit.indexOf('groep:' + d) === -1) uit.push('groep:' + d); });
+    });
+    if (v.keuken[r.keuken] === 'favoriet') uit.push('keuken:' + r.keuken);
+    return uit;
+  }
+  // Zoveel cent per persoon mag een gerecht van je lijstje duurder zijn dan het voordeligste, bij de gewone prioriteiten. Het eerste in een week het meest.
+  // Elk volgend gerecht telt alleen als het iets ánders van je lijstje is. Drie keer hetzelfde telt dus één keer.
+  const TREDE = { ontbijt: [60, 40, 30, 20], lunch: [125, 90, 60, 40, 30], diner: [300, 200, 150, 100, 75, 50, 50] };
+  function lekkerCenten(soort, n) { return TREDE[soort].slice(0, n).reduce(function (a, b) { return a + b; }, 0); }
 
   /** Kookwerk in punten: actieve minuten plus de zwaarte van snijden en techniek. Boven je kookzin telt het werk zwaarder. */
   function kookwerk(r, b, kookzin) {
@@ -107,5 +131,23 @@
     return hoogst ? klem((n * (n - 1) - gelijk) / hoogst) : 1;
   }
 
-  FE.plan.meten = { voeding, smaak, kookwerk, afwas, variatie, klem };
+  // Pasta blijft pasta, welke vorm je ook neemt. Brood telt niet mee: dat eet je vaak bij de lunch en soms ook bij de soep.
+  const BASIS = { pasta: 'penne volkoren-penne fusilli macaroni spaghetti volkoren-spaghetti lasagnebladen gnocchi verse-pasta gevulde-pasta tagliatelle linguine farfalle rigatoni orzo volkoren-fusilli volkoren-macaroni linzenpasta', noedels: 'mie noedels rijstnoedels udonnoedels', rijst: 'rijst zilvervliesrijst risottorijst sushirijst voorgekookte-rijst', couscous: 'couscous bulgur quinoa parelcouscous', aardappel: 'aardappelen zoete-aardappelen krieltjes friet zoete-aardappelfriet aardappelpartjes aardappelschijfjes aardappelkroketjes aardappelpuree rosti' };
+  const BASISVAN = new Map();
+  Object.keys(BASIS).forEach(function (b) { BASIS[b].split(' ').forEach(function (id) { BASISVAN.set('ingredient:' + id, b); }); });
+  const NIETS = ['brood', 'eenpans', 'pap'];
+  /**
+   * Hoeveel lijken twee gerechten op elkaar? Voor lunch en avondeten op één dag.
+   * 3 = hetzelfde gerecht, 2 = dezelfde soort (twee keer soep of pasta), 1 = hetzelfde hoofdingrediënt (twee keer kip of rijst), 0 = echt anders
+   */
+  function lijktOp(a, b) {
+    if (a.id === b.id || a.familie === b.familie) return 3;
+    if (a.gerecht.some(function (x) { return NIETS.indexOf(x) === -1 && b.gerecht.indexOf(x) !== -1; })) return 2;
+    if (a.hoofd === b.hoofd && a.hoofd !== 'brood') return 1;
+    const basis = function (r) { return r.ingredienten.map(function (x) { return BASISVAN.get(x.ingredientId); }).filter(Boolean); };
+    const bij = basis(b);
+    return basis(a).some(function (x) { return bij.indexOf(x) !== -1; }) ? 1 : 0;
+  }
+
+  FE.plan.meten = { voeding, smaak, kookwerk, afwas, variatie, klem, lijktOp, lekker, lekkerCenten };
 })(FE);

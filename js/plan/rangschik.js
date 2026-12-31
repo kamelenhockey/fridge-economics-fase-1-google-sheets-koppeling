@@ -2,7 +2,7 @@
   Complete weekmenu's op volgorde zetten.
 
   Kandidaat { cent | null, bekendCent, volledig, ontbreekt, bederf, sleutel, waarden: { gezond, kookwerk, afwas, variatie, voorraad, smaak } }
-  Elke waarde loopt van 0 tot 1 en hoger is beter. De prijswaarde rekenen we hier uit, want die hangt af van de goedkoopste kandidaat.
+  Elke waarde loopt van 0 tot 1 en hoger is beter. Smaak kan hoger uitkomen: elk ding van je lijstje "lekker" telt extra mee. De prijswaarde rekenen we hier uit, want die hangt af van de goedkoopste kandidaat.
   maat { laagste, referentie } blijft gelijk zolang je vergelijkt.
 */
 (function (FE) {

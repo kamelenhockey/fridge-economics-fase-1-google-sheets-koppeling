@@ -196,10 +196,11 @@
     t.gelijk(lees(tekst.replace(/, /g, '\n')), goed, 'met regeleinden');
     t.gelijk(lees('1½ paprika; 1 1/2 komkommer; anderhalve kilo aardappels; 2 x 500 g penne; 3 pakken melk van 1 liter; 2 uien en 3 eieren'),
       [['Paprika', 1.5, 'stuks'], ['Komkommer', 1.5, 'stuks'], ['Aardappelen', 1500, 'g'], ['Penne', 1000, 'g'], ['Halfvolle melk', 3000, 'ml'], ['Uien', 2, 'stuks'], ['Eieren', 3, 'stuks']]);
-    const vaag = lezen.voorraad('blik mais, beetje kaas, rijst, tomatensaus, wc-papier');
+    const vaag = lezen.voorraad('blik mais, beetje kaas, rijst, zelfgemaakte tomatensoep, wc-papier');
     t.gelijk(vaag.map(function (r) { return r.aantal; }), [null, null, null, null, null], 'geen verzonnen aantallen');
     t.waar(vaag.every(function (r) { return !!r.uitleg; }));
-    t.gelijk([vaag[3].ingredient, lezen.voorraad('pastasaus')[0].ingredient], [null, null], 'saus is geen tomaat of pasta');
+    t.gelijk(vaag[3].ingredient, null, 'soep is geen tomaat');
+    t.gelijk(['pastasaus', 'tomatensaus', 'pasta saus', 'pastasalade', 'knoflooksaus'].map(function (x) { const i = lezen.voorraad(x)[0].ingredient; return i && i.naam; }), ['Pastasaus', 'Pastasaus', 'Pastasaus', null, 'Knoflooksaus'], 'saus is saus: nooit droge pasta, tomaat of knoflook');
     t.gelijk(woorden.vulAan('pap', []).map(function (i) { return i.naam; })[0], 'Paprika');
   });
 

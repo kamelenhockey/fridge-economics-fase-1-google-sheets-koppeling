@@ -62,6 +62,11 @@
   const DIETEN = { alles: 'Ik eet alles', vegetarisch: 'Vegetarisch', veganistisch: 'Veganistisch' };
   const GROEPEN = { 'groep:vlees': 'Vlees', 'groep:vis': 'Vis', 'groep:ei': 'Ei', 'groep:zuivel': 'Zuivel' };
 
+  // Eén hartje voor alle gerechten waarin dit de hoofdrol speelt, in plaats van tien soorten kip los.
+  const HOOFD = { 'hoofd:kip': 'Kip', 'hoofd:gehakt': 'Gehakt', 'hoofd:rund': 'Rundvlees', 'hoofd:varken': 'Varkensvlees', 'hoofd:bonen': 'Bonen', 'hoofd:kikkererwten': 'Gerechten met kikkererwten', 'hoofd:linzen': 'Gerechten met linzen', 'hoofd:tofu': 'Tofu en tempeh', 'hoofd:kaas': 'Kaasgerechten' };
+  /** Wat vind je van dit recept? Een gerecht met vrije plekken kun je ook in het algemeen lekker vinden: 'gerecht:lasagne'. */
+  function oordeel(r, voorkeur) { const v = (voorkeur || {}).recept || {}; return v[r.id] || (r.sjabloon && v['gerecht:' + r.sjabloon]) || undefined; }
+
   const LEEG = {
     eters: 1, dieet: 'alles', pit: null, kookzin: 'normaal', vooraf: true, restjes: false,
     tijd: { ochtend: null, middag: null, avond: null },
@@ -82,5 +87,5 @@
     return uit;
   }
 
-  FE.plan.wensen = { DOELEN, IDS, BEGIN, PROFIELEN, KOOKZIN, KEUKENS, GERECHTEN, SMAKEN, PIT, OORDELEN, DIETEN, GROEPEN, WENSEN, LEEG, standen, isStand, zijnStanden, gelijk, profielVan, soort, samenvatting, profiel };
+  FE.plan.wensen = { DOELEN, IDS, BEGIN, PROFIELEN, KOOKZIN, KEUKENS, GERECHTEN, SMAKEN, PIT, OORDELEN, DIETEN, GROEPEN, HOOFD, oordeel, WENSEN, LEEG, standen, isStand, zijnStanden, gelijk, profielVan, soort, samenvatting, profiel };
 })(FE);

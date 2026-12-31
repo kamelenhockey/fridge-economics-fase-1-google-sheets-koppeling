@@ -389,11 +389,15 @@
     const kans = function (n) { zaad = (zaad * 1103515245 + 12345) % 2147483648; return zaad % n; };
     const ctx = omgeving({ voorraad: D.voorraad().map(function (v) { return [v.naam, v.hoeveelheid.aantal, v.gebruikVoor]; }).concat([['Rijst', 60, '2027-01-05'], ['Kikkererwten', 100, '2027-01-06']]), kaarten: { ahBonus: true, jumboExtras: true } });
     const z = zoeken.maak(plan(D.momenten()), ctx);
-    for (let n = 0; n < 200; n++) {
-      const k = z.meet(z.opties.map(function (o) { return kans(o.length); }), true); // hetzelfde gerecht mag hier zo vaak als het uitkomt
+    let echt = 0;
+    for (let n = 0; echt < 200 && n < 400; n++) {
+      const k = z.meet(z.opties.map(function (o) { return kans(o.length); }), 3); // hetzelfde gerecht mag hier zo vaak als het uitkomt, alleen niet twee keer op één dag
+      if (!k) continue;
+      echt++;
       const u = bon(z.pas(k), ctx);
       t.gelijk([k.cent, Math.round(k.bederf * 1e6)], [u.manden.vrij.cent, Math.round(k.bederf * 1e6)], namen(k));
     }
+    t.gelijk(echt, 200);
   });
 
   test('Z02b', 'De snelle prijsberekening merkt het als je iets vóór je boodschappendag nodig hebt, met en zonder voorraad', async function (t) {

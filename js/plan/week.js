@@ -132,7 +132,7 @@
 
   /**
    * Wat klopt er niet in dit menu? → [{ id, code, tekst, reden: [..] }]
-   * code: 'gerecht' geen gerecht gekozen, 'onbekend' recept van een nieuwere app, 'koppeling' restje zonder bron, 'eis' past niet bij een harde eis, 'variatie'
+   * code: 'gerecht' geen gerecht gekozen, 'onbekend' recept van een nieuwere app, 'koppeling' restje zonder bron, 'eis' past niet bij een harde eis, 'variatie', 'zelfde-dag' lunch en avondeten zijn hetzelfde
    */
   function controles(plan, zoek, ctx) {
     const uit = [];
@@ -157,7 +157,19 @@
       const redenen = beoordeel(plan, m.id, r, ctx).redenen.filter(function (x) { return x.code !== 'rest'; });
       if (redenen.length) uit.push({ id: m.id, code: 'eis', vast: m.vast, tekst: hoofdletter(naamVan(m.id)) + ', ' + r.naam.toLowerCase() + ': ' + klein(redenen[0].tekst), redenen: redenen });
     });
-    return uit.concat(variatiefouten(plan, zoek, ctx.profiel));
+    return uit.concat(variatiefouten(plan, zoek, ctx.profiel), dagfouten(plan, zoek, ctx));
+  }
+  /** Lunch en avondeten op één dag horen niet hetzelfde te zijn. In een voorstel kan dat niet, maar zelf neerzetten wel. */
+  function dagfouten(plan, zoek, ctx) {
+    const lunch = families(plan, zoek, 'lunch');
+    return families(plan, zoek, 'diner').map(function (d) {
+      const l = lunch.find(function (x) { return dagVan(x.id) === dagVan(d.id); });
+      if (!l || !l.r || !d.r || datumVan(plan.week, d.id) < ctx.vandaag || (moment(plan, l.id).klaar && moment(plan, d.id).klaar)) return null;
+      const n = FE.plan.meten.lijktOp(l.r, d.r);
+      if (n < 2) return null;
+      const dag = datum.dagnaam(datumVan(plan.week, d.id));
+      return { id: d.vast && !l.vast ? l.id : d.id, code: 'zelfde-dag', tekst: hoofdletter(dag) + (n === 3 ? ' eet je bij de lunch en ’s avonds hetzelfde: ' + d.naam.toLowerCase() + '.' : ' lijken lunch en avondeten op elkaar: ' + l.naam.toLowerCase() + ' en ' + d.naam.toLowerCase() + '.') };
+    }).filter(Boolean);
   }
   function hoofdletter(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function klein(s) { return s.charAt(0).toLowerCase() + s.slice(1); }

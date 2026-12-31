@@ -31,7 +31,7 @@ const BESTANDEN = [
   'js/schermen/budgetten.js', 'js/schermen/vanavond.js', 'js/schermen/cijfers.js', 'js/schermen/weekmenu.js', 'js/schermen/verschil.js', 'js/schermen/google.js',
   'js/schermen/meer.js', 'js/schermen/balk.js',
   'js/kern/winkelsoorten.js', 'js/reken/grens.js', 'js/plan/restgerecht.js', 'js/plan/veranderd.js', 'js/opslag/geheugen.js',
-  'js/gegevens/woorden.js', 'js/gegevens/lezen.js', 'js/gegevens/administratie.js', 'js/gegevens/historie.js', 'js/gegevens/overdracht.js',
+  'js/gegevens/woorden.js', 'js/gegevens/lekker.js', 'js/gegevens/lezen.js', 'js/gegevens/administratie.js', 'js/gegevens/historie.js', 'js/gegevens/overdracht.js',
   'js/gegevens/aanbiedingen.js', 'js/gegevens/prijslaag.js', 'js/prijzen/koopwizer.js', 'js/prijzen/cache.js', 'js/prijzen/prijslijst.js', 'js/prijzen/winkelkoppeling.js', 'js/schermen/invoer.js',
   'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/prijszoeker.js', 'js/schermen/goedkoop.js', 'js/schermen/overdracht.js',
   'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js', 'css/winkel.css'

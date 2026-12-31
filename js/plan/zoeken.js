@@ -53,7 +53,7 @@
         r: r, id: r.id + (r.variant ? '/' + r.variant : ''), vooraf: b.vooraf, vraag: vraag || [], fout: !vraag, actief: b.tijd.actief || 0, minuten: b.tijd,
         werk: meten.kookwerk(r, b, m.kookzin || plan.kookzin || profiel.kookzin), afwas: meten.afwas(b, bakjes),
         voeding: v.score * (1 + resten), groente: v.voeding.groente, smaak: meten.smaak(r, profiel, ctx.ingredienten).score * (1 + resten),
-        familie: r.familie, keuken: r.keuken, hoofd: r.hoofd, bereiding: r.bereiding, met: null
+        lekker: meten.lekker(r, profiel, ctx.ingredienten), familie: r.familie, keuken: r.keuken, hoofd: r.hoofd, bereiding: r.bereiding, met: null
       };
     }
 
@@ -109,7 +109,7 @@
       const families = new Set();
       open.forEach(function (m, i) { if (m.soort === s) opties[i].forEach(function (o) { if (o.familie) families.add(o.familie); }); });
       plekken.forEach(function (p) { if (p.vast) families.add(p.vast.familie); });
-      return { soort: s, eis: eis, plekken: plekken, mogelijk: families.size, telt: !eis.zelfde && !eis.hooguit };
+      return { soort: s, eis: eis, ids: doet.filter(function (m) { return m.soort === s; }).map(function (m) { return m.id; }), plekken: plekken, mogelijk: families.size, telt: !eis.zelfde && !eis.hooguit };
     });
     /** Het gerecht op een plek bij deze keuzes. undefined = nog niet gekozen. */
     function gerecht(k, i) {
@@ -117,8 +117,27 @@
       const o = opties[i][k[i]];
       return o.rest != null ? opties[o.rest][k[o.rest]] : o;
     }
-    /** vaker: laat de gewone grens los, omdat het anders niet lukt. Wat je zelf instelde blijft gelden. */
+    // Lunch en avondeten op dezelfde dag, als we er minstens één van kiezen. Een restje telt als het gerecht waar het van komt.
+    const opEenDag = week.DAGEN.map(function (d) {
+      return ['lunch', 'diner'].map(function (s) { const i = groepen[week.SOORTEN.indexOf(s)]; return i.plekken[i.ids.indexOf(d + '-' + s)]; });
+    }).filter(function (x) { return x[0] && x[1] && (x[0].open != null || x[1].open != null); });
+    const gelijkenis = new Map();
+    function lijktOp(a, b) {
+      let per = gelijkenis.get(a.r);
+      if (!per) gelijkenis.set(a.r, per = new Map());
+      if (!per.has(b.r)) per.set(b.r, meten.lijktOp(a.r, b.r));
+      return per.get(b.r);
+    }
+    /**
+     * vaker: hoeveel gewone grenzen we loslaten omdat het anders niet lukt. 1: hoe vaak een gerecht in de week mag, 2: lunch en avondeten met
+     * hetzelfde hoofdingrediënt, 3: lunch en avondeten van dezelfde soort. Hetzelfde gerecht op één dag kan nooit. Wat je zelf instelde blijft gelden.
+     */
     function magAfwisseling(k, vaker) {
+      for (const d of opEenDag) {
+        const a = d[0].open != null ? gerecht(k, d[0].open) : d[0].vast;
+        const b = a && (d[1].open != null ? gerecht(k, d[1].open) : d[1].vast);
+        if (a && b && lijktOp(a, b) > (vaker === 3 ? 2 : vaker === 2 ? 1 : 0)) return false;
+      }
       for (const g of groepen) {
         const e = g.eis;
         const max = e.maxKeer || (vaker ? null : e.gewoon);
@@ -167,6 +186,26 @@
     opties.forEach(function (os) { telMeest(os.filter(function (o) { return o.rest == null; }).map(function (o) { return o.vraag; })); });
     const haalbaar = prijzer.haalbaar(meest);
 
+    // ---------- Wat je lekker vindt ----------
+
+    const heeftLijstje = opties.some(function (os) { return os.some(function (o) { return o.lekker && o.lekker.length; }); });
+    // Een cent extra op de bon kost bij de gewone prioriteiten evenveel als deze smaakpunten opleveren.
+    // Voor één persoon rekenen we met twee: verpakkingen zijn zelden kleiner.
+    const perCent = Math.max(2, plan.eters || profiel.eters) * wensen.BEGIN.kosten / wensen.BEGIN.smaak / Math.max(100, 0.25 * (rangschik.referentie(plan, ctx) || 0));
+    /** Extra smaakpunten voor elk ander ding van je lijstje dat deze week langskomt. Een gerecht dat er twee raakt, telt voor één. */
+    function lekkers(k) {
+      if (!heeftLijstje) return 0;
+      let som = 0;
+      week.SOORTEN.forEach(function (s, x) {
+        const al = new Set();
+        let n = 0;
+        const tel = function (o) { if (!o || !o.lekker || !o.lekker.length) return; if (o.lekker.some(function (l) { return !al.has(l); })) n++; o.lekker.forEach(function (l) { al.add(l); }); };
+        groepen[x].plekken.forEach(function (p) { if (!p.rest) tel(p.open != null ? gerecht(k, p.open) : p.vast); });
+        som += meten.lekkerCenten(s, n);
+      });
+      return som * perCent;
+    }
+
     // ---------- Eén menu, heel of half, doorrekenen ----------
 
     /** Weinig vers over is beter. bederf = som van wat je te veel koopt, afgezet tegen wat je nodig hebt. */
@@ -195,7 +234,7 @@
         cent: fout ? null : p.cent, bekendCent: p.bekendCent, volledig: p.volledig && !fout, ontbreekt: p.ontbreekt + (fout ? 1 : 0), teVroeg: p.teVroeg, bederf: p.bederf,
         actief: som.actief, afwas: som.afwas,
         waarden: {
-          gezond: op('voeding'), kookwerk: op('werk'), afwas: op('afwas'), smaak: op('smaak'),
+          gezond: op('voeding'), kookwerk: op('werk'), afwas: op('afwas'), smaak: op('smaak') + lekkers(k),
           variatie: meten.variatie(groepen.map(function (g) {
             return { telt: g.telt, mogelijk: g.mogelijk, gerechten: g.plekken.map(function (x) { return x.open != null ? gerecht(k, x.open) : x.vast; }).filter(Boolean) };
           })),
@@ -211,7 +250,7 @@
     const bak = new Map(); // sleutel → kandidaat
     const onthouden = new Map();
     function volledigMenu(k, vaker) {
-      const s = k.join() + (vaker ? '+' : '');
+      const s = k.join() + '+' + (vaker || 0);
       if (!onthouden.has(s)) { const x = magAfwisseling(k, vaker) ? meet(k) : null; onthouden.set(s, x && !x.teVroeg ? x : null); }
       return onthouden.get(s);
     }
@@ -260,7 +299,7 @@
       const wens = function (x) { return wensen.IDS.reduce(function (n, id) { return id === 'kosten' ? n : n + (standen[id] || 0) * x.waarden[id]; }, 0); };
 
       let teller = 0;
-      let vaker = false;
+      let vaker = 0;
       const bouw = function* (prijsdeel, alleen) {
         let stapel = [[]];
         for (let i = 0; i < open.length; i++) {
@@ -297,7 +336,7 @@
         return eerste;
       };
       const starts = [];
-      for (const deel of standen.kosten && wensen.soort(standen) === 'mix' ? [1, 0.25] : [1]) { let x = yield* bouw(deel); if (!x && !vaker) { vaker = true; x = yield* bouw(deel); } if (x && starts.indexOf(x) === -1) starts.push(x); }
+      for (const deel of standen.kosten && wensen.soort(standen) === 'mix' ? [1, 0.25] : [1]) { let x = yield* bouw(deel); while (!x && vaker < 3) { vaker++; x = yield* bouw(deel); } if (x && starts.indexOf(x) === -1) starts.push(x); }
       // Met veel keuze raakt een goed menu van de vaste recepten soms uit beeld. Daarom één keer ook alleen daarmee beginnen.
       if (gemengd && richting.dubbel && !richting.van) { const x = yield* bouw(1, function (o) { return !o.r.sjabloon; }); if (x && starts.indexOf(x) === -1) starts.push(x); }
       if (nu) bied(nu);

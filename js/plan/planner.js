@@ -109,7 +109,8 @@
     const z = zoeken.maak(anders, ctx);
     if (z.leeg.length || !z.open.length) return [];
     const nu = plan.momenten[id] && plan.momenten[id].recept;
-    const alle = z.opties[0].map(function (o, j) { return { o: o, k: z.meet([j]) }; }).filter(function (x) { return x.k && !(nu && nu.id === x.o.r.id && (nu.variant || null) === x.o.r.variant); });
+    let alle = [];
+    for (let vaker = 0; !alle.length && vaker <= 3; vaker++) alle = z.opties[0].map(function (o, j) { return { o: o, k: z.meet([j], vaker) }; }).filter(function (x) { return x.k && !(nu && nu.id === x.o.r.id && (nu.variant || null) === x.o.r.variant); });
     const maat = rangschik.maatVan(alle.map(function (x) { return x.k; }), rangschik.referentie(anders, ctx));
     alle.sort(function (a, b) { return rangschik.vergelijk(a.k, b.k, standen, maat); });
     return alle.slice(0, hoeveel || 3).map(function (x) {
