@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 4.3.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Online staat sinds 31 december 2026 versie 4.2.0. Versie 4.3.0 wacht op je akkoord.**
+**Versie 4.3.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Online sinds 31 december 2026.**
 
 ## Nieuw in versie 4.3.0
 
@@ -435,7 +435,7 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Versie 4.3.0 online zetten en de taak **Prijzen van AH en Jumbo** één keer met de hand starten.
+1. Kijken of de taak **Prijzen van AH en Jumbo** elke ochtend een groen vinkje krijgt.
 2. Stap P uit "Na het online zetten" in `README.md`.
 3. De maker van AH Prijsindex een berichtje sturen.
 4. Daarna de rest van de controle van fase 4, en fase 5.
