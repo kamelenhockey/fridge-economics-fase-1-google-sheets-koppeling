@@ -167,6 +167,7 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 | `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
 | Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 8 geslaagd | Testbron, Chromium met iPhone-emulatie |
 | `tests/e2e/live.js` met de lijsten die net waren gelezen, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 22,28 vrij kiezen, € 22,61 alles bij AH en € 26,35 alles bij Jumbo | Echte prijzen, Chromium |
+| Dezelfde test met de lijsten die nu online staan, nog van versie 4.5.0 | 13 van 14. De app werkt en maakt een week voor € 26,47. Mislukt is alleen de eis dat er prijzen voor minstens 380 ingrediënten zijn: het zijn er 136, tot GitHub de nieuwe schappen heeft gelezen | Echte prijzen, telefoonformaat |
 | Hoe lang zoeken duurt | 1,6 seconde voor zeven avonden, 6,4 seconden voor een hele week met drie maaltijden per dag | Echte prijzen, Node op de computer van de bouwer |
 | Versie 4.5.0 gebruiken met Google, daarna 4.6.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets. Wat je in 4.5.0 lekker vond, staat op je lijstje | Testbron met echte prijzen, Chromium |
 | Een tweede apparaat dat nog op 4.5.0 staat | Leest dezelfde gegevens, toont het weekmenu, en een wijziging daar komt over. Je lijstje blijft staan | Testbron met echte prijzen, Chromium |
