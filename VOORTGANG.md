@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 4.5.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet online: online staat versie 4.3.0. Versie 4.4.0 is nooit online gezet en zit hierin.**
+**Versie 4.5.0, fase 4 van 7. Status: online sinds 31 december 2026, 13.08 uur. Gebouwd en getest met de testbron, met de echte prijzen van beide winkels en op de echte website. Versie 4.4.0 is nooit los online gezet en zit hierin.**
 
 ## Nieuw in versie 4.5.0
 
@@ -10,7 +10,7 @@ Dat klopte. De app kende 184 vaste producten voor 52 ingrediënten en koos uit 2
 
 | | Eerst (4.3.0) | Nu (4.5.0) |
 |---|---|---|
-| Producten bekeken | 93 bij Jumbo, 91 bij AH | 3.697 bij Jumbo, 4.604 bij AH |
+| Producten bekeken | 93 bij Jumbo, 91 bij AH | 3.697 bij Jumbo, ongeveer 6.000 bij AH |
 | Prijzen waarmee de app rekent | 184 | 2.402: 1.108 van Jumbo en 1.294 van AH |
 | Ingrediënten | 52 | 136 |
 | Gerechten om uit te kiezen | 23 | 5.950: 23 vaste recepten en 42 basisgerechten met vrije plekken |
@@ -137,9 +137,10 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 | 30 willekeurige prijslijsten: kiezen op prijs tegen alleen de vaste recepten | Elke keer goedkoper | Verzonnen prijzen, Chromium |
 | Hoe lang zoeken duurt | 0,7 seconde voor zeven avonden, 4,0 seconden voor een hele week met drie maaltijden per dag | Echte prijzen, Chromium op de computer van de bouwer |
 | Versie 4.3.0 gebruiken met prijzen van Jumbo, daarna 4.5.0 op hetzelfde adres zetten | Alle 150 gegevens gelijk. Openen en nieuwe prijzen schrijven niets. De 92 oude prijzen tellen niet meer mee en zijn met één tik op te ruimen. De eigen prijs blijft | Testbron met echte prijzen, Chromium |
+| De echte website met een lege browser, laptopformaat en telefoonformaat, na het online zetten | Versie 4.5.0, 1.231 prijzen van AH en 1.103 van Jumbo. **Goedkope gerechten** werkt en een hele week kwam uit op € 26,49, in 5 seconden. Geen scriptfouten | Echte website, Chromium met iPhone-emulatie |
 | 44 bewust ingebouwde fouten in lezen, koppelen, kiezen en rekenen | 33 meteen gemerkt. Voor 6 zijn de tests strenger gemaakt, nu ook gemerkt. 2 zaten in overbodige regels, die zijn weggehaald. 3 veranderen niets aan de uitkomst: dat zijn dubbele controles | Chromium en Node |
 
-Niet uitgevoerd: de nieuwe taak bij GitHub zelf (dat kan pas als deze versie online staat), Safari, een echte iPhone en je echte Google Sheet. Prijzen in een echte winkel zijn niet bekeken en de gerechten zijn niet gekookt.
+Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet. Prijzen in een echte winkel zijn niet bekeken en de gerechten zijn niet gekookt.
 
 ### Echt uitgevoerd voor versie 4.4.0, 31 december 2026
 
@@ -270,8 +271,9 @@ In `tests/index.html` staan T-nummers en W01 tot en met W19. In de schermtests s
 | AH, gewone prijzen | AH Prijsindex, leesprogramma op de computer van de bouwer, 31 december 2026 | **Ontvangen**: 91 van de 91 prijzen van deze week |
 | AH en Jumbo, gewone prijzen | Taak bij GitHub, 31 december 2026, versie 4.3.0 | **Ontvangen**: 88 van de 91 prijzen van AH en 93 van de 93 van Jumbo. Bij 3 pagina's van AH bleef de storing (502) |
 | Jumbo, alle schappen met eten | Leesprogramma van 4.5.0 op de computer van de bouwer, 31 december 2026 | **Ontvangen**: 62 van de 62 schappen, 3.697 producten |
-| AH, alle schappen met eten | Zelfde, via AH Prijsindex | **Ontvangen**: 72 van de 72 schappen, 4.604 producten, en de Bonus |
-| AH en Jumbo, alle schappen | Taak bij GitHub | Nog niet uitgevoerd. Dat kan pas als deze versie online staat |
+| AH, alle schappen met eten | Zelfde, via AH Prijsindex | **Ontvangen**: 72 van de 72 schappen, in twee keer, en de Bonus |
+| Jumbo, alle schappen | Taak bij GitHub, 31 december 2026, 13.16 uur | **Ontvangen**: 3.696 producten, 1.103 prijzen, alle 136 ingrediënten. 1.101 gelijk aan de eigen uitlezing van dezelfde ochtend, 2 intussen veranderd. Duurde 8 minuten |
+| AH, alle schappen | Zelfde taak, 13.35 uur | **Ontvangen**: 69 van de 72 schappen, 5.961 producten, 1.231 prijzen, alle 136 ingrediënten. Alle 1.231 gelijk aan de eigen uitlezing. Drie schappen, met onder andere pasta en rookworst, gaven een storing. De volgende ronde vraagt alleen die nog op. Duurde 27 minuten |
 | AH, gewone prijzen | Rechtstreeks bij ah.nl en de dienst achter de app, 30 december 2026 | **Geblokkeerd** (403), ook met een eerlijke programmanaam. Niet omzeild |
 | AH, folder | Echte KoopWizer, app geopend op de computer van de bouwer, laptopformaat en telefoonformaat in Chromium | **Ontvangen**: 189 aanbiedingen |
 | Jumbo, folder | Zelfde proef | **Ontvangen**: 406 aanbiedingen |
@@ -575,7 +577,7 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Versie 4.5.0 online zetten. De taak **Prijzen van AH en Jumbo** start dan vanzelf. Tot die klaar is, kent de app alleen de oude lijst met 52 ingrediënten: Jumbo ongeveer vijf minuten, AH tot veertig minuten.
+1. Kijken of de taak **Prijzen van AH en Jumbo** de laatste drie schappen van AH ophaalt en daarna vier keer per dag twee groene vinkjes krijgt.
 2. Stap P, G en O uit "Na het online zetten" in `README.md`.
 3. De maker van AH Prijsindex een berichtje sturen.
 4. Daarna de rest van de controle van fase 4, en fase 5.

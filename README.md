@@ -47,7 +47,7 @@ Tik bij **Voorraad en bon** op **Zet in voorraad** en typ gewoon wat je hebt: `2
 
 Je hoeft niets op te halen of over te nemen. Open je je eigen week met internet, dan haalt de app de nieuwste prijslijst op en rekent daar meteen mee. De bon geeft drie bedragen: vrij kiezen, alles bij AH en alles bij Jumbo.
 
-**Welke prijzen kent de app?** Alle schappen met eten en drinken waar je mee kookt of ontbijt. Op 31 december 2026 waren dat 4.604 producten bij AH en 3.697 bij Jumbo. Daarvan passen 1.294 pakken van AH en 1.108 van Jumbo bij een van de 136 ingrediënten waar de app mee kookt: het huismerk, de merken en alle maten. De rest, zoals snoep, frisdrank en kant-en-klaarmaaltijden, telt niet mee.
+**Welke prijzen kent de app?** Alle schappen met eten en drinken waar je mee kookt of ontbijt. Op 31 december 2026 waren dat ongeveer 6.000 producten bij AH en 3.700 bij Jumbo. Daarvan passen 1.294 pakken van AH en 1.108 van Jumbo bij een van de 136 ingrediënten waar de app mee kookt: het huismerk, de merken en alle maten. De rest, zoals snoep, frisdrank en kant-en-klaarmaaltijden, telt niet mee.
 
 Bij **Voorraad en bon** en onder de kassabon staat **Bekijk alle prijzen**. Daar zie je per product AH en Jumbo onder elkaar, met de prijs per kilo, liter of stuk en **goedkoopst** bij de winkel waar je het minst betaalt. Je kunt zoeken, of alleen kijken naar je eigen week of naar de aanbiedingen.
 
@@ -115,7 +115,7 @@ Zo kijk je of het werkt:
 
 1. Ga in je repository naar **Actions** en klik links op **Prijzen van AH en Jumbo**.
 2. Bovenaan hoort een regel met een groen vinkje van vandaag te staan.
-3. Wil je nu meteen nieuwe prijzen, klik dan op **Run workflow** en nog eens op **Run workflow**. Na ongeveer vijf minuten staat Jumbo klaar. AH duurt langer als er een nieuwe week is, soms veertig minuten.
+3. Wil je nu meteen nieuwe prijzen, klik dan op **Run workflow** en nog eens op **Run workflow**. Na ongeveer acht minuten staat Jumbo klaar. AH duurt langer als er een nieuwe week is, soms veertig minuten.
 
 Staat er een rood kruis? Klik erop: je ziet dan of het bij Jumbo of bij AH misging. De andere winkel gaat gewoon door, en de vorige prijzen blijven staan met hun eigen dag. GitHub stuurt je dan ook een e-mail. Eén keer overslaan kan geen kwaad. Gebeurt het een paar dagen achter elkaar, meld het dan. GitHub kan zo'n vaste taak ook uitzetten als er 60 dagen niets in de repository verandert. Er staat dan een knop **Enable workflow**.
 
@@ -173,7 +173,7 @@ Deze zeven dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adr
 | B (T30), adres | Open je adres met de map erachter, zoals `https://jouwnaam.github.io/fridge-economics/`, en ververs. Zet daarna het internet uit en ververs nog eens | Drie keer dezelfde app, zonder lege pagina of "404" | |
 | C (T30), opslag | Zet iets op je lijst, sluit de browser helemaal en open je adres opnieuw | Het staat er nog. Boven in beeld staat niet "Je browser bewaart hier niets" | |
 
-**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en verzonnen prijzen. Dat geldt voor alle tests van het herladen, de opslag en de winkelknoppen. Wel echt: op 31 december 2026 las het programma alle 62 schappen van Jumbo en alle 72 schappen van AH, en de app koos met die prijzen een hele week. Dat deed de computer van de bouwer. Bij GitHub gebeurt het pas als deze versie online staat. Op je iPhone is het nog niet gezien. In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
+**Echt getest en alleen lokaal getest.** Lokaal betekent: op de computer van de bouwer, met een nagebouwde Google en verzonnen prijzen. Dat geldt voor alle tests van het herladen, de opslag en de winkelknoppen. Wel echt: op 31 december 2026 las het programma alle 62 schappen van Jumbo en alle 72 schappen van AH, en de app koos met die prijzen een hele week. Bij GitHub lukten daarna alle schappen van Jumbo en 69 van de 72 van AH, en de echte website rekende ermee. Op je iPhone is het nog niet gezien. In `VOORTGANG.md` staat per winkel en per apparaat wat wel en niet is gezien.
 
 ## Controle van fase 3
 
