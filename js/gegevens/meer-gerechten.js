@@ -121,7 +121,7 @@
       'Rucola': { n: 25, kleur: '#5f8f45', werk: 0, doe: 'Was {Rucola}.' },
       'Veldsla': { n: 30, kleur: '#5f8f45', werk: 0, doe: 'Was {Veldsla}.' },
       'Gemengde sla': { n: 40, kleur: '#93b85c', werk: 0, doe: 'Was {Gemengde sla}, als dat nog niet is gedaan.' },
-      'Kropsla': { n: 50, kleur: '#a9cf6e', werk: 0, doe: 'Was {Kropsla} en scheur haar in stukken.' },
+      'Kropsla': { n: 50, kleur: '#a9cf6e', werk: 0, doe: 'Was {Kropsla} en scheur de blaadjes klein.' },
       'Augurken': { n: 30, kort: 'augurk', kleur: '#8fa84a', werk: 1, doe: 'Snijd {Augurken} in plakjes.' },
       'Bleekselderij': { n: 75, kleur: '#b9cf85', werk: 1, doe: 'Snijd {Bleekselderij} in staafjes.' },
       'Koolrabi': { n: 80, kleur: '#d5e0a5', werk: 1, doe: 'Schil {Koolrabi} en snijd in dunne staafjes.' },
@@ -141,7 +141,7 @@
     },
     brood: {
       'Stokbrood': { n: 125, lid: 'het stokbrood', kleur: '#dfae66', doe: 'Snijd {Stokbrood} open.' }, 'Ciabatta': { n: 125, lid: 'de ciabatta', kleur: '#e8c68a', doe: 'Snijd {Ciabatta} open.' }, 'Turks brood': { n: 125, lid: 'het brood', kleur: '#dfae66', doe: 'Snijd {Turks brood} open.' },
-      'Afbakbroodjes': { n: 2, kort: 'een warm broodje', lid: 'de broodjes', kleur: '#dfae66', doe: 'Bak {Afbakbroodjes} af in de oven, zoals op de verpakking staat, en snijd ze open.' }, 'Wit brood': { n: 3, lid: 'het brood', kleur: '#f2dfb4', doe: 'Rooster {Wit brood}, als je dat lekker vindt.' },
+      'Afbakbroodjes': { n: 2, kort: 'een warm broodje', lid: 'de broodjes', kleur: '#dfae66', spul: 'oven', duurt: 18, doe: 'Bak {Afbakbroodjes} af in de oven, zoals op de verpakking staat, en snijd ze open.' }, 'Wit brood': { n: 3, lid: 'het brood', kleur: '#f2dfb4', doe: 'Rooster {Wit brood}, als je dat lekker vindt.' },
       'Roggebrood': { n: 100, lid: 'het roggebrood', kleur: '#5a3a26', doe: 'Leg {Roggebrood} klaar.' }, 'Beschuit': { n: 4, lid: 'de beschuiten', kleur: '#e2b45a', doe: 'Leg {Beschuit} klaar.' }, 'Rijstwafels': { n: 5, lid: 'de rijstwafels', kleur: '#f2ead2', doe: 'Leg {Rijstwafels} klaar.' },
       'Naanbrood': { n: 1, kort: 'naan', lid: 'het naanbrood', kleur: '#eacb95', doe: 'Verwarm {Naanbrood} kort in een droge pan of de oven.' }, 'Brood': { n: 3, lid: 'het brood', kleur: '#c98f4e', doe: 'Leg {Brood} klaar.' }
     },
@@ -269,7 +269,7 @@
       id: 'thaise-curry', naam: 'Thaise curry met <groente>, <eiwit> en <basis>', keuken: 'oost-aziatisch', gerecht: 'curry', ook: ['rijst'], bereiding: 'stoven', smaken: ['pittig', 'romig', 'fris'], pit: 2,
       kies: { groente: ['Sperziebonen', 'Paprika', 'Aubergine', 'Broccoli', 'Peultjes', 'Sugarsnaps', 'Haricots verts', 'Bimi', 'Paksoi'], eiwit: ['Kipfilet', 'Kipdijfilet', 'Garnalen', 'Tofu', 'Runderreepjes', 'Kipreepjes', 'Biefstuk', 'Vegetarische kipstukjes'], basis: RIJST.concat(['Rijstnoedels']) },
       vast: [['Kokosmelk', 125, 'ml'], ['Currypasta', 25, 'g'], ['Vissaus', 5, 'ml'], ['Limoenen', 0.5, 'stuks'], ['Verse koriander', 5, 'g'], ['Zonnebloemolie', 5, 'ml']],
-      stappen: ['<basis.doe>', '<groente.snij>', 'Verhit {Zonnebloemolie} in een hapjespan. <eiwit.stuk> Bak {Currypasta} een minuut mee.', 'Doe {Kokosmelk}, {Vissaus} en de groente erbij en laat <groente.sudder> minuten zacht koken.', 'Knijp {Limoenen} erboven uit en strooi er gehakte {Verse koriander} over.'],
+      stappen: ['<basis.doe>', '<groente.snij>', 'Verhit {Zonnebloemolie} in een hapjespan. <eiwit.stuk> Bak {Currypasta} een minuut mee.', 'Doe {Kokosmelk}, {Vissaus} en de groente erbij en laat <groente.sudder> minuten zacht koken.', 'Knijp {Limoenen} erboven uit. Hak {Verse koriander} en strooi die erover.'],
       tijd: [15, 25], techniek: 1, pitten: 2, spullen: HAP2, extra: ['lepel'], handig: ['rijstkoker'], mee: true, koud: false, bewaren: 2, vorm: 'kom', vulling: '#c9d08a', strooi: '#4f7d3a'
     },
     {
@@ -333,13 +333,13 @@
       kies: { groente: ['Komkommer', 'Wortels', 'Paprika', 'Puntpaprika'], eiwit: ['Garnalen', 'Surimi', 'Kipreepjes', 'Tofu', 'Vegetarische kipstukjes'], saus: ['Zoete chilisaus', 'Hoisinsaus'] },
       vast: [['Rijstvellen', 40, 'g'], ['Rijstnoedels', 40, 'g'], ['Kropsla', 40, 'g'], ['Verse munt', 5, 'g'], ['Zonnebloemolie', 5, 'ml']],
       stappen: ['Week of kook {Rijstnoedels} zoals op de verpakking staat, giet af en spoel koud.', '<groente.snij> Was {Kropsla} en {Verse munt}.', 'Verhit {Zonnebloemolie} in een koekenpan. <eiwit.stuk>', 'Maak {Rijstvellen} één voor één nat in lauw water. Leg er noedels, sla, munt, groente en vulling op en rol stevig op.', 'Dip de rolletjes in {SAUS}.'],
-      tijd: [28, 30], bij: 5, techniek: 2, pitten: 2, spullen: met(PAN2), extra: ['schaal'], mee: true, koud: true, bewaren: 0, vorm: 'plank', vulling: '#f4f0e4', strooi: '#f0a58c'
+      tijd: [28, 30], bij: 5, techniek: 2, pitten: 2, maat: { groente: 0.6 }, spullen: met(PAN2), extra: ['schaal'], mee: true, koud: true, bewaren: 0, vorm: 'plank', vulling: '#f4f0e4', strooi: '#f0a58c'
     },
     {
       id: 'risotto', naam: 'Risotto met <groente> en <eiwit>', keuken: 'italiaans', gerecht: 'risotto', ook: ['rijst', 'eenpans'], bereiding: 'eenpans', smaken: ['romig', 'hartig'],
       kies: { groente: ['Champignons', 'Paddenstoelen', 'Groene asperges', 'Doperwten', 'Pompoen', 'Venkel', 'Verse spinazie', 'Courgette', 'Tuinbonen', 'Cherrytomaten'], eiwit: ['Spekblokjes', 'Kipfilet', 'Garnalen', 'Rauwe ham', 'Chorizo', 'Gerookte zalm', 'Vegaspekjes', 'Blauwe kaas', 'Kipreepjes', 'Mosselen'] },
       vast: [['Risottorijst', 80, 'g'], ['Sjalotten', 40, 'g'], ['Kippenbouillon', 0.5, 'stuks', 'heel'], ['Parmezaanse kaas', 20, 'g'], ['Boter', 10, 'g'], ['Olijfolie', 5, 'ml']],
-      stappen: ['Los {Kippenbouillon} op in 350 ml kokend water per persoon. Snijd {Sjalotten} fijn. <groente.snij>', 'Verhit {Olijfolie} in een hapjespan. <eiwitapart> Bak de sjalot en {Risottorijst} twee minuten.', 'Giet er steeds een scheut bouillon bij en roer tot de rijst die heeft opgenomen, ongeveer twintig minuten. Doe de groente er de laatste <groente.sudder> minuten bij.', 'Roer {Boter} en geraspte {Parmezaanse kaas} erdoor. <eiwit.mee> <eiwit.laat>'],
+      stappen: ['Los {Kippenbouillon} op in 350 ml kokend water per persoon. Snijd {Sjalotten} fijn. <groente.snij>', 'Verhit {Olijfolie} in een hapjespan. <eiwitapart> Bak de sjalot en {Risottorijst} twee minuten.', 'Giet er steeds een scheut bouillon bij en roer tot de rijst die heeft opgenomen, ongeveer twintig minuten. Doe de groente er de laatste <groente.sudder> minuten bij.', 'Roer {Boter} en {Parmezaanse kaas} (geraspt) erdoor. <eiwit.mee> <eiwit.laat>'],
       tijd: [28, 34], techniek: 2, pitten: 2, spullen: HAP.concat([['kookpan', 1]]), extra: ['lepel'], mee: true, koud: false, bewaren: 1, vorm: 'bord', vulling: '#f4e3b8', strooi: '#6f9a57', werk: 1
     },
     {
@@ -367,21 +367,21 @@
       id: 'carbonara', naam: 'Carbonara met <eiwit> en <groente>', keuken: 'italiaans', gerecht: 'pasta', bereiding: 'bakken', smaken: ['romig', 'hartig'],
       kies: { eiwit: ['Spekblokjes', 'Ontbijtspek', 'Vegaspekjes', 'Hamblokjes'], groente: ['Doperwten', 'Champignons', 'Courgette', 'Verse spinazie', 'Groene asperges', 'Paddenstoelen', 'Prei'], basis: ['Spaghetti', 'Tagliatelle', 'Linguine', 'Volkoren spaghetti', 'Verse pasta'], kaas: ['Parmezaanse kaas', 'Geraspte kaas', 'Oude kaas'] },
       vast: [['Eieren', 1, 'stuks', 'heel'], ['Knoflook', 4, 'g'], ['Olijfolie', 5, 'ml']],
-      stappen: ['<basis.doe> Bewaar een kopje kookvocht.', 'Klop {Eieren} los met geraspte {KAAS} en veel peper.', 'Snijd {Knoflook} fijn. <groente.snij> Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de knoflook en de groente <groente.bak> minuten mee.', 'Haal de pan van het vuur. Schep de pasta, het eimengsel en een scheut kookvocht erdoor tot de saus romig is. Laat de saus niet koken, dan stolt het ei.'],
+      stappen: ['<basis.doe> Bewaar een kopje kookvocht.', 'Klop {Eieren} los met {KAAS} (geraspt) en veel peper.', 'Snijd {Knoflook} fijn. <groente.snij> Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de knoflook en de groente <groente.bak> minuten mee.', 'Haal de pan van het vuur. Schep de pasta, het eimengsel en een scheut kookvocht erdoor tot de saus romig is. Laat de saus niet koken, dan stolt het ei.'],
       tijd: [15, 20], techniek: 2, pitten: 2, spullen: met(PAN2), extra: ['spatel', 'schaal'], handig: ['garde', 'rasp'], mee: false, koud: false, bewaren: 0, vorm: 'bord', strooi: '#c9705a'
     },
     {
       id: 'pasta-zalm', naam: '<Basis> met <eiwit>, <groente> en citroenroom', keuken: 'italiaans', gerecht: 'pasta', bereiding: 'bakken', smaken: ['romig', 'fris'],
       kies: { eiwit: ['Gerookte zalm', 'Zalmfilet', 'Garnalen', 'Gerookte forel', 'Gerookte makreel', 'Zalm uit blik', 'Mosselen'], groente: ['Verse spinazie', 'Broccoli', 'Prei', 'Venkel', 'Groene asperges', 'Courgette', 'Doperwten', 'Sugarsnaps'], basis: ['Tagliatelle', 'Linguine', 'Farfalle', 'Spaghetti', 'Penne', 'Verse pasta', 'Volkoren spaghetti'] },
       vast: [['Mascarpone', 40, 'g'], ['Citroenen', 0.25, 'stuks'], ['Verse dille', 5, 'g'], ['Sjalotten', 25, 'g'], ['Olijfolie', 5, 'ml']],
-      stappen: ['<basis.doe> Bewaar een kopje kookvocht.', 'Snijd {Sjalotten} fijn. <groente.snij>', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de sjalot en de groente <groente.bak> minuten.', 'Roer {Mascarpone} met een scheut kookvocht erdoor. <eiwit.mee> Schep de <basis> erdoor.', '<eiwit.laat> Knijp {Citroenen} erboven uit en strooi er gehakte {Verse dille} over.'],
+      stappen: ['<basis.doe> Bewaar een kopje kookvocht.', 'Snijd {Sjalotten} fijn. <groente.snij>', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de sjalot en de groente <groente.bak> minuten.', 'Roer {Mascarpone} met een scheut kookvocht erdoor. <eiwit.mee> Schep de <basis> erdoor.', '<eiwit.laat> Knijp {Citroenen} erboven uit. Hak {Verse dille} en strooi die erover.'],
       tijd: [15, 20], techniek: 1, pitten: 2, spullen: met(PAN2), extra: ['spatel'], mee: true, koud: false, bewaren: 1, vorm: 'bord', strooi: '#6f9a57', werk: 1
     },
     {
       id: 'puttanesca', naam: '<Basis> puttanesca met <groente>', keuken: 'italiaans', gerecht: 'pasta', bereiding: 'stoven', smaken: ['hartig', 'pittig'], pit: 1, hoofd: 'vis',
       kies: { basis: ['Spaghetti', 'Linguine', 'Volkoren spaghetti', 'Rigatoni', 'Penne'], groente: ['Cherrytomaten', 'Courgette', 'Aubergine', 'Paprika', 'Artisjokharten'], scherp: ['Chilivlokken', 'Verse pepers'] },
       vast: [['Gepelde tomaten', 200, 'g'], ['Ansjovis', 10, 'g'], ['Olijven', 25, 'g'], ['Kappertjes', 10, 'g'], ['Knoflook', 6, 'g'], ['Olijfolie', 10, 'ml'], ['Verse peterselie', 5, 'g']],
-      stappen: ['Snijd {Knoflook} en {Ansjovis} fijn en snijd {Olijven} doormidden. <groente.snij>', 'Verhit {Olijfolie} in een hapjespan. Bak de knoflook, de ansjovis, {SCHERP} en de groente <groente.bak> minuten.', 'Doe {Gepelde tomaten}, de olijven en {Kappertjes} erbij en laat een kwartier pruttelen.', '<basis.doe> Meng met de saus en strooi er gehakte {Verse peterselie} over.'],
+      stappen: ['Snijd {Knoflook} en {Ansjovis} fijn en snijd {Olijven} doormidden. <groente.snij>', 'Verhit {Olijfolie} in een hapjespan. Bak de knoflook, de ansjovis, {SCHERP} en de groente <groente.bak> minuten.', 'Doe {Gepelde tomaten}, de olijven en {Kappertjes} erbij en laat een kwartier pruttelen.', '<basis.doe> Meng met de saus. Hak {Verse peterselie} en strooi die erover.'],
       tijd: [15, 28], techniek: 1, pitten: 2, spullen: met(HAP2), extra: ['lepel'], mee: true, koud: false, bewaren: 2, vorm: 'bord', vulling: '#c8452f', strooi: '#4a4540'
     },
     {
@@ -500,7 +500,7 @@
       id: 'gyros', naam: '<Eiwit> met <groente>, tzatziki en <basis>', keuken: 'mediterraan', gerecht: 'shoarma', ook: ['rijst'], bereiding: 'bakken', smaken: ['kruidig', 'fris'],
       kies: { eiwit: ['Gyros', 'Kipshoarma', 'Shoarmavlees', 'Lamsvlees', 'Kipreepjes', 'Halloumi', 'Vegetarische kipstukjes'], groente: ['Tomaten', 'Cherrytomaten', 'Paprika', 'Puntpaprika', 'IJsbergsla'], basis: ['Rijst', 'Aardappelschijfjes', 'Orzo', 'Bulgur', 'Voorgekookte rijst', 'Zilvervliesrijst'] },
       vast: [['Griekse yoghurt', 75, 'g'], ['Komkommer', 75, 'g'], ['Knoflook', 4, 'g'], ['Rode uien', 30, 'g'], ['Olijven', 20, 'g'], ['Olijfolie', 10, 'ml']],
-      stappen: ['<basis.doe>', 'Rasp {Komkommer}, knijp het vocht eruit en meng met {Griekse yoghurt} en fijngehakte {Knoflook}. Dit is de tzatziki.', '<groente.snij> Snijd {Rode uien} in ringen en laat {Olijven} uitlekken.', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk>', 'Eet alles samen met de tzatziki.'],
+      stappen: ['<basis.doe>', 'Rasp {Komkommer} en knijp het vocht eruit. Hak {Knoflook} fijn en meng beide met {Griekse yoghurt}. Dit is de tzatziki.', '<groente.snij> Snijd {Rode uien} in ringen en laat {Olijven} uitlekken.', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk>', 'Eet alles samen met de tzatziki.'],
       tijd: [18, 24], techniek: 0, pitten: 2, spullen: PAN2, extra: ['schaal'], handig: ['rasp'], mee: true, koud: false, bewaren: 1, vorm: 'bord', strooi: '#6f9a57', werk: 1
     },
     {
@@ -535,7 +535,7 @@
       id: 'quiche', naam: 'Quiche met <groente> en <eiwit>', keuken: 'mediterraan', gerecht: 'quiche', ook: ['ovenschotel', 'ei'], bereiding: 'oven', smaken: ['romig', 'hartig'], hoofd: 'ei',
       kies: { groente: ['Prei', 'Broccoli', 'Verse spinazie', 'Champignons', 'Courgette', 'Paddenstoelen', 'Groene asperges', 'Cherrytomaten', 'Witlof'], eiwit: ['Spekblokjes', 'Hamblokjes', 'Feta', 'Geitenkaas', 'Brie', 'Blauwe kaas', 'Gerookte zalm', 'Vegaspekjes', 'Kipreepjes', 'Camembert'] },
       vast: [['Bladerdeeg', 90, 'g'], ['Eieren', 1, 'stuks', 'heel'], ['Kookroom', 60, 'ml'], ['Emmentaler', 25, 'g'], ['Nootmuskaat', 0.5, 'g'], ['Olijfolie', 5, 'ml']],
-      stappen: ['Verwarm de oven voor op 190 graden. Laat {Bladerdeeg} ontdooien en leg het in een ovenschaal. Prik er gaatjes in.', '<groente.snij> Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de groente <groente.bak> minuten.', 'Klop {Eieren} los met {Kookroom}, geraspte {Emmentaler}, {Nootmuskaat}, peper en zout.', 'Verdeel <metgroente> over het deeg en giet het eimengsel erover. Bak 35 tot 40 minuten en laat vijf minuten rusten.'],
+      stappen: ['Verwarm de oven voor op 190 graden. Laat {Bladerdeeg} ontdooien en leg het in een ovenschaal. Prik er gaatjes in.', '<groente.snij> Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de groente <groente.bak> minuten.', 'Klop {Eieren} los met {Kookroom}, {Emmentaler} (geraspt), {Nootmuskaat}, peper en zout.', 'Verdeel <metgroente> over het deeg en giet het eimengsel erover. Bak 35 tot 40 minuten en laat vijf minuten rusten.'],
       tijd: [18, 65], techniek: 1, pitten: 1, spullen: KOEK.concat(SCHAAL), extra: ['schaal'], handig: ['garde', 'rasp'], mee: true, koud: true, bewaren: 2, vorm: 'schaal', vulling: '#eec56b', strooi: '#6f9a57', hoofdkleur: '#f1b52e'
     },
     {
@@ -556,7 +556,7 @@
       id: 'krokant', naam: 'Krokante <eiwit> met <groente> en <basis>', keuken: 'nederlands', gerecht: 'aardappel', bereiding: 'bakken', smaken: ['knapperig', 'hartig'],
       kies: { eiwit: ['Kipfilet', 'Kalkoenfilet', 'Varkensfilet', 'Witvis'], groente: ['Haricots verts', 'Broccoli', 'Bloemkool', 'Doperwten', 'Sperziebonen', 'Wortels', 'Peultjes', 'Tuinbonen'], basis: ['Aardappelen', 'Krieltjes', 'Zoete aardappelen'] },
       vast: [['Paneermeel', 25, 'g'], ['Eieren', 0.5, 'stuks', 'heel'], ['Bloem', 10, 'g'], ['Citroenen', 0.25, 'stuks'], ['Vloeibare margarine', 15, 'ml']],
-      stappen: ['<basis.doe>', '<groente.snij> <kookmee>', 'Haal de <eiwit> eerst door {Bloem}, dan door losgeklopte {Eieren} en dan door {Paneermeel}.', 'Verhit {Vloeibare margarine} in een koekenpan. <eiwit.heel>', 'Eet met een partje van {Citroenen}.'],
+      stappen: ['<basis.doe>', '<groente.snij> <kookmee>', 'Klop {Eieren} los. Haal de <eiwit> eerst door {Bloem}, dan door het ei en dan door {Paneermeel}.', 'Verhit {Vloeibare margarine} in een koekenpan. <eiwit.heel>', 'Eet met een partje van {Citroenen}.'],
       tijd: [22, 32], techniek: 1, pitten: 2, spullen: PAN2, extra: ['spatel', 'schaal'], handig: ['vergiet'], mee: false, koud: false, bewaren: 1, vorm: 'bord', strooi: '#d9a04e'
     },
     {
@@ -577,7 +577,7 @@
       id: 'polenta', naam: 'Romige polenta met <groente> en <eiwit>', keuken: 'italiaans', gerecht: 'risotto', bereiding: 'bakken', smaken: ['romig', 'hartig'],
       kies: { groente: ['Paddenstoelen', 'Champignons', 'Cherrytomaten', 'Italiaanse groente', 'Verse spinazie', 'Courgette', 'Aubergine'], eiwit: ['Chipolata', 'Verse worst', 'Blauwe kaas', 'Spekblokjes', 'Burrata', 'Vegaworst', 'Kipreepjes', 'Geitenkaas'] },
       vast: [['Polenta', 70, 'g'], ['Volle melk', 100, 'ml'], ['Parmezaanse kaas', 20, 'g'], ['Rozemarijn', 1, 'g'], ['Knoflook', 4, 'g'], ['Olijfolie', 10, 'ml']],
-      stappen: ['Snijd {Knoflook} fijn. <groente.snij>', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de knoflook, {Rozemarijn} en de groente <groente.bak> minuten mee.', 'Breng {Volle melk} met 200 ml water per persoon aan de kook. Strooi {Polenta} er al roerend in en laat op laag vuur dik worden, zoals op de verpakking staat.', 'Roer geraspte {Parmezaanse kaas} door de polenta en schep de groente erop. <eiwit.laat>'],
+      stappen: ['Snijd {Knoflook} fijn. <groente.snij>', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de knoflook, {Rozemarijn} en de groente <groente.bak> minuten mee.', 'Breng {Volle melk} met 200 ml water per persoon aan de kook. Strooi {Polenta} er al roerend in en laat op laag vuur dik worden, zoals op de verpakking staat.', 'Roer {Parmezaanse kaas} (geraspt) door de polenta en schep de groente erop. <eiwit.laat>'],
       tijd: [18, 22], techniek: 1, pitten: 2, spullen: PAN2, extra: ['lepel'], handig: ['garde', 'rasp'], mee: false, koud: false, bewaren: 1, vorm: 'bord', vulling: '#f0c840', strooi: '#6f9a57'
     },
     {
@@ -633,7 +633,7 @@
       id: 'pasta-plantaardig', naam: 'Romige <groente.saam>pasta met plantaardige room en <eiwit>', keuken: 'italiaans', gerecht: 'pasta', bereiding: 'bakken', smaken: ['romig', 'kruidig'],
       kies: { groente: ['Paddenstoelen', 'Champignons', 'Broccoli', 'Courgette', 'Verse spinazie', 'Prei'], eiwit: ['Vegaspekjes', 'Vegetarische kipstukjes', 'Tofu', 'Witte bonen', 'Kikkererwten', 'Vegaballetjes'], basis: ['Tagliatelle', 'Penne', 'Linzenpasta', 'Volkoren fusilli', 'Volkoren penne', 'Rigatoni'], noot: ['Walnoten', 'Cashewnoten', 'Pijnboompitten'] },
       vast: [['Plantaardige kookroom', 100, 'ml'], ['Sjalotten', 40, 'g'], ['Knoflook', 4, 'g'], ['Tijm', 1, 'g'], ['Olijfolie', 10, 'ml']],
-      stappen: ['<basis.doe>', 'Snijd {Sjalotten} en {Knoflook} fijn. <groente.snij>', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de sjalot, de knoflook, {Tijm} en de groente <groente.bak> minuten mee.', 'Doe {Plantaardige kookroom} erbij en laat drie minuten zacht koken. <eiwit.mee>', 'Schep de <basis> erdoor en strooi er gehakte {NOOT} over.'],
+      stappen: ['<basis.doe>', 'Snijd {Sjalotten} en {Knoflook} fijn. <groente.snij>', 'Verhit {Olijfolie} in een koekenpan. <eiwit.stuk> Bak de sjalot, de knoflook, {Tijm} en de groente <groente.bak> minuten mee.', 'Doe {Plantaardige kookroom} erbij en laat drie minuten zacht koken. <eiwit.mee>', 'Schep de <basis> erdoor en strooi er {NOOT} (grof gehakt) over.'],
       tijd: [15, 21], techniek: 1, pitten: 2, spullen: met(PAN2), extra: ['spatel'], mee: true, koud: false, bewaren: 2, vorm: 'bord', strooi: '#a0703f', werk: 1
     },
 
@@ -684,7 +684,7 @@
       id: 'aardappelsalade', soort: 'lunch', naam: 'Aardappelsalade met <eiwit> en <rauw>', keuken: 'nederlands', gerecht: 'salade', ook: ['aardappel'], bereiding: 'koud', smaken: ['fris', 'romig'],
       kies: { eiwit: ['Eieren', 'Hamblokjes', 'Gerookte makreel', 'Gerookte forel', 'Kapucijners', 'Tonijn', 'Rosbief', 'Zalm uit blik'], rauw: ['Radijs', 'Komkommer', 'Bleekselderij', 'Augurken', 'Kropsla', 'Veldsla'] }, maat: { eiwit: 0.8 },
       vast: [['Krieltjes', 200, 'g'], ['Mayonaise', 15, 'ml'], ['Magere yoghurt', 25, 'g'], ['Verse bieslook', 5, 'g'], ['Mosterd', 5, 'g']],
-      stappen: ['Kook {Krieltjes} vijftien minuten, laat afkoelen en snijd ze doormidden.', '<rauw.doe>', 'Meng {Mayonaise}, {Magere yoghurt}, {Mosterd} en geknipte {Verse bieslook} en schep dit door de krieltjes en de <rauw>. <eiwit.koud>'],
+      stappen: ['Kook {Krieltjes} vijftien minuten, laat afkoelen en snijd ze doormidden.', '<rauw.doe>', 'Knip {Verse bieslook} fijn. Meng {Mayonaise}, {Magere yoghurt}, {Mosterd} en de bieslook en schep dit door de krieltjes en de <rauw>. <eiwit.koud>'],
       tijd: [10, 28], techniek: 0, pitten: 1, spullen: MES.concat([['kookpan', 1]]), extra: ['schaal'], mee: true, koud: true, bewaren: 1, vooraf: true, vorm: 'kom', vulling: '#f0e2a5', strooi: '#6f9a57'
     },
     {

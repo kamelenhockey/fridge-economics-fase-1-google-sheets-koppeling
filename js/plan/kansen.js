@@ -135,6 +135,7 @@
    * De voordeligste gerechten per maaltijdsoort, het goedkoopst eerst. Alleen met de prijslijsten van nu: zonder prijzen valt er niets te kiezen.
    * De vaste recepten doen gewoon mee op prijs.
    * o: { per: zoveel per sjabloon, kan(recept, soort): past het in je keuken en je tijd, term: zoek op naam of ingrediënt,
+   *      eters: voor hoeveel mensen, anders het aantal uit je profiel,
    *      ding: { soort, id }: alleen gerechten met dit ding dat je lekker vindt, zie js/gegevens/lekker.js }
    * → [{ r: recept, telt: centen per persoon, met een deel van wat je overhoudt }]
    */
@@ -142,7 +143,7 @@
     if (!ctx.levering.live) return [];
     const G = FE.gegevens.gerechten;
     const p = (o && o.prijzen) || prijzen(ctx);
-    const eters = ctx.profiel.eters;
+    const eters = (o && o.eters) || ctx.profiel.eters;
     const eetbaar = new Map();
     const mag = function (naam) {
       if (!eetbaar.has(naam)) {
@@ -264,22 +265,24 @@
   function kandidaten(ctx, plan) {
     if (!ctx.levering.live) return null;
     const p = prijzen(ctx);
+    const eters = (plan && plan.eters) || ctx.profiel.eters;
     const plekken = plan ? week.lijst(plan).filter(function (m) { return m.wat === 'maken' && !m.klaar && m.datum >= ctx.vandaag; }) : [];
     const kan = function (r, soort) {
       const hier = plekken.filter(function (m) { return m.soort === soort; });
-      return hier.length ? hier.some(function (m) { return week.beoordeel(plan, m.id, r, ctx).ok; }) : !geschikt.past(r, ctx.profiel.eters, ctx.profiel.keuken.spullen).redenen.length;
+      return hier.length ? hier.some(function (m) { return week.beoordeel(plan, m.id, r, ctx).ok; }) : !geschikt.past(r, eters, ctx.profiel.keuken.spullen).redenen.length;
     };
     return week.SOORTEN.reduce(function (uit, soort) {
-      const alle = zoek(ctx, soort, { prijzen: p, kan: kan });
+      const alle = zoek(ctx, soort, { prijzen: p, kan: kan, eters: eters });
       const mee = new Set();
       const hoofd = new Map();
       alle.forEach(function (x) { const n = hoofd.get(x.r.hoofd) || 0; if (mee.size < AANTAL[soort] && n < PER_HOOFD) { mee.add(x); hoofd.set(x.r.hoofd, n + 1); } });
       const top = function (punten) { alle.filter(function (x) { return !mee.has(x); }).map(function (x) { return { x: x, n: punten(x.r) }; }).sort(function (a, b) { return b.n - a.n || a.x.telt - b.x.telt; }).slice(0, EXTRA).forEach(function (y) { mee.add(y.x); }); };
+      top(function (r) { const k = perPersoon(r, eters, ctx, p); return k ? -k.cent : -Infinity; }); // zuinig als de rest van het pak ook opgaat, dus als je het vaker eet
       top(function (r) { return meten.voeding(r, soort, ctx.profiel, ctx.ingredienten).score; });
       top(function (r) { return meten.smaak(r, ctx.profiel, ctx.ingredienten).score; });
       top(function (r) { return -(r.tijd.actief + 2 * r.afwas.length); });
       const erin = alle.filter(function (x) { return mee.has(x); });
-      lekker(ctx, soort, { prijzen: p, kan: kan }).forEach(function (x) { if (!erin.some(function (y) { return y.r.id === x.r.id; })) erin.push(x); });
+      lekker(ctx, soort, { prijzen: p, kan: kan, eters: eters }).forEach(function (x) { if (!erin.some(function (y) { return y.r.id === x.r.id; })) erin.push(x); });
       return uit.concat(erin);
     }, []).map(function (x) { return x.r.sjabloon ? FE.gegevens.gerechten.lees(x.r.id) : ctx.recepten.find(function (r) { return r.id === x.r.id; }); });
   }

@@ -19,7 +19,7 @@
   const STARTS = 5;        // en vanaf zoveel eerder gevonden menu's
   const RONDES = 14;       // hooguit zoveel verbeteringen achter elkaar
   const DUBBEL = 3;        // hooguit zoveel keer twee gerechten tegelijk wisselen
-  const KANSRIJK = 9;      // bij veel keuze: alleen de beste zoveel wissels per plek ook samen met een andere wissel proberen
+  const KANSRIJK = 6;      // bij veel keuze: alleen de beste zoveel wissels per plek ook samen met een andere wissel proberen
   const PORTIE = 150;      // zoveel menu's per beurt
 
   /** Alle manieren waarop een recept op deze plek kan, elk met zijn beoordeling. Uitrustingvarianten alleen als het gewone niet kan. */
@@ -267,6 +267,8 @@
 
     function kandidaten() { return Array.from(bak.values()).sort(function (a, b) { return a.sleutel < b.sleutel ? -1 : a.sleutel > b.sleutel ? 1 : 0; }); }
 
+    const nummerVan = opties.map(function (os) { return new Map(os.map(function (o, j) { return [o.id, j]; })); }); // per plek: gerecht → nummer
+
     /** richting: { standen, budget }. Eén zoektocht in één richting. Vult de verzameling aan. */
     function* zoek(richting) {
       if (leeg.length || !open.length) return [];
@@ -381,7 +383,31 @@
         for (let ronde = 0; ronde < rondes; ronde++) { const y = yield* verbeter(x, dubbel); if (y === x) break; x = y; }
         return x;
       };
+      /**
+       * Twee plekken tegelijk hetzelfde nieuwe gerecht geven. Een gerecht dat je twee keer eet, maakt je pakken op.
+       * Eén keer wisselen lijkt dan nog duurder, dus dat vindt verbeter niet.
+       */
+      const tweekeer = function* (beste) {
+        let b = beste;
+        for (let i = 0; i < open.length; i++) {
+          for (let p = i + 1; p < open.length; p++) {
+            if (open[i].soort !== open[p].soort) continue;
+            for (let j = 0; j < opties[i].length; j++) {
+              const q = opties[i][j].rest == null ? nummerVan[p].get(opties[i][j].id) : null;
+              if (q == null || (j === beste.keuze[i] && q === beste.keuze[p])) continue;
+              const k = beste.keuze.slice();
+              k[i] = j;
+              k[p] = q;
+              const x = volledigMenu(k, vaker);
+              if (x) { bied(x); if (beter(x, b) < 0) b = x; }
+              if (++teller % PORTIE === 0) yield;
+            }
+          }
+        }
+        return b;
+      };
       for (const x of starts) yield* klim(x, RONDES, false);
+      for (let ronde = 0; ronde < DUBBEL; ronde++) { const x = top[0]; const y = yield* tweekeer(x); if (y === x) break; yield* klim(y, RONDES, false); }
       if (richting.dubbel) yield* klim(top[0], DUBBEL, true);
       top.forEach(function (x) { bak.set(x.sleutel, x); });
       return top;

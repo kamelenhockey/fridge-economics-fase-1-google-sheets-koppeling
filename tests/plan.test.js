@@ -722,6 +722,10 @@
     RECEPTEN.forEach(function (r) { r.ingredienten.forEach(function (x) { gebruikt.add((FE.gegevens.ingredienten.PER_ID.get(x.ingredientId) || {}).naam); }); });
     const L = FE.gegevens.ingredienten.LIJST;
     t.gelijk(L.filter(function (i) { return !gebruikt.has(i.naam); }).map(function (i) { return i.naam; }), [], 'nergens gebruikt');
+    // Een keuze die zelf de oven in moet, vraagt om een oven en om wat meer tijd.
+    const warm = vul('luxe-broodje', { brood: 'Afbakbroodjes' });
+    const koud = vul('luxe-broodje', { brood: 'Stokbrood' });
+    t.gelijk([warm, koud].map(function (r) { return [r.spullen.some(function (x) { return x[0] === 'oven'; }), r.tijd.totaal >= 18]; }), [[true, true], [false, false]], 'afbakbroodjes');
     t.gelijk([L.length, new Set(L.map(function (i) { return i.id; })).size, G.SJABLONEN.length], [398, 398, 112]);
   });
 
@@ -732,12 +736,15 @@
     t.gelijk([meten.lijktOp(pasta, pasta), meten.lijktOp(soepLunch, soepAvond), meten.lijktOp(soepLunch, pasta), meten.lijktOp(vul('boterham'), pasta)], [3, 2, 0, 0], 'hetzelfde, dezelfde soort, echt anders');
     t.waar(meten.lijktOp(vul('graansalade', { basis: 'Fusilli' }), pasta) >= 1, 'pastasalade en pasta');
     // In geen enkel menu dat de planner overweegt staat op één dag twee keer hetzelfde.
-    const l = winkel(function (i) { return ['Fusilli', 'Penne', 'Passata', 'Tomatenblokjes', 'Uien', 'Groentebouillon'].indexOf(i.naam) !== -1 ? 40 : 300; });
+    const l = winkel(function (i) { return ['Prei', 'Wortels', 'Linzen', 'Witte bonen', 'Kikkererwten', 'Uien', 'Groentebouillon', 'Brood', 'Aardappelen', 'Olijfolie'].indexOf(i.naam) !== -1 ? 20 : 600; });
     const p = plan(Object.assign(voor('ma di wo', 'lunch', function () { return kook(null); }), voor('ma di wo', 'diner', function () { return kook(null); })), 2);
     const uit = doeWeek(p, { levering: l }, true);
     const paren = function (x) { return ['ma', 'di', 'wo'].map(function (d) { const r = ['lunch', 'diner'].map(function (s) { const m = W.moment(x, d + '-' + s); return uit.ctx.zoek(m.recept.id, m.recept.versie, m.recept.variant); }); return meten.lijktOp(r[0], r[1]); }); };
     t.waar(uit.alles.length > 50, 'menu’s bekeken: ' + uit.alles.length);
-    t.gelijk([uit.alles.filter(function (x) { return Math.max.apply(null, paren(x)) >= 3; }).length, Math.max.apply(null, paren(uit.plan))], [0, 0], 'ook al is pasta het goedkoopst');
+    t.gelijk([uit.alles.filter(function (x) { return Math.max.apply(null, paren(x)) >= 3; }).length, Math.max.apply(null, paren(uit.plan))], [0, 0], 'ook al is twee keer soep het goedkoopst');
+    // De lunch van dinsdag is wat je maandag overhoudt. Dan is het avondeten van dinsdag iets anders dan dat van maandag.
+    const rest = doeWeek(plan({ 'ma-diner': kook(null), 'di-lunch': Object.assign({}, W.LEEG, { wat: 'rest', van: 'ma-diner' }), 'di-diner': kook(null) }, 2), { levering: l }, true);
+    t.gelijk(rest.alles.filter(function (x) { const r = inPlan(x, rest.ctx); return meten.lijktOp(r[0], r[1]) >= 3; }).length, 0, 'geen restje en ’s avonds nog eens hetzelfde, bekeken: ' + rest.alles.length);
     // Zelf neerzetten mag. Dan krijg je het te horen, ook als de lunch een restje is van hetzelfde gerecht.
     const zet = function (id, r, extra) { return Object.assign({}, W.LEEG, { wat: 'maken', recept: { id: r.id, versie: r.versie, variant: null, naam: r.naam } }, extra); };
     const ctx = opPrijs({ levering: l });
@@ -747,6 +754,12 @@
     t.gelijk(meld({ 'ma-diner': zet('ma-diner', pasta, { extra: 1 }), 'di-lunch': Object.assign({}, W.LEEG, { wat: 'rest', van: 'ma-diner' }), 'di-diner': zet('di-diner', pasta) }), [['di-diner', 'Dinsdag eet je bij de lunch en ’s avonds hetzelfde: ' + pasta.naam.toLowerCase() + '.']], 'een restje bij de lunch');
     t.gelijk(meld({ 'di-lunch': zet('di-lunch', soepLunch), 'wo-diner': zet('wo-diner', soepAvond) }), [], 'op een andere dag mag het');
     t.gelijk(meld(twee, { vandaag: '2027-01-06' }), [], 'over een dag die voorbij is zeuren we niet');
+    // "Wat eet ik vanavond" ook.
+    ctx.kiesbaar = kansen.kandidaten(ctx, plan({ 'di-diner': kook(null) }, 2));
+    const nu = FE.plan.vanavond(plan({ 'di-lunch': zet('di-lunch', soepLunch) }, 2), Object.assign({}, ctx, { vandaag: '2027-01-05', koopdatum: '2027-01-05' }));
+    const los = FE.plan.vanavond(plan({}, 2), Object.assign({}, ctx, { vandaag: '2027-01-05', koopdatum: '2027-01-05' }));
+    const soepen = function (l) { return l.gerechten.filter(function (g) { return meten.lijktOp(soepLunch, g.r) > 1; }).length; };
+    t.gelijk([nu.id, soepen(nu), soepen(los) > 0], ['di-diner', 0, true], 'geen soep vanavond na soep bij de lunch');
     // Een voorstel voor één plek houdt rekening met de lunch van die dag.
     ctx.kiesbaar = kansen.kandidaten(ctx, plan(twee, 2));
     const anders = planner.alternatieven(plan(twee, 2), 'di-diner', ctx, wensen.BEGIN, 3);
@@ -771,6 +784,14 @@
     const prijs = function (zalm) { return winkel(function (i) { return i.naam === 'Zalmfilet' ? zalm : 250; }); };
     const keer = function (zalm, profiel) { const u = doeWeek(p, { levering: prijs(zalm), profiel: profiel }); return inPlan(u.plan, u.ctx).filter(function (r) { return r.ingredienten.some(function (x) { return x.ingredientId === ing('Zalmfilet'); }); }).length; };
     const graag = lijstje({ ingredient: { [ing('Zalmfilet')]: 'favoriet' } });
+    // Ook iets duurs van je lijstje doet mee in het zoeken, anders komt het nooit langs. Van elk ding minstens één gerecht.
+    const duur = ['Zalmfilet', 'Biefstuk', 'Garnalen', 'Varkenshaas', 'Burrata'];
+    const veel = opPrijs({ levering: winkel(function (i) { return duur.indexOf(i.naam) !== -1 ? 1500 : 250; }), profiel: lijstje({ ingredient: duur.reduce(function (u, n) { u[ing(n)] = 'favoriet'; return u; }, {}) }) });
+    const week3 = plan(Object.assign(voor('ma di wo do', 'diner', function () { return kook(null); }), voor('ma di', 'lunch', function () { return kook(null); })), 2);
+    const doen = kansen.kandidaten(veel, week3).map(function (r) { return recept.maak(r, null); });
+    t.gelijk(duur.filter(function (n) { return !doen.some(function (r) { return r.ingredienten.some(function (x) { return x.ingredientId === ing(n); }); }); }), [], 'doet niet mee');
+    const mee = function (profiel) { return kansen.kandidaten(opPrijs({ levering: prijs(1500), profiel: profiel }), p).filter(function (r) { return recept.maak(r, null).ingredienten.some(function (x) { return x.ingredientId === ing('Zalmfilet'); }); }).length; };
+    t.gelijk([mee({}), mee(graag) > 0], [0, true], 'zalm van € 15');
     t.gelijk([keer(700, {}), keer(700, graag) >= 1, keer(9900, graag)], [0, true, 0], 'zalm van € 7 komt er alleen in als je zalm lekker vindt, en zalm van € 99 nooit');
   });
 
@@ -788,5 +809,32 @@
     t.waar(zonder({}, varken) > 0 && zonder({}, soep) > 0, 'zonder wensen komen ze langs');
     t.gelijk([zonder({ ingredient: { 'hoofd:varken': 'nooit' } }, varken), zonder({ gerecht: { soep: 'nooit' } }, soep), zonder({ keuken: { italiaans: 'nooit' } }, function (r) { return r.keuken === 'italiaans'; }), zonder({ recept: { 'gerecht:lasagne': 'nooit' } }, function (r) { return r.sjabloon === 'lasagne'; })], [0, 0, 0, 0], 'nooit is nooit');
     t.gelijk(geschikt.beoordeel(vul('lunchsoep'), plek('ma-lunch'), 2, opPrijs({ profiel: lijstje({ gerecht: { soep: 'nooit' } }) })).redenen.map(function (x) { return x.code; }), ['uitgesloten'], 'met een reden erbij');
+  });
+
+  test('Z23', 'Voor een week met vier mensen kiest de app op prijzen voor vier, en ze ziet dat een gerecht dat je twee keer eet je pakken opmaakt', async function (t) {
+    const l = winkel(function (i) { return 90 + (i.id.length * 37 + i.id.charCodeAt(11) * 3) % 240; });
+    const p = function (n) { return plan(voor('ma di wo do vr za zo', 'diner', function () { return kook(null); }), n); };
+    const wie = function (profiel, week) { return kansen.kandidaten(opPrijs({ levering: l, profiel: { eters: profiel } }), p(week)).map(function (r) { return r.id; }); };
+    t.gelijk(wie(1, 4), wie(4, 4), 'het gaat om je week, niet om je profiel');
+    t.waar(wie(1, 4).join() !== wie(1, 1).join(), 'voor vier zijn andere gerechten voordelig dan voor één');
+    [1, 2, 4].forEach(function (n) {
+      const ctx = opPrijs({ levering: l, budget: null });
+      ctx.kiesbaar = kansen.kandidaten(ctx, p(n));
+      const zuinig = kansen.zoek(ctx, 'diner', { eters: n }).reduce(function (a, b) { return kansen.perPersoon(b.r, n, ctx).cent < kansen.perPersoon(a.r, n, ctx).cent ? b : a; });
+      t.waar(ctx.kiesbaar.some(function (r) { return r.id === zuinig.r.id; }), 'het gerecht dat het minst kost als je alles opmaakt doet mee: ' + zuinig.r.naam);
+      const pl = planner.maak(p(n), ctx, wensen.BEGIN);
+      zoeken.ineens(pl.bereid());
+      const z = pl.zoek;
+      const beste = pl.kies(wensen.BEGIN).goedkoopste;
+      let lager = 0;
+      for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) z.opties[a].forEach(function (o, j) {
+        const k = beste.keuze.slice();
+        k[a] = j;
+        k[b] = z.opties[b].findIndex(function (x) { return x.id === o.id; });
+        const x = k[b] === -1 ? null : z.meet(k, 0);
+        if (x && x.volledig && x.cent < beste.cent) lager++;
+      });
+      t.gelijk(lager, 0, 'geen goedkopere week door op twee dagen hetzelfde te eten, ' + n + ' eters');
+    });
   });
 })();

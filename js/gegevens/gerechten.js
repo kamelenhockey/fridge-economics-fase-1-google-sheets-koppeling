@@ -20,7 +20,7 @@
     'Bloemkool': { n: 225, kleur: '#f2ead2', werk: 2, snij: 'Snijd {Bloemkool} in roosjes.', kook: 8, bak: 9, oven: 30 },
     'Spitskool': { n: 200, kleur: '#b9cf85', werk: 1, snij: 'Snijd {Spitskool} in reepjes.', kook: 6, bak: 6 },
     'Witte kool': { n: 200, kleur: '#e3e6c4', werk: 2, snij: 'Snijd {Witte kool} in dunne reepjes.', kook: 10, bak: 9 },
-    'Rodekool': { n: 200, kleur: '#7b3b63', werk: 2, snij: 'Snijd verse {Rodekool} in dunne reepjes. Uit een pot is ze al klaar.', kook: 25, bak: 12, apart: true },
+    'Rodekool': { n: 200, kleur: '#7b3b63', werk: 2, snij: 'Snijd {Rodekool} in dunne reepjes. Komt de kool uit een pot, dan is dat al gedaan.', kook: 25, bak: 12, apart: true },
     'Prei': { n: 200, kleur: '#a9cf8e', werk: 1, snij: 'Snijd {Prei} in ringen en was ze goed.', kook: 8, bak: 6 },
     'Champignons': { n: 150, saam: 'champignon', kleur: '#d8c3a0', werk: 1, snij: 'Veeg {Champignons} schoon en snijd ze in plakjes.', kook: 5, bak: 6 },
     'Sperziebonen': { n: 200, kleur: '#5f8f45', werk: 2, snij: 'Haal de puntjes van {Sperziebonen}.', kook: 10, bak: 10, oven: 25 },
@@ -110,7 +110,7 @@
     'Komkommer': { n: 100, kleur: '#a9cf8e', werk: 1, doe: 'Snijd {Komkommer} in plakjes.' },
     'Paprika': { n: 0.5, kleur: '#cf4f2c', werk: 1, doe: 'Snijd {Paprika} in reepjes.' },
     'Wortels': { n: 80, kort: 'wortel', kleur: '#e8843a', werk: 1, doe: 'Schil {Wortels} en rasp ze of snijd ze in dunne reepjes.' },
-    'IJsbergsla': { n: 50, kort: 'sla', kleur: '#b9d68a', werk: 0, doe: 'Was {IJsbergsla} en scheur haar in stukken.' },
+    'IJsbergsla': { n: 50, kort: 'sla', kleur: '#b9d68a', werk: 0, doe: 'Was {IJsbergsla} en scheur de blaadjes klein.' },
     'Verse spinazie': { n: 40, kort: 'spinazie', kleur: '#4f7d3a', werk: 0, doe: 'Was {Verse spinazie}.' },
     'Rode bieten': { n: 80, kleur: '#8a2347', werk: 1, doe: 'Snijd {Rode bieten} in plakjes.' }
   };
@@ -351,7 +351,7 @@
       id: 'maaltijdsalade', naam: 'Maaltijdsalade met <basis>, <groente> en <eiwit>', keuken: 'mediterraan', gerecht: 'salade', bereiding: 'koud', smaken: ['fris', 'knapperig'],
       kies: { groente: ['Tomaten', 'Komkommer', 'Paprika', 'Sperziebonen', 'Rode bieten', 'Maïs'], eiwit: ['Tonijn', 'Eieren', 'Feta', 'Geitenkaas', 'Mozzarella', 'Kipfiletplakken', 'Kikkererwten', 'Linzen', 'Witte bonen'], basis: ['Krieltjes', 'Fusilli', 'Volkoren penne', 'Bulgur', 'Quinoa', 'Couscous'] },
       vast: [['IJsbergsla', 75, 'g'], ['Olijfolie', 15, 'ml']], maat: { basis: 0.8 },
-      stappen: ['<basis.doe> Laat afkoelen onder koud water.', 'Was {IJsbergsla} en scheur haar in stukken. <groente.snij> <kookrauw>', 'Schep alles om met {Olijfolie}, peper en zout. <eiwit.koud>'],
+      stappen: ['<basis.doe> Laat afkoelen onder koud water.', 'Was {IJsbergsla} en scheur de blaadjes klein. <groente.snij> <kookrauw>', 'Schep alles om met {Olijfolie}, peper en zout. <eiwit.koud>'],
       tijd: [15, 25], techniek: 0, pitten: 1, spullen: [['kookpan', 1], ['vergiet', 1], ['mes', 1], ['snijplank', 1]], extra: ['schaal'], mee: true, koud: true, bewaren: 1, vorm: 'kom', strooi: '#b9d68a'
     },
     {
@@ -551,6 +551,8 @@
       spullen = (los ? spullen : spullen.map(function (x) { return x[0] === 'kookpan' ? ['kookpan', x[1] - 1] : x; }).filter(function (x) { return x[1]; })).concat([[pan, 1]]);
     }
     const alle = plekken.map(function (p) { return van[p]; });
+    // Sommige keuzes vragen zelf om iets extra's in de keuken. Afbakbroodjes gaan bijvoorbeeld de oven in. duurt: minder dan dat ben je er nooit mee klaar.
+    alle.forEach(function (x) { if (x.spul && !spullen.some(function (y) { return y[0] === x.spul; })) spullen = spullen.concat([[x.spul, 1]]); });
     const traag = alle.reduce(function (n, x) { return n + (x.traag || 0); }, 0);
     const vlees = van.eiwit || van.beleg || van.bonen || van.zuivel;
     const bewaren = alle.reduce(function (n, x) { return x.bewaar == null ? n : Math.min(n, x.bewaar); }, s.bewaren);
@@ -563,7 +565,7 @@
       id: 'gerecht:' + s.id + ':' + plekken.map(function (p) { return korteId(keuze[p]); }).join('.'), versie: 1, familie: s.id, sjabloon: s.id, naam: hoofdletter(vulIn(s.naam)) + (erbij && ' (' + erbij + ')'), soorten: [soort],
       keuken: s.keuken, gerecht: s.gerecht, ookGerecht: s.ook || [], hoofd: s.hoofd || (vlees && vlees.hoofd) || s.id, bereiding: s.bereiding, smaken: s.smaken, pit: s.pit || 0, mee: s.mee,
       porties: 1, ingredienten: lijst, stappen: s.stappen.map(vulIn).filter(Boolean),
-      tijd: { actief: s.tijd[0] + (van.beleg && van.beleg.kookt ? 2 : 0), totaal: s.tijd[1] + traag + (van.beleg && van.beleg.kookt ? 8 : 0), extra: s.bij || (soort === 'diner' ? 1.5 : 1) },
+      tijd: { actief: s.tijd[0] + (van.beleg && van.beleg.kookt ? 2 : 0), totaal: alle.reduce(function (n, x) { return Math.max(n, x.duurt || 0); }, s.tijd[1] + traag + (van.beleg && van.beleg.kookt ? 8 : 0)), extra: s.bij || (soort === 'diner' ? 1.5 : 1) },
       snijwerk: alle.reduce(function (n, x) { return Math.max(n, x.werk || 0); }, s.werk || (s.vast.some(function (x) { return x[0] === 'Uien'; }) ? 1 : 0)), techniek: s.techniek, pitten: s.pitten + (tweede || los ? 1 : 0) + (van.beleg && van.beleg.kookt ? 1 : 0),
       spullen: van.beleg && van.beleg.kookt ? spullen.concat([['kookpan', 1]]) : spullen, handig: s.handig || [], afwas: vuil(spullen.filter(function (x) { return x[0] !== 'oven'; }), (s.extra || []).concat(van.beleg && van.beleg.kookt ? ['kookpan'] : [])),
       bewaren: bewaren, koud: s.koud, koelkast: true, vooraf: s.vooraf === 'moet' ? { moet: true, ochtend: 1 } : s.vooraf ? { moet: false, ochtend: 0 } : null,
