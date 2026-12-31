@@ -42,7 +42,7 @@
     },
     {
       id: 'recept:brood-ei', versie: 1, familie: 'brood-ei', naam: 'Brood met gebakken ei en tomaat', soorten: ['ontbijt'],
-      keuken: 'nederlands', gerecht: 'brood', hoofd: 'brood', bereiding: 'bakken', smaken: ['hartig'], pit: 0, mee: false,
+      keuken: 'nederlands', gerecht: 'brood', ookGerecht: ['ei'], hoofd: 'brood', bereiding: 'bakken', smaken: ['hartig'], pit: 0, mee: false,
       porties: 1, ingredienten: [['Brood', 2, 'stuks', 'heel'], ['Eieren', 1, 'stuks', 'heel'], ['Tomaten', 60, 'g'], ['Olijfolie', 5, 'ml']],
       stappen: ['Verhit {Olijfolie} in een koekenpan en bak {Eieren} in vier minuten.', 'Snijd {Tomaten} in plakjes.', 'Verdeel alles over {Brood}.'],
       tijd: { actief: 7, totaal: 8, extra: 1 }, snijwerk: 1, techniek: 1, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], handig: [],
@@ -60,7 +60,7 @@
     },
     {
       id: 'recept:bananenpannenkoekjes', versie: 1, familie: 'pannenkoekjes', naam: 'Bananenpannenkoekjes met yoghurt', soorten: ['ontbijt'],
-      keuken: 'amerikaans', gerecht: 'pap', hoofd: 'banaan', bereiding: 'bakken', smaken: ['zoet', 'romig'], pit: 0, mee: false,
+      keuken: 'amerikaans', gerecht: 'pap', ookGerecht: ['pannenkoek'], hoofd: 'banaan', bereiding: 'bakken', smaken: ['zoet', 'romig'], pit: 0, mee: false,
       porties: 1, ingredienten: [['Bananen', 1, 'stuks'], ['Eieren', 1, 'stuks', 'heel'], ['Havermout', 30, 'g'], ['Halfvolle yoghurt', 75, 'g'], ['Olijfolie', 5, 'ml']],
       stappen: ['Prak {Bananen} en klop er {Eieren} en {Havermout} door.', 'Verhit {Olijfolie} in een koekenpan en bak kleine pannenkoekjes, twee minuten per kant.', 'Serveer met {Halfvolle yoghurt}.'],
       tijd: { actief: 11, totaal: 12, extra: 3 }, snijwerk: 0, techniek: 1, pitten: 1, spullen: [['koekenpan', 1]], handig: ['garde', 'weegschaal'],
@@ -107,7 +107,7 @@
     },
     {
       id: 'recept:tosti-tomaat', versie: 1, familie: 'tosti', naam: 'Tosti’s met kaas en tomaat', soorten: ['lunch'],
-      keuken: 'nederlands', gerecht: 'brood', hoofd: 'brood', bereiding: 'bakken', smaken: ['hartig', 'knapperig'], pit: 0, mee: false,
+      keuken: 'nederlands', gerecht: 'brood', ookGerecht: ['tosti'], hoofd: 'brood', bereiding: 'bakken', smaken: ['hartig', 'knapperig'], pit: 0, mee: false,
       porties: 1, ingredienten: [['Brood', 4, 'stuks', 'heel'], ['Belegen kaas', 60, 'g'], ['Tomaten', 80, 'g']],
       stappen: ['Snijd {Tomaten} en {Belegen kaas} in plakken.', 'Beleg {Brood} en klap dicht.', 'Bak de tosti’s in een droge koekenpan drie minuten per kant en druk ze af en toe aan.'],
       tijd: { actief: 9, totaal: 10, extra: 3 }, snijwerk: 1, techniek: 1, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], handig: ['tosti-ijzer'],
@@ -182,7 +182,7 @@
     },
     {
       id: 'recept:nasi-groente', versie: 1, familie: 'nasi', naam: 'Gebakken rijst met groente en ei', soorten: ['diner'],
-      keuken: 'oost-aziatisch', gerecht: 'rijst', hoofd: 'rijst', bereiding: 'wokken', smaken: ['hartig', 'knapperig'], pit: 1, mee: true,
+      keuken: 'oost-aziatisch', gerecht: 'rijst', ookGerecht: ['nasi'], hoofd: 'rijst', bereiding: 'wokken', smaken: ['hartig', 'knapperig'], pit: 1, mee: true,
       porties: 1, ingredienten: [['Rijst', 75, 'g'], ['Wokgroente', 200, 'g'], ['Eieren', 1, 'stuks', 'heel'], ['Sojasaus', 15, 'ml'], ['Olijfolie', 10, 'ml']],
       stappen: ['Kook {Rijst} gaar en giet af.', 'Bak {Eieren} los in {Olijfolie} en schep uit de pan.', 'Wok {Wokgroente} vier minuten. Doe de rijst, het ei en {Sojasaus} erbij.'],
       tijd: { actief: 13, totaal: 22, extra: 1 }, snijwerk: 0, techniek: 2, pitten: 2, spullen: [['kookpan', 1], ['wok', 1], ['vergiet', 1]], handig: ['rijstkoker'],
@@ -196,7 +196,7 @@
     },
     {
       id: 'recept:stamppot-boerenkool', versie: 1, familie: 'stamppot', naam: 'Boerenkoolstamppot met rookworst', soorten: ['diner'],
-      keuken: 'nederlands', gerecht: 'aardappel', ookGerecht: ['eenpans'], hoofd: 'aardappel', bereiding: 'eenpans', smaken: ['hartig', 'romig'], pit: 0, mee: true,
+      keuken: 'nederlands', gerecht: 'aardappel', ookGerecht: ['eenpans', 'stamppot'], hoofd: 'aardappel', bereiding: 'eenpans', smaken: ['hartig', 'romig'], pit: 0, mee: true,
       porties: 1, ingredienten: [['Aardappelen', 300, 'g'], ['Boerenkool', 200, 'g'], ['Rookworst', 90, 'g'], ['Halfvolle melk', 40, 'ml']],
       stappen: ['Schil {Aardappelen} en snijd ze in stukken.', 'Kook ze twintig minuten met {Boerenkool} erop in een grote pan. Leg {Rookworst} de laatste tien minuten bovenop.', 'Giet af en stamp met {Halfvolle melk}.'],
       tijd: { actief: 14, totaal: 32, extra: 2 }, snijwerk: 2, techniek: 1, pitten: 1, spullen: [['grote-pan', 1], ['mes', 1], ['snijplank', 1]], handig: ['vergiet'],
@@ -210,7 +210,7 @@
     },
     {
       id: 'recept:kip-couscous', versie: 1, familie: 'kipshoarma', naam: 'Kipshoarma met couscous', soorten: ['diner'],
-      keuken: 'midden-oosters', gerecht: 'couscous', hoofd: 'kip', bereiding: 'bakken', smaken: ['kruidig', 'fris'], pit: 1, mee: true,
+      keuken: 'midden-oosters', gerecht: 'couscous', ookGerecht: ['shoarma'], hoofd: 'kip', bereiding: 'bakken', smaken: ['kruidig', 'fris'], pit: 1, mee: true,
       porties: 1, ingredienten: [['Kipfilet', 120, 'g'], ['Couscous', 70, 'g'], ['Komkommer', 90, 'g'], ['Tomaten', 80, 'g'], ['Halfvolle yoghurt', 50, 'g'], ['Shoarmakruiden', 4, 'g'], ['Olijfolie', 10, 'ml']],
       stappen: ['Giet kokend water op {Couscous} tot het net onder staat en wacht vijf minuten.', 'Snijd {Kipfilet} in reepjes, meng met {Shoarmakruiden} en bak ze in {Olijfolie} in acht minuten goed gaar.', 'Snijd {Komkommer} en {Tomaten} en serveer met {Halfvolle yoghurt}.'],
       tijd: { actief: 16, totaal: 18, extra: 2 }, snijwerk: 2, techniek: 1, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], handig: ['maatbeker'],
@@ -256,7 +256,7 @@
     },
     {
       id: 'recept:noedels-tofu', versie: 1, familie: 'noedels', naam: 'Noedels met tofu en wokgroente', soorten: ['diner'],
-      keuken: 'oost-aziatisch', gerecht: 'pasta', hoofd: 'tofu', bereiding: 'wokken', smaken: ['hartig', 'knapperig'], pit: 1, mee: true,
+      keuken: 'oost-aziatisch', gerecht: 'pasta', ookGerecht: ['noedels'], hoofd: 'tofu', bereiding: 'wokken', smaken: ['hartig', 'knapperig'], pit: 1, mee: true,
       porties: 1, ingredienten: [['Noedels', 75, 'g'], ['Tofu', 125, 'g'], ['Wokgroente', 200, 'g'], ['Sojasaus', 20, 'ml'], ['Olijfolie', 10, 'ml']],
       stappen: ['Kook {Noedels} volgens de verpakking en giet af.', 'Snijd {Tofu} in blokjes en bak ze goudbruin in {Olijfolie}.', 'Wok {Wokgroente} vier minuten mee. Schep de noedels en {Sojasaus} erdoor.'],
       tijd: { actief: 14, totaal: 18, extra: 1 }, snijwerk: 1, techniek: 1, pitten: 2, spullen: [['kookpan', 1], ['wok', 1], ['vergiet', 1], ['mes', 1], ['snijplank', 1]], handig: [],
@@ -265,7 +265,7 @@
     },
     {
       id: 'recept:tortilla-courgette', versie: 1, familie: 'tortilla', naam: 'Spaanse tortilla met courgette', soorten: ['diner'],
-      keuken: 'mediterraan', gerecht: 'aardappel', ookGerecht: ['eenpans'], hoofd: 'ei', bereiding: 'eenpans', smaken: ['hartig'], pit: 0, mee: true,
+      keuken: 'mediterraan', gerecht: 'aardappel', ookGerecht: ['eenpans', 'ei'], hoofd: 'ei', bereiding: 'eenpans', smaken: ['hartig'], pit: 0, mee: true,
       porties: 1, ingredienten: [['Aardappelen', 200, 'g'], ['Courgette', 0.5, 'stuks'], ['Eieren', 2, 'stuks', 'heel'], ['Uien', 50, 'g'], ['Olijfolie', 10, 'ml']],
       stappen: ['Schil {Aardappelen} en snijd ze met {Courgette} en {Uien} in dunne plakjes.', 'Bak alles in {Olijfolie} een kwartier op laag vuur gaar met een deksel op de pan.', 'Klop {Eieren} los, giet ze erover en laat in acht minuten stollen. Keer halverwege met een bord.'],
       tijd: { actief: 17, totaal: 34, extra: 2 }, snijwerk: 2, techniek: 2, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], handig: ['garde'],

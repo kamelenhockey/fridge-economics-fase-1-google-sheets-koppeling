@@ -22,6 +22,7 @@
   const PER_HOOFD = 5; // niet alleen maar gehakt
   const VERS = 0.5;    // zoveel telt de rest van een aangebroken pak mee als het kan bederven
   const DROOG = 0.15;  // en zoveel als het blijft liggen
+  const POGINGEN = 60; // past een gerecht na zoveel vullingen nog niet in je keuken of je tijd, dan slaan we het over
 
   /** De prijs van elk ingrediënt, met de aanbiedingen die op je boodschappendag voor jou gelden. */
   function prijzen(ctx) {
@@ -82,8 +83,11 @@
     return { cent: Math.round(cent / eters), waarom: waarom };
   }
 
-  /** Alle vullingen van één sjabloon op prijs, met wat jij wel en niet eet. → [{ keuze, telt }] */
-  function vullingen(s, p, ctx, eters, mag) {
+  /**
+   * De vullingen van één sjabloon, het goedkoopst eerst, met wat jij wel en niet eet. Geeft ze één voor één: { keuze, telt }.
+   * Zo hoeven we van de tienduizenden combinaties alleen de voorste echt te maken.
+   */
+  function* vullingen(s, p, ctx, eters, mag) {
     const G = FE.gegevens.gerechten;
     const voorkeur = ctx.profiel.voorkeur.ingredient;
     const weeg = function (regel) {
@@ -92,17 +96,38 @@
       return k && k.telt * (voorkeur[id] === 'liever' ? 1.6 : voorkeur[id] === 'favoriet' ? 0.8 : 1) + (voorkeur[id] === 'liever' ? 40 * eters : 0);
     };
     let vast = 0;
-    for (const x of s.vast) { const k = weeg(x); if (k == null) return []; vast += k; }
+    for (const x of s.vast) { const k = weeg(x); if (k == null) return; vast += k; }
     const plekken = Object.keys(s.kies);
-    let uit = [{ keuze: {}, telt: vast }];
-    plekken.forEach(function (plek) {
-      const kan = s.kies[plek].map(function (naam) { return { naam: naam, telt: weeg(G.regel(s, plek, naam)) }; }).filter(function (x) { return x.telt != null; });
-      const nieuw = [];
-      uit.forEach(function (v) { kan.forEach(function (x) { const k = Object.assign({}, v.keuze); k[plek] = x.naam; nieuw.push({ keuze: k, telt: v.telt + x.telt }); }); });
-      uit = nieuw;
+    // Per plek de keuzes op prijs. Een vulling is een rij nummers: overal nummer 0 is de goedkoopste.
+    const kan = plekken.map(function (plek) {
+      return s.kies[plek].map(function (naam) { return { naam: naam, telt: weeg(G.regel(s, plek, naam)) }; }).filter(function (x) { return x.telt != null; })
+        .sort(function (a, b) { return a.telt - b.telt || (a.naam < b.naam ? -1 : 1); });
     });
-    return uit.filter(function (v) { return G.past(s, v.keuze); }).map(function (v) { v.sleutel = plekken.map(function (x) { return v.keuze[x]; }).join('.'); return v; })
-      .sort(function (a, b) { return a.telt - b.telt || (a.sleutel < b.sleutel ? -1 : 1); });
+    if (kan.some(function (l) { return !l.length; })) return;
+    const maak = function (nr, vanaf) {
+      const v = { nr: nr, vanaf: vanaf, telt: nr.reduce(function (n, x, i) { return n + kan[i][x].telt; }, vast), sleutel: nr.map(function (x, i) { return kan[i][x].naam; }).join('.') };
+      return v;
+    };
+    const eerder = function (a, b) { return a.telt - b.telt || (a.sleutel < b.sleutel ? -1 : 1); };
+    // Een wachtrij met steeds de goedkoopste vooraan. Vanuit elke vulling maken we de volgende: op één plek één stapje duurder.
+    const rij = [maak(plekken.map(function () { return 0; }), 0)];
+    const erin = function (v) { let i = rij.push(v) - 1; while (i) { const b = (i - 1) >> 1; if (eerder(rij[b], v) <= 0) break; rij[i] = rij[b]; i = b; } rij[i] = v; };
+    const eruit = function () {
+      const eerste = rij[0];
+      const v = rij.pop();
+      if (!rij.length) return eerste;
+      let i = 0;
+      for (;;) { let k = 2 * i + 1; if (k >= rij.length) break; if (k + 1 < rij.length && eerder(rij[k + 1], rij[k]) < 0) k++; if (eerder(v, rij[k]) <= 0) break; rij[i] = rij[k]; i = k; }
+      rij[i] = v;
+      return eerste;
+    };
+    while (rij.length) {
+      const v = eruit();
+      for (let i = v.vanaf; i < plekken.length; i++) if (v.nr[i] + 1 < kan[i].length) { const nr = v.nr.slice(); nr[i]++; erin(maak(nr, i)); }
+      const keuze = {};
+      plekken.forEach(function (plek, i) { keuze[plek] = kan[i][v.nr[i]].naam; });
+      if (G.past(s, keuze)) yield { keuze: keuze, telt: v.telt };
+    }
   }
 
   /**
@@ -134,13 +159,16 @@
       const vast = (s.naam + ' ' + s.vast.map(function (x) { return x[0]; }).join(' ')).toLowerCase();
       const kan = function (keuze) { return !term || vast.indexOf(term) !== -1 || Object.keys(keuze).some(function (x) { return keuze[x].toLowerCase().indexOf(term) !== -1; }); };
       const gekozen = [];
+      // Een tweede keuze moet echt anders zijn: andere groente en ander vlees, of wat er ook op die plekken hoort.
+      const anders = Object.keys(s.kies).filter(function (x) { return G.BIJZAAK.indexOf(x) === -1; });
+      let pogingen = 0;
+      if (term && vast.indexOf(term) === -1 && !Object.keys(s.kies).some(function (x) { return s.kies[x].some(function (n) { return n.toLowerCase().indexOf(term) !== -1; }); })) return;
       for (const v of vullingen(s, p, ctx, eters, mag)) {
         if (gekozen.length >= ((o && o.per) || PER_SJABLOON)) break;
-        // Een tweede keuze moet echt anders zijn: andere groente en ander vlees, of wat er ook op die plekken hoort.
         // Zoek je op een ingrediënt, dan mag dat ingrediënt natuurlijk vaker.
-        const anders = Object.keys(s.kies).filter(function (x) { return x !== 'basis' && x !== 'bonen' && x !== 'graan'; });
         if (gekozen.some(function (g) { return anders.some(function (x) { return g.keuze[x] === v.keuze[x] && !(term && v.keuze[x].toLowerCase().indexOf(term) !== -1); }); })) continue;
         if (!kan(v.keuze)) continue;
+        if (++pogingen > POGINGEN + gekozen.length) break;
         const ruw = G.vul(s, v.keuze);
         const r = ruw && recept.maak(G.lees(ruw.id), null);
         if (!r || !raakt(r) || ctx.profiel.voorkeur.recept[r.id] === 'nooit' || (o && o.kan && !o.kan(r, soort))) continue;

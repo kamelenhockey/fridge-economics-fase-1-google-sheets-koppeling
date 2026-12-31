@@ -11,7 +11,9 @@
   // Hoeveel telt als "volop" per persoon? Alleen om gerechten met elkaar te vergelijken.
   const GROENTE = { ontbijt: 100, lunch: 100, diner: 200 };
   const EIWIT = { ontbijt: 15, lunch: 20, diner: 30 };
-  const GRAAN = ['havermout', 'muesli', 'brood', 'wraps', 'pitabroodjes', 'naanbrood', 'crackers', 'penne', 'volkoren-penne', 'fusilli', 'macaroni', 'spaghetti', 'volkoren-spaghetti', 'lasagnebladen', 'gnocchi', 'mie', 'noedels', 'couscous', 'bulgur', 'quinoa', 'rijst', 'zilvervliesrijst'].map(function (x) { return 'ingredient:' + x; });
+  const GRAAN = ['havermout', 'muesli', 'brood', 'wraps', 'pitabroodjes', 'naanbrood', 'crackers', 'penne', 'volkoren-penne', 'fusilli', 'macaroni', 'spaghetti', 'volkoren-spaghetti', 'lasagnebladen', 'gnocchi', 'mie', 'noedels', 'couscous', 'bulgur', 'quinoa', 'rijst', 'zilvervliesrijst',
+    'verse-pasta', 'gevulde-pasta', 'tagliatelle', 'linguine', 'farfalle', 'rigatoni', 'orzo', 'volkoren-fusilli', 'volkoren-macaroni', 'vermicelli', 'risottorijst', 'sushirijst', 'parelcouscous', 'polenta', 'rijstnoedels', 'udonnoedels', 'rijstvellen', 'voorgekookte-rijst',
+    'wit-brood', 'roggebrood', 'stokbrood', 'ciabatta', 'turks-brood', 'afbakbroodjes', 'hamburgerbroodjes', 'beschuit', 'rijstwafels', 'rotivellen', 'pizzabodems', 'pizzadeeg', 'tacoschelpen', 'granola', 'cornflakes'].map(function (x) { return 'ingredient:' + x; });
 
   function klem(x) { return Math.max(0, Math.min(1, x)); }
 

@@ -55,7 +55,7 @@
     'Kipfilet': { n: 125, kort: 'kip', hoofd: 'kip', kleur: KIP, stuk: 'Snijd {Kipfilet} in blokjes en bak ze in acht minuten bruin en goed gaar.', heel: 'Bak {Kipfilet} in twaalf minuten bruin en goed gaar. Keer halverwege.', oven: 25 },
     'Kipdijfilet': { n: 125, kort: 'kipdij', hoofd: 'kip', kleur: KIP, stuk: 'Snijd {Kipdijfilet} in stukken en bak ze in tien minuten bruin en goed gaar.', heel: 'Bak {Kipdijfilet} in veertien minuten bruin en goed gaar. Keer halverwege.', oven: 30 },
     'Kipdrumsticks': { n: 250, kort: 'drumsticks', hoofd: 'kip', kleur: '#b9773c', traag: 12, heel: 'Braad {Kipdrumsticks} met een deksel op de pan in 35 minuten bruin en goed gaar. Keer ze af en toe.', oven: 40 },
-    'Kipgehakt': { n: 100, hoofd: 'gehakt', kleur: '#c98f4e', stuk: 'Bak {Kipgehakt} rul en goed gaar.', heel: 'Draai van {Kipgehakt} een gehaktbal per persoon en braad die in twintig minuten op laag vuur bruin en gaar.' },
+    'Kipgehakt': { n: 100, bord: 'kipgehaktbal', hoofd: 'gehakt', kleur: '#c98f4e', stuk: 'Bak {Kipgehakt} rul en goed gaar.', heel: 'Draai van {Kipgehakt} een gehaktbal per persoon en braad die in twintig minuten op laag vuur bruin en gaar.' },
     'Rundergehakt': { n: 100, bord: 'rundergehaktbal', hoofd: 'gehakt', kleur: '#a3422c', stuk: 'Bak {Rundergehakt} rul en goed gaar.', heel: 'Draai van {Rundergehakt} een gehaktbal per persoon en braad die in twintig minuten op laag vuur bruin en gaar.' },
     'Half-om-halfgehakt': { n: 100, kort: 'gehakt', bord: 'gehaktbal', hoofd: 'gehakt', kleur: VLEES, stuk: 'Bak {Half-om-halfgehakt} rul en goed gaar.', heel: 'Draai van {Half-om-halfgehakt} een gehaktbal per persoon en braad die in twintig minuten op laag vuur bruin en gaar.' },
     'Speklappen': { n: 110, kort: 'speklap', hoofd: 'varken', kleur: '#b5654a', stuk: 'Snijd {Speklappen} in reepjes en bak ze in tien minuten bruin en gaar.', heel: 'Bak {Speklappen} in twaalf minuten bruin en gaar. Keer ze een paar keer.', oven: 25 },
@@ -456,14 +456,35 @@
       tijd: [8, 9], techniek: 1, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], extra: ['spatel', 'schaal'], mee: false, koud: false, bewaren: 0, vorm: 'plank', vulling: '#c98f4e', strooi: '#f1b52e'
     }
   ];
+  // js/gegevens/meer-gerechten.js sluit hierop aan: nieuwe keuzes komen altijd achteraan, dus de eerste (de gewone) keuze en elk bestaand adres blijven gelijk.
+  const MEER = FE.gegevens.meerGerechten;
+  Object.keys(MEER.TABEL).forEach(function (plek) {
+    const tabel = TABEL[plek] || (TABEL[plek] = {});
+    Object.keys(MEER.TABEL[plek]).forEach(function (naam) {
+      if (tabel[naam]) throw new Error('Deze keuze bestaat al: ' + plek + ' ' + naam);
+      tabel[naam] = MEER.TABEL[plek][naam];
+    });
+  });
+  SJABLONEN.forEach(function (s) {
+    const erbij = MEER.KIES[s.id] || {};
+    s.kies = Object.keys(s.kies).reduce(function (uit, plek) { uit[plek] = s.kies[plek].concat(erbij[plek] || []); return uit; }, {});
+    const niet = MEER.NIET[s.id];
+    if (niet) { s.niet = Object.assign({}, s.niet); Object.keys(niet).forEach(function (n) { s.niet[n] = (s.niet[n] || []).concat(niet[n]); }); }
+    s.ook = (s.ook || []).concat(MEER.OOK[s.id] || []);
+  });
+  MEER.SJABLONEN.forEach(function (s) { SJABLONEN.push(s); });
   const PER_ID = new Map(SJABLONEN.map(function (s) { return [s.id, s]; }));
 
   // ---------- Invullen ----------
+
+  // Plekken die een gerecht niet echt anders maken: rijst of noedels, welke noten, welke saus erbij.
+  const BIJZAAK = ['basis', 'bonen', 'graan', 'friet', 'brood', 'dip', 'noot', 'scherp', 'saus', 'kaas', 'drank'];
 
   function naamVan(plek, keuze) { return TABEL[plek][keuze].kort || keuze.toLowerCase(); }
   function hoofdletter(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function korteId(naam) { return ingredientId(naam).slice('ingredient:'.length); }
 
+  const RAUWOOK = ['Komkommer', 'Wortels', 'Paprika', 'Puntpaprika']; // ook lekker zonder koken
   const eenheden = new Map();
   function eenheid(naam) { if (!eenheden.has(naam)) eenheden.set(naam, FE.gegevens.ingredienten.PER_ID.get(ingredientId(naam)).eenheid); return eenheden.get(naam); }
   /** De receptregel van één keuze: [naam, hoeveel per persoon, eenheid, 'heel'?] */
@@ -491,12 +512,24 @@
 
     const g = van.groente;
     const e = van.eiwit;
+    const b = van.basis;
+    const inStap = function (woord) { return s.stappen.some(function (x) { return x.indexOf('<' + woord + '>') !== -1; }); };
+    const inZin = function (veld) { return s.stappen.some(function (x) { return x.indexOf('<eiwit.' + veld + '>') !== -1; }); };
+    const los = !!b && !!b.los && inStap('kookmee'); // de puree of rösti staat niet in de pan waar de groente in mee kan
     const eigen = {
-      kookmee: g && (g.apart ? 'Kook de groente in een tweede pan in ' + g.kook + ' minuten gaar.' : 'Kook de groente de laatste ' + g.kook + ' minuten mee.'),
+      kookmee: g && (los ? 'Kook de groente in een pan in ' + g.kook + ' minuten gaar.' : g.apart ? 'Kook de groente in een tweede pan in ' + g.kook + ' minuten gaar.' : 'Kook de groente de laatste ' + g.kook + ' minuten mee.'),
       groentemee: g && g.bak && keuze.groente !== 'Tomaten' ? 'Bak de groente ' + g.bak + ' minuten mee.' : '',
       kookrauw: keuze.groente === 'Sperziebonen' ? 'Kook de boontjes tien minuten en laat ze afkoelen.' : '',
       ovengroente: g && g.oven ? 'Leg de ui en de groente er de laatste ' + g.oven + ' minuten bij.' : '',
       oveneiwit: !e ? '' : e.oven >= 40 ? 'Leg {EIWIT} er meteen bij en keer halverwege.' : e.hoofd === 'kaas' ? 'Verkruimel {EIWIT} er de laatste ' + e.oven + ' minuten over.' : 'Leg {EIWIT} er de laatste ' + e.oven + ' minuten bij' + (e.hoofd === 'kip' || e.hoofd === 'varken' ? ' en kijk of het goed gaar is.' : '.'),
+      kookkort: g && g.kook && RAUWOOK.indexOf(keuze.groente) === -1 ? 'Kook de groente ' + g.kook + ' minuten en laat even afkoelen.' : '',
+      groentekort: g && g.kook ? 'Kook de groente in ' + g.kook + ' minuten gaar.' : '',
+      stoofgroente: !g ? '' : g.apart ? 'Kook de groente in een tweede pan in ' + g.kook + ' minuten gaar.' : 'Laat de groente het laatste half uur meestoven.',
+      soepeiwit: keuze.eiwit === 'Eieren' ? 'Kook {Eieren} apart in zeven minuten bijna hard en snijd ze doormidden.' : e && e.stuk || '',
+      gadoeiwit: keuze.eiwit === 'Eieren' ? e.heel : e && e.stuk || '',
+      eiwitapart: e && e.stuk ? e.stuk + ' Schep uit de pan.' : '',
+      metgroente: e && !e.stuk ? 'de groente en {EIWIT}' : 'de groente',
+      saladeeiwit: e && !e.koud && e.stuk || '',
       drager: s.drager && (/^[A-Z]/.test(s.drager) ? '{' + s.drager + '}' : s.drager)
     };
     const vulIn = function (t) {
@@ -505,11 +538,18 @@
         if (!van[klein]) return eigen[klein] || '';
         if (!veld) return klein === plek ? naamVan(klein, keuze[klein]) : hoofdletter(naamVan(klein, keuze[klein]));
         if ((veld === 'saam' || veld === 'bord') && !van[klein][veld]) return naamVan(klein, keuze[klein]);
+        // Kan iets bakken én meewarmen, dan is één keer genoeg.
+        if (klein === 'eiwit' && veld === 'stuk' && van.eiwit.mee && inZin('mee')) return '';
         return String(veld === 'sudder' ? Math.max(8, van[klein].kook) : van[klein][veld] || '');
       });
       return t.replace(/\{([A-Z]+)\}/g, function (heel, p) { return keuze[p.toLowerCase()] ? '{' + keuze[p.toLowerCase()] + '}' : heel; }).replace(/\s+/g, ' ').trim();
     };
-    const spullen = g && g.apart && s.id === 'agv' ? s.spullen.map(function (x) { return x[0] === 'kookpan' ? ['kookpan', 2] : x; }) : s.spullen;
+    const tweede = !!g && !!g.apart && (s.id === 'agv' || !!s.tweede) && !los;
+    let spullen = tweede || (los && !b.pan) ? s.spullen.map(function (x) { return x[0] === 'kookpan' ? ['kookpan', x[1] + 1] : x; }) : s.spullen;
+    if (b && b.pan) {
+      const pan = s.spullen.some(function (x) { return x[0] === 'hapjespan'; }) ? 'koekenpan' : 'hapjespan';
+      spullen = (los ? spullen : spullen.map(function (x) { return x[0] === 'kookpan' ? ['kookpan', x[1] - 1] : x; }).filter(function (x) { return x[1]; })).concat([[pan, 1]]);
+    }
     const alle = plekken.map(function (p) { return van[p]; });
     const traag = alle.reduce(function (n, x) { return n + (x.traag || 0); }, 0);
     const vlees = van.eiwit || van.beleg || van.bonen || van.zuivel;
@@ -517,14 +557,14 @@
     const soort = s.soort || 'diner';
     const kleuren = alle.map(function (x) { return x.kleur; });
     // Staat een keuze niet in de naam en is het niet de gewone, dan zetten we hem erachter: anders lijken twee gerechten hetzelfde.
-    const erbij = plekken.filter(function (p) { return !new RegExp('<' + p, 'i').test(s.naam) && keuze[p] !== s.kies[p][0]; }).map(function (p) { return ' (' + naamVan(p, keuze[p]) + ')'; }).join('');
+    const erbij = plekken.filter(function (p) { return !new RegExp('<' + p, 'i').test(s.naam) && keuze[p] !== s.kies[p][0]; }).map(function (p) { return naamVan(p, keuze[p]); }).join(', ');
     const vulling = s.vulling || (van.basis || van.zuivel || alle[0]).kleur;
     return {
-      id: 'gerecht:' + s.id + ':' + plekken.map(function (p) { return korteId(keuze[p]); }).join('.'), versie: 1, familie: s.id, sjabloon: s.id, naam: hoofdletter(vulIn(s.naam)) + erbij, soorten: [soort],
+      id: 'gerecht:' + s.id + ':' + plekken.map(function (p) { return korteId(keuze[p]); }).join('.'), versie: 1, familie: s.id, sjabloon: s.id, naam: hoofdletter(vulIn(s.naam)) + (erbij && ' (' + erbij + ')'), soorten: [soort],
       keuken: s.keuken, gerecht: s.gerecht, ookGerecht: s.ook || [], hoofd: s.hoofd || (vlees && vlees.hoofd) || s.id, bereiding: s.bereiding, smaken: s.smaken, pit: s.pit || 0, mee: s.mee,
       porties: 1, ingredienten: lijst, stappen: s.stappen.map(vulIn).filter(Boolean),
       tijd: { actief: s.tijd[0] + (van.beleg && van.beleg.kookt ? 2 : 0), totaal: s.tijd[1] + traag + (van.beleg && van.beleg.kookt ? 8 : 0), extra: s.bij || (soort === 'diner' ? 1.5 : 1) },
-      snijwerk: alle.reduce(function (n, x) { return Math.max(n, x.werk || 0); }, s.vast.some(function (x) { return x[0] === 'Uien'; }) ? 1 : 0), techniek: s.techniek, pitten: s.pitten + (g && g.apart && s.id === 'agv' ? 1 : 0) + (van.beleg && van.beleg.kookt ? 1 : 0),
+      snijwerk: alle.reduce(function (n, x) { return Math.max(n, x.werk || 0); }, s.werk || (s.vast.some(function (x) { return x[0] === 'Uien'; }) ? 1 : 0)), techniek: s.techniek, pitten: s.pitten + (tweede || los ? 1 : 0) + (van.beleg && van.beleg.kookt ? 1 : 0),
       spullen: van.beleg && van.beleg.kookt ? spullen.concat([['kookpan', 1]]) : spullen, handig: s.handig || [], afwas: vuil(spullen.filter(function (x) { return x[0] !== 'oven'; }), (s.extra || []).concat(van.beleg && van.beleg.kookt ? ['kookpan'] : [])),
       bewaren: bewaren, koud: s.koud, koelkast: true, vooraf: s.vooraf === 'moet' ? { moet: true, ochtend: 1 } : s.vooraf ? { moet: false, ochtend: 0 } : null,
       beeld: { vorm: s.vorm, vulling: vulling, stukjes: (kleuren.length > 1 ? kleuren.slice(0, 2) : kleuren.concat(s.hoofdkleur || s.strooi)), strooi: s.strooi }, varianten: []
@@ -560,5 +600,5 @@
     }, [{}]);
   }
 
-  FE.gegevens.gerechten = { SJABLONEN: SJABLONEN.filter(function (s) { return !s.uit; }), TABEL, vul, lees, vullingen, regel, past };
+  FE.gegevens.gerechten = { SJABLONEN: SJABLONEN.filter(function (s) { return !s.uit; }), BIJZAAK, TABEL, vul, lees, vullingen, regel, past };
 })(FE);
