@@ -1,9 +1,9 @@
 /*
-  De app met de échte prijslijst en de échte aanbiedingen. Alle andere tests gebruiken vaste, verzonnen antwoorden.
+  De app met de échte prijslijsten en de échte aanbiedingen. Alle andere tests gebruiken vaste, verzonnen antwoorden.
 
-  node tests/e2e/live.js [laptop|iphone] [prijslijst.json]
+  node tests/e2e/live.js [laptop|iphone] [map]
 
-  Met een tweede woord leest de app die lijst van je eigen computer, bijvoorbeeld een lijst die je net met prijzen/lees-jumbo.mjs hebt gemaakt.
+  Met een tweede woord leest de app ah.json en jumbo.json uit die map op je eigen computer, bijvoorbeeld de lijsten die je net met prijzen/lees-ah.mjs en prijzen/lees-jumbo.mjs hebt gemaakt.
   Stelt ongeveer 15 vragen aan KoopWizer. Dat staat 60 vragen per minuut toe.
   Er wordt niets gekoppeld, gekocht of naar Google gestuurd. Echte prijzen worden niet in het project bewaard.
 */
@@ -17,7 +17,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const MAP = '/fridge-economics/';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.png': 'image/png' };
 const TELEFOON = process.argv[2] === 'iphone';
-const LIJST = process.argv[3];
+const LIJSTEN = process.argv[3];
 
 const server = http.createServer(function (q, a) {
   const bestand = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(MAP, '') || 'index.html');
@@ -34,7 +34,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost' } } : {});
   const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, TELEFOON ? devices['iPhone 13'] : { viewport: { width: 1360, height: 900 } }, { defaultBrowserType: undefined }));
   c.setDefaultTimeout(20000);
-  if (LIJST) await c.route('https://raw.githubusercontent.com/**', function (r) { return r.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(LIJST, 'utf8') }); });
+  if (LIJSTEN) await c.route('https://raw.githubusercontent.com/**', function (r) { return r.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(path.join(LIJSTEN, path.basename(new URL(r.request().url()).pathname)), 'utf8') }); });
   const vragen = [];
   const fouten = [];
   c.on('request', function (r) { const u = new URL(r.url()); if (u.hostname !== 'localhost') vragen.push({ host: u.hostname, adres: u.pathname + u.search, methode: r.method(), inhoud: r.postData() }); });
@@ -69,7 +69,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   eis(telling.alles > 0, 'Leesbaar', telling.alles + ' aanbiedingen, ' + telling.herkend + ' lijken op een ingrediënt, ' + telling.samen + ' gelden voor meer pakken samen, ' + telling.controle + ' vragen om controle');
   eis(telling.stil === 0, 'Geen prijs voor meer pakken als prijs voor één pak');
 
-  // De prijzen van Jumbo voor een heel weekmenu.
+  // De prijzen van AH en Jumbo voor een heel weekmenu.
   await p.locator('.schermen').getByRole('button', { name: 'Weekmenu' }).click();
   await p.getByRole('button', { name: 'Volgende week' }).click();
   await p.getByRole('button', { name: 'Hele week' }).click();
@@ -80,12 +80,20 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   await p.locator('dialog [data-focus="neem-over"], dialog [data-focus="opnieuw"]').first().waitFor();
   const venster = await tekst('dialog');
   const pakken = await p.locator('.prijskeuze-vak').count();
-  eis(zonder === 'Nog niet compleet' && pakken >= 80 && !/Niet in de lijst/.test(venster), 'De prijzen van Jumbo' + (LIJST ? ' (lijst van deze computer)' : ''), pakken + ' prijzen. ' + (/Dit zijn de prijzen op Jumbo\.com van [^.]+\./.exec(venster) || [venster.slice(0, 200)])[0]);
+  eis(zonder === 'Nog niet compleet' && pakken >= 160 && !/Niet in de lijst/.test(venster), 'Prijzen van AH en Jumbo' + (LIJSTEN ? ' (lijsten van deze computer)' : ''), pakken + ' prijzen');
+  eis(/AH Prijzen van[^.]*AH Prijsindex\./.test(venster) && /Jumbo Prijzen van[^.]*Jumbo\.com\./.test(venster), 'Bij elke winkel staat van welke dag of week en waar het vandaan komt', (/AH Prijzen van.*?Jumbo\.com\./.exec(venster) || [venster.slice(0, 200)])[0]);
+  const telt = /AH bij (\d+) en Jumbo bij (\d+) producten/.exec(venster);
+  eis(!!telt && +telt[1] > 0 && +telt[2] > 0, 'Vergeleken', telt ? 'AH ' + telt[1] + ' keer het goedkoopst, Jumbo ' + telt[2] + ' keer' : '');
   const lijst = vragen.slice(n).filter(function (v) { return v.host === 'raw.githubusercontent.com'; });
-  eis(lijst.length === 1 && lijst[0].methode === 'GET' && !lijst[0].inhoud && !/\?/.test(lijst[0].adres), 'Eén verzoek voor de hele lijst, zonder iets over jou');
+  eis(lijst.length === 2 && lijst.every(function (v) { return v.methode === 'GET' && !v.inhoud && /\/prijzen\/(ah|jumbo)\.json$/.test(v.adres); }), 'Eén verzoek per winkel, zonder iets over jou');
   await p.locator('[data-focus="neem-over"]').click();
   await p.waitForFunction(function () { return /€/.test((document.querySelector('#voorstel-bedrag') || {}).textContent); }, null, { timeout: 40000 }).catch(function () {});
   eis(/€/.test(await tekst('#voorstel-bedrag')), 'Daarna staat er een bedrag op het voorstel', await tekst('#voorstel-bedrag'));
+
+  await p.locator('.voorstel').getByRole('button', { name: 'Toepassen' }).click();
+  await p.locator('.schermen').getByRole('button', { name: 'Voorraad en bon' }).click();
+  const bon = await tekst('.bon-keuze:visible');
+  eis((bon.match(/€ ?\d/g) || []).length === 3, 'Op de bon staan drie bedragen: vrij kiezen, alles bij AH en alles bij Jumbo', bon);
 
   eis(vragen.every(function (v) { return lijst.indexOf(v) !== -1 || (v.host === 'www.koopwizer.com' && v.methode === 'GET' && !v.inhoud && /^\/api\/v1\/(retailers|deals\?retailer=\w+&page=\d+&limit=50)$/.test(v.adres)); }), 'Voor aanbiedingen gaan alleen winkel en pagina mee', (vragen.length - lijst.length) + ' vragen');
   eis(!fouten.length, 'Geen scriptfouten', fouten.join(' '));

@@ -1,11 +1,11 @@
-# Leest elke ochtend de prijzen van Jumbo en zet ze op de tak "prijzen". De app haalt ze daar op.
+# Leest elke ochtend de prijzen van Jumbo en Albert Heijn en zet ze op de tak "prijzen". De app haalt ze daar op.
 # De app zelf staat op main en verandert hier nooit door.
-name: Prijzen van Jumbo
+name: Prijzen van AH en Jumbo
 
 on:
   schedule:
     - cron: '23 4 * * *'   # 05.23 uur in de winter, 06.23 uur in de zomer
-  workflow_dispatch:        # met de hand: Actions, Prijzen van Jumbo, Run workflow
+  workflow_dispatch:        # met de hand: Actions, Prijzen van AH en Jumbo, Run workflow
 
 permissions:
   contents: write
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   lezen:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,26 +25,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Prijzen lezen
+      - name: Vorige prijzen klaarzetten
         run: |
-          mkdir uitkomst
+          mkdir -p "$RUNNER_TEMP/vorige" "$RUNNER_TEMP/nieuw"
           if git ls-remote --exit-code --heads origin prijzen > /dev/null; then
             git fetch --depth 1 origin prijzen
-            git show FETCH_HEAD:jumbo.json > uitkomst/vorige.json || true
+            for w in jumbo ah; do git show "FETCH_HEAD:$w.json" > "$RUNNER_TEMP/vorige/$w.json" || true; done
           fi
-          node prijzen/lees-jumbo.mjs uitkomst/vorige.json uitkomst/jumbo.json
+      # Gaat het bij de ene winkel mis, dan gaat de andere gewoon door. De mislukte stap houdt zijn rode kruisje.
+      - name: Jumbo lezen
+        id: jumbo
+        timeout-minutes: 12
+        run: node prijzen/lees-jumbo.mjs "$RUNNER_TEMP/vorige/jumbo.json" "$RUNNER_TEMP/nieuw/jumbo.json"
+      - name: Albert Heijn lezen, via AH Prijsindex
+        id: ah
+        if: ${{ !cancelled() }}
+        timeout-minutes: 25
+        run: node prijzen/lees-ah.mjs "$RUNNER_TEMP/vorige/ah.json" "$RUNNER_TEMP/nieuw/ah.json"
       - name: Prijzen bewaren
+        if: ${{ !cancelled() }}
         run: |
-          cp uitkomst/jumbo.json "$RUNNER_TEMP/jumbo.json"
+          ls "$RUNNER_TEMP"/nieuw/*.json > /dev/null 2>&1 || { echo 'Er zijn geen nieuwe prijzen.'; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if git ls-remote --exit-code --heads origin prijzen > /dev/null; then
+            git fetch --depth 1 origin prijzen
             git checkout -f -B prijzen FETCH_HEAD
           else
             git checkout -f --orphan prijzen
             git rm -rfq .
           fi
-          cp "$RUNNER_TEMP/jumbo.json" jumbo.json
-          git add jumbo.json
+          cp "$RUNNER_TEMP"/nieuw/*.json .
+          git add -- *.json
           git diff --cached --quiet || git commit -qm "Prijzen van $(TZ=Europe/Amsterdam date +%F)"
           git push origin prijzen

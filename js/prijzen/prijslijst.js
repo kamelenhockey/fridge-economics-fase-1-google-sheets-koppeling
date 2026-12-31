@@ -1,14 +1,18 @@
 /*
-  De prijzen van Jumbo. Een programma bij GitHub leest ze elke ochtend op Jumbo.com en zet ze in één klein bestand, zie prijzen/lees-jumbo.mjs.
-  De app haalt dat hele bestand op. Er gaat dus nooit iets mee over wat jij eet, hebt of zoekt.
+  De prijzen van Albert Heijn en Jumbo. Een programma bij GitHub leest elke ochtend Jumbo.com en AH Prijsindex, en maakt per winkel één klein bestand. Zie de map prijzen.
+  De app haalt die twee bestanden in hun geheel op. Er gaat dus nooit iets mee over wat jij eet, hebt of zoekt.
   Er staat niets in dat we zomaar vertrouwen: een regel die niet precies klopt, valt weg.
 */
 (function (FE) {
   'use strict';
 
   const { datum, soorten } = FE.kern;
-  const ADRES = 'https://raw.githubusercontent.com/kamelenhockey/fridge-economics-fase-1-google-sheets-koppeling/prijzen/jumbo.json';
-  const SLEUTEL = 'prijslijst';
+  const BASIS = 'https://raw.githubusercontent.com/kamelenhockey/fridge-economics-fase-1-google-sheets-koppeling/prijzen/';
+  // week: de prijs hoort bij een week, en de dag is de maandag daarvan. kaart: die heb je nodig voor de aanbiedingen.
+  const LIJSTEN = {
+    ah: { adres: BASIS + 'ah.json', sleutel: 'prijslijst-ah', pagina: /^wi\d{1,9}$/, link: 'https://www.ah.nl/producten/product/', kaart: 'ahBonus', week: true },
+    jumbo: { adres: BASIS + 'jumbo.json', sleutel: 'prijslijst', pagina: /^[A-Za-z0-9][A-Za-z0-9,._-]{2,149}$/, link: 'https://www.jumbo.com/producten/', kaart: null, week: false }
+  };
   const WACHTTIJD = 12000;
 
   function cent(w) { return Number.isInteger(w) && w > 0 && w <= 100000 ? w : null; }
@@ -30,51 +34,54 @@
     if (!a) return null;
     const nu = cent(p.nuCent);
     const g = FE.gegevens.lezen.actie(a.tekst);
-    // Noemt Jumbo zelf de prijs van nu, dan is die zekerder dan een percentage. Behalve als je er meer moet kopen: dan geldt die prijs niet voor één pak.
+    // Noemt de winkel zelf de prijs van nu, dan is die zekerder dan een percentage. Behalve als je er meer moet kopen: dan geldt die prijs niet voor één pak.
     const samen = !!(g && g.regel) && ['x-voor-y', 'gratis', 'tweede-halve-prijs'].indexOf(g.regel.soort) !== -1;
     const regel = nu && nu < p.cent && !samen ? { soort: 'vaste-prijs', cent: nu } : g && g.regel && FE.reken.acties.SOORTEN[g.regel.soort].klopt(g.regel) ? g.regel : null;
     return regel && !(regel.soort === 'vaste-prijs' && regel.cent >= p.cent) ? { tekst: a.tekst.slice(0, 60), regel: regel, van: a.van, tm: a.tm, online: a.online === true } : null;
   }
 
-  /** → { gemaakt: datum, producten: [{ ingredientId, naam, cent, inhoud, ongeveer, actie, op: nu niet te koop, gezien, link }] } of null als dit onze lijst niet is */
-  function lees(j, vandaag) {
-    if (!j || j.vorm !== 1 || j.winkel !== 'jumbo' || !Array.isArray(j.producten)) return null;
+  /** → { winkel, gemaakt: datum, producten: [{ winkel, ingredientId, naam, cent, inhoud, ongeveer, actie, op: nu niet te koop, gezien, link }] } of null als dit de lijst van deze winkel niet is */
+  function lees(j, winkel, vandaag) {
+    const soort = LIJSTEN[winkel];
+    if (!j || j.vorm !== 1 || j.winkel !== winkel || !Array.isArray(j.producten)) return null;
     const uit = [];
     const al = new Set();
     j.producten.slice(0, 500).forEach(function (p) {
       const i = p && typeof p.voor === 'string' && FE.gegevens.ingredienten.PER_ID.get(soorten.ingredientId(p.voor));
       if (!i || p.eenheid !== i.eenheid || !(Number.isFinite(p.inhoud) && p.inhoud > 0 && p.inhoud <= 20000) || !cent(p.cent) || typeof p.naam !== 'string' || !p.naam.trim()) return;
-      if (!datum.isDatum(p.gezien) || p.gezien > datum.verschuif(vandaag, 1) || !/^[A-Za-z0-9][A-Za-z0-9,._-]{2,149}$/.test(p.pagina) || al.has(p.pagina)) return;
+      if (!datum.isDatum(p.gezien) || p.gezien > datum.verschuif(vandaag, 1) || typeof p.pagina !== 'string' || !soort.pagina.test(p.pagina) || al.has(p.pagina)) return;
       al.add(p.pagina);
-      uit.push({ ingredientId: i.id, naam: kort(p.naam.replace(/\s+/g, ' ').trim(), i, p.inhoud).slice(0, 120), cent: p.cent, inhoud: { aantal: p.inhoud, eenheid: p.eenheid }, ongeveer: p.ongeveer === true, actie: actie(p, vandaag), op: p.op === true, gezien: p.gezien, link: 'https://www.jumbo.com/producten/' + p.pagina });
+      uit.push({ winkel: winkel, ingredientId: i.id, naam: kort(p.naam.replace(/\s+/g, ' ').trim(), i, p.inhoud).slice(0, 120), cent: p.cent, inhoud: { aantal: p.inhoud, eenheid: p.eenheid }, ongeveer: p.ongeveer === true, actie: actie(p, vandaag), op: p.op === true, gezien: p.gezien, link: soort.link + p.pagina });
     });
     const dag = new Date(j.gemaakt);
-    return uit.length && !isNaN(dag) ? { gemaakt: datum.vandaag(dag), producten: uit } : null;
+    return uit.length && !isNaN(dag) ? { winkel: winkel, gemaakt: datum.vandaag(dag), producten: uit } : null;
   }
 
-  /** o: { fetch, opslag, nu: () → Date, adres, wachttijd } */
+  /** o: { fetch, opslag, nu: () → Date, wachttijd } */
   function maak(o) {
-    /** Haalt de lijst op. Lukt dat niet, dan krijg je de vorige. → { lijst | null, fout: tekst | null } */
-    async function haal() {
+    /** Haalt de lijst van één winkel op. Lukt dat niet, dan krijg je de vorige. → { winkel, lijst | null, fout: tekst | null } */
+    async function een(winkel) {
+      const soort = LIJSTEN[winkel];
       const vandaag = datum.vandaag(o.nu());
       const stop = new AbortController();
       const klok = setTimeout(function () { stop.abort(); }, o.wachttijd || WACHTTIJD);
       let fout;
       try {
-        const r = await o.fetch(o.adres || ADRES, { method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', signal: stop.signal });
+        const r = await o.fetch(soort.adres, { method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', signal: stop.signal });
         if (r.ok) {
           const j = await r.json().catch(function () { return null; });
-          const lijst = lees(j, vandaag);
-          if (lijst) { await o.opslag.zetInstelling(SLEUTEL, j).catch(function () {}); return { lijst: lijst, fout: null }; }
+          const lijst = lees(j, winkel, vandaag);
+          if (lijst) { await o.opslag.zetInstelling(soort.sleutel, j).catch(function () {}); return { winkel: winkel, lijst: lijst, fout: null }; }
           fout = 'De prijslijst is niet goed te lezen.';
         } else fout = 'De prijslijst is er nu niet.';
       } catch (e) { fout = stop.signal.aborted ? 'De prijslijst komt niet op tijd binnen.' : 'De prijslijst is niet te bereiken. Misschien ben je offline.'; }
       finally { clearTimeout(klok); }
-      const oud = await o.opslag.leesInstelling(SLEUTEL).catch(function () { return null; });
-      return { lijst: lees(oud, vandaag), fout: fout };
+      const oud = await o.opslag.leesInstelling(soort.sleutel).catch(function () { return null; });
+      return { winkel: winkel, lijst: lees(oud, winkel, vandaag), fout: fout };
     }
-    return { haal: haal };
+    /** Beide winkels tegelijk. Gaat het bij de ene mis, dan heb je de andere nog. */
+    return { haal: function () { return Promise.all(Object.keys(LIJSTEN).map(een)); } };
   }
 
-  FE.prijzen.prijslijst = { maak, lees, ADRES };
+  FE.prijzen.prijslijst = { maak, lees, LIJSTEN };
 })(FE);

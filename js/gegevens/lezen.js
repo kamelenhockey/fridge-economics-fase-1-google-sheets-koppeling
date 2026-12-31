@@ -91,7 +91,7 @@
     if ((m = /(?:2e|tweede|2de)(?: stuk)? halve ?prijs/.exec(s))) return { regel: { soort: 'tweede-halve-prijs' }, stuk: m[0] };
     if ((m = /(?:2e|tweede|2de)(?: stuk)? gratis/.exec(s))) return { regel: { soort: 'gratis', betaal: 1, gratis: 1 }, stuk: m[0] };
     if ((m = new RegExp('van ' + EURO + ' (?:voor|nu) ' + EURO).exec(s))) return { regel: { soort: 'vaste-prijs', cent: euros(m[2]) }, normaal: euros(m[1]), stuk: m[0] };
-    if ((m = new RegExp('(?<![\\d.,])(\\d{1,2}) ?(?:stuks |pakken |verpakkingen )?(?:voor|x) ?' + EURO).exec(s)) && +m[1] > 1) { const c = euros(m[2]); return c ? { regel: { soort: 'x-voor-y', stuks: +m[1], cent: c }, stuk: m[0] } : null; }
+    if ((m = new RegExp('(?<![\\d.,])(\\d{1,2}) ?(?:stuks |pakken |verpakkingen |stapelen )?(?:voor|x) ?' + EURO).exec(s)) && +m[1] > 1) { const c = euros(m[2]); return c ? { regel: { soort: 'x-voor-y', stuks: +m[1], cent: c }, stuk: m[0] } : null; }
     if ((m = /(\d{1,2}(?:[.,]\d)?) ?% ?(?:korting)?/.exec(s))) return { regel: { soort: 'percentage', procent: Number(m[1].replace(',', '.')) }, stuk: m[0] };
     if ((m = new RegExp('(?:nu|voor|actieprijs|bonusprijs) (?:maar )?' + EURO).exec(s))) return { regel: { soort: 'vaste-prijs', cent: euros(m[1]) }, stuk: m[0] };
     if (/\b(?:gratis|korting|actie|bonus|voordeel)\b/.test(s)) return { regel: null, stuk: null };

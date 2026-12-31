@@ -64,11 +64,11 @@ async function begin() {
       if (!x) return r.abort('failed');
       return r.fulfill({ status: x.status || 200, headers: Object.assign({ 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Retry-After' }, x.koppen), body: typeof x.tekst === 'string' ? x.tekst : JSON.stringify(x.json) });
     });
-    // De prijslijst van Jumbo: null is niet te bereiken, een functie geeft { status, json, tekst, ms }.
+    // De prijslijsten: null is niet te bereiken, een functie krijgt de winkel ('ah' of 'jumbo') en geeft { status, json, tekst, ms } of null.
     await c.route('https://raw.githubusercontent.com/**', async function (r) {
       const q = r.request();
       a.lijstvragen.push({ adres: q.url(), methode: q.method(), inhoud: q.postData(), koppen: await q.allHeaders() });
-      const x = a.prijslijst && !a.offline ? a.prijslijst(a.lijstvragen.length) : null;
+      const x = a.prijslijst && !a.offline ? a.prijslijst(/(\w+)\.json$/.exec(q.url())[1]) : null;
       if (!x) return r.abort('failed');
       if (x.ms) await new Promise(function (ok) { setTimeout(ok, x.ms); });
       return r.fulfill({ status: x.status || 200, headers: { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }, body: x.tekst || JSON.stringify(x.json) }).catch(function () {}); // de pagina kan al dicht zijn

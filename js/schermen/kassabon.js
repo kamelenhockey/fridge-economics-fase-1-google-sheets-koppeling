@@ -116,9 +116,11 @@
     });
     const richt = m.regels.filter(function (r) { return r.bron === 'schatting'; }).length;
     if (richt) zet((richt === 1 ? 'Eén prijs is een richtprijs' : richt + ' prijzen zijn een richtprijs') + '. Het bedrag in de winkel kan dus anders zijn.');
-    // Hoe vers zijn de prijzen? Die van Jumbo krijgen hun dag erbij, die van KoopWizer zijn oud.
-    const jumbo = m.regels.filter(function (r) { return r.bron === 'jumbo' && r.prijsVan; }).map(function (r) { return r.prijsVan; }).sort()[0];
-    if (jumbo) zet('Prijzen van Jumbo.com van ' + datum.lang(jumbo) + '.' + (jumbo < datum.verschuif(datum.vandaag(), -7) ? ' Haal ze opnieuw op voordat je gaat kopen.' : ''));
+    // Hoe vers zijn de prijzen? Die uit de prijslijsten krijgen hun dag of week erbij, die van KoopWizer zijn oud.
+    [['ah', 'Prijzen van AH volgens AH Prijsindex, ', -9], ['jumbo', 'Prijzen van Jumbo.com ', -7]].forEach(function (x) {
+      const dag = m.regels.filter(function (r) { return r.bron === x[0] && r.prijsVan; }).map(function (r) { return r.prijsVan; }).sort()[0];
+      if (dag) zet(x[1] + FE.schermen.prijszoeker.wanneer(x[0], dag) + '.' + (dag < datum.verschuif(datum.vandaag(), x[2]) ? ' Haal ze opnieuw op voordat je gaat kopen.' : ''));
+    });
     if (m.regels.some(function (r) { return r.bron === 'koopwizer' && !r.acties.length; })) zet('Hier staan nog oude prijzen van KoopWizer bij. Tik bij Prijzen op Haal prijzen op.');
     if (m.regels.some(function (r) { return r.onzeker; })) zet('De kassa kan door afronding een cent anders uitkomen.');
     if (!u.volledigGezocht) zet('Niet alle combinaties zijn doorgerekend.');

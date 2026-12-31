@@ -285,9 +285,10 @@
     const st = FE.prijzen.cache.WINKELS.map(function (w) { return app.prijzen.status(w); });
     const n = st.reduce(function (s, x) { return s + x.deals.length; }, 0);
     const bronnen = st.filter(function (x) { return x.bronvermelding; });
-    const peildag = prijszoek.peildag(stand);
+    const van = Object.keys(WINKELS).map(function (w) { const d = prijszoek.peildag(stand, w); return d ? WINKELS[w].naam + ' ' + FE.schermen.prijszoeker.wanneer(w, d) : null; }).filter(Boolean);
     return el('section', { class: 'prijsbron', 'aria-label': 'Prijzen en aanbiedingen' }, el('h3', null, 'Prijzen'),
-      el('p', null, peildag ? 'Je prijzen van Jumbo zijn van ' + datum.lang(peildag) + '. Haal ze voor je boodschappen even opnieuw op.' : 'De app haalt de echte prijzen van Jumbo.com op voor alle recepten. Prijzen van Albert Heijn vul je zelf in, want Albert Heijn laat geen programma’s toe.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app)), el('h3', null, 'Aanbiedingen'),
+      el('p', null, van.length ? 'Je prijzen: ' + van.join(', ') + '. Haal ze voor je boodschappen even opnieuw op.' : 'De app haalt voor alle recepten de echte prijzen van AH en Jumbo op. Daarna zie je waar je week het goedkoopst is.'), el('div', { class: 'knoppen' }, FE.schermen.prijszoeker.startknop(app)),
+      el('p', { class: 'klein' }, 'Prijzen van Jumbo komen van Jumbo.com, die van AH van ', extern(FE.schermen.prijszoeker.AH_BRON.link, FE.schermen.prijszoeker.AH_BRON.naam), '.'), el('h3', null, 'Aanbiedingen'),
       el('dl', { class: 'bronstatus' }, st.map(function (s) {
         const t = aanbiedingen.telling(stand, s.winkel, app.vandaag());
         const eigen = [t.acties ? t.acties + (t.acties === 1 ? ' actie doet mee' : ' acties doen mee') : null, t.uit ? t.uit + ' uitgezet' : null, t.verlopen ? t.verlopen + ' verlopen' : null, t.prijzen ? t.prijzen + (t.prijzen === 1 ? ' prijs' : ' prijzen') : null, t.richtprijzen ? t.richtprijzen + (t.richtprijzen === 1 ? ' richtprijs' : ' richtprijzen') : null].filter(Boolean);

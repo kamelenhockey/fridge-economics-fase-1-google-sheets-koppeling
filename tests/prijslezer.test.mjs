@@ -5,8 +5,12 @@
 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { leesPagina, inhoudKlopt, maakLijst, nummerVan, dagVan } from '../prijzen/lees-jumbo.mjs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { leesPagina, inhoudKlopt, maakLijst, nummerVan } from '../prijzen/lees-jumbo.mjs';
+import { bewaar, dagVan, leesVorige } from '../prijzen/lijst.mjs';
+import * as ah from '../prijzen/lees-ah.mjs';
 
 const VANDAAG = '2026-12-30';
 const NU = new Date(VANDAAG + 'T05:00:00Z');
@@ -96,6 +100,121 @@ test('De vaste productlijst: elk product één keer, met een echt nummer en een 
   for (const [, naam, eenheid] of bron.matchAll(/^\s*\['([^']+)', (G|'ml'|'stuks'), /gm)) nodig[naam] = eenheid === 'G' ? 'g' : eenheid.slice(1, -1);
   assert.equal(Object.keys(nodig).length, 52);
   for (const [naam, eenheid] of Object.entries(nodig)) assert.ok(rijen.some((r) => r.voor === naam && r.eenheid === eenheid), 'geen pak voor ' + naam);
+});
+
+// ---------- Albert Heijn, via AH Prijsindex ----------
+
+const PENNE = { voor: 'Penne', nummer: 62027, maat: '500 g', inhoud: 500, eenheid: 'g' };
+const week = (price, isoweek = 53, isoyear = 2026, extra) => ({ price, isoweek, isoyear, is_interpolated: false, ...extra });
+/** Een nagebouwde productpagina van AH Prijsindex, met verzonnen inhoud. */
+function indexpagina({ nummer = 62027, naam = 'AH Proefpenne', maat = '500 g', prijzen = [week('2.65'), week('2.55', 52)], bonus = [], huidig = String(prijzen.length ? prijzen[0].price : '').replace('.', ',') }) {
+  const blok = { props: { pageProps: { productInfo: { product_id: nummer, product_title: naam, product_size: maat }, prices: prijzen, discounts: bonus } } };
+  return `<html><h2>€${huidig}<span style="color:#6c757d">huidig</span></h2><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(blok)}</script></html>`;
+}
+const korting = (bonus_shieldtext, bonus_price, bonus_range = '[2026-12-28,2027-01-04)') => ({ bonus_shieldtext, bonus_price, bonus_range });
+const lees = (o, dag = VANDAAG) => ah.leesPagina(indexpagina(o), PENNE, dag);
+
+test('AH: een gewone pagina geeft naam, prijs en de maandag van de week', () => {
+  assert.deepEqual(lees({}), { naam: 'AH Proefpenne 500 g', cent: 265, nuCent: null, acties: [], gezien: '2026-12-28' });
+  assert.equal(ah.leesPagina(indexpagina({ maat: 'per stuk' }), { ...PENNE, maat: 'per stuk' }, VANDAAG).naam, 'AH Proefpenne', 'alleen een echte inhoud komt achter de naam');
+  assert.throws(() => lees({ naam: null }), /geen naam/);
+});
+
+test('AH: een andere maat, een ander product, twee verschillende prijzen of een oude prijs nemen we niet over', () => {
+  assert.throws(() => lees({ nummer: 1 }), /staat niet op de pagina/);
+  assert.throws(() => lees({ maat: '450 g' }), /inhoud van het pak is veranderd \(450 g\)/);
+  assert.throws(() => lees({ huidig: '2,55' }), /onduidelijk/);
+  assert.throws(() => lees({ prijzen: [] }), /geen prijs/);
+  for (const prijs of ['0', '-1', 'x', '', null, '2.655', '1001.00']) assert.throws(() => lees({ prijzen: [week(prijs)] }), /geen prijs|onduidelijk/, String(prijs));
+  assert.throws(() => lees({ prijzen: [week('2.65', 51)] }), /te oud \(week van 2026-12-14\)/);
+  assert.equal(lees({ prijzen: [week('2.65', 52)] }).gezien, '2026-12-21', 'van vorige week mag');
+  assert.throws(() => lees({ prijzen: [week('2.65', 53, 2026, { is_interpolated: true })] }), /geen prijs/, 'zelf ingevuld door de site');
+  assert.equal(lees({ prijzen: [week('2.65', 1, 2027), week('2.55')], huidig: '2,55' }).cent, 255, 'een week die nog moet komen telt niet');
+  for (const html of ['', '<html></html>', '<script id="__NEXT_DATA__">{kapot</script>', '<script id="__NEXT_DATA__">{}</script>']) assert.throws(() => ah.leesPagina(html, PENNE, VANDAAG));
+});
+
+test('AH: Bonus loopt tot en met zondag. Alleen een prijs voor één pak telt als prijs van nu', () => {
+  assert.deepEqual(lees({ bonus: [korting('voor 1.99', '1.99')] }), { naam: 'AH Proefpenne 500 g', cent: 265, nuCent: 199, acties: [{ tekst: 'voor 1,99', van: '2026-12-28', tm: '2027-01-03', online: false }], gezien: '2026-12-28' });
+  assert.deepEqual([lees({ bonus: [korting('25% korting', '1.99')] }).nuCent, lees({ bonus: [korting('2 voor 4.00', '2.65')] }).nuCent, lees({ bonus: [korting('1 + 1 gratis', '1.33')] }).nuCent, lees({ bonus: [korting('voor 2.99', '2.99')] }).nuCent], [199, null, null, null]);
+  const b = (l) => lees({ bonus: l }).acties.map((a) => a.van);
+  assert.deepEqual(b([korting('voor 1.50', '1.50', '[2027-01-04,2027-01-11)'), korting('voor 1.99', '1.99'), korting('voor 0.99', '0.99', '[2026-12-21,2026-12-28)')]), ['2026-12-28'], 'wat nu loopt gaat voor');
+  assert.deepEqual([b([korting('voor 0.99', '0.99', '[2026-12-21,2026-12-28)')]), b([korting('voor 0.99', '0.99', 'binnenkort')]), b([korting(null, '0.99')]), b([korting('voor 0.99', '0.99', '[2027-01-04,2026-12-28)')])], [[], [], [], []]);
+  assert.equal(lees({ bonus: [korting('1 + 1 gratis alleen online', '2.65')] }).acties[0].online, true);
+});
+
+test('AH: weken en jaren, ook rond nieuwjaar', () => {
+  assert.deepEqual([ah.maandagVanWeek(2026, 53), ah.maandagVanWeek(2027, 1), ah.maandagVanWeek(2026, 1), ah.maandagVanWeek(2025, 1), ah.maandagVanWeek(2026, 14)], ['2026-12-28', '2027-01-04', '2025-12-29', '2024-12-30', '2026-03-30']);
+  assert.deepEqual(['2026-12-28', '2026-12-31', '2027-01-03', '2027-01-04'].map(ah.maandagVan), ['2026-12-28', '2026-12-28', '2026-12-28', '2027-01-04']);
+});
+
+const AHRIJEN = Array.from({ length: 6 }, (_, i) => ({ ...PENNE, nummer: 100 + i }));
+const ahLijst = async (haal, vorige, o) => {
+  const gevraagd = [];
+  const r = await ah.maakLijst({ rijen: AHRIJEN, vorige, nu: NU, wacht: geen, ...o, haal: async (n) => { gevraagd.push(n - 100); return haal(n, gevraagd.filter((x) => x === n - 100).length); } });
+  return { ...r, gevraagd, prijzen: r.lijst.producten.map((p) => [p.pagina, p.cent, p.gezien]) };
+};
+const storing = () => { throw Object.assign(new Error('de site antwoordt met 502'), { storing: true }); };
+
+test('AH: een prijs van deze week vragen we niet nog eens, en een storing proberen we later opnieuw', async () => {
+  const eerst = await ahLijst((n, keer) => (n === 102 && keer < 3 ? storing() : indexpagina({ nummer: n })), null, { nogEens: 2 });
+  assert.deepEqual([eerst.gevraagd, eerst.vers, eerst.fouten, eerst.lijst.winkel, eerst.prijzen[2]], [[0, 1, 2, 3, 4, 5, 2, 2], 6, [], 'ah', ['wi102', 265, '2026-12-28']]);
+  assert.deepEqual(eerst.lijst.producten[0], { voor: 'Penne', pagina: 'wi100', naam: 'AH Proefpenne 500 g', inhoud: 500, eenheid: 'g', cent: 265, gezien: '2026-12-28' });
+  const later = await ahLijst(() => { throw new Error('mag niet'); }, eerst.lijst);
+  assert.deepEqual([later.gevraagd, later.vers, later.prijzen], [[], 6, eerst.prijzen]);
+  const anders = AHRIJEN.map((r) => (r.nummer === 101 ? { ...r, inhoud: 1000 } : r));
+  const groter = await ahLijst(() => storing(), eerst.lijst, { rijen: anders });
+  assert.deepEqual([groter.gevraagd, groter.prijzen.map((x) => x[0])], [[1], ['wi100', 'wi102', 'wi103', 'wi104', 'wi105']], 'is het pak in de vaste lijst veranderd, dan geldt de oude prijs niet meer');
+  const stuk = await ahLijst((n) => (n === 102 ? storing() : indexpagina({ nummer: n })), null, { nogEens: 2 });
+  assert.deepEqual([stuk.gevraagd.length, stuk.vers, stuk.fouten], [8, 5, ['wi102: de site antwoordt met 502']]);
+  const weigert = await ahLijst((n) => { if (n === 102) throw new Error('de site antwoordt met 404'); return indexpagina({ nummer: n }); }, null, { nogEens: 2 });
+  assert.deepEqual([weigert.gevraagd.length, weigert.vers], [6, 5], 'een pagina die niet bestaat vragen we één keer');
+});
+
+test('AH: staat de nieuwe week er nog niet, dan stoppen we na drie pagina\'s en houden we de prijzen van vorige week', async () => {
+  const vorige = (await ahLijst((n) => indexpagina({ nummer: n, bonus: [korting('voor 1.99', '1.99')] }), null)).lijst;
+  const maandag = { nu: new Date('2027-01-04T05:00:00Z') };
+  const nog = await ahLijst((n) => indexpagina({ nummer: n }), vorige, maandag);
+  assert.deepEqual([nog.gevraagd, nog.vers, nog.prijzen.every((p) => p[1] === 265 && p[2] === '2026-12-28')], [[0, 1, 2], 6, true]);
+  const nieuw = await ahLijst((n) => indexpagina({ nummer: n, prijzen: n === 100 || n === 103 ? [week('2.65')] : [week('2.75', 1, 2027), week('2.65')] }), vorige, maandag);
+  assert.deepEqual([nieuw.gevraagd, nieuw.prijzen.map((p) => p[1])], [[0, 1, 2, 3, 4, 5], [265, 275, 275, 265, 275, 275]], 'één product dat achterloopt houdt de rest niet tegen');
+  const los = await ahLijst((n) => indexpagina({ nummer: n, prijzen: n === 100 ? [week('2.75', 1, 2027)] : [week('2.65')] }), vorige, maandag);
+  assert.deepEqual(los.gevraagd, [0, 1, 2, 3, 4, 5], 'is de nieuwe week er bij één product, dan vragen we ook de rest');
+  const weken = await ahLijst(() => storing(), vorige, { nu: new Date('2027-01-12T05:00:00Z') });
+  assert.deepEqual([weken.vers, weken.lijst.producten], [0, []], 'na twee weken verdwijnt een oude prijs');
+});
+
+test('AH: ligt de site eruit, dan houden we na twintig keer op. Weigert hij, dan na acht', async () => {
+  const rijen = Array.from({ length: 60 }, (_, i) => ({ ...PENNE, nummer: 100 + i }));
+  const uit = await ahLijst(() => storing(), null, { rijen, geduld: 20, nogEens: 0 });
+  const nee = await ahLijst(() => { throw new Error('de site antwoordt met 403'); }, null, { rijen, geduld: 20, nogEens: 3 });
+  assert.deepEqual([uit.gevraagd.length, nee.gevraagd.length], [20, 8]);
+});
+
+test('AH: de vaste productlijst past bij de recepten', async () => {
+  const lijst = (naam) => readFile(new URL('../prijzen/' + naam, import.meta.url), 'utf8').then(JSON.parse);
+  const [rijen, jumbo] = [await lijst('producten-ah.json'), await lijst('producten.json')];
+  assert.equal(new Set(rijen.map((r) => r.nummer)).size, rijen.length);
+  const soort = new Map(jumbo.map((r) => [r.voor, r.eenheid]));
+  for (const r of rijen) assert.ok(Number.isInteger(r.nummer) && r.maat && r.inhoud > 0 && soort.get(r.voor) === r.eenheid, r.voor + ' ' + r.nummer);
+  assert.equal(new Set(rijen.map((r) => r.voor)).size, 52);
+});
+
+test('Bewaren: bij te weinig prijzen een rood kruisje, en de vorige lijst blijft staan als er iets uit zou verdwijnen', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const map = await mkdtemp(join(tmpdir(), 'prijzen-'));
+  const maak = (n, vers) => ({ lijst: { vorm: 1, winkel: 'ah', gemaakt: NU.toISOString(), producten: Array.from({ length: n }, (_, i) => ({ voor: 'Penne', pagina: 'wi' + i })) }, vers, fouten: [] });
+  const proef = async (naam, r, vorige) => {
+    process.exitCode = 0;
+    await bewaar(r, 10, join(map, naam), vorige);
+    const rood = process.exitCode;
+    process.exitCode = 0;
+    const uit = await leesVorige(join(map, naam));
+    return [rood, uit && uit.producten.length];
+  };
+  assert.deepEqual(await proef('goed', maak(9, 6), maak(10, 0).lijst), [0, 9]);
+  assert.deepEqual([await proef('half', maak(5, 5), null), await proef('gelijk', maak(10, 5), maak(10, 0).lijst), await proef('minder', maak(9, 5), maak(10, 0).lijst), await proef('niets', maak(0, 0), null)], [[1, 5], [1, 10], [1, null], [1, null]]);
+  assert.deepEqual(await leesVorige(join(map, 'goed')), maak(9, 6).lijst);
+  await rm(map, { recursive: true });
 });
 
 test('De dag is altijd de dag in Nederland', () => {

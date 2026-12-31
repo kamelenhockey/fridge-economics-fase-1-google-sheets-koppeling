@@ -5,7 +5,7 @@
 */
 'use strict';
 
-const VERSIE = '4.2.0';
+const VERSIE = '4.3.0';
 const VOORVOEGSEL = 'fridge-economics-app-';
 const CACHE = VOORVOEGSEL + VERSIE;
 const BESTANDEN = [

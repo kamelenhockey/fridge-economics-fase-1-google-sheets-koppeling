@@ -1,7 +1,7 @@
 /*
   Van een gelezen of opgehaalde aanbieding naar je eigen prijzen. Alles gaat eerst langs jou.
 
-  Bronnen: 'zelf' typte je in, 'geplakt' las de app uit tekst, 'jumbo' komt van Jumbo.com, 'koopwizer' is een aanbieding uit de folder, 'schatting' is een richtprijs.
+  Bronnen: 'zelf' typte je in, 'geplakt' las de app uit tekst, 'jumbo' komt van Jumbo.com, 'ah' komt van AH Prijsindex, 'koopwizer' is een aanbieding uit de folder, 'schatting' is een richtprijs.
   Dezelfde winkel, hetzelfde ingrediënt en dezelfde inhoud geeft altijd hetzelfde record. Nog eens plakken werkt dus bij en maakt niets dubbel.
 */
 (function (FE) {
@@ -10,11 +10,11 @@
   const { soorten, datum, ids } = FE.kern;
   const { invullen, keuken, lezen, woorden } = FE.gegevens;
   const { waarde, levend } = keuken;
-  const BRON = { zelf: 'zelf ingevuld', geplakt: 'geplakt en nagekeken', jumbo: 'Jumbo.com', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', voorbeeld: 'verzonnen voorbeeldprijs', test: 'testprijs' };
+  const BRON = { zelf: 'zelf ingevuld', geplakt: 'geplakt en nagekeken', ah: 'AH Prijsindex', jumbo: 'Jumbo.com', koopwizer: 'KoopWizer, door jou nagekeken', schatting: 'richtprijs', demo: 'verzonnen voorbeeldprijs', voorbeeld: 'verzonnen voorbeeldprijs', test: 'testprijs' };
 
   function kenmerk(winkel, ingredientId, inhoud) { return 'winkelproduct:' + winkel + '-' + ingredientId.replace(/^ingredient:/, '') + '-' + String(inhoud.aantal).replace('.', '_') + inhoud.eenheid; }
   /** Heeft de app deze prijs opgehaald? Dan mag een nieuwe hem vervangen. Wat jij zelf hebt ingevuld niet. Een richtprijs die versie 4.1 opzocht heeft het veld productlink, soms leeg. Je eigen schatting heeft dat veld niet. */
-  function opgehaald(v) { return v.bron === 'jumbo' || v.bron === 'koopwizer' || (v.bron === 'schatting' && v.productlink !== undefined); }
+  function opgehaald(v) { return v.bron === 'ah' || v.bron === 'jumbo' || v.bron === 'koopwizer' || (v.bron === 'schatting' && v.productlink !== undefined); }
   /** Een ander merk met dezelfde inhoud krijgt een eigen, vast kenmerk. erbij: Map id → naam van wat we in dezelfde keer toevoegen. */
   function productId(stand, r, erbij) {
     const id = kenmerk(r.winkel, r.ingredientId, r.inhoud);

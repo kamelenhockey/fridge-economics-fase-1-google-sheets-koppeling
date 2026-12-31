@@ -9,20 +9,13 @@
 
   Gebruik: node prijzen/lees-jumbo.mjs <vorige lijst> <nieuwe lijst>
 */
-import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { bewaar, cent, dagVan, haalPagina, leesBestand, leesVorige, maakLijst as loop, tekst } from './lijst.mjs';
 
 const BASIS = 'https://www.jumbo.com/producten/';
-const PAUZE = 1500;
-const WACHTTIJD = 20000;
-const PER_DAG = 86400000;
 const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 
-const cent = (w) => (Number.isInteger(w) && w > 0 && w <= 100000 ? w : null);
-const tekst = (w, max = 120) => (typeof w === 'string' && w.trim() ? w.replace(/\s+/g, ' ').trim().slice(0, max) : null);
 export const nummerVan = (pagina) => (/-(\d+[A-Z]{2,3})$/.exec(pagina) || [])[1] || null;
-/** De datum in Nederland. */
-export const dagVan = (tijd) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(tijd);
 
 /** Jumbo bewaart de gegevens van de pagina als één lange lijst waarin alles naar elkaar verwijst. */
 function uitpakken(html) {
@@ -76,51 +69,18 @@ export function inhoudKlopt(rij, p) {
   return Math.abs(betaal / p.per.cent / rij.jumbo[0] - 1) <= 0.02 + 0.5 / p.per.cent + 0.5 / betaal;
 }
 
-/**
- * Loopt de hele lijst langs. haal(pagina) → html. vorige: de vorige uitkomst, of null.
- * → { lijst, vers, fouten: [tekst] }
- */
-export async function maakLijst({ rijen, vorige, haal, nu = new Date(), wacht = (ms) => new Promise((ok) => setTimeout(ok, ms)) }) {
-  const vandaag = dagVan(nu);
-  const oud = new Map(((vorige && vorige.producten) || []).map((p) => [p.pagina, p]));
-  const producten = [];
-  const fouten = [];
-  let vers = 0;
-  for (const [n, rij] of rijen.entries()) {
-    if (n) await wacht(PAUZE);
-    try {
-      const p = leesPagina(await haal(rij.pagina), nummerVan(rij.pagina), vandaag);
-      if (!inhoudKlopt(rij, p)) throw new Error('de inhoud van het pak is veranderd');
-      producten.push({ voor: rij.voor, pagina: rij.pagina, naam: p.naam, inhoud: rij.inhoud, eenheid: rij.eenheid, ...(rij.ongeveer ? { ongeveer: true } : {}), cent: p.cent, ...(p.nuCent ? { nuCent: p.nuCent } : {}), ...(p.acties.length ? { acties: p.acties } : {}), ...(p.leverbaar ? {} : { op: true }), gezien: vandaag });
-      vers++;
-    } catch (e) {
-      fouten.push(`${rij.pagina}: ${e.message}`);
-      const al = oud.get(rij.pagina); // de prijs van een eerdere dag, maar niet langer dan twee weken en zonder afgelopen aanbieding
-      if (al && al.inhoud === rij.inhoud && Date.parse(vandaag) - Date.parse(al.gezien) <= 14 * PER_DAG) {
-        const { nuCent, acties, ...rest } = al;
-        const loopt = (acties || []).filter((a) => a.tm >= vandaag);
-        producten.push(loopt.length ? al : rest);
-      }
-      if (n >= 7 && !vers) { fouten.push('Jumbo geeft niets terug. We stoppen en vragen niet verder.'); break; }
-    }
-  }
-  return { lijst: { vorm: 1, winkel: 'jumbo', gemaakt: nu.toISOString(), producten }, vers, fouten };
+/** De hele lijst van Jumbo. haal(pagina) → html. */
+export function maakLijst({ rijen, haal, ...rest }) {
+  return loop({ winkel: 'jumbo', rijen, sleutel: (rij) => rij.pagina, ...rest, lees: async (rij, vandaag) => {
+    const p = leesPagina(await haal(rij.pagina), nummerVan(rij.pagina), vandaag);
+    if (!inhoudKlopt(rij, p)) throw new Error('de inhoud van het pak is veranderd');
+    return p;
+  } });
 }
 
-async function haalPagina(pagina) {
-  const r = await fetch(BASIS + pagina, { headers: { 'User-Agent': 'boodschappen-prijslezer/1.0', 'Accept-Language': 'nl' }, signal: AbortSignal.timeout(WACHTTIJD) });
-  if (!r.ok) throw new Error(`Jumbo antwoordt met ${r.status}`);
-  return r.text();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [van, naar] = process.argv.slice(2);
+  const rijen = await leesBestand('./producten.json');
+  const vorige = await leesVorige(van);
+  await bewaar(await maakLijst({ rijen, vorige, haal: (pagina) => haalPagina(BASIS + pagina), nogEens: 1 }), rijen.length, naar, vorige);
 }
-
-async function start([van, naar]) {
-  const rijen = JSON.parse(await readFile(new URL('./producten.json', import.meta.url), 'utf8'));
-  const vorige = van ? await readFile(van, 'utf8').then(JSON.parse).catch(() => null) : null;
-  const r = await maakLijst({ rijen, vorige, haal: haalPagina });
-  r.fouten.forEach((f) => console.log('Overgeslagen – ' + f));
-  console.log(`${r.vers} van de ${rijen.length} prijzen zijn van vandaag.`);
-  if (r.vers < rijen.length * 0.6) { console.log('Dat is te weinig. De vorige lijst blijft staan.'); process.exitCode = 1; return; }
-  const regels = r.lijst.producten.map((p) => '  ' + JSON.stringify(p)).join(',\n');
-  await writeFile(naar, `{"vorm":1,"winkel":"jumbo","gemaakt":"${r.lijst.gemaakt}","producten":[\n${regels}\n]}\n`);
-}
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await start(process.argv.slice(2));
