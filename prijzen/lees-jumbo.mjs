@@ -12,7 +12,7 @@
 import { pathToFileURL } from 'node:url';
 import { koppel } from './koppel.mjs';
 import { bewaar, cent, dagVan, haalPagina, leesVorige, maakRegels, maakVrager, metVorige, tekst } from './lijst.mjs';
-import { SCHAPPEN, VERSIE } from './regels.mjs';
+import { BRUIKBAAR, SCHAPPEN, VERSIE } from './regels.mjs';
 
 const BASIS = 'https://www.jumbo.com/producten/';
 const PER_PAGINA = 24;
@@ -82,12 +82,12 @@ export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN)
     } catch (e) { fouten.push(`${schap}: ${e.message}`); }
   }
   const nieuw = maakRegels(new Map([...koppel({ jumbo: [...alle.values()] })].map(([naam, w]) => [naam, w.jumbo])), vandaag);
-  // Is alles gelezen, dan is een product dat er niet meer bij zit echt weg. Zijn de regels veranderd, dan vertrouwen we de vorige koppeling niet meer.
-  return { lijst: { vorm: 1, winkel: 'jumbo', gemaakt: nu.toISOString(), gelezen: alle.size, regels: VERSIE, producten: fouten.length && vorige && vorige.regels === VERSIE ? metVorige(nieuw, vorige, vandaag) : nieuw }, vers: schappen.length - fouten.length, aantal: schappen.length, fouten };
+  // Is alles gelezen, dan is een product dat er niet meer bij zit echt weg. Een lijst van vóór BRUIKBAAR vertrouwen we niet meer.
+  return { lijst: { vorm: 1, winkel: 'jumbo', gemaakt: nu.toISOString(), gelezen: alle.size, regels: VERSIE, producten: fouten.length && vorige && vorige.regels >= BRUIKBAAR ? metVorige(nieuw, vorige, vandaag) : nieuw }, vers: schappen.length - fouten.length, aantal: schappen.length, fouten };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [van, naar] = process.argv.slice(2);
   const vorige = await leesVorige(van);
-  await bewaar(await maakLijst({ vorige, haal: (schap, vanaf) => haalPagina(`${BASIS}${schap}/${vanaf ? '?offSet=' + vanaf : ''}`), duur: 20 * 60000 }), naar, vorige);
+  await bewaar(await maakLijst({ vorige, haal: (schap, vanaf) => haalPagina(`${BASIS}${schap}/${vanaf ? '?offSet=' + vanaf : ''}`), duur: 40 * 60000 }), naar, vorige);
 }

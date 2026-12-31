@@ -13,7 +13,7 @@
 import { pathToFileURL } from 'node:url';
 import { koppel } from './koppel.mjs';
 import { bewaar, cent, dagVan, haalPagina, leesVorige, maakRegels, maakVrager, metVorige, tekst } from './lijst.mjs';
-import { SCHAPPEN, VERSIE } from './regels.mjs';
+import { BRUIKBAAR, SCHAPPEN, VERSIE } from './regels.mjs';
 
 const BASIS = 'https://ahprijsindex.nl/';
 const PER_DAG = 86400000;
@@ -74,7 +74,8 @@ export function metBonus(p, bonus) {
  * Een schap van deze week vragen we niet nog eens. Staat bij twee schappen de nieuwe week er nog niet, dan kijken we de volgende keer weer.
  */
 export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN).flatMap((s) => s.ah))], haal, vorige: oud, nu = new Date(), ...rest }) {
-  const vorige = oud && oud.regels === VERSIE ? oud : null; // zijn de regels veranderd, dan lezen we alles opnieuw
+  // Zijn er regels bij gekomen, dan lezen we alle schappen opnieuw. Tot die tijd houden we de prijzen die we al hadden.
+  const vorige = oud && oud.regels >= BRUIKBAAR ? (oud.regels === VERSIE ? oud : { ...oud, schappen: {} }) : null;
   const vandaag = dagVan(nu);
   const maandag = maandagVan(vandaag);
   const vraag = maakVrager({ haal, ...rest });
@@ -84,6 +85,7 @@ export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN)
   let nogOud = 0;
   let vers = 0;
   let vorigeWeek = false;
+  let gat = false; // er ontbreekt een stukje van een schap
   // Eerst de Bonus: die telt het meest, en is maar één pagina.
   let bonus = null;
   const leesDeBonus = async () => {
@@ -97,15 +99,20 @@ export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN)
     if (p.week < plus(maandag, -7)) throw new Error(`de prijzen zijn te oud (week van ${p.week})`);
     let uit = p.producten;
     // Er staan er hooguit 150 op een pagina. Zijn het er meer, dan lezen we ook de kleinere schappen.
-    if (p.totaal > p.producten.length && diep < 2) for (const n of p.onder) uit = uit.concat((await lees(n, diep + 1)).producten);
-    return { week: p.week, producten: uit };
+    // Geeft een kleiner schap een storing, dan houden we wat er wel is en vragen we het grote schap de volgende keer opnieuw.
+    let half = false;
+    if (p.totaal > p.producten.length && diep < 2) for (const n of p.onder) {
+      try { const k = await lees(n, diep + 1); uit = uit.concat(k.producten); half = half || k.half; }
+      catch (e) { gat = true; half = half || !!e.storing || /niet gevraagd/.test(e.message); fouten.push(`schap ${nummer}, deel ${n}: ${e.message}`); }
+    }
+    return { week: p.week, producten: uit, half };
   };
   for (const nummer of schappen) {
     if (klaar[nummer] === maandag || (nogOud >= 2 && klaar[nummer] === plus(maandag, -7))) { vers++; vorigeWeek = vorigeWeek || klaar[nummer] !== maandag; continue; }
     try {
       const p = await lees(nummer, 0);
       p.producten.forEach((x) => { const al = alle.get(x.pagina); if (al) { if (!al.schap.includes(nummer)) al.schap.push(nummer); } else alle.set(x.pagina, { ...x, schap: [nummer] }); });
-      klaar[nummer] = p.week;
+      if (!p.half) klaar[nummer] = p.week;
       if (p.week < maandag) { nogOud++; vorigeWeek = true; } else nogOud = -Infinity;
       vers++;
     } catch (e) { fouten.push(`schap ${nummer}: ${e.message}`); }
@@ -118,7 +125,7 @@ export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN)
   const nieuw = maakRegels(new Map([...koppel({ ah: [...alle.values()] })].map(([naam, w]) => [naam, w.ah])), vandaag);
   let producten = metVorige(nieuw, vorige, vandaag);
   // Zijn alle schappen van deze week gelezen, dan is een prijs van vorige week van een product dat er niet meer is.
-  if (vers === schappen.length && !vorigeWeek) producten = producten.filter((p) => p.gezien >= maandag);
+  if (vers === schappen.length && !vorigeWeek && !gat) producten = producten.filter((p) => p.gezien >= maandag);
   if (bonus) producten = producten.map((p) => metBonus(p, bonus));
   const gelezen = Math.max(alle.size, (vorige && vorige.gelezen) || 0);
   return { lijst: { vorm: 1, winkel: 'ah', gemaakt: nu.toISOString(), gelezen, regels: VERSIE, schappen: klaar, producten }, vers, aantal: schappen.length, fouten };
@@ -127,5 +134,5 @@ export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN)
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [van, naar] = process.argv.slice(2);
   const vorige = await leesVorige(van);
-  await bewaar(await maakLijst({ vorige, haal: (pad) => haalPagina(BASIS + pad), pauze: 2000, nogEens: 6, duur: 40 * 60000 }), naar, vorige);
+  await bewaar(await maakLijst({ vorige, haal: (pad) => haalPagina(BASIS + pad), pauze: 2000, nogEens: 6, duur: 48 * 60000 }), naar, vorige);
 }

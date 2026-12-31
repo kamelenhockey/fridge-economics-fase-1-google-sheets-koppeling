@@ -57,6 +57,7 @@ export function inhoudVan(p, r, eenheid) {
   }
   if (r.telt === 'blokjes') { // bouillon: "3 x 8 stuks", "120 g" met blokjes van 10 gram
     const n = m.stuks || los.stuks;
+    if (/\d ?(ml|cl|l|liter)\b/.test(kaal(tekst))) return null; // kant-en-klare bouillon in een pot is geen blokje
     return n && n > 3 ? { inhoud: n, ongeveer: false } : gram ? { inhoud: Math.round(gram / r.stuk), ongeveer: true } : null;
   }
   const n = m.stuks || los.stuks || (p.per && p.per.eenheid === 'pieces' ? Math.round(betaal / p.per.cent) : null);
@@ -85,7 +86,7 @@ export function koppel(producten) {
     const per = {};
     Object.keys(producten).forEach((winkel) => {
       per[winkel] = producten[winkel].filter((p) => past(winkel, p, r)).map((p) => {
-        const i = inhoudVan(Object.assign({ vers: p.schap.some((x) => /^diepvries|^5883$/.test(String(x))) }, p), r, eenheid);
+        const i = inhoudVan(Object.assign({ vers: !p.schap.some((x) => /^conserven|\/pitten-en-zuidvruchten|^2723$/.test(String(x))) }, p), r, eenheid);
         if (!i || !(i.inhoud > 0)) return null;
         const maat = p.cent / 100 / i.inhoud * (eenheid === 'stuks' ? 1 : 1000);
         return maat < r.kilo[0] || maat > r.kilo[1] ? null : { ...p, inhoud: i.inhoud, eenheid, ongeveer: i.ongeveer, maatprijs: maat };
