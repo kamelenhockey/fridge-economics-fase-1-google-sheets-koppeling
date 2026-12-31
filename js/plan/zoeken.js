@@ -229,12 +229,13 @@
       const p = prijzer.reken(vragen);
       const op = function (naam) { return meten.klem(1 - Math.abs(som[naam] - schalen[naam].beste) / schalen[naam].breedte); };
       const nut = haalbaar ? meten.klem(p.nut / haalbaar) : 0;
+      const graag = lekkers(k);
       return {
         keuze: k, sleutel: k.map(function (j, i) { return opties[i][j].id; }).join(' '),
         cent: fout ? null : p.cent, bekendCent: p.bekendCent, volledig: p.volledig && !fout, ontbreekt: p.ontbreekt + (fout ? 1 : 0), teVroeg: p.teVroeg, bederf: p.bederf,
-        actief: som.actief, afwas: som.afwas,
+        actief: som.actief, afwas: som.afwas, lekkers: graag,
         waarden: {
-          gezond: op('voeding'), kookwerk: op('werk'), afwas: op('afwas'), smaak: op('smaak') + lekkers(k),
+          gezond: op('voeding'), kookwerk: op('werk'), afwas: op('afwas'), smaak: op('smaak') + graag,
           variatie: meten.variatie(groepen.map(function (g) {
             return { telt: g.telt, mogelijk: g.mogelijk, gerechten: g.plekken.map(function (x) { return x.open != null ? gerecht(k, x.open) : x.vast; }).filter(Boolean) };
           })),

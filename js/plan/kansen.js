@@ -246,11 +246,12 @@
     for (let n = 0; n < 3; n++) uit.forEach(function (l) { if (l[n] && klaar.size < max && !klaar.has(l[n].r.id)) klaar.set(l[n].r.id, l[n]); });
     return Array.from(klaar.values());
   }
+  const PER_DING = 6; // zoveel vullingen per gerecht. Het scherm Goedkope gerechten kijkt net zo ver, zodat de prijzen kloppen met elkaar.
   /** Wat kost dit ding nu, op zijn goedkoopst? Eerst het avondeten, dan de lunch, dan het ontbijt. → { r, soort, cent } of null */
   function vanaf(ctx, ding, bron) {
     const p = bron || prijzen(ctx);
     for (const soort of ['diner', 'lunch', 'ontbijt']) {
-      const l = zoek(ctx, soort, { prijzen: p, per: 1, ding: ding }).map(function (x) { return { r: x.r, soort: soort, cent: perPersoon(x.r, ctx.profiel.eters, ctx, p).cent }; });
+      const l = zoek(ctx, soort, { prijzen: p, per: PER_DING, ding: ding }).map(function (x) { return { r: x.r, soort: soort, cent: perPersoon(x.r, ctx.profiel.eters, ctx, p).cent }; });
       if (l.length) return l.reduce(function (a, b) { return b.cent < a.cent ? b : a; });
     }
     return null;
@@ -283,5 +284,5 @@
     }, []).map(function (x) { return x.r.sjabloon ? FE.gegevens.gerechten.lees(x.r.id) : ctx.recepten.find(function (r) { return r.id === x.r.id; }); });
   }
 
-  FE.plan.kansen = { prijzen, perPersoon, zoek, kandidaten, lekker, dingen, vanaf, AANTAL };
+  FE.plan.kansen = { prijzen, perPersoon, zoek, kandidaten, lekker, dingen, vanaf, PER_DING, AANTAL };
 })(FE);

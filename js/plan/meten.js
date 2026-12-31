@@ -84,7 +84,7 @@
   }
   // Zoveel cent per persoon mag een gerecht van je lijstje duurder zijn dan het voordeligste, bij de gewone prioriteiten. Het eerste in een week het meest.
   // Elk volgend gerecht telt alleen als het iets ánders van je lijstje is. Drie keer hetzelfde telt dus één keer.
-  const TREDE = { ontbijt: [60, 40, 30, 20], lunch: [125, 90, 60, 40, 30], diner: [300, 200, 150, 100, 75, 50, 50] };
+  const TREDE = { ontbijt: [60, 40, 30, 20], lunch: [125, 90, 60, 40, 30], diner: [450, 200, 150, 100, 75, 50, 50] };
   function lekkerCenten(soort, n) { return TREDE[soort].slice(0, n).reduce(function (a, b) { return a + b; }, 0); }
 
   /** Kookwerk in punten: actieve minuten plus de zwaarte van snijden en techniek. Boven je kookzin telt het werk zwaarder. */

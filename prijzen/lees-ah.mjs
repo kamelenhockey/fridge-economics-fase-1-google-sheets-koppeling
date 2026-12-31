@@ -125,7 +125,8 @@ export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN)
   const nieuw = maakRegels(new Map([...koppel({ ah: [...alle.values()] })].map(([naam, w]) => [naam, w.ah])), vandaag);
   let producten = metVorige(nieuw, vorige, vandaag);
   // Zijn alle schappen van deze week gelezen, dan is een prijs van vorige week van een product dat er niet meer is.
-  if (vers === schappen.length && !vorigeWeek && !gat) producten = producten.filter((p) => p.gezien >= maandag);
+  // Waren de regels veranderd, dan is alles net opnieuw gelezen en telt een oude koppeling niet meer.
+  if (vers === schappen.length && !vorigeWeek && !gat) producten = oud && oud.regels !== VERSIE ? nieuw : producten.filter((p) => p.gezien >= maandag);
   if (bonus) producten = producten.map((p) => metBonus(p, bonus));
   const gelezen = Math.max(alle.size, (vorige && vorige.gelezen) || 0);
   return { lijst: { vorm: 1, winkel: 'ah', gemaakt: nu.toISOString(), gelezen, regels: VERSIE, schappen: klaar, producten }, vers, aantal: schappen.length, fouten };

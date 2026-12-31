@@ -28,7 +28,7 @@
       if (vorig && vorig.b === b && vorig.soort === s.soort && vorig.term === s.term && vorig.ding === s.ding && vorig.lijstje === s.lijstje) return vorig.uit;
       const prijzen = kansen.prijzen(b.ctx);
       const o = { prijzen: prijzen, per: 3, term: s.term.trim() };
-      const uit = (s.lijstje ? kansen.lekker(b.ctx, s.soort, Object.assign(o, { max: 200 })) : kansen.zoek(b.ctx, s.soort, Object.assign(o, s.ding ? { ding: { soort: s.ding.soort, id: s.ding.waarde }, per: 6 } : null))).map(function (x) { return Object.assign({ r: x.r }, kansen.perPersoon(x.r, b.ctx.profiel.eters, b.ctx, prijzen)); })
+      const uit = (s.lijstje ? kansen.lekker(b.ctx, s.soort, Object.assign(o, { max: 200 })) : kansen.zoek(b.ctx, s.soort, Object.assign(o, s.ding ? { ding: { soort: s.ding.soort, id: s.ding.waarde }, per: kansen.PER_DING } : null))).map(function (x) { return Object.assign({ r: x.r }, kansen.perPersoon(x.r, b.ctx.profiel.eters, b.ctx, prijzen)); })
         .sort(function (x, y) { return x.cent - y.cent || (x.r.id < y.r.id ? -1 : 1); });
       vorig = { b: b, soort: s.soort, term: s.term, ding: s.ding, lijstje: s.lijstje, uit: uit };
       return uit;

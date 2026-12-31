@@ -12,7 +12,7 @@ import * as jumbo from '../prijzen/lees-jumbo.mjs';
 import * as ah from '../prijzen/lees-ah.mjs';
 import { koppel, leesMaat, REGELS } from '../prijzen/koppel.mjs';
 import { bewaar, dagVan, maakRegels, leesVorige } from '../prijzen/lijst.mjs';
-import { RIJEN, SCHAPPEN, STUKS, ML, VERSIE } from '../prijzen/regels.mjs';
+import { BRUIKBAAR, RIJEN, SCHAPPEN, STUKS, ML, VERSIE } from '../prijzen/regels.mjs';
 
 const VANDAAG = '2026-12-30';
 const NU = new Date(VANDAAG + 'T05:00:00Z');
@@ -71,8 +71,8 @@ test('Jumbo: de hele lijst, alle pagina\'s van elk schap, één voor één met e
   assert.deepEqual(r.lijst.producten[15], rij('8ZK', 90, '2026-12-27'), 'de afgelopen aanbieding is weg, en een prijs van bijna drie weken oud ook');
   const alles = await doe((s, vanaf) => schap(veel.slice(vanaf, vanaf + 24), 30), { schappen: [PASTA] });
   assert.equal(alles.lijst.producten.length, 15, 'is alles gelezen, dan is een product dat er niet meer bij zit echt weg');
-  const anders = await doe((s) => (s === 'stuk' ? weigert() : schap(veel.slice(0, 4))), { vorige: { ...vorige, regels: VERSIE - 1 } });
-  assert.equal(anders.lijst.producten.length, 2, 'met nieuwe regels telt de vorige koppeling niet meer');
+  const met = async (regels) => (await doe((s) => (s === 'stuk' ? weigert() : schap(veel.slice(0, 4))), { vorige: { ...vorige, regels } })).lijst.producten.length;
+  assert.deepEqual([await met(VERSIE), await met(BRUIKBAAR), await met(BRUIKBAAR - 1)], [3, 3, 2], 'zijn er alleen regels bij gekomen, dan houden we de vorige prijs. Een lijst met verkeerde regels telt niet meer');
 });
 
 test('Geeft een site niets terug, dan houden we op. Is de tijd op, dan bewaren we wat er al is', async () => {
@@ -117,15 +117,28 @@ test('Blik zonder vocht: de app rekent met wat je overhoudt, en elk product hoor
   assert.deepEqual(r.map((x) => [x.voor, x.pagina]), [['Kipfilet', 'b-2ZK'], ['Kiprollade', 'c-3ZK']], 'de eerste regel die past');
 });
 
+test('Vers of uit blik: alleen bij blik gaat het vocht eraf. Kant-en-klare bouillon is geen blokje', () => {
+  const van = (naam, schap, p) => koppel({ ah: [{ nuCent: null, per: null, acties: [], schap: [SCHAPPEN[schap].ah[0]], pagina: 'wi1', ...p }] }).get(naam).ah.map((x) => x.inhoud);
+  assert.deepEqual([van('Tuinbonen', 'diepgroente', { naam: 'Proef Tuinbonen', maat: '500 g', cent: 200 }), van('Tuinbonen', 'blik', { naam: 'Proef Tuinbonen', maat: '500 g', cent: 200 })], [[500], [310]]);
+  assert.deepEqual([van('Kippenbouillon', 'bouillon', { naam: 'Proef Kippenbouillon', maat: '10 stuks', cent: 100 }), van('Kippenbouillon', 'bouillon', { naam: 'Proef Kippenbouillon', maat: '500 ml', cent: 100 })], [[10], []]);
+});
+
+test('Nieuwe ingrediënten: de naam alleen is niet genoeg, het moet ook echt dat product zijn', () => {
+  const past = (naam, schap, namen, maat = '200 g', cent = 250) => koppel({ ah: namen.map((n, i) => ({ nuCent: null, per: null, acties: [], schap: [SCHAPPEN[schap].ah[0]], pagina: 'wi' + i, naam: n, maat, cent })) }).get(naam).ah.map((x) => x.naam);
+  assert.deepEqual(past('Oregano', 'kruiden', ['Proef Oregano', 'Proef Tomaat oregano', 'Proef Verse oregano'], '20 g', 120), ['Proef Oregano']);
+  assert.deepEqual(past('Lamsvlees', 'vlees', ['Proef Lamsbout', 'Proef Lamsburger', 'Proef Vegan lams'], '400 g', 800), ['Proef Lamsbout']);
+});
+
 test('De regels passen bij de app: elk ingrediënt één regel, in dezelfde eenheid, met een schap bij beide winkels', async () => {
   const bron = await readFile(new URL('../js/gegevens/ingredienten.js', import.meta.url), 'utf8');
   const inApp = Object.fromEntries([...bron.matchAll(/^\s*\['([^']+)', (G|'ml'|'stuks'), /gm)].map(([, naam, e]) => [naam, e === 'G' ? 'g' : e.slice(1, -1)]));
-  assert.equal(Object.keys(inApp).length, 136);
+  assert.equal(Object.keys(inApp).length, 398);
   assert.deepEqual(REGELS.map((r) => r.naam).sort(), Object.keys(inApp).sort());
   assert.equal(new Set(RIJEN.map((r) => r[0])).size, RIJEN.length);
   for (const r of REGELS) {
     assert.equal(r.eenheid, inApp[r.naam], r.naam);
-    assert.ok(r.kilo[0] > 0 && r.kilo[1] > r.kilo[0] && r.schap.every((s) => SCHAPPEN[s].jumbo.length && SCHAPPEN[s].ah.length), r.naam);
+    assert.ok(r.kilo[0] > 0 && r.kilo[1] > r.kilo[0] && r.schap.every((s) => SCHAPPEN[s]), r.naam);
+    for (const winkel of ['ah', 'jumbo']) assert.ok(r.schap.some((s) => SCHAPPEN[s][winkel].length), r.naam + ' heeft geen schap bij ' + winkel);
   }
   assert.ok(STUKS.concat(ML).every((n) => inApp[n]));
 });
@@ -166,7 +179,7 @@ const ahLijst = async (haal, vorige, o) => {
   return { ...r, gevraagd, prijzen: r.lijst.producten.map((p) => [p.pagina, p.cent, p.gezien]) };
 };
 const S = [PENNE, SCHAPPEN.pasta.ah[1], SCHAPPEN.pasta.ah[2]].map(String);
-const gewoon = (extra) => (wat) => (wat === 'discount' ? bonuspagina([[1, '1 + 1 gratis', '1.00']]) : overzicht([rij(S.indexOf(wat) + 1, 'AH Proef Penne', '1.0' + S.indexOf(wat)), rij(50 + S.indexOf(wat), 'AH Penne pastasaus', '1.00')], extra));
+const gewoon = (extra) => (wat) => (wat === 'discount' ? bonuspagina([[1, '1 + 1 gratis', '1.00']]) : overzicht([rij(S.indexOf(wat) + 1, 'AH Proef Penne', '1.0' + S.indexOf(wat)), rij(50 + S.indexOf(wat), 'AH Kattenvoer', '1.00')], extra));
 
 test('AH: eerst de Bonus, dan elk schap. Een schap van deze week vragen we niet nog eens', async () => {
   const eerst = await ahLijst(gewoon(), null);
@@ -176,6 +189,11 @@ test('AH: eerst de Bonus, dan elk schap. Een schap van deze week vragen we niet 
   assert.deepEqual([later.gevraagd, later.vers, later.prijzen, later.lijst.producten.map((p) => !!p.acties)], [['discount'], 3, eerst.prijzen, [false, true, false]], 'alleen de Bonus is nieuw');
   const regels = await ahLijst(gewoon(), { ...eerst.lijst, regels: VERSIE - 1, producten: [...eerst.lijst.producten, { ...eerst.lijst.producten[0], pagina: 'wi99' }] });
   assert.deepEqual([regels.gevraagd.length, regels.prijzen.length], [4, 3], 'zijn de regels veranderd, dan lezen we alles opnieuw en vervalt de oude koppeling');
+  const mis = (wat) => (wat === S[1] ? weigert() : gewoon()(wat));
+  const half = await ahLijst(mis, { ...eerst.lijst, regels: BRUIKBAAR });
+  assert.deepEqual([half.gevraagd.length, half.prijzen.length, half.lijst.regels, Object.keys(half.lijst.schappen).length], [4, 3, VERSIE, 2], 'lukt een schap dan niet, dan houden we zijn vorige prijs en proberen we het de volgende keer opnieuw');
+  const fout = await ahLijst(mis, { ...eerst.lijst, regels: BRUIKBAAR - 1 });
+  assert.equal(fout.prijzen.length, 2, 'een lijst met verkeerde regels telt niet meer');
   const zonder = await ahLijst((wat) => (wat === 'discount' ? weigert() : gewoon()(wat)), null);
   assert.deepEqual([zonder.vers, zonder.fouten, zonder.lijst.producten.some((p) => p.acties)], [3, ['Bonus: de site antwoordt met 403'], false]);
   const straks = await ahLijst((wat, keer) => (wat === 'discount' && keer < 2 ? weigert() : gewoon()(wat)), null);

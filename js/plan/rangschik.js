@@ -1,7 +1,7 @@
 /*
   Complete weekmenu's op volgorde zetten.
 
-  Kandidaat { cent | null, bekendCent, volledig, ontbreekt, bederf, sleutel, waarden: { gezond, kookwerk, afwas, variatie, voorraad, smaak } }
+  Kandidaat { cent | null, bekendCent, volledig, ontbreekt, bederf, sleutel, lekkers, waarden: { gezond, kookwerk, afwas, variatie, voorraad, smaak } }
   Elke waarde loopt van 0 tot 1 en hoger is beter. Smaak kan hoger uitkomen: elk ding van je lijstje "lekker" telt extra mee. De prijswaarde rekenen we hier uit, want die hangt af van de goedkoopste kandidaat.
   maat { laagste, referentie } blijft gelijk zolang je vergelijkt.
 */
@@ -14,6 +14,15 @@
   function klem(x) { return Math.max(0, Math.min(1, x)); }
   /** begrens(1 − (weekprijs − laagste gevonden prijs) / max(100, 0,25 × referentiebudget), 0, 1), in centen */
   function prijswaarde(cent, maat) { return klem(1 - (cent - maat.laagste) / Math.max(100, 0.25 * maat.referentie)); }
+  /**
+   * Wat je lekker vindt mag iets kosten, maar niet alles. De prijswaarde stopt bij 0: daarna zou elke euro extra gratis lijken.
+   * Is een menu nog duurder, dan smelten de extra punten voor je lijstje weg met hetzelfde gewicht als de prijs.
+   */
+  function smaakwaarde(k, standen, maat) {
+    if (!k.lekkers || !standen.kosten || !k.volledig) return k.waarden.smaak;
+    const teDuur = Math.max(0, (k.cent - maat.laagste) / Math.max(100, 0.25 * maat.referentie) - 1);
+    return k.waarden.smaak - Math.min(k.lekkers, teDuur * standen.kosten / standen.smaak);
+  }
 
   function score(k, standen, maat) {
     let som = 0;
@@ -21,7 +30,7 @@
     wensen.IDS.forEach(function (id) {
       if (!standen[id]) return;
       gewicht += standen[id];
-      som += standen[id] * (id === 'kosten' ? (k.volledig ? prijswaarde(k.cent, maat) : 0) : k.waarden[id]);
+      som += standen[id] * (id === 'kosten' ? (k.volledig ? prijswaarde(k.cent, maat) : 0) : id === 'smaak' ? smaakwaarde(k, standen, maat) : k.waarden[id]);
     });
     return gewicht ? som / gewicht : 0;
   }

@@ -279,9 +279,11 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' ').trim(); };
     await doeStap('W10 Verslepen met de muis op de laptop en verplaatsen met de keuzelijst op de telefoon', async function () {
       const ma = await laptop.naam('ma-diner');
       const wo = await laptop.naam('wo-diner');
+      await laptop.klik('klap-meer-keuzes'); // dicht, zoals het begint: dan staan maandag en woensdag samen in beeld
       await laptop.maal('ma-diner').dragTo(laptop.maal('wo-diner'));
       await laptop.p.waitForFunction(function (t) { return document.querySelector('[data-moment=wo-diner] .maal-naam').textContent === t; }, ma);
       gelijk(await laptop.naam('ma-diner'), wo, 'geruild');
+      await laptop.klik('klap-meer-keuzes');
       await tel.maal('ma-diner').click();
       await tel.op('verplaats').selectOption('wo-diner');
       await tel.p.locator('dialog .gevolg').filter({ hasText: 'Verplaatst' }).waitFor();

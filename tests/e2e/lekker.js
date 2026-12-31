@@ -153,7 +153,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
     await a.rust();
     await a.klik('voorstel-toepassen');
-    await a.p.waitForFunction(function () { return !FE.app.voorstel.actief && !/lijken lunch en avondeten op elkaar/.test(document.getElementById('scherm-menu').innerText); });
+    await a.p.waitForFunction(function () { const b = FE.app.voorstel.basis(); return !FE.app.voorstel.actief && !FE.plan.week.controles(b.plan, b.ctx.zoek, b.ctx).some(function (x) { return x.code === 'zelfde-dag'; }) && !/lijken lunch en avondeten op elkaar/.test(document.getElementById('scherm-menu').innerText); });
     gelijk((await a.dagen()).filter(function (d) { return d.lijkt >= 2; }), [], 'na optimaliseren');
     // Op de laptop staat de kassabon er altijd.
     eis(await a.p.locator('#scherm-menu .bon-papier').isVisible() && !(await a.p.locator('#scherm-menu .bon-rol > summary').isVisible()), 'de bon staat er op de laptop altijd');
