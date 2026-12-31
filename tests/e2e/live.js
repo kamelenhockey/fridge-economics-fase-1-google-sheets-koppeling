@@ -69,26 +69,32 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   eis(telling.alles > 0, 'Leesbaar', telling.alles + ' aanbiedingen, ' + telling.herkend + ' lijken op een ingrediënt, ' + telling.samen + ' gelden voor meer pakken samen, ' + telling.controle + ' vragen om controle');
   eis(telling.stil === 0, 'Geen prijs voor meer pakken als prijs voor één pak');
 
-  // De prijzen van AH en Jumbo voor een heel weekmenu.
-  await p.locator('.schermen').getByRole('button', { name: 'Weekmenu' }).click();
-  await p.getByRole('button', { name: 'Volgende week' }).click();
-  await p.getByRole('button', { name: 'Hele week' }).click();
-  await p.locator('.voorstel [data-focus="zoek-prijzen"]').waitFor({ timeout: 40000 });
-  const zonder = await tekst('#voorstel-bedrag');
-  const n = vragen.length;
-  await p.locator('.voorstel [data-focus="zoek-prijzen"]').click();
-  await p.locator('dialog [data-focus="neem-over"], dialog [data-focus="opnieuw"]').first().waitFor();
+  // Alle prijzen van AH en Jumbo komen vanzelf binnen. De app kiest daarna de gerechten.
+  await p.waitForFunction(function () { return window.FE.app.prijslijsten.length === 2 && !window.FE.app.prijsstand.bezig; }, null, { timeout: 30000 }).catch(function () {});
+  const lijst = vragen.filter(function (v) { return v.host === 'raw.githubusercontent.com'; });
+  eis(lijst.length === 2 && lijst.every(function (v) { return v.methode === 'GET' && !v.inhoud && /\/prijzen\/(ah|jumbo)\.json$/.test(v.adres); }), 'Eén verzoek per winkel, zonder iets over jou');
+  const inLijst = await p.evaluate(function () { return window.FE.app.prijslijsten.map(function (l) { return [l.winkel, l.producten.length, new Set(l.producten.map(function (x) { return x.ingredientId; })).size]; }); });
+  eis(inLijst.length === 2 && inLijst.every(function (x) { return x[1] >= 800 && x[2] >= 125; }), 'Alle prijzen van AH en Jumbo' + (LIJSTEN ? ' (lijsten van deze computer)' : ''), inLijst.map(function (x) { return x[0] + ' ' + x[1] + ' pakken voor ' + x[2] + ' ingrediënten'; }).join(', '));
+
+  await p.locator('.prijsbron [data-focus="zoek-prijzen"]').click();
+  await p.locator('dialog [data-focus="klaar"]').waitFor();
   const venster = await tekst('dialog');
-  const pakken = await p.locator('.prijskeuze-vak').count();
-  eis(zonder === 'Nog niet compleet' && pakken >= 160 && !/Niet in de lijst/.test(venster), 'Prijzen van AH en Jumbo' + (LIJSTEN ? ' (lijsten van deze computer)' : ''), pakken + ' prijzen');
-  eis(/AH Prijzen van[^.]*AH Prijsindex\./.test(venster) && /Jumbo Prijzen van[^.]*Jumbo\.com(, gelezen om \d\d\.\d\d uur)?\./.test(venster), 'Bij elke winkel staat van welke dag of week en waar het vandaan komt', (/AH Prijzen van.*?Jumbo\.com(, gelezen om \d\d\.\d\d uur)?\./.exec(venster) || [venster.slice(0, 200)])[0]);
+  eis(/AH [\d.]+ prijzen (van|uit)[^.]*AH Prijsindex\./.test(venster) && /Jumbo [\d.]+ prijzen van[^.]*Jumbo\.com(, gelezen om \d\d\.\d\d uur)?\./.test(venster), 'Bij elke winkel staat van welke dag of week en waar het vandaan komt', (/AH [\d.]+ prijzen.*?Jumbo\.com(, gelezen om \d\d\.\d\d uur)?/.exec(venster) || [''])[0]);
   const telt = /AH bij (\d+) en Jumbo bij (\d+) producten/.exec(venster);
   eis(!!telt && +telt[1] > 0 && +telt[2] > 0, 'Vergeleken', telt ? 'AH ' + telt[1] + ' keer het goedkoopst, Jumbo ' + telt[2] + ' keer' : '');
-  const lijst = vragen.slice(n).filter(function (v) { return v.host === 'raw.githubusercontent.com'; });
-  eis(lijst.length === 2 && lijst.every(function (v) { return v.methode === 'GET' && !v.inhoud && /\/prijzen\/(ah|jumbo)\.json$/.test(v.adres); }), 'Eén verzoek per winkel, zonder iets over jou');
-  await p.locator('[data-focus="neem-over"]').click();
-  await p.waitForFunction(function () { return /€/.test((document.querySelector('#voorstel-bedrag') || {}).textContent); }, null, { timeout: 40000 }).catch(function () {});
-  eis(/€/.test(await tekst('#voorstel-bedrag')), 'Daarna staat er een bedrag op het voorstel', await tekst('#voorstel-bedrag'));
+  await p.locator('dialog [data-focus="klaar"]').click();
+
+  await p.locator('.schermen').getByRole('button', { name: 'Weekmenu' }).click();
+  await p.locator('[data-focus="goedkoop"]').click();
+  await p.locator('dialog .prijsgerecht').first().waitFor();
+  const top = await p.locator('dialog .prijsgerecht').evaluateAll(function (l) { return l.slice(0, 3).map(function (x) { return x.querySelector('.pp strong').textContent + ' ' + x.querySelector('strong').textContent; }); });
+  eis(top.length === 3 && top.every(function (x) { return /^€.\d,\d\d /.test(x); }), 'Goedkope gerechten', top.join(', '));
+  await p.locator('dialog').getByRole('button', { name: 'Sluit', exact: true }).click();
+
+  await p.getByRole('button', { name: 'Volgende week' }).click();
+  await p.getByRole('button', { name: 'Hele week' }).click();
+  await p.waitForFunction(function () { return /€/.test((document.querySelector('#voorstel-bedrag') || {}).textContent) && !window.FE.app.voorstel.bezig; }, null, { timeout: 50000 }).catch(function () {});
+  eis(/€/.test(await tekst('#voorstel-bedrag')), 'Meteen een bedrag op het voorstel, zonder iets over te nemen', await tekst('#voorstel-bedrag'));
 
   await p.locator('.voorstel').getByRole('button', { name: 'Toepassen' }).click();
   await p.locator('.schermen').getByRole('button', { name: 'Voorraad en bon' }).click();

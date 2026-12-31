@@ -76,9 +76,24 @@
       return u;
     }
 
+    /** Niets in huis en geen andere eetmomenten: dan is wat je nodig hebt precies wat je tekortkomt. */
+    function allesTekort(dagen) {
+      const u = { aantal: 0, eerste: null, nut: 0 };
+      for (let n = 0; n < dagen.length; n++) {
+        const nodig = rond(dagen[n][1]);
+        if (nodig <= 0) continue;
+        u.aantal = rond(u.aantal + nodig);
+        if (!u.eerste) u.eerste = dagen[n][0]; // de dagen staan op volgorde
+      }
+      return u;
+    }
+
     const prijzen = new Map();
+    const los = per.map(function () { return new Map(); }); // de meeste ingrediënten staan los van de rest: aantal → prijs
     /** De goedkoopste mand voor de tekorten van één deel, over beide winkels samen. */
     function koop(deel, tekorten) {
+      const een = tekorten.length === 1 ? los[tekorten[0][0]] : null;
+      if (een && een.has(tekorten[0][1])) return een.get(tekorten[0][1]);
       const sleutel = deel + '|' + tekorten.map(function (t) { return t[0] + '=' + t[1]; }).join(',');
       let u = prijzen.get(sleutel);
       if (u) return u;
@@ -86,7 +101,7 @@
       const k = bereid(nodig, basis.ingredienten, artikelen.get(deel) || [], basis.levering.aanbiedingen, basis.keuze);
       const m = goedkoopste(nodig, k.bruikbaar, basis.ingredienten);
       u = { cent: m.bekendCent, ontbreekt: m.ontbreekt.length, bederf: m.bederf };
-      prijzen.set(sleutel, u);
+      if (een) een.set(tekorten[0][1], u); else prijzen.set(sleutel, u);
       return u;
     }
 
@@ -110,9 +125,13 @@
       dagen.forEach(function (d, i) {
         const x = per[i];
         if (d.length > 1) d.sort(opDag);
-        let sleutel = '';
-        for (let n = 0; n < d.length; n++) sleutel += d[n][0] + rond(d[n][1]) + ';';
-        const t = tekort(x, d, sleutel);
+        let t;
+        if (!x.partijen.length && !x.regels.length) t = allesTekort(d);
+        else {
+          let sleutel = '';
+          for (let n = 0; n < d.length; n++) sleutel += d[n][0] + rond(d[n][1]) + ';';
+          t = tekort(x, d, sleutel);
+        }
         uit.nut += t.nut;
         if (!t.aantal) return;
         if (t.eerste < basis.keuze.datum) uit.teVroeg = true;

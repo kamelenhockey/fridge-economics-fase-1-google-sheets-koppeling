@@ -95,7 +95,7 @@
     const kop = !v ? 'Geen van beide winkels heeft voor alles een bekende prijs.'
       : v.cent ? geld.alsEuro(v.cent) + ' goedkoper dan alles bij ' + WINKELS[v.winkel].naam + '.'
         : 'Alles bij ' + WINKELS[v.winkel].naam + ' is het voordeligst.';
-    return [kop, u.claim === 'laagste' ? null : el('small', null, 'De laagste prijs volgens wat je hebt ingevuld. Er kan iets goedkopers zijn.')];
+    return [kop, u.claim === 'laagste' ? null : el('small', null, 'De laagste prijs met de prijzen die de app kent. Er kan iets goedkopers zijn.')];
   }
 
   function resten(m, kort) {
@@ -119,9 +119,9 @@
     // Hoe vers zijn de prijzen? Die uit de prijslijsten krijgen hun dag of week erbij, die van KoopWizer zijn oud.
     [['ah', 'Prijzen van AH volgens AH Prijsindex, ', -9], ['jumbo', 'Prijzen van Jumbo.com ', -7]].forEach(function (x) {
       const dag = m.regels.filter(function (r) { return r.bron === x[0] && r.prijsVan; }).map(function (r) { return r.prijsVan; }).sort()[0];
-      if (dag) zet(x[1] + FE.schermen.prijszoeker.wanneer(x[0], dag) + '.' + (dag < datum.verschuif(datum.vandaag(), x[2]) ? ' Haal ze opnieuw op voordat je gaat kopen.' : ''));
+      if (dag) zet(x[1] + FE.schermen.prijszoeker.wanneer(x[0], dag) + '.' + (dag < datum.verschuif(datum.vandaag(), x[2]) ? ' Kijk eerst of er nieuwe prijzen zijn.' : ''));
     });
-    if (m.regels.some(function (r) { return r.bron === 'koopwizer' && !r.acties.length; })) zet('Hier staan nog oude prijzen van KoopWizer bij. Tik bij Prijzen op Haal prijzen op.');
+    if (m.regels.some(function (r) { return r.bron === 'koopwizer' && !r.acties.length; })) zet('Hier staan nog oude prijzen van KoopWizer bij. De prijs in de winkel kan anders zijn.');
     if (m.regels.some(function (r) { return r.onzeker; })) zet('De kassa kan door afronding een cent anders uitkomen.');
     if (!u.volledigGezocht) zet('Niet alle combinaties zijn doorgerekend.');
     return uit.length ? el('ul', { class: 'bon-opmerkingen' }, uit.map(function (t) { return el('li', null, t); })) : null;

@@ -34,7 +34,7 @@
         ['smaak', 'Wat vind ik lekker?', favorieten(), smaakdeel],
         ['dieet', 'Wat eet ik niet?', wensen.DIETEN[p.dieet] + (nooit ? ', ' + nooit + ' uitgesloten' : ''), dieetdeel],
         ['gezond', 'Hoe gezond wil ik het?', p.voeding.wensen.length ? p.voeding.wensen.map(function (x) { return wensen.WENSEN[x]; }).join(', ') : 'Geen eigen doelen', gezonddeel],
-        ['afwisseling', 'Hoeveel afwisseling?', Object.keys(p.variatie).some(function (s) { const x = p.variatie[s] || {}; return x.maxKeer || x.minUniek; }) ? 'Eigen grenzen' : 'Geen vaste grens', afwisseldeel],
+        ['afwisseling', 'Hoeveel afwisseling?', Object.keys(p.variatie).some(function (s) { return p.variatie[s]; }) ? 'Eigen grenzen' : 'Hooguit ' + W.GEWOON.diner + ' keer hetzelfde diner', afwisseldeel],
         ['moeite', 'Hoeveel moeite?', wensen.KOOKZIN[p.kookzin].naam, moeitedeel],
         ['ontbijt', 'Ontbijt', { zelfde: 'Elke ochtend hetzelfde', twee: 'Wisselen tussen twee', anders: 'Elke dag anders' }[p.ontbijt.ritme] || 'Geen vast ritme', ontbijtdeel],
         ['lunch', 'Lunch', p.lunchplek.mee ? 'Meestal mee' : 'Meestal thuis', lunchdeel],
@@ -83,7 +83,8 @@
       }
       function gerechten() {
         const v = p.voorkeur.recept;
-        const lijstje = weekmenu.recepten(stand).filter(function (r) { return v[r.id]; });
+        const vast = weekmenu.recepten(stand);
+        const lijstje = Object.keys(v).map(function (id) { return vast.find(function (r) { return r.id === id; }) || FE.gegevens.gerechten.lees(id); }).filter(Boolean);
         return lijstje.length ? [el('h3', null, 'Recepten'), el('div', { class: 'oordelen' }, lijstje.map(function (r) { return lijst(r.naam, [['favoriet', 'Favoriet'], ['prima', 'Prima'], ['liever', 'Minder vaak'], ['nooit', 'Nooit meer']], v[r.id], function (x) { smaak('recept', r.id, r.naam, x); }, 'rec-' + r.id); }))] : null;
       }
 
@@ -115,9 +116,9 @@
       function afwisseldeel() {
         const keren = [['', 'Geen grens']].concat([1, 2, 3, 4, 5].map(function (n) { return [String(n), 'Hooguit ' + n + ' keer']; }));
         const uniek = [['', 'Geen minimum']].concat([2, 3, 4, 5, 6, 7].map(function (n) { return [String(n), 'Minstens ' + n]; }));
-        return [el('p', { class: 'klein' }, 'Hoe zwaar variatie telt, bepaal je per week met de regelaar “Veel variatie”. Hier stel je harde grenzen in. Een restje telt als hetzelfde gerecht.'),
+        return [el('p', { class: 'klein' }, 'Hoe zwaar variatie telt, bepaal je per week met de regelaar “Veel variatie”. Hier stel je harde grenzen in voor de voorstellen van de app. Een restje telt als hetzelfde gerecht.'),
           W.SOORTEN.map(function (s) {
-            const nu = Object.assign({ maxKeer: null, minUniek: null }, p.variatie[s]);
+            const nu = Object.assign({ maxKeer: W.GEWOON[s], minUniek: null }, p.variatie[s]);
             const zetV = function (x) { const alle = Object.assign({}, p.variatie); alle[s] = Object.assign({}, nu, x); zet({ variatie: alle }); };
             const vast = s === 'ontbijt' && p.ontbijt.ritme;
             const n = aantalGerechten(s);
@@ -127,7 +128,12 @@
           }),
           schakel('De app mag extra porties koken voor de lunch van morgen', p.restjes, function (x) { zet({ restjes: x }); }, 'restjes')];
       }
-      function aantalGerechten(s) { return new Set(weekmenu.recepten(stand).filter(function (r) { return r.soorten.indexOf(s) !== -1; }).map(function (r) { return r.familie; })).size; }
+      /** Met winkelprijzen kiest de app ook uit alle gerechten die je op prijs kunt samenstellen. */
+      function aantalGerechten(s) {
+        const past = function (r) { return r.soorten.indexOf(s) !== -1; };
+        const l = app.levering();
+        return new Set(weekmenu.recepten(stand).filter(past).map(function (r) { return r.familie; }).concat(l && l.live ? FE.gegevens.gerechten.SJABLONEN.filter(past).map(function (x) { return x.id; }) : [])).size;
+      }
       function moeitedeel() {
         return [el('h3', null, 'Kookzin'), el('div', { class: 'opties' }, Object.keys(wensen.KOOKZIN).map(function (k) { return el('button', { type: 'button', class: 'optie', 'aria-pressed': String(p.kookzin === k), 'data-focus': 'kz-' + k, onclick: function () { zet({ kookzin: k }); } }, el('span', null, el('strong', null, wensen.KOOKZIN[k].naam), el('span', null, wensen.KOOKZIN[k].uitleg))); })),
           el('p', { class: 'klein' }, 'Kookzin is een wens. Hieronder zet je harde grenzen.'),

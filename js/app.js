@@ -13,15 +13,19 @@
     pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
     voorstel: null,  // zoeken en het voorstel, zie js/schermen/voorstel.js
     prijzen: null,   // de opgehaalde aanbiedingen op dit apparaat, zie js/prijzen/cache.js
-    prijslijsten: null, // de prijslijsten van AH en Jumbo zoals ze nu zijn, om te zien of jouw prijzen nog kloppen
-    prijzenGezien: new Set(), // wat je in die lijsten al zag en niet overnam
+    prijslijsten: [], // alle prijzen van AH en Jumbo, zie js/gegevens/prijslaag.js
+    prijsstand: { bezig: false, uitslag: [] }, // hoe ging het ophalen de laatste keer?
     later: new Set(), // voorraadvragen die je op dit apparaat naar later schoof
     winkelkeuze: '', // '' voor beide winkels, of de winkel waar je nu staat
 
     blad: function () { return app.demoOpen ? app.demo : app.eigen; },
     /** Het voorbeeld speelt altijd in dezelfde week, met zijn eigen verzonnen prijzen. */
     vandaag: function () { return app.demoOpen ? FE.gegevens.weekdemo.VANDAAG : datum.vandaag(); },
-    levering: function () { return app.demoOpen ? FE.gegevens.weekdemo.levering() : undefined; },
+    /** De prijzen om mee te rekenen: jouw eigen prijzen en alles uit de winkellijsten. Zijn er nog geen lijsten, dan alleen je eigen prijzen. */
+    levering: function () {
+      if (app.demoOpen) return FE.gegevens.weekdemo.levering();
+      return app.prijslijsten.length ? FE.gegevens.prijslaag.levering(app.eigen.stand, app.prijslijsten, app.vandaag()) : undefined;
+    },
 
     toon: function () { naLoslaten('scherm', app.teken); },
     teken: function () {
@@ -72,7 +76,7 @@
         app.kiesWeek(r[0] || datum.maandagVan(datum.vandaag()));
         herstelPlek();
         app.prijzen.ververs(false); // alleen als wat we hebben te oud is. De app wacht hier niet op.
-        kijkPrijzen();
+        app.kijkPrijzen(false);
       });
     },
     naarDemo: async function () {
@@ -127,7 +131,29 @@
       return onthoud('winkelkeuze', w);
     },
 
-    werkBonBij: function () { return app.wijzig(function () {}); },
+    /** De boodschappenlijst opnieuw uitrekenen, ook als alleen de winkelprijzen anders zijn. */
+    werkBonBij: function () {
+      return app.wijzig(function (blad) { const l = FE.gegevens.weekmenu.werkBonnenBij(blad.stand, app.vandaag(), app.levering(), true); return l.length ? blad.voerUit(l) : null; });
+    },
+
+    /**
+     * De nieuwste prijzen van beide winkels ophalen. Dat gebeurt vanzelf: bij het openen en als je na twee uur terugkomt.
+     * De app wacht er niet op. Lukt het niet, dan rekent hij verder met de vorige lijst.
+     */
+    kijkPrijzen: async function (meteen) {
+      if (app.demoOpen || !app.prijslijst || app.prijsstand.bezig || (!meteen && (navigator.onLine === false || Date.now() - gekeken < 2 * 3600000))) return;
+      gekeken = Date.now();
+      app.prijsstand = { bezig: true, uitslag: app.prijsstand.uitslag };
+      if (meteen || !app.prijslijsten.length) app.toon();
+      const r = await app.prijslijst.haal();
+      app.prijsstand = { bezig: false, uitslag: r };
+      if (r.every(function (x) { return x.fout; })) gekeken = 0; // de volgende keer weer
+      const anders = zetLijsten(r.map(function (x) { return x.lijst; }).filter(Boolean));
+      app.toon();
+      // Ontbrak er een prijs op je boodschappenlijst, dan vullen we die nu vanzelf aan. Een lijst die al compleet was, blijft zoals hij is.
+      const bonnen = anders && !app.demoOpen ? FE.gegevens.weekmenu.vulBonnenAan(app.eigen.stand, app.vandaag(), app.levering()) : [];
+      if (bonnen.length) await app.eigen.voerUit(bonnen).catch(function () {}); // lukt bewaren niet, dan staat er bij je lijst dat hij niet meer klopt
+    },
 
     vernieuwApp: function () {
       const sw = app.nieuweVersie;
@@ -137,15 +163,11 @@
   };
 
   let gekeken = 0;
-  /** Haalde je al eens prijzen op, dan kijkt de app of de prijslijst intussen anders is. Er verandert niets vanzelf: je krijgt alleen een melding. */
-  async function kijkPrijzen() {
-    if (app.demoOpen || !app.prijslijst || navigator.onLine === false || Date.now() - gekeken < 2 * 3600000) return;
-    if (!['ah', 'jumbo'].some(function (w) { return FE.gegevens.prijszoek.peildag(app.eigen.stand, w); })) return;
-    gekeken = Date.now();
-    const r = await app.prijslijst.haal();
-    app.prijzenGezien = await app.prijslijst.leesGezien();
-    app.prijslijsten = r.filter(function (x) { return x.lijst && !x.fout; }).map(function (x) { return x.lijst; });
-    if (app.prijslijsten.length) app.toon(); else gekeken = 0; // geen verbinding: de volgende keer weer
+  /** Is de lijst precies dezelfde als die we al hadden, dan houden we die. Dan hoeft er niets opnieuw uitgerekend. */
+  function zetLijsten(l) {
+    const zelfde = l.length === app.prijslijsten.length && l.every(function (x, i) { const y = app.prijslijsten[i]; return x.winkel === y.winkel && +x.tijd === +y.tijd && x.producten.length === y.producten.length; });
+    if (!zelfde && l.length) app.prijslijsten = l;
+    return !zelfde && l.length > 0;
   }
 
   /** Kom je terug uit de winkelapp en heeft je telefoon de app intussen gesloten, dan sta je weer waar je was. */
@@ -210,6 +232,7 @@
     await app.prijzen.open();
     app.later = new Set((await eigenDb.leesInstelling('later')) || []);
     app.winkelkeuze = (await eigenDb.leesInstelling('winkelkeuze')) || '';
+    app.prijslijsten = await app.prijslijst.bewaard();
     FE.schermen.afdruk.luister(app);
 
     // Een ander venster kan intussen hebben gekoppeld: volg dan dezelfde werkruimte.
@@ -227,10 +250,10 @@
       if (app.eigen.stand.verschillen.length) FE.schermen.verschil.open(app); else FE.schermen.google.open(app);
     });
     document.addEventListener('visibilitychange', function () {
-      if (omgeving.zichtbaar()) { app.verbinding.planner.wek(); kijkPrijzen(); } else { app.verbinding.planner.rust(); bewaarPlek(); }
+      if (omgeving.zichtbaar()) { app.verbinding.planner.wek(); app.kijkPrijzen(false); } else { app.verbinding.planner.rust(); bewaarPlek(); }
     });
     window.addEventListener('pagehide', bewaarPlek);
-    window.addEventListener('online', function () { app.verbinding.planner.wek(); straksTonen(); });
+    window.addEventListener('online', function () { app.verbinding.planner.wek(); app.kijkPrijzen(false); straksTonen(); });
     window.addEventListener('offline', function () { app.verbinding.planner.rust(); straksTonen(); });
     installeerOffline();
   }

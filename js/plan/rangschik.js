@@ -8,7 +8,8 @@
 (function (FE) {
   'use strict';
 
-  const { wensen } = FE.plan;
+  const { wensen, week } = FE.plan;
+  const GEWOON = { ontbijt: 100, lunch: 175, diner: 350 }; // centen per persoon: ongeveer wat een gewone maaltijd kost
 
   function klem(x) { return Math.max(0, Math.min(1, x)); }
   /** begrens(1 − (weekprijs − laagste gevonden prijs) / max(100, 0,25 × referentiebudget), 0, 1), in centen */
@@ -44,6 +45,14 @@
     const vol = kandidaten.filter(function (k) { return k.volledig; });
     const laagste = vol.length ? Math.min.apply(null, vol.map(function (k) { return k.cent; })) : 0;
     return { laagste: laagste, referentie: referentie == null ? laagste : referentie };
+  }
+  /**
+   * Waar we een prijsverschil tegen afzetten: je weekbudget, of anders wat zo'n week ongeveer kost.
+   * Met alleen de laagste prijs als maat zou elke euro extra te zwaar tellen en kreeg je zeven keer hetzelfde goedkoopste gerecht.
+   */
+  function referentie(plan, ctx) {
+    if (ctx.budget != null) return ctx.budget;
+    return week.lijst(plan).reduce(function (n, m) { return m.wat === 'maken' && m.datum >= ctx.vandaag ? n + GEWOON[m.soort] * week.porties(plan, m.id) : n; }, 0) || null;
   }
   function goedkoopste(kandidaten) {
     return kandidaten.filter(function (k) { return k.volledig; }).reduce(function (g, k) { return !g || vergelijk(k, g, { kosten: 100 }, null) < 0 ? k : g; }, null);
@@ -84,5 +93,5 @@
     return uit;
   }
 
-  FE.plan.rangschik = { prijswaarde, score, vergelijk, maatVan, kies, verloop, goedkoopste };
+  FE.plan.rangschik = { prijswaarde, score, vergelijk, maatVan, referentie, kies, verloop, goedkoopste };
 })(FE);

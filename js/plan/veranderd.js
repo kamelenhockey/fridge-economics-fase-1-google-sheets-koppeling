@@ -86,6 +86,7 @@
   function* zoek(plan, wijzigingen, ctx, standen, soort) {
     const g = gevolgen(plan, wijzigingen, ctx);
     const uit = { status: 'geen', plan: null, open: g.open, gevolgen: g.gevolgen, conflicten: g.conflicten, extra: [], tekort: 0, basis: g.plan };
+    const referentie = rangschik.referentie(g.plan, ctx);
     const vrij = toekomst(g.plan, ctx).filter(function (m) { return m.wat === 'maken' && !m.vast; }).map(function (m) { return m.id; });
     const open = g.open.concat(vrij.filter(function (id) { return !W.moment(g.plan, id).recept && g.open.indexOf(id) === -1 && soort === 'alles'; }));
     const alleen = function (ids) { return W.IDS.reduce(function (p, id) { const m = W.moment(p, id); return m.wat === 'maken' && !m.vast && ids.indexOf(id) === -1 ? W.zet(p, id, { vast: true }) : p; }, g.plan); };
@@ -97,10 +98,10 @@
       const z = zoeken.maak(alleen(ids), ctx);
       if (z.leeg.length) return null;
       if (z.open.length) {
-        yield* z.zoek({ standen: standen, budget: ctx.budget, referentie: ctx.budget, dubbel: ids.length < 4 });
+        yield* z.zoek({ standen: standen, budget: ctx.budget, referentie: referentie, dubbel: ids.length < 4 });
         yield* z.zoek({ standen: FE.plan.wensen.PROFIELEN[5].standen, budget: null });
       }
-      const k = rangschik.kies(z.kandidaten(), standen, ctx.budget, rangschik.maatVan(z.kandidaten(), ctx.budget));
+      const k = rangschik.kies(z.kandidaten(), standen, ctx.budget, rangschik.maatVan(z.kandidaten(), referentie));
       return k.beste ? { k: k, plan: over(z.pas(k.beste), ids) } : null;
     };
     const neem = function (r) { uit.status = r.k.status; uit.plan = r.plan; uit.tekort = r.k.tekort || 0; uit.extra = anders(r.plan, plan, g.open.concat(wijzigingen.reduce(function (n, w) { return n.concat(w.id, w.naar || []); }, []))); return uit; };
@@ -119,10 +120,9 @@
     // Eén ander gerecht erbij wisselen
     const rest = vrij.filter(function (id) { return open.indexOf(id) === -1 && W.moment(g.plan, id).recept; });
     let beste = null;
-    const maat = ctx.budget;
     for (const id of rest) {
       const r = yield* kies(open.concat(id));
-      if (r && r.k.status !== 'te-duur' && (!beste || rangschik.vergelijk(r.k.beste, beste.k.beste, standen, { laagste: 0, referentie: maat || 1 }) < 0)) beste = r;
+      if (r && r.k.status !== 'te-duur' && (!beste || rangschik.vergelijk(r.k.beste, beste.k.beste, standen, { laagste: 0, referentie: referentie || 1 }) < 0)) beste = r;
       yield;
     }
     if (beste) return neem(beste);
@@ -131,10 +131,10 @@
       const ids = open.concat(rest);
       const z = zoeken.maak(alleen(ids), ctx);
       if (!z.leeg.length) {
-        yield* z.zoek({ standen: standen, budget: ctx.budget, referentie: ctx.budget });
+        yield* z.zoek({ standen: standen, budget: ctx.budget, referentie: referentie });
         yield* z.zoek({ standen: FE.plan.wensen.PROFIELEN[5].standen, budget: null, dubbel: true });
         const goed = z.kandidaten().filter(function (k) { return k.volledig && (ctx.budget == null || k.cent <= ctx.budget); }).map(function (k) { const p = over(z.pas(k), ids); return { k: { status: 'gevonden', beste: k, tekort: 0 }, plan: p, n: anders(p, plan, open).length }; })
-          .sort(function (a, b) { return a.n - b.n || rangschik.vergelijk(a.k.beste, b.k.beste, standen, { laagste: 0, referentie: maat || 1 }); });
+          .sort(function (a, b) { return a.n - b.n || rangschik.vergelijk(a.k.beste, b.k.beste, standen, { laagste: 0, referentie: referentie || 1 }); });
         if (goed.length) return neem(goed[0]);
       }
     }

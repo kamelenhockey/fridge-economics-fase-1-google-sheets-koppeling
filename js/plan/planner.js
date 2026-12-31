@@ -12,6 +12,7 @@
 
   function maak(plan, ctx, begin) {
     const zoek = zoeken.maak(plan, ctx);
+    const referentie = rangschik.referentie(plan, ctx);
     let basis = zoek.kandidaten();
     const extra = new Map(); // standen → gevonden weekmenu's
     const sleutel = function (standen) { return wensen.IDS.map(function (id) { return standen[id]; }).join(); };
@@ -27,15 +28,15 @@
     function* verdiep(standen) {
       const s = sleutel(standen);
       if (extra.has(s) || wensen.soort(standen) !== 'mix') return;
-      let gevonden = yield* zoek.zoek({ standen: standen, budget: ctx.budget, referentie: ctx.budget, dubbel: true, van: basis });
-      if (ctx.budget != null) gevonden = gevonden.concat(yield* zoek.zoek({ standen: standen, budget: null, referentie: ctx.budget, van: basis }));
+      let gevonden = yield* zoek.zoek({ standen: standen, budget: ctx.budget, referentie: referentie, dubbel: true, van: basis });
+      if (ctx.budget != null) gevonden = gevonden.concat(yield* zoek.zoek({ standen: standen, budget: null, referentie: referentie, van: basis }));
       extra.set(s, gevonden);
     }
 
     /** Het beste gevonden weekmenu bij deze standen en dit budget. Zonder budget is er geen grens. */
     function kies(standen, budget) {
       const k = verzameling(standen);
-      const uit = rangschik.kies(k, standen, budget === undefined ? ctx.budget : budget, rangschik.maatVan(k, ctx.budget));
+      const uit = rangschik.kies(k, standen, budget === undefined ? ctx.budget : budget, rangschik.maatVan(k, referentie));
       uit.leeg = zoek.leeg.map(function (m) { return m.id; });
       uit.gelijk = !!uit.beste && !!zoek.nu && uit.beste.sleutel === zoek.nu.sleutel;
       uit.plan = uit.beste ? zoek.pas(uit.beste) : null;
@@ -50,11 +51,11 @@
       let gevonden = [];
       if (wensen.soort(standen) === 'mix') {
         for (const g of Array.from(new Set(grenzen)).sort(function (a, b) { return a - b; })) {
-          gevonden = gevonden.concat(yield* zoek.zoek({ standen: standen, budget: g, referentie: ctx.budget, van: samen([basis, gevonden]) }));
+          gevonden = gevonden.concat(yield* zoek.zoek({ standen: standen, budget: g, referentie: referentie, van: samen([basis, gevonden]) }));
         }
       }
       const alles = samen([verzameling(standen), gevonden]);
-      return budgetten(alles, standen, grenzen, ctx.budget);
+      return budgetten(alles, standen, grenzen, referentie);
     }
 
     return { zoek: zoek, bereid: bereid, verdiep: verdiep, kies: kies, verzameling: verzameling, vergelijkBudgetten: vergelijkBudgetten, pas: zoek.pas };
@@ -109,7 +110,7 @@
     if (z.leeg.length || !z.open.length) return [];
     const nu = plan.momenten[id] && plan.momenten[id].recept;
     const alle = z.opties[0].map(function (o, j) { return { o: o, k: z.meet([j]) }; }).filter(function (x) { return x.k && !(nu && nu.id === x.o.r.id && (nu.variant || null) === x.o.r.variant); });
-    const maat = rangschik.maatVan(alle.map(function (x) { return x.k; }), ctx.budget);
+    const maat = rangschik.maatVan(alle.map(function (x) { return x.k; }), rangschik.referentie(anders, ctx));
     alle.sort(function (a, b) { return rangschik.vergelijk(a.k, b.k, standen, maat); });
     return alle.slice(0, hoeveel || 3).map(function (x) {
       return { r: x.o.r, meting: x.k, plan: week.zet(plan, id, { wat: 'maken', van: null, vooraf: x.o.vooraf, recept: { id: x.o.r.id, versie: x.o.r.versie, variant: x.o.r.variant, naam: x.o.r.naam } }) };

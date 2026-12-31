@@ -1,27 +1,28 @@
 /*
-  Leest de prijzen van een vaste, met de hand gecontroleerde lijst producten (producten.json) op de productpagina's van Jumbo.
+  Leest alle prijzen in de schappen van Jumbo waar onze ingrediënten liggen: groente, vlees, zuivel, pasta en zo verder.
 
-  Draait vier keer per dag bij GitHub, zie .github/workflows/prijzen.yml. Jumbo verandert prijzen ook overdag. Niet in de app zelf: een winkelpagina is vanuit een browser niet te lezen.
+  Draait een paar keer per dag bij GitHub, zie .github/workflows/prijzen.yml. Niet in de app zelf: een winkelpagina is vanuit een browser niet te lezen.
   Er gaat niets over jou mee. Jumbo ziet alleen dat een programma een paar openbare pagina's opent, één voor één en met een pauze ertussen.
-  robots.txt van Jumbo staat productpagina's toe en de zoekfunctie niet. Zoeken doen we hier dus niet.
+  robots.txt van Jumbo staat de schappen toe en de zoekfunctie niet. Zoeken doen we hier dus niet.
 
-  Een prijs telt alleen als hij twee keer hetzelfde op de pagina staat en de inhoud van het pak nog klopt. Anders blijft de vorige prijs staan, met zijn eigen datum.
+  Welk product bij welk ingrediënt hoort en hoeveel erin zit, staat in regels.mjs en koppel.mjs. Alleen wat past, komt in de lijst van de app.
 
   Gebruik: node prijzen/lees-jumbo.mjs <vorige lijst> <nieuwe lijst>
 */
 import { pathToFileURL } from 'node:url';
-import { bewaar, cent, dagVan, haalPagina, leesBestand, leesVorige, maakLijst as loop, tekst } from './lijst.mjs';
+import { koppel } from './koppel.mjs';
+import { bewaar, cent, dagVan, haalPagina, leesVorige, maakRegels, maakVrager, metVorige, tekst } from './lijst.mjs';
+import { SCHAPPEN, VERSIE } from './regels.mjs';
 
 const BASIS = 'https://www.jumbo.com/producten/';
+const PER_PAGINA = 24;
 const MAANDEN = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-
-export const nummerVan = (pagina) => (/-(\d+[A-Z]{2,3})$/.exec(pagina) || [])[1] || null;
 
 /** Jumbo bewaart de gegevens van de pagina als één lange lijst waarin alles naar elkaar verwijst. */
 function uitpakken(html) {
   const m = /<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html);
   const lijst = m ? JSON.parse(m[1]) : [];
-  const los = (i, diep) => {
+  const los = (i, diep = 0) => {
     const w = lijst[i];
     if (diep > 5 || !w || typeof w !== 'object') return w;
     if (!Array.isArray(w)) return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, los(v, diep + 1)]));
@@ -39,48 +40,54 @@ function dagIn(d, vandaag) {
     .sort((a, b) => Math.abs(Date.parse(a) - Date.parse(vandaag)) - Math.abs(Date.parse(b) - Date.parse(vandaag)))[0];
 }
 
-/** Eén productpagina. → { naam, cent, nuCent, per: { cent, eenheid } | null, acties: [{ tekst, van, tm, online }], leverbaar }. Klopt er iets niet, dan komt er een fout. */
-export function leesPagina(html, nummer, vandaag = dagVan(new Date())) {
+/**
+ * Eén pagina van een schap. → { totaal, producten: [{ pagina, naam, cent, nuCent, per: { cent, eenheid } | null, acties: [{ tekst, van, tm, online }] }] }
+ * Reclame, uitverkochte producten en producten zonder duidelijke prijs slaan we over.
+ */
+export function leesSchap(html, vandaag = dagVan(new Date())) {
   const { lijst, los } = uitpakken(html);
-  const plek = lijst.findIndex((w) => w && typeof w === 'object' && !Array.isArray(w) && 'sku' in w && 'price' in w && 'promotions' in w && lijst[w.sku] === nummer);
-  if (plek < 0) throw new Error('dit product staat niet op de pagina');
-  const bron = lijst[plek];
-  const prijs = los(bron.price, 0) || {};
-  const gewoon = cent(prijs.price);
-  // Dezelfde prijs staat ook in de gegevens voor zoekmachines.
-  const zoek = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return null; } }).find((p) => p && p['@type'] === 'Product' && p.sku === nummer);
-  const ook = zoek && zoek.offers ? Math.round(Number(zoek.offers.highPrice ?? zoek.offers.price) * 100) : null;
-  if (!gewoon || gewoon !== ook) throw new Error(`de prijs is onduidelijk (${prijs.price} en ${ook})`);
-  const per = prijs.pricePerUnit && cent(prijs.pricePerUnit.price) ? { cent: prijs.pricePerUnit.price, eenheid: String(prijs.pricePerUnit.unit) } : null;
-  const nu = cent(prijs.promoPrice);
-  const acties = (los(bron.promotions, 0) || []).filter((a) => a && a.group !== 'GeenBestelkosten').map((a) => {
-    const t = (a.tags || []).map((x) => tekst(x && x.text, 60)).filter(Boolean);
-    return { tekst: t.filter((x) => !/online/i.test(x)).join(', '), van: dagIn(a.start, vandaag), tm: dagIn(a.end, vandaag), online: t.some((x) => /online/i.test(x)) };
-  }).filter((a) => a.tekst && a.tm && a.tm >= vandaag);
-  const er = los(bron.availability, 0);
-  return { naam: tekst(lijst[bron.title]), cent: gewoon, nuCent: nu && nu < gewoon ? nu : null, per, acties, leverbaar: !er || er.isAvailable !== false };
+  const uitslag = lijst.find((w) => w && !Array.isArray(w) && typeof w === 'object' && 'products' in w && 'count' in w && 'pageHeader' in w);
+  const totaal = uitslag ? los(uitslag.count) : null;
+  if (!Number.isInteger(totaal)) throw new Error('dit is geen schap');
+  const producten = lijst.filter((w) => w && typeof w === 'object' && !Array.isArray(w) && 'sku' in w && 'inAssortment' in w && 'price' in w && 'promotions' in w).map((bron) => {
+    const prijs = los(bron.price) || {};
+    const link = /^\/producten\/([^/?#]+)$/.exec(los(bron.link) || '');
+    const naam = tekst(los(bron.title));
+    const er = los(bron.availability);
+    if (los(bron.sponsored) === true || !link || !naam || !cent(prijs.price) || (er && er.isAvailable === false)) return null;
+    const nu = cent(prijs.promoPrice);
+    const per = prijs.pricePerUnit && cent(prijs.pricePerUnit.price) ? { cent: prijs.pricePerUnit.price, eenheid: String(prijs.pricePerUnit.unit) } : null;
+    const acties = (los(bron.promotions) || []).filter((a) => a && a.group !== 'GeenBestelkosten').map((a) => {
+      const t = (a.tags || []).map((x) => tekst(x && x.text, 60)).filter(Boolean);
+      return { tekst: t.filter((x) => !/online/i.test(x)).join(', '), van: dagIn(a.start, vandaag), tm: dagIn(a.end, vandaag), online: t.some((x) => /online/i.test(x)) };
+    }).filter((a) => a.tekst && a.tm && a.tm >= vandaag);
+    return { pagina: link[1], naam, cent: prijs.price, nuCent: nu && nu < prijs.price ? nu : null, per, acties };
+  }).filter(Boolean);
+  return { totaal, producten };
 }
 
-/** Zit er nog evenveel in als toen we de lijst nakeken? De kiloprijs is afgerond en hoort bij wat je nu betaalt, dus ook bij een aanbieding. */
-export function inhoudKlopt(rij, p) {
-  if (!rij.jumbo) return p.naam === rij.naam; // zonder kiloprijs moet de naam precies hetzelfde zijn, daar staat de inhoud in
-  if (!p.per || p.per.eenheid !== rij.jumbo[1]) return false;
-  const betaal = p.nuCent || p.cent;
-  return Math.abs(betaal / p.per.cent / rij.jumbo[0] - 1) <= 0.02 + 0.5 / p.per.cent + 0.5 / betaal;
-}
-
-/** De hele lijst van Jumbo. haal(pagina) → html. */
-export function maakLijst({ rijen, haal, ...rest }) {
-  return loop({ winkel: 'jumbo', rijen, sleutel: (rij) => rij.pagina, ...rest, lees: async (rij, vandaag) => {
-    const p = leesPagina(await haal(rij.pagina), nummerVan(rij.pagina), vandaag);
-    if (!inhoudKlopt(rij, p)) throw new Error('de inhoud van het pak is veranderd');
-    return p;
-  } });
+/** Alle schappen. haal(schap, vanaf) → html. → { lijst, vers, aantal, fouten } */
+export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN).flatMap((s) => s.jumbo))], haal, vorige, nu = new Date(), ...rest }) {
+  const vandaag = dagVan(nu);
+  const vraag = maakVrager({ haal: ([schap, vanaf]) => haal(schap, vanaf), ...rest });
+  const alle = new Map();
+  const fouten = [];
+  for (const schap of schappen) {
+    try {
+      for (let vanaf = 0, totaal = 1; vanaf < totaal; vanaf += PER_PAGINA) {
+        const p = leesSchap(await vraag([schap, vanaf]), vandaag);
+        totaal = Math.min(p.totaal, 2000);
+        p.producten.forEach((x) => { const al = alle.get(x.pagina); if (al) { if (!al.schap.includes(schap)) al.schap.push(schap); } else alle.set(x.pagina, { ...x, schap: [schap] }); });
+      }
+    } catch (e) { fouten.push(`${schap}: ${e.message}`); }
+  }
+  const nieuw = maakRegels(new Map([...koppel({ jumbo: [...alle.values()] })].map(([naam, w]) => [naam, w.jumbo])), vandaag);
+  // Is alles gelezen, dan is een product dat er niet meer bij zit echt weg. Zijn de regels veranderd, dan vertrouwen we de vorige koppeling niet meer.
+  return { lijst: { vorm: 1, winkel: 'jumbo', gemaakt: nu.toISOString(), gelezen: alle.size, regels: VERSIE, producten: fouten.length && vorige && vorige.regels === VERSIE ? metVorige(nieuw, vorige, vandaag) : nieuw }, vers: schappen.length - fouten.length, aantal: schappen.length, fouten };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [van, naar] = process.argv.slice(2);
-  const rijen = await leesBestand('./producten.json');
   const vorige = await leesVorige(van);
-  await bewaar(await maakLijst({ rijen, vorige, haal: (pagina) => haalPagina(BASIS + pagina), nogEens: 1, duur: 12 * 60000 }), rijen.length, naar, vorige);
+  await bewaar(await maakLijst({ vorige, haal: (schap, vanaf) => haalPagina(`${BASIS}${schap}/${vanaf ? '?offSet=' + vanaf : ''}`), duur: 20 * 60000 }), naar, vorige);
 }

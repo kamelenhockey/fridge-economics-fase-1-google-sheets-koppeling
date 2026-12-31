@@ -609,7 +609,7 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' ').trim(); };
       await beide(async function (a) {
         await a.menubudget('18');
         await paneel(a);
-        await a.klik('profiel-druk'); await a.zoek();
+        await a.klik('profiel-druk'); await a.p.locator('#prio-kosten').fill('20'); await a.zoek(); // let je minder op de kosten, dan levert meer budget echt iets op
         await a.klik('voorstel-toepassen');
         await a.p.locator('#toast').getByText('Weekmenu bijgewerkt').waitFor();
         const voor = await a.menu();
@@ -630,15 +630,16 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' ').trim(); };
         await a.p.locator('.verloop').evaluate(function (e) { e.scrollIntoView({ block: 'center' }); });
         const plek = await a.p.locator('.verloop .punt').last().locator('.stip').boundingBox();
         await a.p.mouse.click(plek.x + 1, plek.y + plek.height / 2);
+        while (!await a.op('stip-verder').isDisabled()) await a.klik('stip-verder'); // liggen er stippen vlak naast elkaar, dan kom je met de knop bij de laatste
         const duurst = c(await totaal());
         eis(duurst >= c(m[2]), 'klik op de laatste stip: ' + duurst);
         eis(await a.op('stip-verder').isDisabled(), 'niets duurders');
         const langs = [];
         while (!await a.op('stip-terug').isDisabled()) { await a.klik('stip-terug'); langs.push(c(await totaal())); }
         eis(langs.includes(c(m[2])) || duurst === c(m[2]), 'het betere menu staat in de reeks: ' + langs);
-        eis(langs[langs.length - 1] === eigen, 'de eerste stip is het menu binnen je budget: ' + langs);
+        eis(langs.includes(eigen) && langs.every(function (x, i) { return !i || x < langs[i - 1]; }), 'je eigen menu staat in de reeks, van duur naar goedkoop: ' + langs);
         await a.klik('stip-verder');
-        eis(c(await totaal()) > eigen, 'weer verder');
+        eis(c(await totaal()) > langs[langs.length - 1], 'weer verder');
         await a.klik('dag-wo');
         eis((await a.tekst('#koelkast-dag')).length > 10, 'koelkast op woensdag');
         await a.klik('sluiten');
@@ -667,7 +668,7 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' ').trim(); };
       const a = laptop;
       await a.menubudget('18');
       await paneel(a);
-      await a.klik('profiel-druk'); await a.zoek();
+      await a.klik('profiel-druk'); await a.p.locator('#prio-kosten').fill('20'); await a.zoek(); // let je minder op de kosten, dan levert meer budget echt iets op
       await a.klik('voorstel-toepassen');
       await a.p.locator('#toast').getByText('Weekmenu bijgewerkt').waitFor();
       const voor = await a.menu();

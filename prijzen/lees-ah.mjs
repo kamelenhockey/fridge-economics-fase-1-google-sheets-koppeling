@@ -1,82 +1,131 @@
 /*
-  Leest de prijzen van Albert Heijn bij ahprijsindex.nl, voor een vaste, met de hand gecontroleerde lijst producten (producten-ah.json).
+  Leest alle prijzen van Albert Heijn in de schappen waar onze ingrediënten liggen, bij ahprijsindex.nl.
 
   Albert Heijn houdt programma's tegen. AH Prijsindex is een aparte site, niet van Albert Heijn, die elke week de prijzen van ah.nl verzamelt.
-  Wij openen daar alleen de pagina's van onze eigen producten, één voor één, met een pauze, en zodra de prijs van deze week binnen is die week niet meer.
+  De prijzen vragen we één keer per week: één overzicht per schap, één voor één en met een pauze. De Bonus staat op één pagina, die vragen we elke keer.
   Er gaat niets over jou mee. De app noemt de site als bron.
 
-  Een prijs telt alleen als hij twee keer hetzelfde op de pagina staat, echt is gemeten en de maat van het pak nog klopt.
   Een prijs hoort bij een week. Als dag noemen we de maandag van die week.
+  Welk product bij welk ingrediënt hoort en hoeveel erin zit, staat in regels.mjs en koppel.mjs. Alleen wat past, komt in de lijst van de app.
 
   Gebruik: node prijzen/lees-ah.mjs <vorige lijst> <nieuwe lijst>
 */
 import { pathToFileURL } from 'node:url';
-import { bewaar, cent, dagVan, haalPagina, leesBestand, leesVorige, maakLijst as loop, tekst } from './lijst.mjs';
+import { koppel } from './koppel.mjs';
+import { bewaar, cent, dagVan, haalPagina, leesVorige, maakRegels, maakVrager, metVorige, tekst } from './lijst.mjs';
+import { SCHAPPEN, VERSIE } from './regels.mjs';
 
-const BASIS = 'https://ahprijsindex.nl/product/';
+const BASIS = 'https://ahprijsindex.nl/';
 const PER_DAG = 86400000;
 const plus = (dag, n) => new Date(Date.parse(dag) + n * PER_DAG).toISOString().slice(0, 10);
 const inCent = (w) => (/^\d{1,4}([.,]\d{1,2})?$/.test(String(w)) ? cent(Math.round(Number(String(w).replace(',', '.')) * 100)) : null);
-const maat = (w) => String(w || '').toLowerCase().replace(/\./g, ',').replace(/\s+/g, ' ').trim();
 
 /** De maandag van de week waar deze dag in valt. */
 export const maandagVan = (dag) => plus(dag, -((new Date(dag).getUTCDay() + 6) % 7));
 /** De maandag van een weeknummer. 4 januari valt altijd in week 1. */
 export const maandagVanWeek = (jaar, week) => plus(maandagVan(`${jaar}-01-04`), (week - 1) * 7);
 
-/** "[2026-12-28,2027-01-04)" loopt tot en met 3 januari. */
-function periode(w) {
-  const m = /^\[(\d{4}-\d\d-\d\d),(\d{4}-\d\d-\d\d)\)$/.exec(w || '');
-  return m && m[1] < m[2] ? { van: m[1], tm: plus(m[2], -1) } : null;
+function gegevens(html) {
+  const m = /<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+  if (!m) throw new Error('er staan geen gegevens op de pagina');
+  return JSON.parse(m[1]).props.pageProps;
 }
-
-/** "voor 1.99" wordt "voor 1,99", zoals bij Jumbo. */
+const open = (w) => (typeof w === 'string' ? JSON.parse(w) : w);
 const komma = (t) => t && t.replace(/(\d)\.(\d\d)(?!\d)/g, '$1,$2');
 
-/** Eén productpagina. → { naam, cent, nuCent, acties: [{ tekst, van, tm, online }], gezien: maandag }. Klopt er iets niet, dan komt er een fout. */
-export function leesPagina(html, rij, vandaag = dagVan(new Date())) {
-  const m = /<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html);
-  const p = m ? JSON.parse(m[1]).props.pageProps : {};
-  const info = p.productInfo;
-  if (!info || info.product_id !== rij.nummer) throw new Error('dit product staat niet op de pagina');
-  if (maat(info.product_size) !== maat(rij.maat)) throw new Error(`de inhoud van het pak is veranderd (${info.product_size})`);
-  // De nieuwste week die echt is gemeten. Tussenliggende weken vult de site soms zelf in.
-  const laatste = (Array.isArray(p.prices) ? p.prices : []).filter((x) => x && x.is_interpolated === false && Number.isInteger(x.isoyear) && Number.isInteger(x.isoweek))
-    .map((x) => ({ cent: inCent(x.price), dag: maandagVanWeek(x.isoyear, x.isoweek) })).filter((x) => x.dag <= vandaag).sort((a, b) => (a.dag < b.dag ? 1 : -1))[0];
-  if (!laatste || !laatste.cent) throw new Error('er staat geen prijs');
-  if (laatste.dag < plus(maandagVan(vandaag), -7)) throw new Error(`de prijs is te oud (week van ${laatste.dag})`);
-  const ook = /€\s*([\d.,]+)\s*<span[^>]*>\s*huidig/.exec(html);
-  if (!ook || inCent(ook[1]) !== laatste.cent) throw new Error('de prijs is onduidelijk');
-  // Van de Bonus nemen we wat nu loopt, of anders wat het eerst begint.
-  const bonus = (Array.isArray(p.discounts) ? p.discounts : []).map((x) => ({ ...periode(x && x.bonus_range), tekst: komma(tekst(x && x.bonus_shieldtext, 60)), cent: inCent(x && x.bonus_price) }))
-    .filter((x) => x.van && x.tekst && x.tm >= vandaag).sort((a, b) => (a.van > b.van ? 1 : -1))[0];
-  // "voor 1.99" of "25% korting" geeft de prijs van één pak. Bij "2 voor 3.00" of "1 + 1 gratis" staat er de gewone prijs.
-  const los = bonus && /^(voor\s|\d+\s*%)/i.test(bonus.tekst) && bonus.cent && bonus.cent < laatste.cent ? bonus.cent : null;
-  // De inhoud komt achter de naam, zoals bij Jumbo. De app haalt hem weg als hij dubbel zou staan.
-  const titel = tekst(info.product_title);
-  if (!titel) throw new Error('er staat geen naam');
-  const naam = titel + (/^\d+([.,]\d+)?\s*(kg|g|l|ml|stuks)$/i.test(rij.maat) ? ' ' + rij.maat : '');
-  return { naam, cent: laatste.cent, nuCent: los, acties: bonus ? [{ tekst: bonus.tekst, van: bonus.van, tm: bonus.tm, online: /online/i.test(bonus.tekst) }] : [], gezien: laatste.dag };
+/** Eén overzicht. → { week: maandag, totaal, producten: [{ pagina, naam, maat, cent, gezien }], onder: [nummers van de kleinere schappen] } */
+export function leesOverzicht(html) {
+  const p = gegevens(html);
+  const d = open(p.initData);
+  if (!d || !Array.isArray(d.products) || !Number.isInteger(d.isoyear2) || !Number.isInteger(d.isoweek2)) throw new Error('dit is geen overzicht');
+  const week = maandagVanWeek(d.isoyear2, d.isoweek2);
+  const producten = d.products.map((x) => {
+    const naam = tekst(x.product_title);
+    const prijs = inCent(x.price2);
+    return Number.isInteger(x.product_id) && x.product_id > 0 && naam && prijs ? { pagina: 'wi' + x.product_id, naam, maat: tekst(x.product_size, 40) || '', cent: prijs, gezien: week } : null;
+  }).filter(Boolean);
+  const boom = open(p.taxonomyHierarchy);
+  return { week, totaal: Number(d.n) || producten.length, producten, onder: ((boom && boom.children) || []).map((k) => k.tax_id).filter(Number.isInteger) };
+}
+
+/** De Bonuspagina. → { week: maandag, acties: Map pagina → { tekst, cent } } */
+export function leesBonus(html) {
+  const p = gegevens(html);
+  const rijen = open(p.result);
+  if (!Array.isArray(rijen) || !Number.isInteger(p.initYear) || !Number.isInteger(p.initDOY)) throw new Error('dit is geen Bonuspagina');
+  const acties = new Map();
+  rijen.forEach((x) => { const t = komma(tekst(x && x.bonus_shieldtext, 60)); if (t && Number.isInteger(x.product_id)) acties.set('wi' + x.product_id, { tekst: t, cent: inCent(x.bonus_price) }); });
+  return { week: maandagVan(plus(`${p.initYear}-01-01`, p.initDOY - 1)), acties };
+}
+
+/** Zet de Bonus van deze week erbij. Een Bonusweek loopt van maandag tot en met zondag. */
+export function metBonus(p, bonus) {
+  const { nuCent, acties, ...rest } = p;
+  const b = bonus.acties.get(p.pagina);
+  if (!b) return rest;
+  // "voor 1,99" of "25% korting" geeft de prijs van één pak. Bij "2 voor 3,00" of "1 + 1 gratis" staat er de gewone prijs.
+  const los = /^(voor\s|\d+\s*%)/i.test(b.tekst) && b.cent && b.cent < p.cent ? b.cent : null;
+  const { gezien, ...voor } = rest;
+  return { ...voor, ...(los ? { nuCent: los } : {}), acties: [{ tekst: b.tekst, van: bonus.week, tm: plus(bonus.week, 6), online: /online/i.test(b.tekst) }], gezien };
 }
 
 /**
- * De hele lijst van Albert Heijn. haal(nummer) → html.
- * Een prijs van deze week vragen we niet nog eens. En staat bij drie producten de nieuwe week er nog niet, dan kijken we morgen weer.
+ * Alle schappen. haal(pad) → html. → { lijst, vers, aantal, fouten }
+ * Een schap van deze week vragen we niet nog eens. Staat bij twee schappen de nieuwe week er nog niet, dan kijken we de volgende keer weer.
  */
-export function maakLijst({ rijen, haal, ...rest }) {
+export async function maakLijst({ schappen = [...new Set(Object.values(SCHAPPEN).flatMap((s) => s.ah))], haal, vorige: oud, nu = new Date(), ...rest }) {
+  const vorige = oud && oud.regels === VERSIE ? oud : null; // zijn de regels veranderd, dan lezen we alles opnieuw
+  const vandaag = dagVan(nu);
+  const maandag = maandagVan(vandaag);
+  const vraag = maakVrager({ haal, ...rest });
+  const klaar = { ...(vorige && vorige.schappen) };
+  const alle = new Map();
+  const fouten = [];
   let nogOud = 0;
-  const al = (rij, was, vandaag) => was.gezien === maandagVan(vandaag) || (nogOud >= 3 && was.gezien === plus(maandagVan(vandaag), -7));
-  const lees = async (rij, vandaag) => {
-    const p = leesPagina(await haal(rij.nummer), rij, vandaag);
-    if (p.gezien < maandagVan(vandaag)) nogOud++; else nogOud = -Infinity;
-    return p;
+  let vers = 0;
+  let vorigeWeek = false;
+  // Eerst de Bonus: die telt het meest, en is maar één pagina.
+  let bonus = null;
+  const leesDeBonus = async () => {
+    try { const b = leesBonus(await vraag('discount')); if (b.week === maandag) bonus = b; else return 'Bonus: de pagina is nog van vorige week'; }
+    catch (e) { return 'Bonus: ' + e.message; }
+    return null;
   };
-  return loop({ winkel: 'ah', rijen, sleutel: (rij) => 'wi' + rij.nummer, al, lees, ...rest });
+  let bonusFout = await leesDeBonus();
+  const lees = async (nummer, diep) => {
+    const p = leesOverzicht(await vraag('overview/' + nummer));
+    if (p.week < plus(maandag, -7)) throw new Error(`de prijzen zijn te oud (week van ${p.week})`);
+    let uit = p.producten;
+    // Er staan er hooguit 150 op een pagina. Zijn het er meer, dan lezen we ook de kleinere schappen.
+    if (p.totaal > p.producten.length && diep < 2) for (const n of p.onder) uit = uit.concat((await lees(n, diep + 1)).producten);
+    return { week: p.week, producten: uit };
+  };
+  for (const nummer of schappen) {
+    if (klaar[nummer] === maandag || (nogOud >= 2 && klaar[nummer] === plus(maandag, -7))) { vers++; vorigeWeek = vorigeWeek || klaar[nummer] !== maandag; continue; }
+    try {
+      const p = await lees(nummer, 0);
+      p.producten.forEach((x) => { const al = alle.get(x.pagina); if (al) { if (!al.schap.includes(nummer)) al.schap.push(nummer); } else alle.set(x.pagina, { ...x, schap: [nummer] }); });
+      klaar[nummer] = p.week;
+      if (p.week < maandag) { nogOud++; vorigeWeek = true; } else nogOud = -Infinity;
+      vers++;
+    } catch (e) { fouten.push(`schap ${nummer}: ${e.message}`); }
+  }
+
+  // Gaf de Bonuspagina net een storing, dan proberen we hem aan het eind nog eens.
+  if (bonusFout && !/vorige week/.test(bonusFout)) bonusFout = await leesDeBonus();
+  if (bonusFout) fouten.push(bonusFout);
+
+  const nieuw = maakRegels(new Map([...koppel({ ah: [...alle.values()] })].map(([naam, w]) => [naam, w.ah])), vandaag);
+  let producten = metVorige(nieuw, vorige, vandaag);
+  // Zijn alle schappen van deze week gelezen, dan is een prijs van vorige week van een product dat er niet meer is.
+  if (vers === schappen.length && !vorigeWeek) producten = producten.filter((p) => p.gezien >= maandag);
+  if (bonus) producten = producten.map((p) => metBonus(p, bonus));
+  const gelezen = Math.max(alle.size, (vorige && vorige.gelezen) || 0);
+  return { lijst: { vorm: 1, winkel: 'ah', gemaakt: nu.toISOString(), gelezen, regels: VERSIE, schappen: klaar, producten }, vers, aantal: schappen.length, fouten };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [van, naar] = process.argv.slice(2);
-  const rijen = await leesBestand('./producten-ah.json');
   const vorige = await leesVorige(van);
-  await bewaar(await maakLijst({ rijen, vorige, haal: (nummer) => haalPagina(BASIS + nummer), pauze: 2500, nogEens: 4, geduld: 20, duur: 20 * 60000 }), rijen.length, naar, vorige);
+  await bewaar(await maakLijst({ vorige, haal: (pad) => haalPagina(BASIS + pad), pauze: 2000, nogEens: 6, duur: 40 * 60000 }), naar, vorige);
 }

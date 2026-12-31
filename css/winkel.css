@@ -193,12 +193,12 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
   .druk-menu td { width: 28%; }
 }
 
-/* Prijzen zoeken voor het hele menu: per product de twee winkels naast elkaar */
+/* Alle prijzen bekijken: per product de twee winkels naast elkaar */
 .prijskeuze { margin: 0; padding: 0; list-style: none; border-top: 1px solid #dfe6dc; }
 .prijskeuze > li { padding: .8rem 0 .6rem; border-bottom: 1px solid #dfe6dc; }
 .prijskeuze h3 { margin: 0 0 .2rem; }
-.prijskeuze-vak { display: grid; grid-template-columns: auto 1fr; gap: .6rem; min-height: 44px; padding: .4rem 0; cursor: pointer; overflow-wrap: anywhere; }
-.prijskeuze-vak input { width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--den); }
+.prijskeuze-vak { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem; width: 100%; min-height: 44px; padding: .4rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.prijskeuze-vak:hover strong { text-decoration: underline; }
 .prijskeuze-vak strong { font-variant-numeric: tabular-nums; }
 .prijskeuze-vak small { display: block; color: var(--inkt-zacht); line-height: 1.35; }
 .onthoud { margin-top: .75rem; }
@@ -209,9 +209,20 @@ button.regel-prijs { align-self: stretch; min-width: 64px; min-height: 56px; pad
 .prijsstand strong { white-space: nowrap; }
 @media (min-width: 46rem) {
   .prijskeuze > li { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; column-gap: 1.5rem; }
-  .prijskeuze h3 { grid-column: 1 / -1; }
+  .prijskeuze h3, .prijskeuze > li > .knop { grid-column: 1 / -1; justify-self: start; }
   .prijskeuze-vak[data-winkel="ah"] { grid-column: 1; }
   .prijskeuze-vak[data-winkel="jumbo"] { grid-column: 2; }
 }
+/* Gerechten op prijs */
+.optie.prijsgerecht { grid-template-columns: auto minmax(0, 1fr) auto; }
+.optie.prijsgerecht .reden { color: var(--den); font-weight: 600; }
+.pp { text-align: right; }
+.optie .pp strong { font-size: 1.15rem; }
+.pp-groot { font-size: 1.1rem; }
+.pp-groot strong { font-size: 1.9rem; letter-spacing: -.01em; }
+.dagkeuze { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .4rem; }
+.prijsdelen small, .prijsdelen .actielabel { display: block; }
+.prijsdelen .actielabel { width: fit-content; }
+.prijsdelen small { color: var(--inkt-zacht); }
 dialog progress { width: 100%; height: .75rem; accent-color: var(--den); }
 .bon-rij small.richt { color: var(--inkt-zacht); }

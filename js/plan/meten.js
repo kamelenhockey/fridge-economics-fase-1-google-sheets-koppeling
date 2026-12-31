@@ -11,7 +11,7 @@
   // Hoeveel telt als "volop" per persoon? Alleen om gerechten met elkaar te vergelijken.
   const GROENTE = { ontbijt: 100, lunch: 100, diner: 200 };
   const EIWIT = { ontbijt: 15, lunch: 20, diner: 30 };
-  const GRAAN = ['havermout', 'brood', 'wraps', 'penne', 'volkoren-penne', 'couscous', 'rijst'].map(function (x) { return 'ingredient:' + x; });
+  const GRAAN = ['havermout', 'muesli', 'brood', 'wraps', 'pitabroodjes', 'naanbrood', 'crackers', 'penne', 'volkoren-penne', 'fusilli', 'macaroni', 'spaghetti', 'volkoren-spaghetti', 'lasagnebladen', 'gnocchi', 'mie', 'noedels', 'couscous', 'bulgur', 'quinoa', 'rijst', 'zilvervliesrijst'].map(function (x) { return 'ingredient:' + x; });
 
   function klem(x) { return Math.max(0, Math.min(1, x)); }
 

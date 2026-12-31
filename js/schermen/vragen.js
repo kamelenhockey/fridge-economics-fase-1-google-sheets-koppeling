@@ -138,7 +138,7 @@
     const stand = app.blad().stand;
     const v = record ? record.velden : null;
     const oud = record ? stand.records.get(soorten.aanbiedingId(record.recordId)) : null;
-    const actie = oud && !oud.verwijderd ? oud : null;
+    const actie = oud && !oud.verwijderd ? oud : record && record.nieuw ? record.actie : null;
     const a = actie ? actie.velden : null;
     const inkoopdag = keuken.boodschappendag(stand, app.maandag, app.vandaag());
     const kaart = Object.keys(KAARTEN).find(function (k) { return KAARTEN[k].winkel === winkel; });
@@ -204,7 +204,7 @@
         el('div', { class: 'velden' }, veld('Inhoud van een pak', inhoud), veld('Eenheid', eenheid)),
         veld('Aanbieding', soort), actievelden,
         el('p', { class: 'klein' }, 'Vul in wat je zelf in de winkel of folder hebt gezien. Schat je het? Vink dan richtprijs aan. Dat zie je terug op je bon.'),
-        el('p', { class: 'klein' }, 'Deze prijs blijft staan als je nieuwe aanbiedingen ophaalt.')],
+        el('p', { class: 'klein' }, 'Jouw prijs gaat voor de prijs uit de lijst van de winkel. Haal je hem weg, dan telt die weer.')],
       lees: function () {
         if (!naam.value.trim()) return { fout: 'Vul de naam in die op de verpakking staat.' };
         const p = geld.leesPrijs(bedrag.value);
@@ -218,7 +218,7 @@
           prijs: { cent: p.cent, per: per.value, soort: soort.value === 'verkoop' ? 'verkoop' : 'normaal' }, actie: act.actie, bron: aan(richt) ? 'schatting' : 'zelf' }, record, app.vandaag()) };
       },
       klaar: 'Prijs bewaard',
-      wis: record ? { tekst: 'Verwijder', klaar: 'Prijs verwijderd', wijzigingen: function () { return invullen.wisPrijs(app.blad().stand, record); } } : null
+      wis: record && !record.nieuw ? { tekst: 'Verwijder', klaar: 'Prijs verwijderd', wijzigingen: function () { return invullen.wisPrijs(app.blad().stand, record); } } : null
     });
   }
 

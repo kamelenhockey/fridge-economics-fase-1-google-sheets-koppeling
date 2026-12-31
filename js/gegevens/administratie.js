@@ -12,6 +12,7 @@
   const { rond, naarBasis } = FE.reken.eenheden;
   const { week: W, recept } = FE.plan;
   const { keuken, invullen, weekmenu } = FE.gegevens;
+  const laag = function () { return FE.gegevens.prijslaag; }; // dat bestand laadt later dan dit
   const { levend, waarde } = keuken;
   const WINKELS = Object.keys(soorten.WINKELNAAM);
 
@@ -19,12 +20,20 @@
 
   /** Wat kosten zoveel stuks van dit product aan de kassa, met de actie van die dag? null als de prijs onbekend is. */
   function kassaprijs(inv, productId, aantal) {
-    const p = inv.levering.artikelen.find(function (x) { return x.id === productId; });
+    const l = inv.levering;
+    const los = l.artikelen.some(function (x) { return x.id === productId; }) ? null : laag().vind(l, productId);
+    const p = los ? los.artikel : l.artikelen.find(function (x) { return x.id === productId; });
     const ing = new Map(inv.ingredienten.map(function (i) { return [i.id, i]; }));
     const inhoud = p && naarBasis(p.inhoud, ing.get(p.ingredientId));
     if (!inhoud) return null;
-    const k = FE.reken.mand.bereid(new Map([[p.ingredientId, rond(inhoud * aantal)]]), ing, [p], inv.levering.aanbiedingen, inv.keuze).bruikbaar[0];
+    const k = FE.reken.mand.bereid(new Map([[p.ingredientId, rond(inhoud * aantal)]]), ing, [p], los ? [los.aanbieding].filter(Boolean) : l.aanbiedingen, inv.keuze).bruikbaar[0];
     return k ? { cent: FE.reken.prijs.tabel(k.los, k.acties, aantal)[aantal].cent, volCent: k.los * aantal } : null;
+  }
+
+  /** De aanbieding uit de prijslijst voor dit pak, in dezelfde vorm als een bewaarde. */
+  function lopend(l, id) {
+    const a = l && (l.aanbiedingen.find(function (x) { return x.live && x.productIds.indexOf(id) !== -1; }) || (laag().vind(l, id) || {}).aanbieding);
+    return a ? { status: a.status, periode: { van: a.van, tm: a.tm } } : null;
   }
 
   function betaald(stand, week) {
@@ -83,11 +92,11 @@
    * Je betaalde iets anders dan de app dacht. Wat kost één pak dan in jouw winkel? → { record, naam, winkel, cent, was } of null als dat niet zeker is.
    * Met een aanbieding, of als het bedrag niet door het aantal te delen is, weten we de gewone prijs niet. Een heel ander bedrag is vaak een tikfout.
    */
-  function winkelprijs(stand, regel, aantal, cent, dag) {
-    const r = regel.soort === 'menu' ? stand.records.get(regel.regel.productId) : null;
+  function winkelprijs(stand, regel, aantal, cent, dag, levering) {
+    const r = regel.soort === 'menu' ? laag().record(stand, levering, regel.regel.productId) : null;
     if (!r || r.verwijderd || !(cent > 0) || !(aantal > 0) || cent % aantal) return null;
     const v = r.velden;
-    const a = waarde(stand, soorten.aanbiedingId(r.recordId));
+    const a = waarde(stand, soorten.aanbiedingId(r.recordId)) || lopend(levering, r.recordId);
     const pak = cent / aantal;
     if (!v.prijs || v.prijs.per !== 'verpakking' || v.prijs.soort !== 'normaal' || (a && a.status !== 'uit' && a.periode.van <= dag && a.periode.tm >= dag) || v.geldig) return null;
     if (pak === v.prijs.cent || pak < v.prijs.cent / 2 || pak > v.prijs.cent * 2) return null;
@@ -133,8 +142,11 @@
         partijen.push({ id: soorten.partijVanAankoop(g.regel.id), ingredientId: ing, begin: naarBasis(begin, namen.get(ing)), mutaties: [], reserveringen: [], gebruikVoor: p.gebruikVoor });
         uit = uit.concat(invullen.zet(stand, 'voorraadpartij', soorten.partijVanAankoop(g.regel.id), p));
       }
-      const eigen = g.onthoud ? winkelprijs(stand, g.regel, g.aantal, g.cent, dag) : null;
-      if (eigen) uit = uit.concat(invullen.gewijzigd(eigen.record, { prijs: { cent: eigen.cent, per: 'verpakking', soort: 'normaal' }, bron: 'winkel', gecontroleerd: dag }));
+      const eigen = g.onthoud ? winkelprijs(stand, g.regel, g.aantal, g.cent, dag, k.inv.levering) : null;
+      if (eigen) {
+        const prijs = { prijs: { cent: eigen.cent, per: 'verpakking', soort: 'normaal' }, bron: 'winkel', gecontroleerd: dag };
+        uit = uit.concat(eigen.record.nieuw ? invullen.zet(stand, 'winkelproduct', eigen.record.recordId, Object.assign({}, eigen.record.velden, prijs)) : invullen.gewijzigd(eigen.record, prijs));
+      }
       if (r.productId) {
         const v = stand.records.get(soorten.menuvinkjeId(k.week, r.productId));
         if (v && !v.verwijderd && v.velden.aantal) uit = uit.concat(invullen.gewijzigd(v, { aantal: 0 }));

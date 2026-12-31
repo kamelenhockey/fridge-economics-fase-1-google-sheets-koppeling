@@ -21,11 +21,15 @@
   /** De prijzen en acties van nu, op nummer. */
   function prijzen(app) {
     const stand = app.blad().stand;
-    if (!bewaard || bewaard.stand !== stand || bewaard.demo !== app.demoOpen) {
-      const l = app.levering() || FE.reken.prijsbron.controleer(keuken.bron(stand).lees());
+    if (!bewaard || bewaard.stand !== stand || bewaard.demo !== app.demoOpen || bewaard.lijsten !== app.prijslijsten || bewaard.dag !== app.vandaag() || bewaard.week !== app.maandag) {
+      const nu = app.levering();
+      const l = nu || FE.reken.prijsbron.controleer(keuken.bron(stand).lees());
       const actie = new Map();
       l.aanbiedingen.forEach(function (a) { a.productIds.forEach(function (id) { actie.set(id, a); }); });
-      bewaard = { stand: stand, demo: app.demoOpen, artikel: new Map(l.artikelen.map(function (a) { return [a.id, a]; })), actie: actie };
+      const artikel = new Map(l.artikelen.map(function (a) { return [a.id, a]; }));
+      // Op je lijst kan een pak staan dat nu niet meer het voordeligst is.
+      (weekmenu.bon(stand, app.maandag) || { regels: [] }).regels.forEach(function (r) { const x = artikel.has(r.productId) ? null : FE.gegevens.prijslaag.vind(nu, r.productId); if (x) { artikel.set(r.productId, x.artikel); if (x.aanbieding) actie.set(r.productId, x.aanbieding); } });
+      bewaard = { stand: stand, demo: app.demoOpen, lijsten: app.prijslijsten, dag: app.vandaag(), week: app.maandag, artikel: artikel, actie: actie };
     }
     return bewaard;
   }
@@ -46,9 +50,7 @@
     const p = prijzen(app);
     const uit = [];
     const h = l.bon ? weekmenu.huidigeBon(stand, week, app.vandaag(), app.levering()) : null;
-    if (h && !h.actueel && week >= datum.maandagVan(app.vandaag()) && (h.bon.regels.length || l.bon.regels.length)) uit.push(el('div', { class: 'menu-let' }, el('p', null, 'Je menu of voorraad is veranderd. Deze lijst hoort nog bij het vorige menu.'), knop('Werk bij', '', app.werkBonBij, { 'data-focus': 'werk-lijst-bij' })));
-    const nieuws = l.bon && l.bon.regels.length ? FE.schermen.prijszoeker.nieuws(app, 'menu-let') : null; // juist voordat je gaat kopen telt dit
-    if (nieuws) uit.push(nieuws);
+    if (h && !h.actueel && week >= datum.maandagVan(app.vandaag()) && (h.bon.regels.length || l.bon.regels.length)) uit.push(el('div', { class: 'menu-let', 'data-let': h.prijzen ? 'prijzen' : 'menu' }, el('p', null, FE.schermen.weekmenu.bijwerktekst(h)), knop('Werk bij', '', app.werkBonBij, { 'data-focus': 'werk-lijst-bij' })));
     WINKELS.forEach(function (x) {
       const eigen = w.regels.filter(function (r) { return r.velden.winkel === x; });
       if (!l[x].length && !eigen.length) return;
@@ -132,8 +134,7 @@
   function verbeter(app, r) {
     const stand = app.blad().stand;
     const i = keuken.ingredienten(stand).find(function (x) { return x.id === r.ingredientId; });
-    const rec = stand.records.get(r.productId);
-    FE.schermen.vragen.prijs(app, i, r.winkel, rec && !rec.verwijderd ? rec : undefined);
+    FE.schermen.vragen.prijs(app, i, r.winkel, FE.gegevens.prijslaag.record(stand, app.levering(), r.productId) || undefined);
   }
 
   // ---------- De bedragen, elk apart ----------
@@ -141,7 +142,7 @@
   let laatst = null;
   function lees(app) {
     const b = app.voorstel.basis();
-    if (laatst && laatst.b === b) return laatst.uit;
+    if (laatst && laatst.b === b && laatst.p === prijzen(app)) return laatst.uit;
     const bon = weekmenu.bon(b.stand, b.week);
     const pay = administratie.betaald(b.stand, b.week);
     const p = prijzen(app);
@@ -153,7 +154,7 @@
       const toen = keuken.levend(b.stand, 'ronde').filter(function (r) { return r.velden.week === b.week && r.velden.voorraadCent != null; }).map(function (r) { return r.velden.voorraadCent; });
       uit.voorraad = toen.length ? Math.max.apply(null, toen) : administratie.voorraadvoordeel(keuken.invoer(b.stand, b.week, b.bon && b.actueel ? b.bon.vanaf : b.vandaag, app.levering()), b.uitkomst);
     }
-    laatst = { b: b, uit: uit };
+    laatst = { b: b, p: p, uit: uit };
     return uit;
   }
   /** Losse regels, nooit één grote besparing. */

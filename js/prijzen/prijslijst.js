@@ -1,5 +1,6 @@
 /*
   De prijzen van Albert Heijn en Jumbo. Een programma bij GitHub leest vier keer per dag Jumbo.com en AH Prijsindex, en maakt per winkel één klein bestand. Zie de map prijzen.
+  Er staan alle producten in die bij een ingrediënt van de app horen: ruim tweeduizend.
   De app haalt die twee bestanden in hun geheel op. Er gaat dus nooit iets mee over wat jij eet, hebt of zoekt.
   Er staat niets in dat we zomaar vertrouwen: een regel die niet precies klopt, valt weg.
 */
@@ -46,7 +47,7 @@
     if (!j || j.vorm !== 1 || j.winkel !== winkel || !Array.isArray(j.producten)) return null;
     const uit = [];
     const al = new Set();
-    j.producten.slice(0, 500).forEach(function (p) {
+    j.producten.slice(0, 4000).forEach(function (p) {
       const i = p && typeof p.voor === 'string' && FE.gegevens.ingredienten.PER_ID.get(soorten.ingredientId(p.voor));
       if (!i || p.eenheid !== i.eenheid || !(Number.isFinite(p.inhoud) && p.inhoud > 0 && p.inhoud <= 20000) || !cent(p.cent) || typeof p.naam !== 'string' || !p.naam.trim()) return;
       if (!datum.isDatum(p.gezien) || p.gezien > datum.verschuif(vandaag, 1) || typeof p.pagina !== 'string' || !soort.pagina.test(p.pagina) || al.has(p.pagina)) return;
@@ -82,9 +83,13 @@
     /** Beide winkels tegelijk. Gaat het bij de ene mis, dan heb je de andere nog. */
     return {
       haal: function () { return Promise.all(Object.keys(LIJSTEN).map(een)); },
-      /** Wat je zag en niet overnam. Staat alleen op dit apparaat. */
-      leesGezien: async function () { const l = await o.opslag.leesInstelling('prijzenGezien').catch(function () { return null; }); return new Set(Array.isArray(l) ? l : []); },
-      bewaarGezien: function (l) { return o.opslag.zetInstelling('prijzenGezien', l).catch(function () {}); }
+      /** Wat er nog op dit apparaat staat van de vorige keer. Zo heb je ook zonder internet meteen prijzen. → [lijst] */
+      bewaard: async function () {
+        const vandaag = datum.vandaag(o.nu());
+        const uit = [];
+        for (const w of Object.keys(LIJSTEN)) { const l = lees(await o.opslag.leesInstelling(LIJSTEN[w].sleutel).catch(function () { return null; }), w, vandaag); if (l) uit.push(l); }
+        return uit;
+      }
     };
   }
 

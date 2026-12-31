@@ -9,8 +9,8 @@
   'use strict';
 
   const { soorten, datum, ids, plansoorten } = FE.kern;
-  const { week: W, wensen, recept } = FE.plan;
-  const { keuken, invullen } = FE.gegevens;
+  const { week: W, wensen, recept, kansen } = FE.plan;
+  const { keuken, invullen, gerechten } = FE.gegevens;
   const { levend, waarde } = keuken;
 
   // ---------- Profiel, keuken en smaak ----------
@@ -45,7 +45,7 @@
   /** Vindt ook een eigen recept dat je hebt verwijderd: weken waarin het al stond, blijven kloppen. */
   function zoeker(stand) {
     const alle = new Map(FE.gegevens.recepten.RECEPTEN.concat(eigen(stand, true)).map(function (r) { return [r.id + '@' + r.versie, r]; }));
-    return function (id, versie, variant) { const r = alle.get(id + '@' + versie); return r ? recept.maak(r, variant) : null; };
+    return function (id, versie, variant) { const r = alle.get(id + '@' + versie) || gerechten.lees(id, versie); return r ? recept.maak(r, variant) : null; };
   }
 
   // ---------- Het bewaarde plan ----------
@@ -83,13 +83,32 @@
     return plan ? uit.concat(W.eetmomenten(plan, zoek).eetmomenten) : uit;
   }
 
+  /**
+   * Waar de planner uit kiest. Zijn de winkelprijzen binnen, dan zijn dat de gerechten die nu voordelig zijn, plus je favorieten en wat er al in je menu staat.
+   * Zonder winkelprijzen valt er niets op prijs te kiezen. Dan zijn het de vaste recepten.
+   */
+  function kiesbaar(ctx, plan) {
+    const op = kansen.kandidaten(ctx, plan);
+    const uit = new Map();
+    const zet = function (r) { if (r && !uit.has(r.id)) uit.set(r.id, r); };
+    (op || ctx.recepten).forEach(zet);
+    if (op) {
+      Object.keys(ctx.profiel.voorkeur.recept).sort().forEach(function (id) { if (ctx.profiel.voorkeur.recept[id] === 'favoriet') zet(ctx.recepten.find(function (r) { return r.id === id; }) || gerechten.lees(id)); });
+      W.SOORTEN.forEach(function (s) { // is er voor een soort bijna niets te vinden, dan mag alles
+        if (Array.from(uit.values()).filter(function (r) { return r.soorten.indexOf(s) !== -1; }).length < 4) ctx.recepten.forEach(function (r) { if (r.soorten.indexOf(s) !== -1) zet(r); });
+      });
+    }
+    if (plan) W.lijst(plan).forEach(function (m) { if (m.recept) zet(ctx.recepten.find(function (r) { return r.id === m.recept.id; }) || gerechten.lees(m.recept.id, m.recept.versie)); });
+    return Array.from(uit.values());
+  }
+
   /** Alles wat de planner nodig heeft. vandaag en de prijzen komen van buiten. */
   function context(stand, week, vandaag, levering) {
     const inv = keuken.invoer(stand, week, vandaag, levering, null);
     const ing = new Map(inv.ingredienten.map(function (i) { return [i.id, i]; }));
     const b = waarde(stand, FE.kern.schema.weekbudgetId(week));
     const betaald = levend(stand, 'aankoop').reduce(function (n, r) { return n + (r.velden.week === week ? r.velden.betaaldCent || 0 : 0); }, 0);
-    return {
+    const ctx = {
       profiel: profiel(stand), recepten: recepten(stand), zoek: zoeker(stand), ingredienten: ing, vandaag: vandaag, koopdatum: inv.keuze.datum, zondag: datum.verschuif(week, 6),
       partijen: inv.partijen, levering: inv.levering, keuze: inv.keuze, andere: inv.eetmomenten,
       // Wat je al betaalde is op. De planner verdeelt alleen wat er van je weekbudget over is.
@@ -101,11 +120,13 @@
         });
       }
     };
+    ctx.kiesbaar = kiesbaar(ctx, lees(stand, week));
+    return ctx;
   }
 
   // ---------- De bon bij het menu ----------
 
-  /** Verandert zodra iets verandert waar de bon van afhangt. */
+  /** Verandert zodra iets verandert waar de bon van afhangt. De prijslijsten van de winkels staan er niet in: die veranderen elke dag, en je boodschappenlijst verandert daar niet vanzelf door. */
   function vinger(inv) {
     return ids.controlegetal(ids.stabiel([
       inv.eetmomenten.map(function (m) { return [m.id, m.datum, m.porties, m.eters, !!m.alleenVoorraad, m.ingredienten.map(function (x) { return [x.ingredientId, x.hoeveelheid]; })]; }),
@@ -113,8 +134,8 @@
         const extra = [p.eerstOp ? 1 : 0, p.basis ? 1 : 0, p.reserveringen.map(function (r) { return r.aantal; })];
         return [p.id, p.ingredientId, p.begin == null ? null : FE.reken.voorraad.aanwezig(p), p.gebruikVoor].concat(extra[0] || extra[1] || extra[2].length ? [extra] : []);
       }),
-      inv.levering.artikelen.map(function (p) { return [p.id, p.inhoud, p.prijs]; }),
-      inv.levering.aanbiedingen.map(function (a) { return [a.id, a.regel, a.van, a.tm, a.kaart, a.maxKeer, a.persoonlijk, a.geactiveerd, a.status, a.productIds]; }), inv.keuze]));
+      inv.levering.artikelen.filter(eigenPrijs).map(function (p) { return [p.id, p.inhoud, p.prijs]; }),
+      inv.levering.aanbiedingen.filter(eigenPrijs).map(function (a) { return [a.id, a.regel, a.van, a.tm, a.kaart, a.maxKeer, a.persoonlijk, a.geactiveerd, a.status, a.productIds]; }), inv.keuze]));
   }
 
   /**
@@ -139,9 +160,17 @@
     };
   }
 
+  function eigenPrijs(x) { return !x.live; }
+  /** Koop je bij deze twee bonnen precies hetzelfde voor hetzelfde geld? */
+  function zelfdeKoop(a, b) {
+    const kern = function (x) { return ids.stabiel([x.cent, x.ontbreekt.slice().sort(), x.regels.map(function (r) { return [r.productId, r.aantal, r.cent]; })]); };
+    return kern(a) === kern(b);
+  }
+
   /**
    * De bon van deze week, zoals bewaard of opnieuw uitgerekend.
-   * → { uitkomst, bon, actueel } actueel: de bewaarde winkellijst klopt nog met je menu, voorraad en prijzen
+   * → { uitkomst, bon, actueel, prijzen, oud } actueel: de bewaarde winkellijst klopt nog met je menu, voorraad en prijzen
+   * prijzen: alleen de winkelprijzen zijn anders. oud is dan de bewaarde bon, en bon wat hetzelfde menu nu kost.
    */
   function huidigeBon(stand, week, vandaag, levering) {
     const plan = lees(stand, week);
@@ -149,10 +178,13 @@
     const oud = bon(stand, week);
     if (oud && datum.isDatum(oud.vanaf)) {
       const x = maakBon(stand, plan, oud.vanaf, levering);
-      if (x.bon.vinger === oud.vinger) return { uitkomst: x.uitkomst, bon: oud, actueel: true };
+      if (x.bon.vinger === oud.vinger) {
+        const nieuw = !!levering && levering.live && !zelfdeKoop(oud, x.bon);
+        return { uitkomst: x.uitkomst, bon: nieuw ? x.bon : oud, actueel: !nieuw, prijzen: nieuw, oud: oud };
+      }
     }
     const n = maakBon(stand, plan, vandaag, levering);
-    return { uitkomst: n.uitkomst, bon: n.bon, actueel: false };
+    return { uitkomst: n.uitkomst, bon: n.bon, actueel: false, prijzen: false, oud: oud };
   }
 
   // ---------- Wijzigingen ----------
@@ -166,12 +198,27 @@
     return invullen.zet(stand, 'weekplan', soorten.weekplanId(plan.week), velden);
   }
 
-  /** Na nieuwe voorraad of prijzen: werk de bonnen bij van dit menu en van latere weken. Gerechten blijven staan. */
-  function werkBonnenBij(stand, vandaag, levering) {
+  /**
+   * Na nieuwe voorraad of eigen prijzen: werk de bonnen bij van dit menu en van latere weken. Gerechten blijven staan.
+   * Zijn alleen de winkelprijzen anders, dan blijft een complete lijst zoals hij is tot je zelf bijwerkt (alles: true). Anders verspringt je lijst terwijl je in de winkel staat.
+   */
+  function werkBonnenBij(stand, vandaag, levering, alles) {
     const nu = datum.maandagVan(vandaag);
     return levend(stand, 'weekplan').filter(function (r) { return r.velden.week >= nu; }).reduce(function (uit, r) {
       const h = huidigeBon(stand, r.velden.week, vandaag, levering);
-      return h.actueel ? uit : uit.concat(invullen.zet(stand, 'weekplan', r.recordId, { bon: h.bon }));
+      return h.actueel || (h.prijzen && !alles && h.oud.volledig) ? uit : uit.concat(invullen.zet(stand, 'weekplan', r.recordId, { bon: h.bon }));
+    }, []);
+  }
+
+  /**
+   * Er zijn nieuwe winkelprijzen. Ontbrak er een prijs op een bewaarde lijst en is die er nu, dan vullen we die lijst aan.
+   * Een lijst die al compleet was, blijft precies zoals hij is. Ook als je menu of voorraad intussen anders is: dat zie je zelf en werk je zelf bij.
+   */
+  function vulBonnenAan(stand, vandaag, levering) {
+    const nu = datum.maandagVan(vandaag);
+    return levend(stand, 'weekplan').filter(function (r) { return r.velden.week >= nu && r.velden.bon && !r.velden.bon.volledig; }).reduce(function (uit, r) {
+      const h = huidigeBon(stand, r.velden.week, vandaag, levering);
+      return !h || h.actueel || !h.oud || h.bon.ontbreekt.length >= h.oud.ontbreekt.length ? uit : uit.concat(invullen.zet(stand, 'weekplan', r.recordId, { bon: h.bon }));
     }, []);
   }
 
@@ -229,5 +276,5 @@
     }, []);
   });
 
-  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, profielRecords, winkellijsten };
+  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, vulBonnenAan, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, profielRecords, winkellijsten };
 })(FE);

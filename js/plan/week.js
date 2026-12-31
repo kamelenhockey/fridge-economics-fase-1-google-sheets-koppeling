@@ -171,11 +171,15 @@
       return { id: m.id, vast: m.vast || m.klaar || m.wat === 'rest', familie: r ? r.familie : null, naam: r ? r.naam : null, r: r };
     });
   }
-  /** De harde eisen voor afwisseling per soort maaltijd: { maxKeer, minUniek, zelfde, hooguit, wissel } */
+  const GEWOON = { ontbijt: 4, lunch: 3, diner: 2 }; // zo vaak mag hetzelfde gerecht in een voorstel, als je zelf niets hebt ingesteld
+  /**
+   * De harde eisen voor afwisseling per soort maaltijd: { maxKeer, minUniek, zelfde, hooguit, gewoon }
+   * gewoon: de grens die geldt zolang je zelf niets koos. Alleen voor voorstellen, en alleen als er genoeg te kiezen is. Wat je zelf neerzet mag altijd.
+   */
   function variatie(profiel, soort) {
     const v = Object.assign({ maxKeer: null, minUniek: null }, (profiel.variatie || {})[soort]);
     const ritme = soort === 'ontbijt' ? (profiel.ontbijt || {}).ritme : null;
-    return { maxKeer: ritme === 'anders' ? 1 : ritme ? null : v.maxKeer, minUniek: ritme ? null : v.minUniek, zelfde: ritme === 'zelfde', hooguit: ritme === 'twee' ? 2 : null };
+    return { maxKeer: ritme === 'anders' ? 1 : ritme ? null : v.maxKeer, minUniek: ritme ? null : v.minUniek, zelfde: ritme === 'zelfde', hooguit: ritme === 'twee' ? 2 : null, gewoon: ritme || 'maxKeer' in ((profiel.variatie || {})[soort] || {}) ? null : GEWOON[soort] };
   }
   function variatiefouten(plan, zoek, profiel) {
     const uit = [];
@@ -192,5 +196,5 @@
     return uit;
   }
 
-  FE.plan.week = { DAGEN, SOORTEN, SOORTNAAM, IDS, LEEG, dagVan, soortVan, datumVan, moment, eters, isKlaar, zet, kies, wissel, lijst, restenVan, porties, telling, eetmomenten, planId, beoordeel, controles, families, variatie, naamVan };
+  FE.plan.week = { GEWOON, DAGEN, SOORTEN, SOORTNAAM, IDS, LEEG, dagVan, soortVan, datumVan, moment, eters, isKlaar, zet, kies, wissel, lijst, restenVan, porties, telling, eetmomenten, planId, beoordeel, controles, families, variatie, naamVan };
 })(FE);

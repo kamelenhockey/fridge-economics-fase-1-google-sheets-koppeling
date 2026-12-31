@@ -28,7 +28,7 @@
     let budget = eigen ? b.ctx.budget : null;
 
     function van(k) {
-      if (!cijfers.has(k.sleutel)) { const plan = pas(k); const u = weekmenu.maakBon(b.stand, plan, b.vandaag, app.levering()).uitkomst; cijfers.set(k.sleutel, { plan: plan, uitkomst: u, c: uitleg.samenvat(plan, b.ctx, u) }); }
+      if (!cijfers.has(k.sleutel)) { const plan = pas(k); const u = weekmenu.maakBon(b.stand, plan, b.vandaag, b.levering).uitkomst; cijfers.set(k.sleutel, { plan: plan, uitkomst: u, c: uitleg.samenvat(plan, b.ctx, u) }); }
       return cijfers.get(k.sleutel);
     }
     function reken() {

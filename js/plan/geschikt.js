@@ -198,5 +198,5 @@
     return redenen;
   }
 
-  FE.plan.geschikt = { beoordeel, rest, grenzen, doelen, dagdeel, past };
+  FE.plan.geschikt = { etenswaar, beoordeel, rest, grenzen, doelen, dagdeel, past };
 })(FE);

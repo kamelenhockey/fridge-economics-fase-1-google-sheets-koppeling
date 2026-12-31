@@ -140,6 +140,18 @@
         { 'data-focus': 'n-' + w + i.id, 'aria-label': (lijst.length ? 'Ander pak erbij voor ' : 'Vul prijs in voor ') + bij }));
     }
 
+    /** Wat er nu het voordeligst is bij deze winkel, met je eigen prijzen ernaast. Tik voor alle pakken. */
+    function lijstcel(i, w) {
+      const g = FE.schermen.prijszoeker.overzicht(app).find(function (x) { return x.id === i.id; });
+      const rijen = g ? g.rijen.filter(function (r) { return r.winkel === w; }).filter(function (r, n) { return !n || r.eigen; }) : [];
+      const bij = i.naam + ' bij ' + WINKELS[w].naam;
+      return el('td', null, rijen.map(function (r) {
+        return el('span', { class: 'prijs-eigen' },
+          link(geld.alsEuro(r.cent), function () { if (r.eigen) vraag('prijs')(app, i, w, FE.gegevens.prijslaag.record(app.blad().stand, app.levering(), r.id)); else FE.schermen.prijszoeker.open(app, { product: i.id }); }, 'w-' + r.id, r.eigen ? 'Jouw prijs van ' + bij + ' wijzigen' : 'Alle prijzen van ' + i.naam),
+          el('small', null, r.naam + ', ' + hoeveelheid.alsTekst(r.inhoud) + (r.eigen ? ', jouw prijs' : '')), r.actie ? el('span', { class: 'actielabel' }, r.actie.tekst + ' t/m ' + datum.kort(r.actie.tm)) : null);
+      }), rijen.length ? null : knop('Vul prijs in', '', function () { vraag('prijs')(app, i, w); }, { 'data-focus': 'n-' + w + i.id, 'aria-label': 'Vul prijs in voor ' + bij }));
+    }
+
     /** De verzonnen prijzen van het voorbeeld. Alleen om te bekijken. */
     function voorbeeldcel(i, w, invoer) {
       const acties = invoer.levering.aanbiedingen;
@@ -170,7 +182,7 @@
         nodig.length ? el('table', { class: 'prijzen' }, el('thead', null, el('tr', null, el('th', { scope: 'col' }, el('span', { class: 'alleen-lezer' }, 'Product')),
           Object.keys(WINKELS).map(function (w) { return el('th', { scope: 'col' }, WINKELS[w].naam); }))),
           el('tbody', null, nodig.map(function (i) {
-            return el('tr', null, el('th', { scope: 'row' }, i.naam), Object.keys(WINKELS).map(function (w) { return app.demoOpen ? voorbeeldcel(i, w, invoer) : prijscel(stand, i, w, producten, acties); }));
+            return el('tr', null, el('th', { scope: 'row' }, i.naam), Object.keys(WINKELS).map(function (w) { return app.demoOpen ? voorbeeldcel(i, w, invoer) : invoer.levering.live ? lijstcel(i, w) : prijscel(stand, i, w, producten, acties); }));
           }))) : el('p', { class: 'klein' }, 'Hier vul je straks de prijzen in van wat je nodig hebt.')];
     }
 
@@ -186,7 +198,7 @@
       const invoer = keuken.invoer(stand, app.maandag, bewaard && bewaard.actueel ? bewaard.bon.vanaf : vandaag, levering); // dezelfde bon als bij je weekmenu
       const eten = keuken.eetmomenten(stand).filter(function (m) { return m.week === app.maandag; });
       // Alleen opnieuw tekenen als er iets veranderd is. Zo blijft een open datumkiezer staan als de status wijzigt.
-      const nieuw = ids.stabiel([app.demoOpen, app.maandag, vandaag, invoer, eten, keuken.levend(stand, 'bereiding').length, FE.schermen.prijszoeker.aantalNieuws(app), app.demoOpen ? null : FE.prijzen.cache.WINKELS.map(function (w) { return FE.schermen.aanbiedingen.statustekst(app.prijzen.status(w)); }).concat(app.prijzen.bezig()),
+      const nieuw = ids.stabiel([app.demoOpen, app.maandag, vandaag, Object.assign({}, invoer, levering && levering.live ? { levering: null } : null), app.prijslijsten.map(function (l) { return [l.winkel, +l.tijd]; }), app.prijsstand.bezig, FE.schermen.prijszoeker.storing(app), eten, keuken.levend(stand, 'bereiding').length, app.demoOpen ? null : FE.prijzen.cache.WINKELS.map(function (w) { return FE.schermen.aanbiedingen.statustekst(app.prijzen.status(w)); }).concat(app.prijzen.bezig()),
         keuken.levend(stand, 'winkelproduct').map(function (r) { return [r.recordId, r.velden.bron]; }), keuken.levend(stand, 'aanbieding').map(function (r) { return [r.recordId, r.velden.status, r.velden.periode]; })]);
       if (nieuw === vinger) return;
       vinger = nieuw;

@@ -5,8 +5,8 @@
   const { geld, datum, soorten } = FE.kern;
   const { el, knop } = FE.schermen.dom;
   const { stapper, keuzerij, schakel, lijst, getal, levend } = FE.schermen.velden;
-  const { week: W, wensen, recept, geschikt, zoeken, planner, uitleg, kosten } = FE.plan;
-  const { weekmenu } = FE.gegevens;
+  const { week: W, wensen, recept, geschikt, zoeken, planner, uitleg, kosten, kansen } = FE.plan;
+  const { weekmenu, gerechten } = FE.gegevens;
   const { alsTekst } = FE.reken.eenheden;
   const plaatje = FE.schermen.plaatjes.gerecht;
   const klein = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
@@ -209,7 +209,7 @@
         } }, el('span', null, el('strong', null, naam), el('span', null, al ? 'Je kookt deze ' + (x.m.eten === 1 ? 'portie' : x.m.eten + ' porties') + ' mee. Tik om los te maken.' : (oud ? 'Nu ' + klein(oud) + '. ' : '') + gevolg(c, b.cijfers))));
       })));
     }
-    function cijfersVan(b, plan) { return uitleg.samenvat(plan, b.ctx, weekmenu.maakBon(b.stand, plan, b.vandaag, app.levering()).uitkomst); }
+    function cijfersVan(b, plan) { return uitleg.samenvat(plan, b.ctx, weekmenu.maakBon(b.stand, plan, b.vandaag, b.levering).uitkomst); }
 
     function verplaatsen(b, m) {
       const dagen = W.DAGEN.map(function (d) { return d + '-' + m.soort; }).filter(function (x) { return x !== id && W.datumVan(b.week, x) >= b.vandaag; });
@@ -294,7 +294,11 @@
         el('p', { class: 'klein' }, '“Optimaliseer de rest” zet het gerecht van nu vast en zoekt daarna andere gerechten eromheen.')];
     }
     function zelfKiezen(b, m) {
-      const alle = zoeken.mogelijkheden(m.wat === 'maken' ? b.plan : W.zet(b.plan, id, { wat: 'maken' }), id, b.ctx).filter(function (x) { return x.r.naam.toLowerCase().indexOf(zoekterm.toLowerCase()) !== -1 || x.r.ingredienten.some(function (y) { const i = b.ctx.ingredienten.get(y.ingredientId); return zoekterm && i && i.naam.toLowerCase().indexOf(zoekterm.toLowerCase()) !== -1; }); });
+      const term = zoekterm.trim().toLowerCase();
+      // Zoek je iets, dan kijken we in alle gerechten. Anders zie je wat nu voordelig is en de vaste recepten.
+      const gevonden = term ? kansen.zoek(b.ctx, m.soort, { per: 4, term: term }).slice(0, 40).map(function (x) { return gerechten.lees(x.r.id); }).filter(Boolean) : [];
+      const samen = new Map(b.ctx.kiesbaar.concat(b.ctx.recepten, gevonden).map(function (r) { return [r.id, r]; }));
+      const alle = zoeken.mogelijkheden(m.wat === 'maken' ? b.plan : W.zet(b.plan, id, { wat: 'maken' }), id, Object.assign({}, b.ctx, { kiesbaar: Array.from(samen.values()) })).filter(function (x) { return !term || x.r.naam.toLowerCase().indexOf(term) !== -1 || x.r.ingredienten.some(function (y) { const i = b.ctx.ingredienten.get(y.ingredientId); return i && i.naam.toLowerCase().indexOf(term) !== -1; }); });
       const kan = alle.filter(function (x) { return x.b.ok; });
       const nee = alle.filter(function (x) { return !x.b.ok; });
       const veld = el('input', { type: 'search', value: zoekterm, 'data-focus': 'zoek', placeholder: 'Zoek op naam of ingrediënt', 'aria-label': 'Zoek een gerecht', oninput: function () { zoekterm = veld.value; const p = veld.selectionStart; w.teken(); const n = w.el.querySelector('[data-focus="zoek"]'); n.setSelectionRange(p, p); } });
@@ -303,7 +307,7 @@
         const nu = m.recept && m.recept.id === x.r.id && (m.recept.variant || null) === x.r.variant;
         return optie(b, x, nu ? null : cijfersVan(b, plan), function () { kies(plan); }, { 'aria-pressed': String(!!nu), 'data-recept': x.r.id + (x.r.variant ? '/' + x.r.variant : '') });
       })), kan.length ? null : el('p', null, 'Geen passend gerecht gevonden.'), nee.length ? el('details', null, el('summary', { 'data-focus': 'nee' }, nee.length + (nee.length === 1 ? ' gerecht past niet' : ' gerechten passen niet')), el('ul', { class: 'nee-lijst' }, nee.map(function (x) {
-        const ander = recept.manieren(b.ctx.recepten.find(function (y) { return y.id === x.r.id; })).map(function (y) { return { r: y, b: W.beoordeel(b.plan, id, y, b.ctx) }; }).find(function (y) { return y.b.ok; });
+        const ander = recept.manieren(b.ctx.recepten.find(function (y) { return y.id === x.r.id; }) || { ingredienten: [], varianten: [], id: x.r.id }).map(function (y) { return { r: y, b: W.beoordeel(b.plan, id, y, b.ctx) }; }).find(function (y) { return y.b.ok; });
         return el('li', { 'data-nee': x.r.id }, el('strong', null, x.r.naam), el('span', null, x.b.redenen[0].tekst), ander ? knop('Kies ' + klein(ander.r.naam), 'tekst', function () { kies(W.kies(b.plan, id, ander.r, b.ctx)); }) : null);
       }))) : null];
     }

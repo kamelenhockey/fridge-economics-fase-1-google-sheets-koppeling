@@ -57,7 +57,7 @@
 
     /** Prijzen die jij hebt verbeterd en die we per pak kunnen onthouden. */
     function verbeterd() {
-      return f.map(function (x) { const c = x.aan && x.zelf ? lees(x) : null; return c && c.ok && c.cent ? administratie.winkelprijs(stand, x.regel, x.aantal, c.cent, dag) : null; }).filter(Boolean);
+      return f.map(function (x) { const c = x.aan && x.zelf ? lees(x) : null; return c && c.ok && c.cent ? administratie.winkelprijs(stand, x.regel, x.aantal, c.cent, dag, k.inv.levering) : null; }).filter(Boolean);
     }
 
     const w = levend(function () {

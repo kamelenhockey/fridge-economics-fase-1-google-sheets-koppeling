@@ -3,7 +3,7 @@
   Vaste volgorde en vaste grenzen, dus dezelfde invoer geeft altijd dezelfde uitkomst. Er is geen garantie op het wiskundige minimum:
   daarom heet de uitkomst in het scherm "voordeligste gevonden".
 
-  ctx: { profiel, recepten: [recept], zoek(id, versie, variant), ingredienten: Map, vandaag, koopdatum, inHuis,
+  ctx: { profiel, recepten: [recept], kiesbaar: [recept] waaruit de planner kiest (anders: alle recepten), zoek(id, versie, variant), ingredienten: Map, vandaag, koopdatum, inHuis,
          partijen, levering, keuze, andere: [Eetmoment], budget: cent | null }
   De zoekfuncties zijn generators: ze geven steeds even de beurt terug, zodat het scherm bruikbaar blijft en je kunt stoppen.
 */
@@ -19,13 +19,14 @@
   const STARTS = 5;        // en vanaf zoveel eerder gevonden menu's
   const RONDES = 14;       // hooguit zoveel verbeteringen achter elkaar
   const DUBBEL = 3;        // hooguit zoveel keer twee gerechten tegelijk wisselen
+  const KANSRIJK = 9;      // bij veel keuze: alleen de beste zoveel wissels per plek ook samen met een andere wissel proberen
   const PORTIE = 150;      // zoveel menu's per beurt
 
   /** Alle manieren waarop een recept op deze plek kan, elk met zijn beoordeling. Uitrustingvarianten alleen als het gewone niet kan. */
   function mogelijkheden(plan, id, ctx) {
     const soort = week.soortVan(id);
     const uit = [];
-    ctx.recepten.filter(function (r) { return r.soorten.indexOf(soort) !== -1; }).forEach(function (r) {
+    (ctx.kiesbaar || ctx.recepten).filter(function (r) { return r.soorten.indexOf(soort) !== -1; }).forEach(function (r) {
       const manieren = recept.manieren(r).map(function (x) { return { r: x, b: week.beoordeel(plan, id, x, ctx) }; });
       const gewoon = manieren.filter(function (x) { return x.r.soortVariant !== 'ingredient'; });
       uit.push(gewoon.find(function (x) { return x.b.ok; }) || gewoon[0]);
@@ -116,10 +117,12 @@
       const o = opties[i][k[i]];
       return o.rest != null ? opties[o.rest][k[o.rest]] : o;
     }
-    function magAfwisseling(k) {
+    /** vaker: laat de gewone grens los, omdat het anders niet lukt. Wat je zelf instelde blijft gelden. */
+    function magAfwisseling(k, vaker) {
       for (const g of groepen) {
         const e = g.eis;
-        if (!e.maxKeer && !e.minUniek && !e.zelfde && !e.hooguit) continue;
+        const max = e.maxKeer || (vaker ? null : e.gewoon);
+        if (!max && !e.minUniek && !e.zelfde && !e.hooguit) continue;
         const tel = new Map();
         const zelf = [];
         let nogOpen = 0;
@@ -130,7 +133,7 @@
           tel.set(o.familie, (tel.get(o.familie) || 0) + 1);
           if (p.open != null && !p.rest) zelf.push(o.familie);
         }
-        if (e.maxKeer && zelf.some(function (f) { return tel.get(f) > e.maxKeer; })) return false;
+        if (max && zelf.some(function (f) { return tel.get(f) > max; })) return false;
         if (e.minUniek && tel.size + nogOpen < Math.min(e.minUniek, g.plekken.length)) return false;
         const soorten = new Set(zelf);
         if (e.zelfde && soorten.size > 1) return false;
@@ -201,13 +204,15 @@
       };
     }
 
+    const gemengd = opties.some(function (os) { return os.some(function (o) { return o.r && o.r.sjabloon; }); }); // ook gerechten met vrije plekken
+
     // ---------- De verzameling ----------
 
     const bak = new Map(); // sleutel → kandidaat
     const onthouden = new Map();
-    function volledigMenu(k) {
-      const s = k.join();
-      if (!onthouden.has(s)) { const x = magAfwisseling(k) ? meet(k) : null; onthouden.set(s, x && !x.teVroeg ? x : null); }
+    function volledigMenu(k, vaker) {
+      const s = k.join() + (vaker ? '+' : '');
+      if (!onthouden.has(s)) { const x = magAfwisseling(k, vaker) ? meet(k) : null; onthouden.set(s, x && !x.teVroeg ? x : null); }
       return onthouden.get(s);
     }
     /** De keuzes die nu in je menu staan, of null als een daarvan niet meer kan. */
@@ -255,14 +260,16 @@
       const wens = function (x) { return wensen.IDS.reduce(function (n, id) { return id === 'kosten' ? n : n + (standen[id] || 0) * x.waarden[id]; }, 0); };
 
       let teller = 0;
-      const bouw = function* (prijsdeel) {
+      let vaker = false;
+      const bouw = function* (prijsdeel, alleen) {
         let stapel = [[]];
         for (let i = 0; i < open.length; i++) {
           const nieuw = [];
           for (const k of stapel) {
             for (let j = 0; j < opties[i].length; j++) {
+              if (alleen && opties[i][j].rest == null && !alleen(opties[i][j])) continue;
               const x = k.concat(j);
-              if (!magAfwisseling(x)) continue;
+              if (!magAfwisseling(x, vaker)) continue;
               const m = meet(x);
               if (!m || m.teVroeg) continue;
               m.half = half(m, prijsdeel);
@@ -286,34 +293,40 @@
           stapel = Array.from(over.values());
         }
         let eerste = null;
-        stapel.forEach(function (k) { const x = volledigMenu(k); if (x) { bied(x); if (!eerste || beter(x, eerste) < 0) eerste = x; } });
+        stapel.forEach(function (k) { const x = volledigMenu(k, vaker); if (x) { bied(x); if (!eerste || beter(x, eerste) < 0) eerste = x; } });
         return eerste;
       };
       const starts = [];
-      for (const deel of standen.kosten && wensen.soort(standen) === 'mix' ? [1, 0.25] : [1]) { const x = yield* bouw(deel); if (x && starts.indexOf(x) === -1) starts.push(x); }
+      for (const deel of standen.kosten && wensen.soort(standen) === 'mix' ? [1, 0.25] : [1]) { let x = yield* bouw(deel); if (!x && !vaker) { vaker = true; x = yield* bouw(deel); } if (x && starts.indexOf(x) === -1) starts.push(x); }
+      // Met veel keuze raakt een goed menu van de vaste recepten soms uit beeld. Daarom één keer ook alleen daarmee beginnen.
+      if (gemengd && richting.dubbel && !richting.van) { const x = yield* bouw(1, function (o) { return !o.r.sjabloon; }); if (x && starts.indexOf(x) === -1) starts.push(x); }
       if (nu) bied(nu);
       if (!top.length) return [];
 
       // Eén gerecht wisselen, zolang het beter wordt. Daarna gericht twee tegelijk.
       const verbeter = function* (beste, dubbel) {
         let b = beste;
+        const mee = opties.map(function (os, i) {
+          const alles = os.map(function (o, j) { return j; }).filter(function (j) { return j !== beste.keuze[i]; });
+          if (!dubbel || alles.length <= 2 * KANSRIJK) return alles;
+          const los = function (j) { const k = beste.keuze.slice(); k[i] = j; return meet(k); };
+          return alles.map(function (j) { return { j: j, x: los(j) }; }).filter(function (y) { return y.x; }).sort(function (y, z) { return beter(y.x, z.x); }).slice(0, KANSRIJK).map(function (y) { return y.j; });
+        });
         for (let i = 0; i < open.length; i++) {
-          for (let j = 0; j < opties[i].length; j++) {
-            if (j === beste.keuze[i]) continue;
+          for (const j of mee[i]) {
             const k = beste.keuze.slice();
             k[i] = j;
             if (!dubbel) {
-              const x = volledigMenu(k);
+              const x = volledigMenu(k, vaker);
               if (x) { bied(x); if (beter(x, b) < 0) b = x; }
               if (++teller % PORTIE === 0) yield;
               continue;
             }
             for (let p = i + 1; p < open.length; p++) {
-              for (let q = 0; q < opties[p].length; q++) {
-                if (q === beste.keuze[p]) continue;
+              for (const q of mee[p]) {
                 const kk = k.slice();
                 kk[p] = q;
-                const x = volledigMenu(kk);
+                const x = volledigMenu(kk, vaker);
                 if (x) { bied(x); if (beter(x, b) < 0) b = x; }
                 if (++teller % PORTIE === 0) yield;
               }
@@ -338,7 +351,7 @@
     function* basis(standen) {
       const s = function (velden) { const uit = {}; wensen.IDS.forEach(function (id) { uit[id] = velden[id] || 0; }); return uit; };
       yield* zoek({ standen: s({ kosten: 100 }), budget: null, dubbel: true });
-      const referentie = ctx.budget;
+      const referentie = rangschik.referentie(plan, ctx);
       for (const id of wensen.IDS) {
         if (id === 'kosten') continue;
         const v = { kosten: 40 };

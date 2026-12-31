@@ -5,7 +5,7 @@
 */
 'use strict';
 
-const VERSIE = '4.4.0';
+const VERSIE = '4.5.0';
 const VOORVOEGSEL = 'fridge-economics-app-';
 const CACHE = VOORVOEGSEL + VERSIE;
 const BESTANDEN = [
@@ -18,9 +18,9 @@ const BESTANDEN = [
   'js/kern/plansoorten.js',
   'js/reken/structuur.js', 'js/reken/eenheden.js', 'js/reken/behoefte.js', 'js/reken/voorraad.js', 'js/reken/acties.js', 'js/reken/prijs.js', 'js/reken/mand.js',
   'js/reken/winkels.js', 'js/reken/prijsbron.js', 'js/reken/bontekst.js',
-  'js/gegevens/ingredienten.js', 'js/gegevens/recepten.js', 'js/gegevens/spullen.js', 'js/gegevens/pasta.js', 'js/gegevens/keuken.js', 'js/gegevens/invullen.js',
+  'js/gegevens/ingredienten.js', 'js/gegevens/recepten.js', 'js/gegevens/gerechten.js', 'js/gegevens/spullen.js', 'js/gegevens/pasta.js', 'js/gegevens/keuken.js', 'js/gegevens/invullen.js',
   'js/gegevens/weekmenu.js', 'js/gegevens/weekdemo.js', 'js/gegevens/demo.js',
-  'js/plan/recept.js', 'js/plan/geschikt.js', 'js/plan/week.js', 'js/plan/wensen.js', 'js/plan/meten.js', 'js/plan/prijzer.js', 'js/plan/rangschik.js',
+  'js/plan/recept.js', 'js/plan/geschikt.js', 'js/plan/week.js', 'js/plan/wensen.js', 'js/plan/meten.js', 'js/plan/prijzer.js', 'js/plan/kansen.js', 'js/plan/rangschik.js',
   'js/plan/zoeken.js', 'js/plan/planner.js', 'js/plan/uitleg.js', 'js/plan/kosten.js', 'js/plan/vanavond.js', 'js/plan/aanpassen.js',
   'js/opslag/db.js', 'js/opslag/opslag.js', 'js/opslag/werkblad.js',
   'js/google/api.js', 'js/google/toegang.js', 'js/google/bestand.js',
@@ -32,8 +32,8 @@ const BESTANDEN = [
   'js/schermen/meer.js', 'js/schermen/balk.js',
   'js/kern/winkelsoorten.js', 'js/reken/grens.js', 'js/plan/restgerecht.js', 'js/plan/veranderd.js', 'js/opslag/geheugen.js',
   'js/gegevens/woorden.js', 'js/gegevens/lezen.js', 'js/gegevens/administratie.js', 'js/gegevens/historie.js', 'js/gegevens/overdracht.js',
-  'js/gegevens/aanbiedingen.js', 'js/gegevens/prijszoek.js', 'js/prijzen/koopwizer.js', 'js/prijzen/cache.js', 'js/prijzen/prijslijst.js', 'js/prijzen/winkelkoppeling.js', 'js/schermen/invoer.js',
-  'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/prijszoeker.js', 'js/schermen/overdracht.js',
+  'js/gegevens/aanbiedingen.js', 'js/gegevens/prijslaag.js', 'js/prijzen/koopwizer.js', 'js/prijzen/cache.js', 'js/prijzen/prijslijst.js', 'js/prijzen/winkelkoppeling.js', 'js/schermen/invoer.js',
+  'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/prijszoeker.js', 'js/schermen/goedkoop.js', 'js/schermen/overdracht.js',
   'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js', 'css/winkel.css'
 ];
 

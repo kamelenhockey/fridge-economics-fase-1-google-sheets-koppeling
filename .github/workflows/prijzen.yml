@@ -6,13 +6,16 @@ on:
   schedule:
     - cron: '23 4,8,12,16 * * *'   # 05.23, 09.23, 13.23 en 17.23 uur in de winter, een uur later in de zomer
   workflow_dispatch:                # met de hand: Actions, Prijzen van AH en Jumbo, Run workflow
+  push:                             # en meteen als er iets aan de prijslezer zelf verandert
+    branches: [main]
+    paths: ['prijzen/**', '.github/workflows/prijzen.yml']
 
 permissions:
   contents: write
 
 jobs:
   # Elke winkel is een eigen taak en bewaart zijn eigen lijst. Is de ene traag of stuk, dan merkt de andere daar niets van.
-  # Van Albert Heijn vragen we alleen wat we deze week nog niet hebben. Meestal is dat na de eerste keer niets.
+  # Van Albert Heijn vragen we alleen wat we deze week nog niet hebben. De eerste keer in een week duurt dat een half uur, daarna is het alleen de Bonus.
   lezen:
     strategy:
       fail-fast: false
@@ -20,7 +23,7 @@ jobs:
         winkel: [jumbo, ah]
     name: Prijzen van ${{ matrix.winkel }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     concurrency:
       group: prijzen-${{ matrix.winkel }}
       cancel-in-progress: false

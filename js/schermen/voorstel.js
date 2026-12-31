@@ -14,6 +14,7 @@
   function maak(app, teken) {
     const loper = planner.loper({ nu: function () { return performance.now(); }, later: function (f) { setTimeout(f, 0); } }, 9);
     let gelezen = null;
+    let laatste = null;  // waar je het laatst naar zocht
     let sessie = null; // { sleutel, pl, klaar, daarna }
     let pauze = null;
 
@@ -27,23 +28,28 @@
     v.basis = function () {
       const stand = app.blad().stand;
       const vandaag = app.vandaag();
-      if (gelezen && gelezen.stand === stand && gelezen.week === app.maandag && gelezen.vandaag === vandaag) return gelezen;
-      const levering = app.levering();
+      // Zoeken we nog, of sta je naar een voorstel te kijken, dan rekenen we door met de prijzen waarmee we begonnen. Nieuwe prijzen tellen daarna.
+      const levering = (v.actief || v.bezig || loper.bezig) && gelezen && gelezen.levering && gelezen.levering.live && !app.demoOpen && gelezen.stand === stand && gelezen.week === app.maandag && gelezen.vandaag === vandaag ? gelezen.levering : app.levering();
+      if (gelezen && gelezen.stand === stand && gelezen.week === app.maandag && gelezen.vandaag === vandaag && gelezen.levering === levering) return gelezen;
       const plan = weekmenu.lees(stand, app.maandag);
       const ctx = weekmenu.context(stand, app.maandag, vandaag, levering);
       const h = plan ? weekmenu.huidigeBon(stand, app.maandag, vandaag, levering) : null;
       const b = {
-        stand: stand, week: app.maandag, vandaag: vandaag, plan: plan, ctx: ctx, standen: weekmenu.standen(stand, app.maandag), standaard: weekmenu.standaardStanden(stand),
-        bon: h && h.bon, actueel: !h || h.actueel, uitkomst: h ? h.uitkomst : FE.reken.bereken(keuken.invoer(stand, app.maandag, vandaag, levering)),
+        stand: stand, week: app.maandag, vandaag: vandaag, levering: levering, plan: plan, ctx: ctx, standen: weekmenu.standen(stand, app.maandag), standaard: weekmenu.standaardStanden(stand),
+        bon: h && h.bon, actueel: !h || h.actueel, prijzen: !!h && h.prijzen, oud: h ? h.oud : null, uitkomst: h ? h.uitkomst : FE.reken.bereken(keuken.invoer(stand, app.maandag, vandaag, levering)),
         fouten: plan ? W.controles(plan, ctx.zoek, ctx) : [],
-        sleutel: ids.controlegetal(ids.stabiel([app.demoOpen, plan, ctx.profiel, ctx.budget, vandaag, weekmenu.vinger(keuken.invoer(stand, app.maandag, vandaag, levering, plan)), ctx.recepten.map(function (r) { return [r.id, r.versie]; })]))
+        sleutel: ids.controlegetal(ids.stabiel([app.demoOpen, plan, ctx.profiel, ctx.budget, vandaag, weekmenu.vinger(keuken.invoer(stand, app.maandag, vandaag, levering, plan)), (levering && levering.live ? levering.peildatum + ' ' + levering.artikelen.length : ''), ctx.kiesbaar.map(function (r) { return [r.id, r.versie]; })]))
       };
       b.cijfers = plan ? uitleg.samenvat(plan, ctx, b.uitkomst) : null;
+      const binnen = !app.demoOpen && gelezen && gelezen.stand === stand && gelezen.week === b.week && !(gelezen.levering && gelezen.levering.live) && !!levering && levering.live;
       gelezen = b;
       if ((sessie && sessie.sleutel !== b.sleutel) || (v.actief && v.actief.sleutel !== b.sleutel)) { // de week is veranderd, hier of op een ander apparaat
         const had = !!v.actief;
+        const bezig = had || v.bezig;
         stop();
-        if (had) toast('Je week is veranderd. Het voorstel is vervallen.');
+        // Zocht je al terwijl de winkelprijzen er nog niet waren, dan beginnen we opnieuw, nu met die prijzen.
+        if (binnen && bezig && laatste && !v.concept) { v.bezig = true; Promise.resolve().then(function () { zoekVerder(laatste.standen, laatste.soort); }); }
+        else if (had) toast('Je week is veranderd. Het voorstel is vervallen.');
         if (v.concept) Promise.resolve().then(function () { if (v.concept) zoekVerder(v.concept, 'prioriteiten'); });
       }
       return b;
@@ -72,7 +78,7 @@
     /** Maakt van een gevonden weekmenu een voorstel met zijn eigen bon. */
     function voorstel(soort, plan, standen, k) {
       const b = v.basis();
-      const u = weekmenu.maakBon(b.stand, plan, b.vandaag, app.levering());
+      const u = weekmenu.maakBon(b.stand, plan, b.vandaag, b.levering);
       v.actief = { soort: soort, sleutel: b.sleutel, status: k ? k.status : 'gevonden', tekort: k ? k.tekort : 0, plan: plan, standen: standen, uitkomst: u.uitkomst, cijfers: uitleg.samenvat(plan, b.ctx, u.uitkomst),
         wissels: uitleg.wissels(plan, b.plan, b.ctx.zoek), goedkoopste: k && k.goedkoopste ? k.goedkoopste.cent : null, ideeen: null };
       return v.actief;
@@ -88,6 +94,7 @@
       voorstel(soort, k.plan, standen, k);
     }
     function zoekVerder(standen, soort) {
+      laatste = { standen: standen, soort: soort };
       metVerzameling(function () {
         const s = sessie;
         toonKeuze(standen, soort);
@@ -165,7 +172,7 @@
         const g = rangschik.goedkoopste(sessie.pl.verzameling(b.standen));
         if (!g) { klaar(null); return; }
         const plan = sessie.pl.pas(g);
-        klaar({ plan: plan, cijfers: uitleg.samenvat(plan, b.ctx, weekmenu.maakBon(b.stand, plan, b.vandaag, app.levering()).uitkomst) });
+        klaar({ plan: plan, cijfers: uitleg.samenvat(plan, b.ctx, weekmenu.maakBon(b.stand, plan, b.vandaag, b.levering).uitkomst) });
       });
     };
 

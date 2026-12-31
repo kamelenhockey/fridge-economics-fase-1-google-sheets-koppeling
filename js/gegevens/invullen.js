@@ -105,7 +105,7 @@
     const velden = { ingredientId: f.ingredientId, winkel: f.winkel, naam: f.naam, inhoud: f.inhoud, prijs: f.prijs, bron: f.bron || 'zelf' };
     const vast = { variant: null, artikelnummer: null, bronnummer: null, gecontroleerd: vandaag };
     let uit = [];
-    if (!record) uit = zet(stand, 'winkelproduct', id, Object.assign(vast, velden));
+    if (!record || record.nieuw) uit = zet(stand, 'winkelproduct', id, Object.assign(vast, record ? record.velden : null, velden, record ? { gecontroleerd: vandaag } : null)); // nieuw: een pak uit de prijslijst, dat houdt zijn adres
     else if (gewijzigd(record, velden).length) uit = gewijzigd(record, Object.assign({ gecontroleerd: vandaag }, velden));
 
     const actieId = soorten.aanbiedingId(id);
