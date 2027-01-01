@@ -698,7 +698,7 @@
     t.waar(cent[1] < cent[0] && cent[1] <= 2718, 'alleen vaste recepten ' + cent[0] + ', alles ' + cent[1] + ' cent');
   });
 
-  // ---------- Versie 4.6 en 4.7: meer ingrediënten, de dagregel, je lijstje en comfortfood ----------
+  // ---------- Versie 4.6 tot en met 4.8: meer ingrediënten, de dagregel, je lijstje, comfortfood, en vlees en vis ----------
 
   const lijstje = function (v) { return { voorkeur: Object.assign({ ingredient: {}, recept: {}, keuken: {}, gerecht: {}, smaak: {} }, v) }; };
   const vul = function (sjabloon, wil) { // een gerecht met deze keuzes erin
@@ -882,7 +882,7 @@
     const kaal = function (profiel) { const ctx = opPrijs({ levering: w(200), budget: null, profiel: profiel }); ctx.kiesbaar = kansen.kandidaten(ctx, p); const pl = planner.maak(p, ctx, wensen.PROFIELEN[5].standen); zoeken.ineens(pl.bereid()); const k = pl.kies(wensen.PROFIELEN[5].standen); return k.beste.cent - k.goedkoopste.cent; };
     t.gelijk(kaal({}), 0, 'alleen op prijs');
     // Wat al op je lijstje staat, telt mee voor het aantal maar krijgt geen dubbele punten. Van je lijstje krijg je ook nooit te veel.
-    const ctx = opPrijs({ levering: w(200), budget: null, profiel: Object.assign({ comfort: 1 }, lijstje({ recept: { 'gerecht:lasagne': 'favoriet', 'gerecht:burger': 'favoriet' } })) });
+    const ctx = opPrijs({ levering: w(200), budget: null, profiel: Object.assign({ comfort: 1, vlees: 0 }, lijstje({ recept: { 'gerecht:lasagne': 'favoriet', 'gerecht:burger': 'favoriet' } })) });
     const k = ['lasagne', 'burger', 'moussaka'].map(function (id) { const r = vul(id); return G.lees(r.id); });
     const punten = function (rij) {
       const q = plan(rij.reduce(function (u, r, i) { u[W.DAGEN[i] + '-diner'] = kook(null); return u; }, {}), 2);
@@ -899,5 +899,50 @@
     t.gelijk([van([k[0], k[2]]) < van([k[0]]), van([k[0], k[1]]) > van([k[0]]), van([k[2], k[2]]) < van([k[2]]), zeven(k[0], k[1]) === van([k[0], k[1]])], [true, true, true, true], 'doel al gehaald; van je lijstje nooit te veel; vaker dan je wilt telt minder');
     // Kiest de app tussen lasagne van je lijstje en ander comfortfood, dan telt je lijstje altijd zwaarder. Ook als er al kip van je lijstje in zit.
     W.SOORTEN.forEach(function (s) { [1, 2, 3].forEach(function (al) { const met = meten.lekkerCenten(s, al + 1) + meten.comfortCenten(s, 3, 3, 3, 1, 1); t.waar(met > meten.lekkerCenten(s, al) + meten.comfortCenten(s, 3, 3, 3, 0, 0) || al > 1, s + ', al ' + al + ' van je lijstje'); }); });
+  });
+
+  test('Z26', 'Vleesvervangers komen alleen langs als je ze wilt. Eet je vegetarisch, staan ze op je lijstje of zoek je erop, dan zijn ze er gewoon', async function (t) {
+    const NEP = wensen.VERVANGERS;
+    t.gelijk(NEP.filter(function (n) { return !FE.gegevens.ingredienten.PER_ID.get(ing(n)); }), [], 'bestaat niet als ingrediënt');
+    t.gelijk(FE.gegevens.ingredienten.LIJST.filter(function (i) { return /^vega|^tofu|^tempeh/i.test(i.naam) && NEP.indexOf(i.naam) === -1; }).map(function (i) { return i.naam; }), [], 'vergeten');
+    const goedkoop = winkel(function (i) { return NEP.indexOf(i.naam) !== -1 ? 10 : 250; }); // bijna gratis, dus zonder regel zitten ze overal in
+    const met = function (r) { return r.ingredienten.some(function (x) { return NEP.some(function (n) { return n === x[0] || ing(n) === x.ingredientId; }); }); }; // een vast recept noemt de naam, een gekozen gerecht het ID
+    const p = plan(Object.assign(voor('ma di wo', 'diner', function () { return kook(null); }), voor('ma di', 'lunch', function () { return kook(null); })), 2);
+    const tel = function (profiel, o) { const ctx = opPrijs({ levering: goedkoop, profiel: profiel }); return [W.SOORTEN.reduce(function (n, s) { return n + kansen.zoek(ctx, s, o).filter(function (x) { return met(x.r); }).length; }, 0) > 0, kansen.kandidaten(ctx, p).some(function (r) { return met(recept.maak(r, null)); })]; };
+    t.gelijk([tel({}), tel({ vervangers: true }), tel({ dieet: 'vegetarisch' })], [[false, false], [true, true], [true, true]], 'niets ingesteld, aangezet, vegetarisch');
+    t.gelijk([tel(lijstje({ ingredient: { [ing('Vegaburgers')]: 'favoriet' } })), tel(lijstje({ ingredient: { 'hoofd:tofu': 'favoriet' } }))], [[true, true], [true, true]], 'op je lijstje');
+    t.gelijk([tel({}, { term: 'vegab' })[0], tel({}, { term: 'tofu' })[0], tel({}, { term: 'penne' })[0]], [true, true, false], 'zoek je erop, dan vind je ze');
+    t.waar(kansen.vanaf(opPrijs({ levering: goedkoop, profiel: lijstje({ recept: { 'recept:noedels-tofu': 'favoriet' } }) }), { soort: 'recept', id: 'recept:noedels-tofu' }), 'een favoriet recept blijft altijd');
+    const eigen = { id: 'eigenrecept:x', eigen: true, ingredienten: [{ ingredientId: ing('Tofu') }] };
+    const namen = function (profiel) { return wensen.zonderVervangers(RECEPTEN.concat(eigen), Object.assign(wensen.profiel(profiel))).filter(met).map(function (r) { return r.id; }); };
+    t.gelijk([namen({}), namen({ vervangers: true }), namen(lijstje({ recept: { 'recept:noedels-tofu': 'favoriet' } }))], [['eigenrecept:x'], ['recept:noedels-tofu', 'eigenrecept:x'], ['recept:noedels-tofu', 'eigenrecept:x']], 'je eigen recept laat de app staan');
+    // Staat er al een vegaburger in je menu, dan blijft die staan en zeurt de app er niet over.
+    const burger = vul('burger', { eiwit: 'Vegaburgers' });
+    t.gelijk(geschikt.beoordeel(burger, plek('di-diner'), 2, opPrijs({ levering: goedkoop })).redenen.filter(function (x) { return x.code === 'uitgesloten'; }), []);
+  });
+
+  test('Z27', 'Je weekmenu houdt zich aan het aantal avonden met vlees of vis dat jij kiest. Bouillon en vissaus tellen niet als vlees of vis', async function (t) {
+    const per = FE.gegevens.ingredienten.PER_ID;
+    const is = function (naam) { return meten.isVlees(per.get(ing(naam))); };
+    t.gelijk(['Kipfilet', 'Ham', 'Vissticks', 'Garnalen', 'Knakworst', 'Spekblokjes'].filter(function (n) { return !is(n); }).concat(['Runderbouillon', 'Vissaus', 'Ansjovis', 'Oestersaus', 'Eieren', 'Jonge kaas', 'Vegaburgers', 'Linzen'].filter(is)), [], 'verkeerd ingedeeld');
+    const ids = new Map(FE.gegevens.ingredienten.LIJST.map(function (i) { return [i.id, i]; }));
+    t.gelijk([meten.vlees(vul('burger', { eiwit: 'Hamburgers' }), ids), meten.vlees(vul('burger', { eiwit: 'Vegaburgers' }), ids), meten.vlees(vul('uiensoep'), ids)], [true, false, false]);
+    const doel = function (v, n, s) { return meten.vleesDoel(wensen.profiel(v), s || 'diner', n); };
+    t.gelijk([doel({}, 7), doel({ vlees: 0 }, 7), doel({ vlees: 7 }, 7), doel({ vlees: 3 }, 7), doel({}, 3), doel({}, 7, 'lunch'), doel({ dieet: 'vegetarisch' }, 7), doel(lijstje({ ingredient: { 'groep:vlees': 'nooit' } }), 7), doel(lijstje({ ingredient: { 'groep:vlees': 'nooit', 'groep:vis': 'nooit' } }), 7)], [5, 0, 7, 3, 2, 0, 0, 5, 0]);
+    t.gelijk([meten.vleesCenten(0, 5), meten.vleesCenten(3, 5) > meten.vleesCenten(2, 5), meten.vleesCenten(7, 5) === meten.vleesCenten(5, 5)], [0, true, true], 'vaker mag, maar levert niets extra op');
+    // Alles zonder vlees of vis kost de helft. Toch krijg je het aantal dat je koos.
+    const w = function (vlees) { return winkel(function (i) { return meten.isVlees(i) ? vlees : 100; }); };
+    const p = plan(voor('ma di wo do vr za zo', 'diner', function () { return kook(null); }), 2);
+    const week = function (cent, profiel, o) { const u = doeWeek(p, Object.assign({ levering: w(cent), profiel: Object.assign({ comfort: 0 }, profiel) }, o)); return { keer: inPlan(u.plan, u.ctx).filter(function (r) { return meten.vlees(r, u.ctx.ingredienten); }).length, cent: u.pl.kies(wensen.BEGIN).beste.cent }; };
+    const geen = week(200, { vlees: 0 });
+    t.waar(geen.keer <= 2, 'zonder keuze wint het goedkoopste: ' + JSON.stringify(geen));
+    [3, 5, 7].forEach(function (n) { const x = week(200, { vlees: n }); t.waar(x.keer >= n, n + ' avonden: ' + JSON.stringify(x)); });
+    t.waar(week(200, {}).keer >= 5, 'wie niets instelt, krijgt vijf avonden');
+    t.gelijk(week(200, { dieet: 'vegetarisch' }).keer, 0, 'vegetarisch blijft vegetarisch');
+    t.waar(week(6000, {}).keer < 5, 'niet tegen elke prijs');
+    t.waar(week(200, {}, { budget: geen.cent + 50 }).cent <= geen.cent + 50, 'je budget blijft de grens');
+    const samen = doeWeek(p, { levering: w(200), profiel: { comfort: 3, vlees: 5 } });
+    const r = inPlan(samen.plan, samen.ctx);
+    t.waar(r.filter(meten.comfort).length >= 3 && r.filter(function (x) { return meten.vlees(x, samen.ctx.ingredienten); }).length >= 5, 'samen met comfortfood');
   });
 })();

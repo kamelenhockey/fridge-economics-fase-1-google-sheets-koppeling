@@ -21,7 +21,7 @@
       uit = uit.concat(invullen.voorraad(stand, v, null, VANDAAG).map(function (w) { return w.recordType === 'voorraadpartij' ? Object.assign(w, { recordId: 'voorraadpartij:demo-' + (++nr) }) : w; }));
     });
     SMAAK.forEach(function (s) { uit = uit.concat(weekmenu.zetSmaak(stand, s[0], s[1], s[2], s[3])); });
-    uit = uit.concat(invullen.kaart(stand, 'ahBonus', true), weekmenu.zetProfiel(stand, { eters: 1 }),
+    uit = uit.concat(invullen.kaart(stand, 'ahBonus', true), weekmenu.zetProfiel(stand, { eters: 1, vlees: 0, vervangers: true }),
       { recordType: 'weekbudget', recordId: FE.kern.schema.weekbudgetId(WEEK), basis: [], velden: { week: WEEK, budgetCent: BUDGET } },
       EXTRA.map(function (r, n) {
         return { recordType: 'boodschap', recordId: 'boodschap:demo-' + (n + 1), basis: [], velden: { week: WEEK, naam: r[0], hoeveelheid: { aantal: r[1], eenheid: r[2] }, afgevinkt: false, winkel: null } };

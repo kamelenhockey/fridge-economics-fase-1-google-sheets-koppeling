@@ -53,7 +53,7 @@
         r: r, id: r.id + (r.variant ? '/' + r.variant : ''), vooraf: b.vooraf, vraag: vraag || [], fout: !vraag, actief: b.tijd.actief || 0, minuten: b.tijd,
         werk: meten.kookwerk(r, b, m.kookzin || plan.kookzin || profiel.kookzin), afwas: meten.afwas(b, bakjes),
         voeding: v.score * (1 + resten), groente: v.voeding.groente, smaak: meten.smaak(r, profiel, ctx.ingredienten).score * (1 + resten),
-        lekker: meten.lekker(r, profiel, ctx.ingredienten), comfort: meten.comfort(r), familie: r.familie, keuken: r.keuken, hoofd: r.hoofd, bereiding: r.bereiding, met: null
+        lekker: meten.lekker(r, profiel, ctx.ingredienten), comfort: meten.comfort(r), vlees: meten.vlees(r, ctx.ingredienten), familie: r.familie, keuken: r.keuken, hoofd: r.hoofd, bereiding: r.bereiding, met: null
       };
     }
 
@@ -189,13 +189,15 @@
     // ---------- Wat je lekker vindt ----------
 
     const doel = groepen.map(function (g) { return meten.comfortDoel(profiel, g.soort, g.plekken.length); }); // zo vaak comfortfood
-    const heeftLijstje = doel.some(Boolean) || opties.some(function (os) { return os.some(function (o) { return o.lekker && o.lekker.length; }); });
+    const vleesDoel = groepen.map(function (g) { return meten.vleesDoel(profiel, g.soort, g.plekken.length); }); // zo vaak vlees of vis
+    const heeftLijstje = doel.some(Boolean) || vleesDoel.some(Boolean) || opties.some(function (os) { return os.some(function (o) { return o.lekker && o.lekker.length; }); });
     // Een cent extra op de bon kost bij de gewone prioriteiten evenveel als deze smaakpunten opleveren.
     // Voor één persoon rekenen we met twee: verpakkingen zijn zelden kleiner.
     const perCent = Math.max(2, plan.eters || profiel.eters) * wensen.BEGIN.kosten / wensen.BEGIN.smaak / Math.max(100, 0.25 * (rangschik.referentie(plan, ctx) || 0));
     /**
      * Extra smaakpunten voor elk ander ding van je lijstje dat deze week langskomt. Een gerecht dat er twee raakt, telt voor één.
      * Daarna voor elke andere soort comfortfood, tot het aantal dat jij wilt. Staat het ook op je lijstje, dan telt het mee voor dat aantal maar niet helemaal dubbel.
+     * En voor elke avond met vlees of vis, ook tot het aantal dat jij wilt.
      */
     function lekkers(k) {
       if (!heeftLijstje) return 0;
@@ -206,8 +208,10 @@
         const comfort = new Map(); // soort comfortfood → telt het al mee via je lijstje?
         let keer = 0;
         let graag = 0;
+        let vlees = 0;
         const tel = function (o) {
           if (!o) return;
+          if (o.vlees) vlees++;
           const nieuw = o.lekker.some(function (l) { return !al.has(l); });
           if (nieuw) n++;
           o.lekker.forEach(function (l) { al.add(l); });
@@ -217,7 +221,7 @@
           if (o.lekker.length) graag++;
         };
         groepen[x].plekken.forEach(function (p) { if (!p.rest) tel(p.open != null ? gerecht(k, p.open) : p.vast); });
-        som += meten.lekkerCenten(s, n);
+        som += meten.lekkerCenten(s, n) + meten.vleesCenten(vlees, vleesDoel[x]);
         if (!doel[x]) return;
         let dubbel = 0;
         comfort.forEach(function (c) { if (c) dubbel++; });
@@ -427,8 +431,9 @@
         return b;
       };
       for (const x of starts) yield* klim(x, RONDES, false);
-      for (let ronde = 0; ronde < DUBBEL; ronde++) { const x = top[0]; const y = yield* tweekeer(x); if (y === x) break; yield* klim(y, RONDES, false); }
-      if (richting.dubbel) yield* klim(top[0], DUBBEL, true);
+      const samen = function* () { for (let ronde = 0; ronde < RONDES; ronde++) { const x = top[0]; const y = yield* tweekeer(x); if (y === x) break; yield* klim(y, RONDES, false); } };
+      yield* samen();
+      if (richting.dubbel) { const x = top[0]; yield* klim(x, DUBBEL, true); if (top[0] !== x) yield* samen(); }
       top.forEach(function (x) { bak.set(x.sleutel, x); });
       return top;
     }

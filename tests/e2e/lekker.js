@@ -1,5 +1,5 @@
 /*
-  Schermtests voor versie 4.6 en 4.7: het tabblad Lekker, nooit twee keer hetzelfde op één dag, rustige schermen en comfortfood.
+  Schermtests voor versie 4.6 tot en met 4.8: het tabblad Lekker, nooit twee keer hetzelfde op één dag, rustige schermen, comfortfood, en vlees en vis.
     node tests/e2e/lekker.js
   De prijslijsten zijn verzonnen. De klok staat vast op dinsdag 5 januari 2027. Ingeklapte delen blijven hier dicht, zoals bij een gebruiker.
 */
@@ -301,6 +301,111 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     const bedrag = Number((await a.tekst('#voorstel-bedrag')).replace(/[^\d,]/g, '').replace(',', '.'));
     eis(/\d van de 5 avonden comfortfood: .*Vaker werd te duur|paste deze keer niet/.test(t), 'de app zegt dat het niet lukte: ' + t.slice(0, 400));
     eis(bedrag <= 9 || /boven je budget|niet binnen/i.test(t), 'binnen budget: ' + t.slice(0, 400));
+    await a.past('Weekmenu');
+    await a.c.close();
+  });
+
+  /** Hoeveel gerechten staan er in het venster, hoeveel met vlees of vis en hoeveel met een vleesvervanger? */
+  const inLijst = function (a) { return a.p.evaluate(function () {
+    const ctx = FE.app.voorstel.basis().ctx;
+    const nep = FE.plan.wensen.VERVANGERS.map(FE.kern.soorten.ingredientId);
+    const l = Array.from(document.querySelectorAll('dialog [data-gerecht]')).map(function (x) { return FE.plan.recept.maak(FE.gegevens.gerechten.lees(x.dataset.gerecht, 1) || ctx.recepten.find(function (r) { return r.id === x.dataset.gerecht; }), null); });
+    return { n: l.length, vlees: l.filter(function (r) { return FE.plan.meten.vlees(r, ctx.ingredienten); }).length, nep: l.filter(function (r) { return r.ingredienten.some(function (y) { return nep.indexOf(y.ingredientId) !== -1; }); }).length };
+  }); };
+
+  await stap('K11 Vlees en vis: je kiest hoeveel avonden en je weekmenu houdt zich eraan. Na herladen staat je keuze er nog. Eet je vegetarisch, dan is de vraag weg', async function () {
+    const a = await maak('vlees', telefoon);
+    await a.open();
+    await a.scherm('Lekker');
+    eis(!(await a.p.locator('.smaak-rest .vlees').isVisible()), 'in het voorbeeld staat de keuze er niet');
+    await a.scherm('Weekmenu');
+    await a.begin();
+    await a.scherm('Lekker');
+    const gekozenVlees = function () { return a.p.locator('.vlees [aria-pressed="true"]').allInnerTexts(); };
+    gelijk(await gekozenVlees(), ['5'], 'je begint met vijf avonden');
+    eis(!(await a.op('vervangers').isChecked()), 'vleesvervangers staan uit');
+    await a.past('Lekker');
+    await doe(a, { comfort: 0 });
+    for (const x of [[5, 4], [7, 7], [0, 0]]) { // het is dinsdag: van de eerste week zijn nog zes avonden over
+      const n = x[0];
+      await a.scherm('Lekker');
+      await a.klik('vlees-' + n);
+      await a.p.waitForFunction(function (x) { return document.querySelector('.vlees [aria-pressed="true"]').textContent === x; }, n ? String(n) : 'Maakt niet uit');
+      await a.scherm('Weekmenu');
+      await a.knop('Alleen avondeten').click();
+      await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+      await a.rust();
+      const regel = a.p.locator('.voorstel [data-vlees]');
+      if (n) {
+        const keer = Number(await regel.getAttribute('data-vlees'));
+        eis(keer >= x[1], n + ' avonden per week zijn er nu ' + x[1] + ', zag ' + keer);
+        gelijk(recht(await regel.innerText()), keer + ' avonden met vlees of vis.', 'de regel bij het voorstel');
+        gelijk(await a.p.evaluate(function () { const v = FE.app.voorstel; const b = v.basis(); return FE.plan.week.lijst(v.actief.plan).filter(function (m) { return m.soort === 'diner' && m.recept && FE.plan.meten.vlees(b.ctx.zoek(m.recept.id, m.recept.versie, m.recept.variant), b.ctx.ingredienten); }).length; }), keer, 'geteld in het voorstel');
+      } else gelijk(await regel.count(), 0, 'geen wens, geen regel');
+      await a.past('Weekmenu');
+      await a.klik('voorstel-toepassen');
+      await a.p.waitForFunction(function () { return !FE.app.voorstel.actief && FE.plan.week.lijst(FE.app.voorstel.basis().plan).some(function (m) { return m.soort === 'diner' && m.recept; }); });
+      await a.knop('Volgende week').click();
+    }
+    await a.p.reload();
+    await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag; });
+    await a.scherm('Lekker');
+    gelijk(await gekozenVlees(), ['Maakt niet uit'], 'na herladen');
+    await doe(a, { dieet: 'vegetarisch', vlees: 5 });
+    await a.p.waitForFunction(function () { return document.querySelector('.smaak-rest .vlees').hidden; });
+    await a.c.close();
+  });
+
+  await stap('K12 Goedkope gerechten begint met vlees en vis, en zonder vleesvervangers. Zoek je erop of zet je ze aan, dan zijn ze er', async function () {
+    const a = await maak('zonder-vega', laptop);
+    await a.open();
+    await a.begin();
+    await a.scherm('Weekmenu');
+    await a.klik('goedkoop');
+    await a.p.locator('dialog .prijsgerecht').first().waitFor();
+    eis(await a.op('vlees').isChecked(), 'de schakelaar staat aan');
+    let l = await inLijst(a);
+    eis(l.n >= 8 && l.vlees === l.n, 'alles met vlees of vis: ' + JSON.stringify(l));
+    await a.klik('vlees');
+    await a.p.waitForFunction(function () { return !document.querySelector('dialog [data-focus="vlees"]').checked; });
+    while (await a.op('meer').count()) await a.klik('meer');
+    l = await inLijst(a);
+    eis(l.n > 40 && l.vlees < l.n, 'nu ook zonder vlees: ' + JSON.stringify(l));
+    gelijk(l.nep, 0, 'nergens een vleesvervanger');
+    await a.p.fill('dialog [data-focus="zoek"]', 'vegaburger');
+    await a.p.waitForFunction(function () { return document.querySelector('dialog [data-gerecht]'); });
+    eis((await inLijst(a)).nep > 0, 'zoek je erop, dan vind je ze');
+    gelijk(await a.op('vlees').count(), 0, 'bij zoeken kijkt de app in alles');
+    await a.p.locator('dialog').getByRole('button', { name: 'Sluit', exact: true }).click(); // Escape in een zoekveld wist eerst wat je typte
+    await a.scherm('Lekker');
+    await a.klik('vervangers');
+    await a.p.waitForFunction(function () { return FE.app.voorstel.basis().ctx.profiel.vervangers; });
+    eis(/doen nu mee/.test(await a.tekst('.vlees')), 'de tekst klopt mee');
+    await a.scherm('Weekmenu');
+    await a.klik('goedkoop');
+    await a.p.locator('dialog .prijsgerecht').first().waitFor();
+    await a.klik('vlees');
+    while (await a.op('meer').count()) await a.klik('meer');
+    eis((await inLijst(a)).nep > 0, 'aangezet: ze doen mee');
+    await a.p.keyboard.press('Escape');
+    await a.c.close();
+  });
+
+  await stap('K13 Vlees en vis blijft binnen je budget. Lukt het aantal niet, dan zegt de app dat', async function () {
+    const a = await maak('krap-vlees', telefoon);
+    await a.open();
+    // Vlees en vis zijn hier € 9 per pak duurder dan de rest.
+    const duur = await a.p.evaluate(function () { return FE.gegevens.ingredienten.LIJST.filter(FE.plan.meten.isVlees).reduce(function (u, i) { u[i.naam] = 900; return u; }, {}); });
+    a.prijslijst = function (w) { return { json: lijst(w, { prijs: duur }) }; };
+    await a.begin();
+    await doe(a, { comfort: 0, vlees: 7 });
+    await a.scherm('Weekmenu');
+    await a.p.fill('#menu-budget', '14'); await a.p.press('#menu-budget', 'Enter');
+    await a.knop('Alleen avondeten').click();
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    const t = await a.tekst('.voorstel');
+    eis(/\d van de 6 avonden met vlees of vis\. Vaker werd te duur|Vlees of vis paste deze keer niet/.test(t), 'de app zegt dat het niet lukte: ' + t.slice(0, 400));
     await a.past('Weekmenu');
     await a.c.close();
   });

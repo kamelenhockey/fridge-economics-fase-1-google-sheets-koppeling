@@ -111,6 +111,19 @@
     return Math.max(0, som(COMFORT[soort], n) - half + NOGEENS[soort] * (Math.min(keer, doel) - n) - TEVEEL[soort] * Math.min(keer - (uitLijstje || 0), Math.max(0, keer - doel)));
   }
 
+  // Vlees of vis werkt ook zo, alleen 's avonds en zonder dat het steeds iets anders hoeft te zijn. Vaker dan je koos mag altijd.
+  const VLEES = [300, 275, 250, 225, 200, 175, 150];
+  const SMAAKMAKER = ['Ansjovis', 'Oestersaus', 'Vissaus', 'Kippenbouillon', 'Runderbouillon', 'Visbouillon']; // maken van groentesoep nog geen vleesgerecht
+  function isVlees(i) { return !!i && !!i.dier && (i.dier.indexOf('vlees') !== -1 || i.dier.indexOf('vis') !== -1) && SMAAKMAKER.indexOf(i.naam) === -1; }
+  /** Zit er echt vlees of vis in dit gerecht? */
+  function vlees(r, ingredienten) { return r.ingredienten.some(function (x) { return isVlees(ingredienten.get(x.ingredientId)); }); }
+  /** Op hoeveel van deze avonden wil je vlees of vis? Niet als je vegetarisch eet of allebei uitsloot. */
+  function vleesDoel(profiel, soort, aantal) {
+    const v = profiel.voorkeur.ingredient;
+    return soort !== 'diner' || !profiel.vlees || (profiel.dieet || 'alles') !== 'alles' || (v['groep:vlees'] === 'nooit' && v['groep:vis'] === 'nooit') ? 0 : Math.round(profiel.vlees * aantal / 7);
+  }
+  function vleesCenten(keer, doel) { return som(VLEES, Math.min(keer, doel)); }
+
   /** Kookwerk in punten: actieve minuten plus de zwaarte van snijden en techniek. Boven je kookzin telt het werk zwaarder. */
   function kookwerk(r, b, kookzin) {
     const actief = b.tijd.actief == null ? 60 : b.tijd.actief; // onbekend levert geen voordeel op
@@ -173,5 +186,5 @@
     return basis(a).some(function (x) { return bij.indexOf(x) !== -1; }) ? 1 : 0;
   }
 
-  FE.plan.meten = { voeding, smaak, kookwerk, afwas, variatie, klem, lijktOp, lekker, lekkerCenten, comfort, comfortDoel, comfortCenten };
+  FE.plan.meten = { voeding, smaak, kookwerk, afwas, variatie, klem, lijktOp, lekker, lekkerCenten, comfort, comfortDoel, comfortCenten, isVlees, vlees, vleesDoel, vleesCenten };
 })(FE);

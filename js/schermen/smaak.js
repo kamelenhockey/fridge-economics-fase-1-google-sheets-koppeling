@@ -7,7 +7,7 @@
 
   const { geld } = FE.kern;
   const { el, knop, toast } = FE.schermen.dom;
-  const { keuzerij, uitklap } = FE.schermen.velden;
+  const { keuzerij, schakel, uitklap } = FE.schermen.velden;
   const { wensen, kansen } = FE.plan;
   const { weekmenu, keuken, lekker } = FE.gegevens;
   const COMFORT = { soort: 'gerecht', waarde: 'comfort', naam: FE.plan.wensen.GERECHTEN.comfort };
@@ -23,11 +23,12 @@
     const vakNiet = el('div');
     const vakSnel = el('div', { class: 'snelkeuzes' });
     const vakComfort = el('div', { class: 'comfort' });
+    const vakVlees = el('div', { class: 'vlees' });
     const alles = [
       el('div', { class: 'smaak-kop' }, el('h1', null, 'Wat vind ik lekker?'), el('p', null, 'Zet hier neer wat je graag eet. Je weekmenu geeft dat voorrang, ook als het iets duurder is.')),
       el('form', { class: 'smaak-zoek', role: 'search', novalidate: true, onsubmit: function (e) { e.preventDefault(); veld.blur(); } }, el('label', { for: 'lekker-zoek' }, 'Zoek een ingrediënt, gerecht of keuken'), veld, vakGevonden),
       el('section', { class: 'briefje lekker-lijst', 'aria-labelledby': 'lekker-titel' }, vakLijst),
-      el('div', { class: 'smaak-rest' }, vakComfort, vakSnel, vakNiet)
+      el('div', { class: 'smaak-rest' }, vakComfort, vakVlees, vakSnel, vakNiet)
     ];
     let gemeten = null; // de prijzen horen bij één stand van zaken
 
@@ -117,6 +118,19 @@
         knop('Bekijk comfortfood op prijs', 'tekst', function () { FE.schermen.goedkoop.open(app, { ding: COMFORT }); }, { 'data-focus': 'comfort-prijzen' }));
     }
 
+    // ---------- Vlees en vis ----------
+
+    /** Hoeveel avonden vlees of vis, en mogen er vleesvervangers in? Wie vegetarisch eet, krijgt deze vraag niet. */
+    function toonVlees(p) {
+      vakVlees.hidden = app.demoOpen || p.dieet !== 'alles';
+      const zet = function (velden) { app.wijzig(function (blad) { const l = weekmenu.zetProfiel(blad.stand, velden); return l.length ? blad.voerUit(l) : null; }); };
+      vakVlees.replaceChildren(el('h2', null, 'Vlees en vis'), el('p', null, 'Op hoeveel avonden per week wil je vlees of vis?'),
+        keuzerij('Avonden met vlees of vis', [[0, 'Maakt niet uit']].concat([3, 4, 5, 6, 7].map(function (n) { return [n, String(n)]; })), p.vlees, function (n) { zet({ vlees: n }); }, 'vlees'),
+        el('p', { class: 'klein' }, p.vlees === 7 ? 'Lukt dat niet binnen je budget of je tijd, dan zie je dat bij het voorstel.' : p.vlees ? 'De andere avonden kiest de app wat voordelig is, bijvoorbeeld pasta met tomatensaus of een soep met bonen.' : 'De app kiest dan op prijs. Dat is vaak iets met bonen, linzen of pasta.'),
+        schakel('Vleesvervangers mogen ook', p.vervangers, function (aan) { zet({ vervangers: aan }); }, 'vervangers'),
+        el('p', { class: 'klein' }, p.vervangers ? 'Vegaburgers, vegagehakt, tofu en tempeh doen nu mee als ze voordelig zijn.' : 'Vegaburgers, vegagehakt, tofu en tempeh laat de app nu weg. Zoek je er zelf op, dan vind je ze nog wel.'));
+    }
+
     // ---------- Snel aantikken ----------
 
     const beelden = new Map();
@@ -158,6 +172,7 @@
       toonGevonden();
       toonLijst(p.voorkeur);
       toonComfort(p);
+      toonVlees(p);
       toonSnel(p);
       toonNiet(p.voorkeur);
       terug(houder);

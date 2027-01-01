@@ -120,7 +120,7 @@
       if (acties) delen.push(acties);
       const fijn = lekkerRegel(a, b);
       if (fijn) delen.push(fijn);
-      const troost = comfortRegel(a, b);
+      const troost = avondenRegel(a, b);
       if (troost) delen.push(troost);
       if (!a.wissels.length) delen.push(el('p', null, a.soort === 'goedkoopste' ? 'Je hebt de goedkoopste gevonden week al.' : 'Je huidige menu blijft ook met deze prioriteiten het beste dat we vonden.'));
       else delen.push(wasLeeg ? null : lijstje(anders, 'verschillen'), wisselLijst(a, b, wasLeeg));
@@ -141,18 +141,26 @@
       return el('p', { class: 'klein', 'data-lekker': String(l.length) }, l.length ? 'Van je lijstje: ' + l.slice(0, 5).join(', ').toLowerCase() + (l.length > 5 ? ' en nog ' + (l.length - 5) : '') + '.'
         : 'Er zit deze keer niets van je lijstje bij. ', l.length ? null : FE.schermen.goedkoop.kiesknop(app));
     }
-    /** Hoeveel avonden comfortfood zitten er in dit voorstel, en wat is het? Lukte het niet vaak genoeg, dan zegt de app dat. */
-    function comfortRegel(a, b) {
+    /** Hoeveel avonden comfortfood, en hoeveel met vlees of vis? Lukte het niet vaak genoeg, dan zegt de app dat. */
+    function avondenRegel(a, b) {
+      if (!b.ctx.levering.live) return null;
       const avonden = W.lijst(a.plan).map(function (m) { const c = a.cijfers.perMoment[m.id]; return m.soort === 'diner' ? c && c.r : null; }).filter(Boolean);
-      const doel = b.ctx.levering.live ? meten.comfortDoel(b.ctx.profiel, 'diner', avonden.length) : 0;
-      if (!doel) return null;
-      const troost = avonden.filter(meten.comfort);
-      const n = Array.from(new Set(troost.map(function (r) { const t = FE.gegevens.lekker.TITELS.get('gerecht:' + r.sjabloon) || r.naam; return t.charAt(0).toLowerCase() + t.slice(1); })));
-      const keer = troost.length + (troost.length < doel ? ' van de ' + doel : '') + ((troost.length < doel ? doel : troost.length) === 1 ? ' avond' : ' avonden');
-      return [el('p', { class: 'klein', 'data-comfort': String(troost.length) }, troost.length
-        ? keer + ' comfortfood: ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1] : n[0]) + '.' + (troost.length < doel ? ' Vaker werd te duur of paste niet in je tijd.' : '')
-        : 'Comfortfood paste deze keer niet in je budget of je tijd.'),
-      el('div', null, knop('Vaker of minder vaak', 'tekst', function () { app.kiesScherm('smaak'); }, { 'data-focus': 'comfort-aanpassen' }))];
+      const tel = function (n, doel) { return n + (n < doel ? ' van de ' + doel : '') + (Math.max(n, doel) === 1 ? ' avond' : ' avonden'); };
+      const TE_WEINIG = ' Vaker werd te duur of paste niet in je tijd.';
+      const uit = [];
+      const comfort = meten.comfortDoel(b.ctx.profiel, 'diner', avonden.length);
+      if (comfort) {
+        const l = avonden.filter(meten.comfort);
+        const n = Array.from(new Set(l.map(function (r) { const t = FE.gegevens.lekker.TITELS.get('gerecht:' + r.sjabloon) || r.naam; return t.charAt(0).toLowerCase() + t.slice(1); })));
+        uit.push(el('p', { class: 'klein', 'data-comfort': String(l.length) }, l.length ? tel(l.length, comfort) + ' comfortfood: ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1] : n[0]) + '.' + (l.length < comfort ? TE_WEINIG : '')
+          : 'Comfortfood paste deze keer niet in je budget of je tijd.'));
+      }
+      const vlees = meten.vleesDoel(b.ctx.profiel, 'diner', avonden.length);
+      if (vlees) {
+        const n = avonden.filter(function (r) { return meten.vlees(r, b.ctx.ingredienten); }).length;
+        uit.push(el('p', { class: 'klein', 'data-vlees': String(n) }, n ? tel(n, vlees) + ' met vlees of vis.' + (n < vlees ? TE_WEINIG : '') : 'Vlees of vis paste deze keer niet in je budget of je tijd.'));
+      }
+      return uit.length ? uit.concat(el('div', null, knop('Vaker of minder vaak', 'tekst', function () { app.kiesScherm('smaak'); }, { 'data-focus': 'comfort-aanpassen' }))) : null;
     }
     /** Welke dingen van je lijstje zitten er in dit gerecht? → [naam] */
     function mijn(r, ctx) { return FE.gegevens.lekker.inGerecht(r, ctx.profiel, ctx.ingredienten); }

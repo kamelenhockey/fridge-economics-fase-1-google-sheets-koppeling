@@ -2,7 +2,7 @@
 (function (wereld) {
   'use strict';
   wereld.FE = {
-    versie: '4.7.0',
+    versie: '4.8.0',
     fase: 4,
     kern: {},      // bedragen, datums, schema, samenvoegen (geen DOM, geen opslag)
     reken: {},     // behoefte, voorraad, acties, prijzen en winkels (geen DOM, geen opslag, geen klok)

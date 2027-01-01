@@ -308,4 +308,24 @@
     t.gelijk([na.actueel, na.bon.cent], [true, voor.cent]);
     t.gelijk(W.controles(lees(a), weekmenu.zoeker(s), weekmenu.context(s, WEEK, VANDAAG, L)), []);
   });
+
+  test('O14', 'Staat er nog een gerecht met tofu in je menu, dan blijft het staan, maar de app kiest het niet opnieuw. Zet je vleesvervangers aan, dan wel', async function (t) {
+    const a = await maakApparaat(null, 'laptop');
+    const TOFU = 'recept:noedels-tofu';
+    await bewaar(a, plan({ 'di-diner': kook('noedels-tofu'), 'wo-diner': kook('penne-tomaat') }));
+    const kan = function () { return weekmenu.context(a.blad.stand, WEEK, VANDAAG, L).kiesbaar.map(function (r) { return r.id; }); };
+    t.gelijk([kan().indexOf(TOFU), kan().indexOf('recept:penne-tomaat') !== -1], [-1, true]);
+    t.gelijk(W.moment(lees(a), 'di-diner').recept.id, TOFU, 'je menu verandert niet vanzelf');
+    t.gelijk(W.controles(lees(a), weekmenu.zoeker(a.blad.stand), weekmenu.context(a.blad.stand, WEEK, VANDAAG, L)), [], 'en de app zeurt er niet over');
+    const ctx = weekmenu.context(a.blad.stand, WEEK, VANDAAG, L);
+    const pl = planner.maak(lees(a), ctx, wensen.BEGIN);
+    FE.plan.zoeken.ineens(pl.bereid());
+    const na = pl.pas(pl.kies(wensen.BEGIN).beste);
+    t.waar(W.moment(na, 'di-diner').recept && W.moment(na, 'di-diner').recept.id !== TOFU, 'bij een nieuw voorstel komt er iets anders');
+    await doe(a, weekmenu.zetProfiel(a.blad.stand, { vervangers: true }));
+    t.waar(kan().indexOf(TOFU) !== -1, 'aangezet');
+    await doe(a, weekmenu.zetProfiel(a.blad.stand, { vervangers: false }));
+    await doe(a, weekmenu.zetSmaak(a.blad.stand, 'recept', TOFU, 'Noedels met tofu', 'favoriet'));
+    t.waar(kan().indexOf(TOFU) !== -1, 'een favoriet blijft altijd');
+  });
 })();

@@ -85,20 +85,23 @@
 
   /**
    * Waar de planner uit kiest. Zijn de winkelprijzen binnen, dan zijn dat de gerechten die nu voordelig zijn, plus je favorieten en wat er al in je menu staat.
+   * Vleesvervangers die je niet wilt, doen nergens mee: ook niet als ze nog in je menu staan. Dan verdwijnen ze bij het volgende voorstel.
    * Zonder winkelprijzen valt er niets op prijs te kiezen. Dan zijn het de vaste recepten.
    */
   function kiesbaar(ctx, plan) {
     const op = kansen.kandidaten(ctx, plan);
     const uit = new Map();
+    const mee = function (l) { return wensen.zonderVervangers(l.filter(Boolean), ctx.profiel); };
+    const vast = mee(ctx.recepten);
     const zet = function (r) { if (r && !uit.has(r.id)) uit.set(r.id, r); };
-    (op || ctx.recepten).forEach(zet);
+    (op || vast).forEach(zet);
     if (op) {
       Object.keys(ctx.profiel.voorkeur.recept).sort().forEach(function (id) { if (ctx.profiel.voorkeur.recept[id] === 'favoriet') zet(ctx.recepten.find(function (r) { return r.id === id; }) || gerechten.lees(id)); });
       W.SOORTEN.forEach(function (s) { // is er voor een soort bijna niets te vinden, dan mag alles
-        if (Array.from(uit.values()).filter(function (r) { return r.soorten.indexOf(s) !== -1; }).length < 4) ctx.recepten.forEach(function (r) { if (r.soorten.indexOf(s) !== -1) zet(r); });
+        if (Array.from(uit.values()).filter(function (r) { return r.soorten.indexOf(s) !== -1; }).length < 4) vast.forEach(function (r) { if (r.soorten.indexOf(s) !== -1) zet(r); });
       });
     }
-    if (plan) W.lijst(plan).forEach(function (m) { if (m.recept) zet(ctx.recepten.find(function (r) { return r.id === m.recept.id; }) || gerechten.lees(m.recept.id, m.recept.versie)); });
+    if (plan) W.lijst(plan).forEach(function (m) { if (m.recept) mee([ctx.recepten.find(function (r) { return r.id === m.recept.id; }) || gerechten.lees(m.recept.id, m.recept.versie)]).forEach(zet); });
     return Array.from(uit.values());
   }
 

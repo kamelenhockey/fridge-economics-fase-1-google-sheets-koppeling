@@ -80,6 +80,18 @@
     }
     return onder.has(hoofd) && onder.get(hoofd).has(id);
   }
+  // Vleesvervangers zijn vaak het goedkoopst en zouden anders overal in zitten. Eet je vlees, dan komen ze alleen langs als je erom vraagt.
+  const VERVANGERS = ['Vegaburgers', 'Vegaschnitzels', 'Vegaworst', 'Vegaballetjes', 'Vegaspekjes', 'Vegetarische kipstukjes', 'Vegetarisch gehakt', 'Tofu', 'Tempeh'];
+  /** Laten we dit ingrediënt weg omdat het een vleesvervanger is? Niet als je vegetarisch eet, als je ze aanzette of als je dit lekker vindt. */
+  function vervanger(id, profiel) {
+    if (profiel.vervangers || (profiel.dieet || 'alles') !== 'alles' || !VERVANGERS.some(function (n) { return FE.kern.soorten.ingredientId(n) === id; })) return false;
+    const v = (profiel.voorkeur || {}).ingredient || {};
+    return v[id] !== 'favoriet' && !Object.keys(HOOFD).some(function (h) { return v[h] === 'favoriet' && valtOnder(h, id); });
+  }
+  /** De recepten van de app zonder die met vleesvervangers. Je eigen recepten en je favorieten blijven altijd. */
+  function zonderVervangers(recepten, profiel) {
+    return recepten.filter(function (r) { return r.eigen || oordeel(r, profiel.voorkeur) === 'favoriet' || !r.ingredienten.some(function (x) { return vervanger(Array.isArray(x) ? FE.kern.soorten.ingredientId(x[0]) : x.ingredientId, profiel); }); });
+  }
   /** Een soort eten of keuken die je nooit wilt. r mag een recept zijn of een gerecht met vrije plekken. → de naam, of null */
   function nooit(r, voorkeur) {
     const v = voorkeur || {};
@@ -91,6 +103,8 @@
 
   const LEEG = {
     eters: 1, dieet: 'alles', pit: null, comfort: 3, // zoveel avonden per week comfortfood
+    vlees: 5, // zoveel avonden per week vlees of vis, 0 = maakt niet uit
+    vervangers: false, // mogen er vleesvervangers in, ook als je vlees eet?
     kookzin: 'normaal', vooraf: true, restjes: false,
     tijd: { ochtend: null, middag: null, avond: null },
     grenzen: { totaal: null, pannen: null, eenPan: false },
@@ -110,5 +124,5 @@
     return uit;
   }
 
-  FE.plan.wensen = { DOELEN, IDS, BEGIN, PROFIELEN, KOOKZIN, KEUKENS, GERECHTEN, SMAKEN, PIT, OORDELEN, DIETEN, GROEPEN, HOOFD, oordeel, nooit, valtOnder, WENSEN, LEEG, standen, isStand, zijnStanden, gelijk, profielVan, soort, samenvatting, profiel };
+  FE.plan.wensen = { DOELEN, IDS, BEGIN, PROFIELEN, KOOKZIN, KEUKENS, GERECHTEN, SMAKEN, PIT, OORDELEN, DIETEN, GROEPEN, HOOFD, oordeel, nooit, valtOnder, VERVANGERS, vervanger, zonderVervangers, WENSEN, LEEG, standen, isStand, zijnStanden, gelijk, profielVan, soort, samenvatting, profiel };
 })(FE);

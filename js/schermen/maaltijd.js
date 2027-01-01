@@ -297,7 +297,7 @@
       const term = zoekterm.trim().toLowerCase();
       // Zoek je iets, dan kijken we in alle gerechten. Anders zie je wat nu voordelig is en de vaste recepten.
       const gevonden = term ? kansen.zoek(b.ctx, m.soort, { per: 4, term: term }).slice(0, 40).map(function (x) { return gerechten.lees(x.r.id); }).filter(Boolean) : [];
-      const samen = new Map(b.ctx.kiesbaar.concat(b.ctx.recepten, gevonden).map(function (r) { return [r.id, r]; }));
+      const samen = new Map(b.ctx.kiesbaar.concat(term ? b.ctx.recepten : wensen.zonderVervangers(b.ctx.recepten, b.ctx.profiel), gevonden).map(function (r) { return [r.id, r]; }));
       const alle = zoeken.mogelijkheden(m.wat === 'maken' ? b.plan : W.zet(b.plan, id, { wat: 'maken' }), id, Object.assign({}, b.ctx, { kiesbaar: Array.from(samen.values()) })).filter(function (x) { return !term || x.r.naam.toLowerCase().indexOf(term) !== -1 || x.r.ingredienten.some(function (y) { const i = b.ctx.ingredienten.get(y.ingredientId); return i && i.naam.toLowerCase().indexOf(term) !== -1; }); });
       const kan = alle.filter(function (x) { return x.b.ok; });
       const nee = alle.filter(function (x) { return !x.b.ok; });

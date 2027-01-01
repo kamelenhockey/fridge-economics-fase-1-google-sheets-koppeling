@@ -1,6 +1,6 @@
 # Fridge Economics
 
-Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.7.0, fase 4 van 7.
+Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.8.0, fase 4 van 7.
 
 De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. De app kent van alles wat ze in gerechten gebruikt de prijzen bij AH en Jumbo, en kiest je gerechten op die prijzen. De prijzen van Jumbo komen vier keer per dag van Jumbo.com, die van Albert Heijn elke week van AH Prijsindex.
 
@@ -57,6 +57,17 @@ Kiest een app alleen op prijs, dan eet je vooral soep, bonen en stamppot. Daarom
 - **Het kost wat extra.** Drie avonden comfortfood maakten een week avondeten € 3 tot € 10 duurder, met de prijzen van 31 december 2026. Dat hangt vooral af van hoe goed de pakken opgaan. Je weekbudget blijft altijd de grens.
 - **Je ziet wat je krijgt.** Bij het voorstel staat bijvoorbeeld "3 avonden comfortfood: patatje oorlog, wrappizza en ouderwetse macaroni". Lukt het aantal niet binnen je budget of je tijd, dan staat dat er ook.
 - **Zelf kiezen?** Tik op **Bekijk comfortfood op prijs**, of zet bij **Goedkope gerechten** de schakelaar **Alleen comfortfood** aan.
+
+### Vlees, vis en vleesvervangers
+
+Vegaburgers, vegagehakt en tofu zijn vaak het goedkoopst. Koos de app alleen op prijs, dan zaten ze dus overal in. Daarom staat op het tabblad **Lekker** ook **Vlees en vis**.
+
+- **Vleesvervangers staan uit.** Vegaburgers, vegaschnitzels, vegaworst, vegaballetjes, vegaspekjes, vegagehakt, vegakipstukjes, tofu en tempeh komen niet meer vanzelf langs. Wil je ze wel, zet dan **Vleesvervangers mogen ook** aan. Zoek je er zelf op of zet je er een op je lijstje, dan vind je ze altijd.
+- **Je begint met vijf avonden vlees of vis.** Kies 3 tot en met 7, of **Maakt niet uit**. Bouillon en vissaus tellen niet mee. De andere avonden kiest de app wat voordelig is, bijvoorbeeld pasta met tomatensaus of soep met bonen. Eet je liever geen bonen of linzen, zoek ze dan op bij **Lekker** en tik op **Liever niet**.
+- **Je ziet wat je krijgt.** Bij het voorstel staat bijvoorbeeld "5 avonden met vlees of vis". Lukt het niet binnen je budget of je tijd, dan staat dat er ook.
+- **Goedkope gerechten** begint bij het avondeten met alleen vlees en vis. Met de schakelaar **Alleen met vlees of vis** zie je weer alles.
+- Staat er nu nog een vegaburger in je weekmenu, dan blijft die staan tot je een nieuw voorstel vraagt.
+- Eet je vegetarisch of veganistisch (**Meer**, **Mijn eetprofiel**), dan geldt dit allemaal niet en doen vleesvervangers gewoon mee.
 
 ## Wat je in huis hebt
 
@@ -165,7 +176,7 @@ Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Googl
 | 3 (T10) | Tik weer op het avondeten van maandag en op **Draai terug** | Penne staat weer op 200 g. Al betaald blijft € 29,42 | |
 | 4 (T12) | Herstel het voorbeeld. Tik bij **Boodschappen** op **Afdrukken** en kijk in het voorbeeld van de printer. Annuleer daarna | Lijst per winkel met samen € 29,42 en een menu met ontbijt, lunch en avondeten. Geen knoppen | |
 | 5 (T37) | **Weekmenu**, **Meer keuzes**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Laat zien wat er verandert**. Tik op **Toepassen** en daarna op **Ongedaan maken** | Voor en na: weektotaal van € 29,42 naar € 24,09, zonder couscous en kipfilet. Na ongedaan maken staat alles er weer | |
-| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.7.0, fase 4 van 7" | |
+| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.8.0, fase 4 van 7" | |
 | 7 (T11) | Eigen week, **Voorraad en bon**, **Prijzen en aanbiedingen**, **Plak aanbiedingen**. Plak de vier regels onder deze tabel, vul de dagen van deze week in, lees en bewaar | Vier prijzen. Staat het product in je menu, dan verandert de bon | |
 | 8 (T61, T64) | iPhone, **Boodschappen**: klap onder de lijst van AH **Kopieer of deel deze lijst** open, tik op **Kopieer AH-lijst** en plak in Notities. Doe hetzelfde bij Jumbo met **Deel Jumbo-lijst** | Alleen de producten van die winkel. Het gedeelde bericht eindigt met de link naar Jumbo | |
 | 9 (T63) | iPhone: klap onderaan **Open je boodschappenlijstje** open. Tik op **Albert Heijn · Mijn lijst** en op **Jumbo · Je lijstjes** | Je lijst bij de winkel, in Safari of in de app. Noteer welke van de twee. In Fridge Economics is niets veranderd | |

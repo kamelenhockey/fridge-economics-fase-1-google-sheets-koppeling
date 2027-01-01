@@ -1,6 +1,31 @@
 # Voortgang
 
-**Versie 4.7.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Op 1 januari 2027 rond vijf uur 's middags online gezet, met akkoord van de gebruiker.**
+**Versie 4.8.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet online: dat wacht op akkoord van de gebruiker. Online staat versie 4.7.0, sinds 1 januari 2027 rond vijf uur 's middags.**
+
+## Nieuw in versie 4.8.0
+
+Gevraagd door de gebruiker: "Ik zie tussen de recepten heel veel vega dingen, dat hoeft niet echt van mij. Al die vega burgers enzo".
+
+Dat klopte. De app vult een vrije plek in een gerecht met wat het goedkoopst is, en dat is vaak een vleesvervanger. Van de eerste 40 avondgerechten bij **Goedkope gerechten** hadden er 11 een vleesvervanger en maar 5 vlees of vis.
+
+- **Vleesvervangers staan uit.** Vegaburgers, vegaschnitzels, vegaworst, vegaballetjes, vegaspekjes, vegagehakt, vegakipstukjes, tofu en tempeh komen niet meer vanzelf langs. Met **Vleesvervangers mogen ook** op het tabblad **Lekker** doen ze weer mee. Zoek je erop, staan ze op je lijstje of eet je vegetarisch, dan zijn ze er gewoon.
+- **Jij kiest op hoeveel avonden er vlees of vis is**, ook op **Lekker**: 3 tot en met 7, of **Maakt niet uit**. Je begint met vijf. Zonder die keuze kwamen er vooral bonen en linzen voor in de plaats, want die zijn daarna het goedkoopst.
+- **Bij het voorstel** staat hoeveel avonden het zijn. Lukt het niet binnen je budget of je tijd, dan zegt de app dat.
+- **Goedkope gerechten** begint bij het avondeten met vlees en vis. Met een schakelaar zie je alles.
+- **Beter zoeken.** Met meer gerechten om uit te kiezen miste de app soms net de allergoedkoopste week. Ze zoekt nu door tot wisselen niets meer oplevert.
+
+Wat kost dat? Zeven keer avondeten met drie avonden comfortfood, met dezelfde echte prijzen van 1 januari 2027:
+
+| Personen | Versie 4.7.0 | 3 avonden | 5 avonden | 7 avonden |
+|---|---|---|---|---|
+| 1 | € 19,68 | € 20,88 | € 19,68 | € 20,25 |
+| 2 | € 28,06 | € 27,92 | € 30,86 | € 27,48 |
+| 3 | € 36,07 | € 38,09 | € 37,21 | € 38,53 |
+| 4 | € 37,29 | € 39,17 | € 44,06 | € 45,29 |
+
+Meer vlees is niet altijd duurder. Het hangt ervan af hoe goed de pakken opgaan, en de app weegt ook gezond, smaak en kookwerk mee.
+
+Grenzen: in het voorbeeld staat de keuze niet, want daar kiest de app uit een paar vaste recepten. Falafel telt niet als vleesvervanger en blijft meedoen.
 
 ## Nieuw in versie 4.7.0
 
@@ -173,7 +198,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.7.0. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.8.0. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
@@ -183,6 +208,25 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 ## Tests
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 4.8.0, 1 januari 2027
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| Hoeveel vleesvervangers staan er tussen de eerste 40 gerechten? | Eerst 11 bij avondeten en 10 bij comfortfood. Nu 0, ook bij ontbijt en lunch | Echte prijzen, Node |
+| Hoe vaak komt vlees of vis langs? 1, 2, 3 en 4 personen, met 3, 5 en 7 avonden | Alle 12 keer minstens het gekozen aantal: 11 keer precies, 1 keer een avond meer. Ook steeds drie avonden comfortfood | Echte prijzen, Node |
+| `tests/index.html`: 194 tests, in de tijdzones Amsterdam, New York en Tokyo | 194 geslaagd in elke tijdzone | Testbron, Chromium |
+| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
+| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 14 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js` met de lijsten die nu online staan, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 28,20 vrij kiezen, € 30,49 alles bij AH en € 31,92 alles bij Jumbo | Echte prijzen, Chromium |
+| Is er nog een goedkopere week door op twee dagen hetzelfde te eten? 12 proeven | Nee, in geen van de 12 | Verzonnen prijzen, Node |
+| Hoe lang zoeken duurt | 2,5 seconde voor zeven avonden. Dat was 1,9 in versie 4.7.0 | Echte prijzen, Chromium op de computer van de bouwer |
+| Versie 4.7.0 gebruiken met Google, daarna 4.8.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets. Een vegaburger in het menu blijft staan, maar doet bij een nieuw voorstel niet meer mee | Testbron met echte prijzen, Chromium |
+| Een tweede apparaat dat nog op 4.7.0 staat | Leest dezelfde gegevens, en een wijziging daar komt over | Testbron met echte prijzen, Chromium |
+| **Lekker**, **Goedkope gerechten** en een voorstel op 320, 390 en 1280 punten breed | Niets te breed, geen scriptfouten | Echte prijzen, Chromium |
+| 17 bewust ingebouwde fouten in de nieuwe regels | Alle 17 gemerkt | Chromium |
+
+Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet. De gerechten zijn niet gekookt en prijzen in een echte winkel zijn niet bekeken.
 
 ### Echt uitgevoerd voor versie 4.7.0, 1 januari 2027
 
@@ -464,6 +508,7 @@ Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten
 - **De prijslijsten.** `prijzen/lees-jumbo.mjs` en `prijzen/lees-ah.mjs` lezen de schappen. `prijzen/koppel.mjs` zet elk product bij een ingrediënt, met de regels uit `prijzen/regels.mjs`: wat in de naam moet staan, wat er niet in mag staan, en welke inhoud kan. `prijzen/lijst.mjs` bevat wat ze delen. Het resultaat is `jumbo.json` en `ah.json`, die `.github/workflows/prijzen.yml` op de tak `prijzen` zet. Verander je de regels, verhoog dan `VERSIE` in `prijzen/regels.mjs`: dan leest AH ook midden in de week alles opnieuw.
 - Een nieuw ingrediënt staat in `js/gegevens/ingredienten.js` en krijgt een regel in `prijzen/regels.mjs`. `tests/prijslezer.test.mjs` bewaakt dat.
 - `js/prijzen/prijslijst.js` haalt die twee bestanden op, laat alles weg wat niet precies klopt en bewaart ze alleen op dit apparaat. `js/gegevens/prijslaag.js` legt ze samen met je eigen prijzen: jouw prijs vervangt precies dat pak. De lijstprijzen komen nooit in je spreadsheet, alleen de regels van je winkellijst.
+- **Vleesvervangers.** De lijst staat in `js/plan/wensen.js` (`VERVANGERS`). Komt er een vegaproduct bij de ingrediënten, zet het dan ook daar. Test Z26 merkt het als je dat vergeet.
 - **Kiezen op prijs.** `js/gegevens/gerechten.js`, `js/gegevens/meer-gerechten.js` en `js/gegevens/comfort-gerechten.js` bevatten de basisgerechten. `js/plan/kansen.js` rekent alle vullingen door en geeft de voordeligste aan de planner (`kandidaten`) of aan het scherm (`zoek`). Een gerecht heet `gerecht:<basis>:<keuzes>` en is altijd uit die naam terug te maken. Verander een basisgerecht dus nooit; maak een nieuw en geef het oude `uit: true`.
 - Bron `winkel` is wat de gebruiker echt betaalde (`winkelprijs` in `js/gegevens/administratie.js`). Net als bij bron `zelf` gaat die voor de lijst.
 - Bron `schatting` met het veld `productlink` komt uit versie 4.1 en mag worden vervangen. Zonder dat veld is het een schatting van de gebruiker zelf.
@@ -562,6 +607,20 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 - Google staat 60 leesverzoeken per minuut per gebruiker toe. T56c bewaakt dat.
 
 ## Gewijzigde bestanden
+
+### Van 4.7.0 naar 4.8.0
+
+Vervallen: geen bestanden. De spreadsheet is niet van vorm veranderd. Je keuzes voor vlees, vis en vleesvervangers staan bij je eetprofiel.
+
+| Bestand | Wat |
+|---|---|
+| `js/kern/plansoorten.js`, `js/plan/wensen.js` | De twee nieuwe keuzes, en welke producten vleesvervangers zijn |
+| `js/plan/` kansen, meten, zoeken | Vleesvervangers weglaten, avonden met vlees of vis meetellen en langer doorzoeken |
+| `js/gegevens/` demo, weekmenu | Waar de planner uit kiest. Het voorbeeld blijft zoals het was |
+| `js/schermen/` goedkoop, maaltijd, smaak, weekmenu | De keuzes op **Lekker**, de schakelaar en de regel bij het voorstel |
+| `sw.js`, `js/naamruimte.js` | Versie 4.8.0 |
+| `tests/` plan, weekmenu en `tests/e2e/lekker.js` | Z26, Z27, O14 en K11 tot en met K13 zijn nieuw. Z25 meet nu alleen comfortfood |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
 
 ### Van 4.6.0 naar 4.7.0
 

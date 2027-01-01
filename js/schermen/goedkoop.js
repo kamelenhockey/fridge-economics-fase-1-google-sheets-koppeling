@@ -8,7 +8,7 @@
   const { geld, datum, soorten } = FE.kern;
   const { el, knop, toast } = FE.schermen.dom;
   const { keuzerij, schakel, levend } = FE.schermen.velden;
-  const { week: W, kansen, recept } = FE.plan;
+  const { week: W, kansen, recept, meten } = FE.plan;
   const { weekmenu } = FE.gegevens;
   const { alsTekst } = FE.reken.eenheden;
   const plaatje = FE.schermen.plaatjes.gerecht;
@@ -18,23 +18,28 @@
 
   /** begin.ding: alleen gerechten met dit ding van je lijstje. begin.lijstje: alles wat op je lijstje staat. */
   function open(app, begin) {
-    const s = Object.assign({ soort: 'diner', term: '', gerecht: null, aantal: PER_KEER, ding: null, lijstje: false, comfort: false }, begin);
+    const s = Object.assign({ soort: 'diner', term: '', gerecht: null, aantal: PER_KEER, ding: null, lijstje: false, comfort: false, vlees: false }, begin);
     const v = app.voorstel;
     let vorig = null;
+    const wilVlees = !app.demoOpen && meten.vleesDoel(v.basis().ctx.profiel, 'diner', 7) > 0;
+    s.vlees = wilVlees; // wil je meestal vlees of vis, dan begin je daarmee
 
     /** Hooguit zoveel keer hetzelfde gerecht met een andere vulling, anders begint comfortfood met zes keer pannenkoeken. */
     function hooguit(n) { const per = {}; return function (x) { per[x.r.familie] = (per[x.r.familie] || 0) + 1; return per[x.r.familie] <= n; }; }
+    /** Alleen bij het avondeten. Zoek je iets, dan kijken we in alles. */
+    function alleenVlees() { return s.vlees && s.soort === 'diner' && !s.ding && !s.lijstje && !s.term.trim(); }
     /** Alle gerechten met hun prijs, het goedkoopst eerst. Rekent alleen opnieuw als er iets verandert. */
     function lijst() {
       const b = v.basis();
-      if (vorig && vorig.b === b && vorig.soort === s.soort && vorig.term === s.term && vorig.ding === s.ding && vorig.lijstje === s.lijstje && vorig.comfort === s.comfort) return vorig.uit;
+      if (vorig && vorig.b === b && vorig.soort === s.soort && vorig.term === s.term && vorig.ding === s.ding && vorig.lijstje === s.lijstje && vorig.comfort === s.comfort && vorig.vlees === s.vlees) return vorig.uit;
       const prijzen = kansen.prijzen(b.ctx);
       const o = { prijzen: prijzen, per: 3, term: s.term.trim() };
-      const ding = s.ding || (s.comfort && !s.lijstje ? { soort: 'gerecht', waarde: 'comfort' } : null);
-      const uit = (s.lijstje ? kansen.lekker(b.ctx, s.soort, Object.assign(o, { max: 200 })) : kansen.zoek(b.ctx, s.soort, Object.assign(o, ding ? { ding: { soort: ding.soort, id: ding.waarde }, per: kansen.PER_DING } : null))).map(function (x) { return Object.assign({ r: x.r }, kansen.perPersoon(x.r, b.ctx.profiel.eters, b.ctx, prijzen)); })
+      const ding = s.ding || (s.comfort && !s.lijstje ? { soort: 'gerecht', waarde: 'comfort' } : alleenVlees() ? { soort: 'vlees' } : null);
+      const uit = (s.lijstje ? kansen.lekker(b.ctx, s.soort, Object.assign(o, { max: 200 })) : kansen.zoek(b.ctx, s.soort, Object.assign(o, ding ? { ding: { soort: ding.soort, id: ding.waarde }, per: ding.soort === 'vlees' ? 3 : kansen.PER_DING } : null))).filter(function (x) { return !alleenVlees() || meten.vlees(x.r, b.ctx.ingredienten); })
+        .map(function (x) { return Object.assign({ r: x.r }, kansen.perPersoon(x.r, b.ctx.profiel.eters, b.ctx, prijzen)); })
         .sort(function (x, y) { return x.cent - y.cent || (x.r.id < y.r.id ? -1 : 1); })
         .filter(ding && ding.waarde === 'comfort' ? hooguit(2) : Boolean);
-      vorig = { b: b, soort: s.soort, term: s.term, ding: s.ding, lijstje: s.lijstje, comfort: s.comfort, uit: uit };
+      vorig = { b: b, soort: s.soort, term: s.term, ding: s.ding, lijstje: s.lijstje, comfort: s.comfort, vlees: s.vlees, uit: uit };
       return uit;
     }
 
@@ -67,6 +72,7 @@
         keuzerij('Welke maaltijd?', [['diner', 'Avondeten'], ['lunch', 'Lunch'], ['ontbijt', 'Ontbijt']], s.soort, function (x) { s.soort = x; s.aantal = PER_KEER; w.teken(); }, 'soort'), veld,
         heeft && !s.ding ? schakel('Alleen wat ik lekker vind', s.lijstje, function (aan) { s.lijstje = aan; s.aantal = PER_KEER; w.teken(); }, 'lijstje') : null,
         s.ding || s.lijstje ? null : schakel('Alleen comfortfood', s.comfort, function (aan) { s.comfort = aan; s.aantal = PER_KEER; w.teken(); }, 'comfort'),
+        s.ding || s.lijstje || s.term.trim() || s.soort !== 'diner' || v.basis().ctx.profiel.dieet !== 'alles' ? null : schakel('Alleen met vlees of vis', s.vlees, function (aan) { s.vlees = aan; s.aantal = PER_KEER; w.teken(); }, 'vlees'),
         l.length ? el('div', { class: 'opties', 'data-gerechten': String(l.length) }, l.slice(0, s.aantal).map(function (x) {
           return el('button', { type: 'button', class: 'optie prijsgerecht', 'data-gerecht': x.r.id, 'data-focus': 'g-' + x.r.id, onclick: function () { s.gerecht = x.r.id; w.teken(true); } }, plaatje(x.r.beeld),
             el('span', null, el('strong', null, x.r.naam), waarom(x).map(function (t) { return el('small', { class: 'reden' }, t); }), x.r.tijd.actief == null ? null : el('small', null, x.r.tijd.actief + ' min werk')),
