@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 4.8.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet online: dat wacht op akkoord van de gebruiker. Online staat versie 4.7.0, sinds 1 januari 2027 rond vijf uur 's middags.**
+**Versie 4.8.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Op 1 januari 2027 rond zes uur 's avonds online gezet, met akkoord van de gebruiker.**
 
 ## Nieuw in versie 4.8.0
 
