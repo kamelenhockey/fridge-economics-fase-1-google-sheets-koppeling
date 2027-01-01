@@ -19,6 +19,8 @@
   const AANTAL = { diner: 18, lunch: 9, ontbijt: 7 }; // zoveel van de goedkoopste
   const EXTRA = 2;     // en zoveel die gezonder, sneller of lekkerder zijn
   const LEKKER = { ontbijt: 5, lunch: 7, diner: 14 }; // zoveel extra gerechten met wat jij lekker vindt
+  const COMFORT = { ontbijt: 3, lunch: 5, diner: 12 }; // en zoveel comfortgerechten, als je die wilt
+  const PER_COMFORT = 2;
   const PER_SJABLOON = 2;
   const PER_HOOFD = 5; // niet alleen maar gehakt
   const VERS = 0.5;    // zoveel telt de rest van een aangebroken pak mee als het kan bederven
@@ -207,10 +209,14 @@
   function metDing(ctx, ding) {
     const id = ding.id;
     if (ding.soort === 'recept') { const d = id.split(':'); return function (s) { return d[0] === 'gerecht' && d.length === 2 && s.id === d[1]; }; }
-    if (ding.soort === 'gerecht') return function (s) { return s.gerecht === id || (s.ook || []).indexOf(id) !== -1; };
+    if (ding.soort === 'gerecht' && id !== 'comfort') return function (s) { return s.gerecht === id || (s.ook || []).indexOf(id) !== -1; };
     if (ding.soort === 'keuken') return function (s) { return s.keuken === id; };
     if (ding.soort === 'smaak') return function (s) { return s.smaken.indexOf(id) !== -1; };
     const T = FE.gegevens.gerechten.TABEL;
+    if (ding.soort === 'gerecht') { // comfortfood: dezelfde lasagne met linzen hoort daar niet bij
+      const licht = FE.gegevens.comfortGerechten.LICHT;
+      return function (s) { return (s.ook || []).indexOf(id) !== -1 && (s.hoofd || !s.kies.eiwit ? true : { eiwit: s.kies.eiwit.filter(function (n) { return licht.indexOf(T.eiwit[n].hoofd) === -1; }) }); };
+    }
     const hoofd = id.indexOf('hoofd:') === 0 ? id.slice(6) : null;
     const groep = id.indexOf('groep:') === 0 ? id.slice(6) : null;
     const hoort = function (naam) { const i = ingredientId(naam); return groep ? ((ctx.ingredienten.get(i) || {}).dier || []).indexOf(groep) !== -1 : i === id; };
@@ -283,6 +289,12 @@
       top(function (r) { return -(r.tijd.actief + 2 * r.afwas.length); });
       const erin = alle.filter(function (x) { return mee.has(x); });
       lekker(ctx, soort, { prijzen: p, kan: kan, eters: eters }).forEach(function (x) { if (!erin.some(function (y) { return y.r.id === x.r.id; })) erin.push(x); });
+      const wil = plekken.filter(function (m) { return m.soort === soort; }).length;
+      if (meten.comfortDoel(ctx.profiel, soort, wil)) {
+        const per = {}; // van elke soort een paar, anders is het alleen maar friet
+        zoek(ctx, soort, { prijzen: p, kan: kan, eters: eters, per: 1, ding: { soort: 'gerecht', id: 'comfort' } }).filter(function (x) { const c = meten.comfort(x.r); per[c] = (per[c] || 0) + 1; return per[c] <= PER_COMFORT; }).slice(0, COMFORT[soort])
+          .forEach(function (x) { if (!erin.some(function (y) { return y.r.id === x.r.id; })) erin.push(x); });
+      }
       return uit.concat(erin);
     }, []).map(function (x) { return x.r.sjabloon ? FE.gegevens.gerechten.lees(x.r.id) : ctx.recepten.find(function (r) { return r.id === x.r.id; }); });
   }

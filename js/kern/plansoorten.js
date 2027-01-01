@@ -60,7 +60,7 @@
   });
 
   const PROFIELVELDEN = {
-    eters: heel(1, 12), dieet: tekst(40), pit: ofLeeg(heel(0, 3)), kookzin: tekst(40), vooraf: janee, restjes: janee,
+    eters: heel(1, 12), dieet: tekst(40), pit: ofLeeg(heel(0, 3)), comfort: heel(0, 7), kookzin: tekst(40), vooraf: janee, restjes: janee,
     tijd: object, grenzen: object, ontbijt: object, lunchplek: object, voeding: object, variatie: object, richtbedragen: object, prioriteiten: standen
   };
   schema.registreerType('eetprofiel', {
@@ -115,6 +115,7 @@
   V.ingesteld = ['zelf ingesteld', function (w) { return w ? 'Ja' : 'Nee'; }];
   V.versies = ['recept', function (w) { const x = w[w.length - 1]; return x.naam + ' (' + x.ingredienten.length + ' ingrediënten)'; }];
   V.pit = ['pittigheid', function (w) { return w == null ? 'Geen voorkeur' : ['Mild', 'Een beetje pittig', 'Pittig', 'Extra pittig'][w]; }];
+  V.comfort = ['avonden comfortfood', function (w) { return w ? String(w) : 'Maakt niet uit'; }];
   [['tijd', 'tijd per dagdeel'], ['grenzen', 'grenzen'], ['ontbijt', 'ontbijtwensen'], ['lunchplek', 'lunchplek'], ['voeding', 'voedingswensen'], ['variatie', 'afwisseling'], ['richtbedragen', 'richtbedragen']].forEach(function (x) {
     V[x[0]] = [x[1], function (w) { return leesbaar(w); }];
   });

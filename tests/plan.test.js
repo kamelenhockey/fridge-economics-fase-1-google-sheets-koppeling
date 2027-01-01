@@ -698,7 +698,7 @@
     t.waar(cent[1] < cent[0] && cent[1] <= 2718, 'alleen vaste recepten ' + cent[0] + ', alles ' + cent[1] + ' cent');
   });
 
-  // ---------- Versie 4.6: meer ingrediënten, de dagregel en je lijstje ----------
+  // ---------- Versie 4.6 en 4.7: meer ingrediënten, de dagregel, je lijstje en comfortfood ----------
 
   const lijstje = function (v) { return { voorkeur: Object.assign({ ingredient: {}, recept: {}, keuken: {}, gerecht: {}, smaak: {} }, v) }; };
   const vul = function (sjabloon, wil) { // een gerecht met deze keuzes erin
@@ -726,7 +726,7 @@
     const warm = vul('luxe-broodje', { brood: 'Afbakbroodjes' });
     const koud = vul('luxe-broodje', { brood: 'Stokbrood' });
     t.gelijk([warm, koud].map(function (r) { return [r.spullen.some(function (x) { return x[0] === 'oven'; }), r.tijd.totaal >= 18]; }), [[true, true], [false, false]], 'afbakbroodjes');
-    t.gelijk([L.length, new Set(L.map(function (i) { return i.id; })).size, G.SJABLONEN.length], [398, 398, 112]);
+    t.gelijk([L.length, new Set(L.map(function (i) { return i.id; })).size, G.SJABLONEN.length], [398, 398, 149]);
   });
 
   test('Z20', 'Lunch en avondeten zijn op één dag nooit hetzelfde. Ook twee keer soep of twee keer pasta telt, en een restje ook', async function (t) {
@@ -836,5 +836,68 @@
       });
       t.gelijk(lager, 0, 'geen goedkopere week door op twee dagen hetzelfde te eten, ' + n + ' eters');
     });
+  });
+
+  const troost = function (profiel, n) { return [meten.comfortDoel(wensen.profiel(profiel), 'diner', n), meten.comfortDoel(wensen.profiel(profiel), 'lunch', n), meten.comfortDoel(wensen.profiel(profiel), 'ontbijt', n)]; };
+
+  test('Z24', 'Comfortfood: wat hoort erbij, wat niet, en hoe vaak. Lasagne met linzen telt niet, en drie keer friet is één soort', async function (t) {
+    const C = FE.gegevens.comfortGerechten;
+    const soort = function (id, wil) { return meten.comfort(vul(id, wil)); };
+    t.gelijk([soort('burger'), soort('kapsalon'), soort('friet-oorlog'), soort('mac-cheese'), soort('lasagne'), soort('wrappizza'), soort('pannenkoek'), soort('zoete-pannenkoeken'), soort('jachtschotel')],
+      ['friet', 'friet', 'friet', 'pasta', 'pasta', 'pizza', 'pannenkoek', 'pannenkoek', 'ovenschotel']);
+    t.gelijk([soort('maaltijdsoep'), soort('stamppot'), soort('uiensoep'), soort('gepofte-aardappel', { eiwit: 'Chilibonen' }), soort('gepofte-aardappel', { eiwit: 'Spekblokjes' }), soort('boterham')], [null, null, null, null, 'aardappel', null], 'licht of gewoon goedkoop is geen comfortfood');
+    const per = G.SJABLONEN.reduce(function (u, s) { if ((s.ook || []).indexOf('comfort') !== -1) u[s.soort || 'diner'] = (u[s.soort || 'diner'] || 0) + 1; return u; }, {});
+    t.waar(per.diner >= 40 && per.lunch >= 8 && per.ontbijt >= 4, 'genoeg keuze: ' + JSON.stringify(per));
+    t.gelijk([C.SJABLONEN.length, C.COMFORT.filter(function (id) { return !G.SJABLONEN.some(function (s) { return s.id === id; }); })], [37, []], 'nieuw, en alle oude gerechten bestaan');
+    t.gelijk(G.SJABLONEN.filter(function (s) { return FE.gegevens.lekker.TITELS.get('gerecht:' + s.id) === s.id; }).map(function (s) { return s.id; }), [], 'zonder gewone naam');
+    // Hoe vaak? Bij de lunch half zo vaak, en met minder avonden in je menu ook minder.
+    t.gelijk([troost({}, 7), troost({ comfort: 0 }, 7), troost({ comfort: 1 }, 7), troost({ comfort: 5 }, 7), troost({ comfort: 3 }, 2), troost({ comfort: 3 }, 0), troost({ comfort: 7 }, 7)], [[3, 2, 1], [0, 0, 0], [1, 1, 0], [5, 3, 2], [1, 0, 0], [0, 0, 0], [7, 4, 2]]);
+    t.gelijk([troost(lijstje({ gerecht: { comfort: 'nooit' } }), 7), troost(lijstje({ gerecht: { comfort: 'liever' } }), 7), troost(lijstje({ gerecht: { comfort: 'favoriet' } }), 7)[0]], [[0, 0, 0], [0, 0, 0], 3], 'wil je het niet, dan komt er niets');
+    const punt = function (soorten, keer, doel) { return meten.comfortCenten('diner', soorten, keer, doel); };
+    t.gelijk([punt(0, 0, 3), punt(2, 2, 3) > punt(1, 2, 3), punt(1, 2, 3) > punt(1, 1, 3), punt(2, 3, 2) < punt(2, 2, 2), punt(1, 7, 1), punt(2, 2, 0)], [0, true, true, true, 0, 0], 'iets anders telt het meest, nog eens hetzelfde telt half, en te vaak gaat eraf. Nooit onder nul');
+    // Zoeken op de woorden die je zelf gebruikt.
+    const eerst = function (tekst) { const x = FE.gegevens.lekker.zoek(tekst, FE.gegevens.ingredienten.LIJST, RECEPTEN, 1)[0]; return x && x.waarde; };
+    t.gelijk([eerst('comfort food'), eerst('comfortfood'), eerst('mac and cheese'), eerst('patatje oorlog'), eerst('hotdog'), eerst('moussaka'), eerst('wentelteefjes'), eerst('kapsalon')], ['comfort', 'comfort', 'gerecht:mac-cheese', 'gerecht:friet-oorlog', 'gerecht:hotdog', 'gerecht:moussaka', 'gerecht:wentelteefjes', 'gerecht:kapsalon']);
+    // Zoek je in Goedkope gerechten op comfortfood, dan is alles wat je ziet ook comfortfood.
+    const ctx = opPrijs({ levering: winkel(function (i) { return ['Linzen', 'Witte bonen', 'Kikkererwten', 'Chilibonen', 'Kidneybonen', 'Tofu'].indexOf(i.naam) !== -1 ? 10 : 250; }) });
+    const l = W.SOORTEN.map(function (s) { return kansen.zoek(ctx, s, { per: 2, ding: { soort: 'gerecht', id: 'comfort' } }).map(function (x) { return x.r; }); });
+    t.waar(l[2].length > 40 && l.every(function (x) { return x.length && x.every(function (r) { return meten.comfort(r) && ['bonen', 'linzen', 'kikkererwten', 'tofu'].indexOf(r.hoofd) === -1; }); }), 'ook als bonen bijna niets kosten: ' + l.map(function (x) { return x.length; }));
+  });
+
+  test('Z25', 'Je weekmenu houdt zich aan het aantal avonden comfortfood dat jij kiest, met afwisseling, en niet tegen elke prijs', async function (t) {
+    const gezond = ['Prei', 'Wortels', 'Linzen', 'Witte bonen', 'Kikkererwten', 'Bruine bonen', 'Uien', 'Groentebouillon', 'Brood', 'Aardappelen', 'Olijfolie', 'Rijst', 'Tomatenblokjes', 'Passata', 'Volkoren penne', 'Boerenkool'];
+    const w = function (rest) { return winkel(function (i) { return gezond.indexOf(i.naam) !== -1 ? 60 : rest; }); };
+    const p = plan(voor('ma di wo do vr za zo', 'diner', function () { return kook(null); }), 2);
+    const week = function (rest, profiel, o) { const u = doeWeek(p, Object.assign({ levering: w(rest), profiel: profiel }, o)); const l = inPlan(u.plan, u.ctx).map(meten.comfort).filter(Boolean); return { keer: l.length, soorten: new Set(l).size, cent: u.pl.kies(wensen.BEGIN).beste.cent, laagste: u.pl.kies(wensen.BEGIN).goedkoopste.cent }; };
+    const geen = week(200, { comfort: 0 });
+    t.gelijk(geen.keer, 0, 'zonder keuze wint gezond en goedkoop het altijd');
+    [1, 2, 3, 5].forEach(function (n) { const x = week(130, { comfort: n }); t.waar(x.keer >= n && x.keer <= n + 1 && x.soorten >= Math.min(n, 2), n + ' avonden: ' + JSON.stringify(x)); });
+    const gewoon = week(200, {});
+    t.waar(gewoon.keer === 3 && gewoon.soorten >= 2, 'wie niets instelt, krijgt drie avonden: ' + JSON.stringify(gewoon));
+    t.gelijk(week(200, lijstje({ gerecht: { comfort: 'nooit' } })).keer, 0, 'nooit is nooit');
+    t.gelijk(week(4000, {}).keer, 0, 'voor € 40 per pak hoeft het niet');
+    // Je budget blijft de grens, en "Alleen op prijs" blijft alleen op prijs.
+    const krap = week(200, {}, { budget: geen.cent + 100 });
+    t.waar(krap.cent <= geen.cent + 100, 'binnen budget: ' + JSON.stringify(krap));
+    const kaal = function (profiel) { const ctx = opPrijs({ levering: w(200), budget: null, profiel: profiel }); ctx.kiesbaar = kansen.kandidaten(ctx, p); const pl = planner.maak(p, ctx, wensen.PROFIELEN[5].standen); zoeken.ineens(pl.bereid()); const k = pl.kies(wensen.PROFIELEN[5].standen); return k.beste.cent - k.goedkoopste.cent; };
+    t.gelijk(kaal({}), 0, 'alleen op prijs');
+    // Wat al op je lijstje staat, telt mee voor het aantal maar krijgt geen dubbele punten. Van je lijstje krijg je ook nooit te veel.
+    const ctx = opPrijs({ levering: w(200), budget: null, profiel: Object.assign({ comfort: 1 }, lijstje({ recept: { 'gerecht:lasagne': 'favoriet', 'gerecht:burger': 'favoriet' } })) });
+    const k = ['lasagne', 'burger', 'moussaka'].map(function (id) { const r = vul(id); return G.lees(r.id); });
+    const punten = function (rij) {
+      const q = plan(rij.reduce(function (u, r, i) { u[W.DAGEN[i] + '-diner'] = kook(null); return u; }, {}), 2);
+      const c = Object.assign({}, ctx, { kiesbaar: rij.filter(function (r, i) { return rij.indexOf(r) === i; }) });
+      const z = zoeken.maak(q, c);
+      return z.meet(rij.map(function (r, i) { return z.opties[i].findIndex(function (o) { return o.r.id === r.id; }); }), 1).lekkers;
+    };
+    const een = function (r) { return punten([r, r].slice(0, 1)); };
+    t.waar(een(k[0]) > een(k[2]) && een(k[2]) === 0, 'één avond van de zeven: nog geen doel, alleen je lijstje telt: ' + [een(k[0]), een(k[2])]);
+    const zeven = function (a, b) { return punten([a, b, b, b, b, b, b]); };
+    const niets = G.lees(vul('maaltijdsoep').id);
+    const van = function (rij) { return punten(rij.concat([niets, niets, niets, niets, niets, niets, niets]).slice(0, 7)); };
+    t.waar(van([niets]) === 0 && van([k[2]]) > 0 && van([k[0]]) > van([k[2]]), 'lijstje boven comfort boven niets');
+    t.gelijk([van([k[0], k[2]]) < van([k[0]]), van([k[0], k[1]]) > van([k[0]]), van([k[2], k[2]]) < van([k[2]]), zeven(k[0], k[1]) === van([k[0], k[1]])], [true, true, true, true], 'doel al gehaald; van je lijstje nooit te veel; vaker dan je wilt telt minder');
+    // Kiest de app tussen lasagne van je lijstje en ander comfortfood, dan telt je lijstje altijd zwaarder. Ook als er al kip van je lijstje in zit.
+    W.SOORTEN.forEach(function (s) { [1, 2, 3].forEach(function (al) { const met = meten.lekkerCenten(s, al + 1) + meten.comfortCenten(s, 3, 3, 3, 1, 1); t.waar(met > meten.lekkerCenten(s, al) + meten.comfortCenten(s, 3, 3, 3, 0, 0) || al > 1, s + ', al ' + al + ' van je lijstje'); }); });
   });
 })();

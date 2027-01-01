@@ -5,7 +5,7 @@
 */
 'use strict';
 
-const VERSIE = '4.6.0';
+const VERSIE = '4.7.0';
 const VOORVOEGSEL = 'fridge-economics-app-';
 const CACHE = VOORVOEGSEL + VERSIE;
 const BESTANDEN = [
@@ -18,7 +18,7 @@ const BESTANDEN = [
   'js/kern/plansoorten.js',
   'js/reken/structuur.js', 'js/reken/eenheden.js', 'js/reken/behoefte.js', 'js/reken/voorraad.js', 'js/reken/acties.js', 'js/reken/prijs.js', 'js/reken/mand.js',
   'js/reken/winkels.js', 'js/reken/prijsbron.js', 'js/reken/bontekst.js',
-  'js/gegevens/ingredienten.js', 'js/gegevens/recepten.js', 'js/gegevens/meer-gerechten.js', 'js/gegevens/gerechten.js', 'js/gegevens/spullen.js', 'js/gegevens/pasta.js', 'js/gegevens/keuken.js', 'js/gegevens/invullen.js',
+  'js/gegevens/ingredienten.js', 'js/gegevens/recepten.js', 'js/gegevens/meer-gerechten.js', 'js/gegevens/comfort-gerechten.js', 'js/gegevens/gerechten.js', 'js/gegevens/spullen.js', 'js/gegevens/pasta.js', 'js/gegevens/keuken.js', 'js/gegevens/invullen.js',
   'js/gegevens/weekmenu.js', 'js/gegevens/weekdemo.js', 'js/gegevens/demo.js',
   'js/plan/recept.js', 'js/plan/geschikt.js', 'js/plan/week.js', 'js/plan/wensen.js', 'js/plan/meten.js', 'js/plan/prijzer.js', 'js/plan/kansen.js', 'js/plan/rangschik.js',
   'js/plan/zoeken.js', 'js/plan/planner.js', 'js/plan/uitleg.js', 'js/plan/kosten.js', 'js/plan/vanavond.js', 'js/plan/aanpassen.js',

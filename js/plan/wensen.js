@@ -55,7 +55,7 @@
   const KEUKENS = { italiaans: 'Italiaans', mexicaans: 'Mexicaans', nederlands: 'Nederlands', mediterraan: 'Mediterraan', 'midden-oosters': 'Midden-Oosters', indiaas: 'Indiaas', 'oost-aziatisch': 'Oost-Aziatisch', amerikaans: 'Amerikaans' };
   const GERECHTEN = { pasta: 'Pasta', rijst: 'Rijst', ovenschotel: 'Ovenschotels', wrap: 'Wraps', salade: 'Salades', aardappel: 'Aardappels', soep: 'Soep', curry: 'Curry', eenpans: 'Eenpansgerechten', brood: 'Brood', pap: 'Pap en yoghurt', couscous: 'Couscous',
     pizza: 'Pizza', lasagne: 'Lasagne', burger: 'Burgers', friet: 'Friet', nasi: 'Nasi en bami', noedels: 'Noedels', roerbak: 'Roerbak', sate: 'Saté', kom: 'Rijstkommen en poké', taco: 'Taco’s en burrito’s', shoarma: 'Shoarma en gyros',
-    stamppot: 'Stamppot', stoof: 'Stoofpotten', risotto: 'Risotto en polenta', quiche: 'Quiche', ei: 'Eiergerechten', pannenkoek: 'Pannenkoeken', tosti: 'Tosti’s' };
+    stamppot: 'Stamppot', stoof: 'Stoofpotten', risotto: 'Risotto en polenta', quiche: 'Quiche', ei: 'Eiergerechten', pannenkoek: 'Pannenkoeken', tosti: 'Tosti’s', comfort: 'Comfortfood' };
   const SMAKEN = { romig: 'Romig', fris: 'Fris', hartig: 'Hartig', kruidig: 'Kruidig', knapperig: 'Knapperig', pittig: 'Pittig', zoet: 'Zoet' };
   const PIT = ['Mild', 'Een beetje pittig', 'Pittig', 'Extra pittig'];
   const OORDELEN = { favoriet: 'Favoriet', prima: 'Prima', liever: 'Liever niet', nooit: 'Nooit gebruiken' };
@@ -90,7 +90,8 @@
   function oordeel(r, voorkeur) { const v = (voorkeur || {}).recept || {}; return v[r.id] || (r.sjabloon && v['gerecht:' + r.sjabloon]) || undefined; }
 
   const LEEG = {
-    eters: 1, dieet: 'alles', pit: null, kookzin: 'normaal', vooraf: true, restjes: false,
+    eters: 1, dieet: 'alles', pit: null, comfort: 3, // zoveel avonden per week comfortfood
+    kookzin: 'normaal', vooraf: true, restjes: false,
     tijd: { ochtend: null, middag: null, avond: null },
     grenzen: { totaal: null, pannen: null, eenPan: false },
     ontbijt: { smaak: 'beide', warmte: 'beide', mee: false, ritme: null },

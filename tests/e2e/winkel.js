@@ -454,6 +454,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       a.prijslijst = function (w) { return { json: lijst(w, { actie: { jumbo: 'Spitskool', ah: 'Penne' }, tekst: 'voor 0,20' }), ms: 1500 }; };
       gelijk([a.lijstvragen.length, await a.p.locator('[data-focus="goedkoop"], [data-focus="zoek-prijzen"]').count()], [0, 0], 'in de voorbeeldweek wordt niets opgehaald');
       await a.eigen('Weekmenu');
+      await a.p.evaluate(function () { return FE.app.wijzig(function (blad) { return blad.voerUit(FE.gegevens.weekmenu.zetProfiel(blad.stand, { comfort: 0 })); }); }); // comfortfood heeft eigen proeven (K08 t/m K10)
       // Je begint al te zoeken voordat de prijzen er zijn. Zodra ze er zijn, begint het zoeken opnieuw.
       await a.knop('Hele week').click();
       await a.binnen();

@@ -85,7 +85,31 @@
   // Zoveel cent per persoon mag een gerecht van je lijstje duurder zijn dan het voordeligste, bij de gewone prioriteiten. Het eerste in een week het meest.
   // Elk volgend gerecht telt alleen als het iets ánders van je lijstje is. Drie keer hetzelfde telt dus één keer.
   const TREDE = { ontbijt: [60, 40, 30, 20], lunch: [125, 90, 60, 40, 30], diner: [450, 200, 150, 100, 75, 50, 50] };
-  function lekkerCenten(soort, n) { return TREDE[soort].slice(0, n).reduce(function (a, b) { return a + b; }, 0); }
+  function som(lijst, n) { return lijst.slice(0, n).reduce(function (a, b) { return a + b; }, 0); }
+  function lekkerCenten(soort, n) { return som(TREDE[soort], n); }
+
+  // Comfortfood werkt net zo, maar dan tot het aantal avonden dat jij koos. Bij de lunch ongeveer half zo vaak en bij het ontbijt hooguit een paar keer.
+  const COMFORT = { ontbijt: [50, 40, 30], lunch: [100, 90, 80, 70], diner: [300, 300, 275, 250, 225, 200, 200] };
+  const NOGEENS = { ontbijt: 10, lunch: 20, diner: 75 };
+  const TEVEEL = { ontbijt: 40, lunch: 70, diner: 175 }; // en zoveel gaat eraf voor elke keer méér dan je wilt
+  const DEEL = { ontbijt: 1 / 3, lunch: 1 / 2, diner: 1 };
+  const TROOST = ['friet', 'pannenkoek', 'pizza', 'taco', 'pasta', 'tosti'];
+  /** Welk soort comfortfood is dit? Alles met friet is hetzelfde soort: drie avonden friet is geen afwisseling. → 'friet', 'pasta', 'pizza'… of null */
+  function comfort(r) { return r.gerecht.indexOf('comfort') === -1 ? null : TROOST.find(function (g) { return r.gerecht.indexOf(g) !== -1; }) || r.gerecht[0]; }
+  /** Hoe vaak komt er comfortfood in deze week? aantal: zoveel maaltijden van deze soort staan er in het menu. */
+  function comfortDoel(profiel, soort, aantal) {
+    const v = profiel.voorkeur.gerecht.comfort;
+    return !profiel.comfort || v === 'liever' || v === 'nooit' ? 0 : Math.round(profiel.comfort * DEEL[soort] * aantal / 7);
+  }
+  /**
+   * soorten: zoveel verschillende soorten comfortfood, keer: zoveel maaltijden zijn dat samen, doel: zo vaak wil je het. Twee keer hetzelfde telt ook, maar minder.
+   * lijstje: zoveel van die soorten staan ook op je lijstje. Die krijgen daar al punten voor en tellen hier dus half. Van je lijstje krijg je nooit te veel: uitLijstje maaltijden.
+   */
+  function comfortCenten(soort, soorten, keer, doel, lijstje, uitLijstje) {
+    const n = Math.min(soorten, doel);
+    const half = Math.min(lijstje || 0, n) * COMFORT[soort][0] / 2;
+    return Math.max(0, som(COMFORT[soort], n) - half + NOGEENS[soort] * (Math.min(keer, doel) - n) - TEVEEL[soort] * Math.min(keer - (uitLijstje || 0), Math.max(0, keer - doel)));
+  }
 
   /** Kookwerk in punten: actieve minuten plus de zwaarte van snijden en techniek. Boven je kookzin telt het werk zwaarder. */
   function kookwerk(r, b, kookzin) {
@@ -135,7 +159,7 @@
   const BASIS = { pasta: 'penne volkoren-penne fusilli macaroni spaghetti volkoren-spaghetti lasagnebladen gnocchi verse-pasta gevulde-pasta tagliatelle linguine farfalle rigatoni orzo volkoren-fusilli volkoren-macaroni linzenpasta', noedels: 'mie noedels rijstnoedels udonnoedels', rijst: 'rijst zilvervliesrijst risottorijst sushirijst voorgekookte-rijst', couscous: 'couscous bulgur quinoa parelcouscous', aardappel: 'aardappelen zoete-aardappelen krieltjes friet zoete-aardappelfriet aardappelpartjes aardappelschijfjes aardappelkroketjes aardappelpuree rosti' };
   const BASISVAN = new Map();
   Object.keys(BASIS).forEach(function (b) { BASIS[b].split(' ').forEach(function (id) { BASISVAN.set('ingredient:' + id, b); }); });
-  const NIETS = ['brood', 'eenpans', 'pap'];
+  const NIETS = ['brood', 'eenpans', 'pap', 'comfort'];
   /**
    * Hoeveel lijken twee gerechten op elkaar? Voor lunch en avondeten op één dag.
    * 3 = hetzelfde gerecht, 2 = dezelfde soort (twee keer soep of pasta), 1 = hetzelfde hoofdingrediënt (twee keer kip of rijst), 0 = echt anders
@@ -149,5 +173,5 @@
     return basis(a).some(function (x) { return bij.indexOf(x) !== -1; }) ? 1 : 0;
   }
 
-  FE.plan.meten = { voeding, smaak, kookwerk, afwas, variatie, klem, lijktOp, lekker, lekkerCenten };
+  FE.plan.meten = { voeding, smaak, kookwerk, afwas, variatie, klem, lijktOp, lekker, lekkerCenten, comfort, comfortDoel, comfortCenten };
 })(FE);

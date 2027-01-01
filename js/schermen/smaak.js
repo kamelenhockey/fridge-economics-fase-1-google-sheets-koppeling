@@ -10,6 +10,7 @@
   const { keuzerij, uitklap } = FE.schermen.velden;
   const { wensen, kansen } = FE.plan;
   const { weekmenu, keuken, lekker } = FE.gegevens;
+  const COMFORT = { soort: 'gerecht', waarde: 'comfort', naam: FE.plan.wensen.GERECHTEN.comfort };
   const plaatje = FE.schermen.plaatjes.gerecht;
   const BIJ = { diner: 'Avondeten', lunch: 'Lunch', ontbijt: 'Ontbijt' };
   const TIPS = ['Kip', 'Pasta', 'Pizza', 'Zalm', 'Curry', 'Soep'];
@@ -21,11 +22,12 @@
     const vakLijst = el('div');
     const vakNiet = el('div');
     const vakSnel = el('div', { class: 'snelkeuzes' });
+    const vakComfort = el('div', { class: 'comfort' });
     const alles = [
       el('div', { class: 'smaak-kop' }, el('h1', null, 'Wat vind ik lekker?'), el('p', null, 'Zet hier neer wat je graag eet. Je weekmenu geeft dat voorrang, ook als het iets duurder is.')),
       el('form', { class: 'smaak-zoek', role: 'search', novalidate: true, onsubmit: function (e) { e.preventDefault(); veld.blur(); } }, el('label', { for: 'lekker-zoek' }, 'Zoek een ingrediënt, gerecht of keuken'), veld, vakGevonden),
       el('section', { class: 'briefje lekker-lijst', 'aria-labelledby': 'lekker-titel' }, vakLijst),
-      el('div', { class: 'smaak-rest' }, vakSnel, vakNiet)
+      el('div', { class: 'smaak-rest' }, vakComfort, vakSnel, vakNiet)
     ];
     let gemeten = null; // de prijzen horen bij één stand van zaken
 
@@ -100,6 +102,21 @@
         knop('Dieet en wat ik nooit gebruik', 'tekst', function () { FE.schermen.profiel.open(app, 'dieet'); }, { 'data-focus': 'naar-dieet' })]);
     }
 
+    // ---------- Comfortfood ----------
+
+    /** Hoeveel avonden per week? Stond comfortfood bij "liever niet", dan halen we dat meteen weg. Anders spreekt de ene keuze de andere tegen. */
+    function toonComfort(p) {
+      vakComfort.hidden = app.demoOpen; // in het voorbeeld kiest de app uit een handvol vaste recepten
+      const nee = p.voorkeur.gerecht.comfort === 'liever' || p.voorkeur.gerecht.comfort === 'nooit';
+      const nu = nee ? 0 : p.comfort;
+      vakComfort.replaceChildren(el('h2', null, 'Comfortfood'), el('p', null, 'Mac and cheese, patatje oorlog, pizza of pannenkoeken. Hoeveel avonden per week mag dat?'),
+        keuzerij('Avonden comfortfood', [[0, 'Maakt niet uit']].concat([1, 2, 3, 4, 5].map(function (n) { return [n, String(n)]; })), nu, function (n) {
+          app.wijzig(function (blad) { const l = weekmenu.zetProfiel(blad.stand, { comfort: n }).concat(nee && n ? weekmenu.zetSmaak(blad.stand, 'gerecht', 'comfort', wensen.GERECHTEN.comfort, 'prima') : []); return l.length ? blad.voerUit(l) : null; });
+        }, 'comfort'),
+        el('p', { class: 'klein' }, nee ? 'Je zette comfortfood bij “Dit eet ik liever niet”. Kies je hier een aantal, dan gaat het daar weg.' : nu ? 'Bij de lunch zit het er ongeveer half zo vaak in. Comfortfood kost vaak iets meer, maar je weekbudget blijft de grens.' : 'De app kiest dan vooral op prijs en gezondheid. Comfortfood komt zo weinig langs.'),
+        knop('Bekijk comfortfood op prijs', 'tekst', function () { FE.schermen.goedkoop.open(app, { ding: COMFORT }); }, { 'data-focus': 'comfort-prijzen' }));
+    }
+
     // ---------- Snel aantikken ----------
 
     const beelden = new Map();
@@ -116,7 +133,7 @@
       return beelden.get(id);
     }
     function tegels(soort, kaart, voorkeur) {
-      return el('div', { class: 'smaaktegels' }, Object.keys(kaart).map(function (id) {
+      return el('div', { class: 'smaaktegels' }, Object.keys(kaart).filter(function (id) { return id !== 'comfort'; }).map(function (id) { // daar is een eigen keuze voor
         const nu = voorkeur[soort][id] || 'prima';
         const x = { soort: soort, waarde: id, naam: kaart[id], oordeel: nu };
         return el('button', { type: 'button', class: 'smaaktegel ' + nu, 'aria-pressed': String(nu === 'favoriet'), 'data-focus': soort + '-' + id, onclick: function () { zet(x, nu === 'favoriet' ? 'prima' : 'favoriet'); } }, plaatje(voorbeeld(soort, id)), el('strong', null, x.naam));
@@ -140,6 +157,7 @@
       const p = weekmenu.profiel(app.blad().stand);
       toonGevonden();
       toonLijst(p.voorkeur);
+      toonComfort(p);
       toonSnel(p);
       toonNiet(p.voorkeur);
       terug(houder);

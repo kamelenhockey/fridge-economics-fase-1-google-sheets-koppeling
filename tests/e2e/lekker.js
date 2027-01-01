@@ -1,5 +1,5 @@
 /*
-  Schermtests voor versie 4.6: het tabblad Lekker, nooit twee keer hetzelfde op één dag en rustige schermen.
+  Schermtests voor versie 4.6 en 4.7: het tabblad Lekker, nooit twee keer hetzelfde op één dag, rustige schermen en comfortfood.
     node tests/e2e/lekker.js
   De prijslijsten zijn verzonnen. De klok staat vast op dinsdag 5 januari 2027. Ingeklapte delen blijven hier dicht, zoals bij een gebruiker.
 */
@@ -206,6 +206,102 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     await a.klik('klap-deel-ah');
     await a.op('kopieer-ah').waitFor();
     await a.past('Boodschappen');
+  });
+
+  const doe = function (a, velden) { return a.p.evaluate(function (v) { return FE.app.wijzig(function (blad) { return blad.voerUit(FE.gegevens.weekmenu.zetProfiel(blad.stand, v)); }); }, velden); };
+  const gekozen = function (a) { return a.p.locator('.comfort [aria-pressed="true"]').allInnerTexts(); };
+  const avonden = function (a) { return a.p.evaluate(function () {
+    const b = FE.app.voorstel.basis();
+    return FE.plan.week.lijst(b.plan).filter(function (m) { return m.soort === 'diner' && m.recept; }).filter(function (m) { return FE.plan.meten.comfort(b.ctx.zoek(m.recept.id, m.recept.versie, m.recept.variant)); }).length;
+  }); };
+
+  await stap('K08 Comfortfood: je kiest hoeveel avonden, je weekmenu houdt zich eraan en zegt welke gerechten het zijn. Na herladen staat je keuze er nog', async function () {
+    const a = await maak('comfort', telefoon);
+    await a.open();
+    await a.scherm('Lekker');
+    eis(!(await a.p.locator('.comfort').isVisible()), 'in het voorbeeld staat de keuze er niet');
+    await a.scherm('Weekmenu');
+    await a.begin();
+    await a.scherm('Lekker');
+    gelijk(await gekozen(a), ['3'], 'je begint met drie avonden');
+    await a.past('Lekker');
+    for (const n of [3, 1, 0]) {
+      await a.scherm('Lekker');
+      await a.klik('comfort-' + n);
+      await a.p.waitForFunction(function (x) { return document.querySelector('.comfort [aria-pressed="true"]').textContent === x; }, n ? String(n) : 'Maakt niet uit');
+      await a.scherm('Weekmenu');
+      await a.knop('Alleen avondeten').click();
+      await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+      await a.rust();
+      const regel = a.p.locator('.voorstel [data-comfort]');
+      if (n) {
+        const t = recht(await regel.innerText());
+        eis(/^Comfortfood: [a-z].*\.$/.test(t) && !/te duur|paste/.test(t), n + ' avonden: ' + t);
+        await a.past('Weekmenu');
+      } else gelijk(await regel.count(), 0, 'geen wens, geen regel');
+      if (n === 1) { await a.klik('comfort-aanpassen'); await a.p.locator('.comfort').waitFor(); await a.scherm('Weekmenu'); await a.rust(); }
+      await a.klik('voorstel-toepassen');
+      await a.p.waitForFunction(function () { return !FE.app.voorstel.actief && FE.plan.week.lijst(FE.app.voorstel.basis().plan).filter(function (m) { return m.soort === 'diner' && m.recept; }).length; });
+      if (n) gelijk(await avonden(a), n, 'avonden comfortfood in je week');
+      await a.knop('Volgende week').click();
+    }
+    await a.p.reload();
+    await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag && !FE.app.demoOpen; });
+    await a.scherm('Lekker');
+    gelijk(await gekozen(a), ['Maakt niet uit'], 'na herladen');
+    await a.c.close();
+  });
+
+  await stap('K09 Comfortfood opzoeken: op prijs bekijken, zoeken op je eigen woorden, en liever niet en een aantal spreken elkaar nooit tegen', async function () {
+    const a = tel;
+    await a.scherm('Lekker');
+    await a.klik('comfort-prijzen');
+    await a.p.locator('dialog h2', { hasText: 'Comfortfood op prijs' }).waitFor();
+    const klopt = async function () { return a.p.evaluate(function () {
+      const ids = Array.from(document.querySelectorAll('dialog [data-gerecht]')).map(function (x) { return x.dataset.gerecht; });
+      const r = ids.map(function (id) { return FE.plan.recept.maak(FE.gegevens.gerechten.lees(id, 1), null); });
+      const per = {};
+      r.forEach(function (x) { per[x.familie] = (per[x.familie] || 0) + 1; });
+      return { n: r.length, comfort: r.every(function (x) { return FE.plan.meten.comfort(x); }), vaakst: Math.max.apply(null, Object.values(per)) };
+    }); };
+    let k = await klopt();
+    eis(k.n >= 8 && k.comfort && k.vaakst <= 2, 'alleen comfortfood, hooguit twee keer hetzelfde: ' + JSON.stringify(k));
+    await a.past('Comfortfood op prijs');
+    await a.p.keyboard.press('Escape');
+    await a.scherm('Weekmenu');
+    await a.klik('goedkoop');
+    await a.p.locator('dialog [data-focus="comfort"]').click();
+    await a.p.waitForFunction(function () { return Array.from(document.querySelectorAll('dialog [data-gerecht]')).every(function (x) { return FE.plan.meten.comfort(FE.plan.recept.maak(FE.gegevens.gerechten.lees(x.dataset.gerecht, 1), null)); }); });
+    k = await klopt();
+    eis(k.n >= 8 && k.vaakst <= 2, 'ook met de schakelaar bij Goedkope gerechten: ' + JSON.stringify(k));
+    await a.p.keyboard.press('Escape');
+    await a.scherm('Lekker');
+    await a.p.fill('#lekker-zoek', 'comfort food');
+    await a.p.getByRole('button', { name: 'Comfortfood eet ik liever niet' }).click();
+    await a.toast('Comfortfood eet je liever niet');
+    gelijk(await gekozen(a), ['Maakt niet uit'], 'liever niet: geen aantal meer');
+    eis(/Dit eet ik liever niet/.test(await a.tekst('.comfort')), 'en de app zegt waarom');
+    await a.klik('comfort-2');
+    await a.p.waitForFunction(function () { const p = FE.gegevens.weekmenu.profiel(FE.app.eigen.stand); return p.comfort === 2 && !p.voorkeur.gerecht.comfort; });
+    gelijk(await gekozen(a), ['2'], 'kies je een aantal, dan is liever niet weg');
+  });
+
+  await stap('K10 Comfortfood blijft binnen je budget en je tijd. Lukt het aantal niet, dan zegt de app dat', async function () {
+    const a = await maak('krap', laptop);
+    await a.open();
+    await a.begin();
+    await doe(a, { comfort: 5 });
+    await a.scherm('Weekmenu');
+    await a.p.fill('#menu-budget', '9'); await a.p.press('#menu-budget', 'Enter');
+    await a.knop('Alleen avondeten').click();
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    const t = await a.tekst('.voorstel');
+    const bedrag = Number((await a.tekst('#voorstel-bedrag')).replace(/[^\d,]/g, '').replace(',', '.'));
+    eis(/Dat is \d van de 5 avonden\. Vaker werd te duur|paste deze keer niet/.test(t), 'de app zegt dat het niet lukte: ' + t.slice(0, 400));
+    eis(bedrag <= 9 || /boven je budget|niet binnen/i.test(t), 'binnen budget: ' + t.slice(0, 400));
+    await a.past('Weekmenu');
+    await a.c.close();
   });
 
   await klaar();

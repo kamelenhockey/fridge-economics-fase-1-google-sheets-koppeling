@@ -456,23 +456,25 @@
       tijd: [8, 9], techniek: 1, pitten: 1, spullen: [['koekenpan', 1], ['mes', 1], ['snijplank', 1]], extra: ['spatel', 'schaal'], mee: false, koud: false, bewaren: 0, vorm: 'plank', vulling: '#c98f4e', strooi: '#f1b52e'
     }
   ];
-  // js/gegevens/meer-gerechten.js sluit hierop aan: nieuwe keuzes komen altijd achteraan, dus de eerste (de gewone) keuze en elk bestaand adres blijven gelijk.
-  const MEER = FE.gegevens.meerGerechten;
-  Object.keys(MEER.TABEL).forEach(function (plek) {
-    const tabel = TABEL[plek] || (TABEL[plek] = {});
-    Object.keys(MEER.TABEL[plek]).forEach(function (naam) {
-      if (tabel[naam]) throw new Error('Deze keuze bestaat al: ' + plek + ' ' + naam);
-      tabel[naam] = MEER.TABEL[plek][naam];
+  // js/gegevens/meer-gerechten.js en daarna comfort-gerechten.js sluiten hierop aan: nieuwe keuzes komen altijd achteraan, dus de eerste (de gewone) keuze en elk bestaand adres blijven gelijk.
+  const COMFORT = FE.gegevens.comfortGerechten;
+  [FE.gegevens.meerGerechten, COMFORT].forEach(function (meer) {
+    Object.keys(meer.TABEL).forEach(function (plek) {
+      const tabel = TABEL[plek] || (TABEL[plek] = {});
+      Object.keys(meer.TABEL[plek]).forEach(function (naam) {
+        if (tabel[naam]) throw new Error('Deze keuze bestaat al: ' + plek + ' ' + naam);
+        tabel[naam] = meer.TABEL[plek][naam];
+      });
     });
+    SJABLONEN.forEach(function (s) {
+      const erbij = (meer.KIES || {})[s.id] || {};
+      s.kies = Object.keys(s.kies).reduce(function (uit, plek) { uit[plek] = s.kies[plek].concat(erbij[plek] || []); return uit; }, {});
+      const niet = (meer.NIET || {})[s.id];
+      if (niet) { s.niet = Object.assign({}, s.niet); Object.keys(niet).forEach(function (n) { s.niet[n] = (s.niet[n] || []).concat(niet[n]); }); }
+      s.ook = (s.ook || []).concat((meer.OOK || {})[s.id] || []);
+    });
+    meer.SJABLONEN.forEach(function (s) { SJABLONEN.push(s); });
   });
-  SJABLONEN.forEach(function (s) {
-    const erbij = MEER.KIES[s.id] || {};
-    s.kies = Object.keys(s.kies).reduce(function (uit, plek) { uit[plek] = s.kies[plek].concat(erbij[plek] || []); return uit; }, {});
-    const niet = MEER.NIET[s.id];
-    if (niet) { s.niet = Object.assign({}, s.niet); Object.keys(niet).forEach(function (n) { s.niet[n] = (s.niet[n] || []).concat(niet[n]); }); }
-    s.ook = (s.ook || []).concat(MEER.OOK[s.id] || []);
-  });
-  MEER.SJABLONEN.forEach(function (s) { SJABLONEN.push(s); });
   const PER_ID = new Map(SJABLONEN.map(function (s) { return [s.id, s]; }));
 
   // ---------- Invullen ----------
@@ -529,6 +531,7 @@
       gadoeiwit: keuze.eiwit === 'Eieren' ? e.heel : e && e.stuk || '',
       eiwitapart: e && e.stuk ? e.stuk + ' Schep uit de pan.' : '',
       metgroente: e && !e.stuk ? 'de groente en {EIWIT}' : 'de groente',
+      geraspt: /^Geraspte/.test(keuze.kaas || '') ? '' : '(geraspt)',
       saladeeiwit: e && !e.koud && e.stuk || '',
       drager: s.drager && (/^[A-Z]/.test(s.drager) ? '{' + s.drager + '}' : s.drager)
     };
@@ -560,10 +563,12 @@
     const kleuren = alle.map(function (x) { return x.kleur; });
     // Staat een keuze niet in de naam en is het niet de gewone, dan zetten we hem erachter: anders lijken twee gerechten hetzelfde.
     const erbij = plekken.filter(function (p) { return !new RegExp('<' + p, 'i').test(s.naam) && keuze[p] !== s.kies[p][0]; }).map(function (p) { return naamVan(p, keuze[p]); }).join(', ');
+    const hoofd = s.hoofd || (vlees && vlees.hoofd) || s.id;
+    const ook = (s.ook || []).filter(function (x) { return x !== 'comfort' || COMFORT.LICHT.indexOf(hoofd) === -1; }); // lasagne met linzen is geen comfortfood
     const vulling = s.vulling || (van.basis || van.zuivel || alle[0]).kleur;
     return {
       id: 'gerecht:' + s.id + ':' + plekken.map(function (p) { return korteId(keuze[p]); }).join('.'), versie: 1, familie: s.id, sjabloon: s.id, naam: hoofdletter(vulIn(s.naam)) + (erbij && ' (' + erbij + ')'), soorten: [soort],
-      keuken: s.keuken, gerecht: s.gerecht, ookGerecht: s.ook || [], hoofd: s.hoofd || (vlees && vlees.hoofd) || s.id, bereiding: s.bereiding, smaken: s.smaken, pit: s.pit || 0, mee: s.mee,
+      keuken: s.keuken, gerecht: s.gerecht, ookGerecht: ook, hoofd: hoofd, bereiding: s.bereiding, smaken: s.smaken, pit: s.pit || 0, mee: s.mee,
       porties: 1, ingredienten: lijst, stappen: s.stappen.map(vulIn).filter(Boolean),
       tijd: { actief: s.tijd[0] + (van.beleg && van.beleg.kookt ? 2 : 0), totaal: alle.reduce(function (n, x) { return Math.max(n, x.duurt || 0); }, s.tijd[1] + traag + (van.beleg && van.beleg.kookt ? 8 : 0)), extra: s.bij || (soort === 'diner' ? 1.5 : 1) },
       snijwerk: alle.reduce(function (n, x) { return Math.max(n, x.werk || 0); }, s.werk || (s.vast.some(function (x) { return x[0] === 'Uien'; }) ? 1 : 0)), techniek: s.techniek, pitten: s.pitten + (tweede || los ? 1 : 0) + (van.beleg && van.beleg.kookt ? 1 : 0),
