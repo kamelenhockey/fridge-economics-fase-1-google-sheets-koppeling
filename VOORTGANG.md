@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 4.7.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet online. Online staat versie 4.6.0, sinds 1 januari 2027, kwart over vier.**
+**Versie 4.7.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Op 1 januari 2027 rond vijf uur 's middags online gezet, met akkoord van de gebruiker.**
 
 ## Nieuw in versie 4.7.0
 
@@ -719,7 +719,6 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Versie 4.7.0 online zetten, als de gebruiker dat wil.
-2. Stap P, G, O, L en D uit "Na het online zetten" in `README.md`.
-3. De maker van AH Prijsindex een berichtje sturen.
-4. Daarna de rest van de controle van fase 4, en fase 5.
+1. Stap P, G, O, L en D uit "Na het online zetten" in `README.md`.
+2. De maker van AH Prijsindex een berichtje sturen.
+3. Daarna de rest van de controle van fase 4, en fase 5.
