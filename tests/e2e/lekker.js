@@ -236,7 +236,8 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
       const regel = a.p.locator('.voorstel [data-comfort]');
       if (n) {
         const t = recht(await regel.innerText());
-        eis(/^Comfortfood: [a-z].*\.$/.test(t) && !/te duur|paste/.test(t), n + ' avonden: ' + t);
+        eis(new RegExp('^' + n + (n === 1 ? ' avond' : ' avonden') + ' comfortfood: [a-z].*\\.$').test(t) && !/te duur|paste/.test(t), n + ' avonden: ' + t);
+        gelijk(await regel.getAttribute('data-comfort'), String(n), 'geteld');
         await a.past('Weekmenu');
       } else gelijk(await regel.count(), 0, 'geen wens, geen regel');
       if (n === 1) { await a.klik('comfort-aanpassen'); await a.p.locator('.comfort').waitFor(); await a.scherm('Weekmenu'); await a.rust(); }
@@ -298,7 +299,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     await a.rust();
     const t = await a.tekst('.voorstel');
     const bedrag = Number((await a.tekst('#voorstel-bedrag')).replace(/[^\d,]/g, '').replace(',', '.'));
-    eis(/Dat is \d van de 5 avonden\. Vaker werd te duur|paste deze keer niet/.test(t), 'de app zegt dat het niet lukte: ' + t.slice(0, 400));
+    eis(/\d van de 5 avonden comfortfood: .*Vaker werd te duur|paste deze keer niet/.test(t), 'de app zegt dat het niet lukte: ' + t.slice(0, 400));
     eis(bedrag <= 9 || /boven je budget|niet binnen/i.test(t), 'binnen budget: ' + t.slice(0, 400));
     await a.past('Weekmenu');
     await a.c.close();

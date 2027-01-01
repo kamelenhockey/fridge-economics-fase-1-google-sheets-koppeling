@@ -20,10 +20,10 @@ Wat je niet elke dag nodig hebt, zit achter een regel met een pijltje. Tik erop 
 
 De app kijkt eerst wat er nu goedkoop is bij AH en Jumbo, en zoekt daar gerechten bij. Dat kan op twee manieren:
 
-- **Laat de app je hele week kiezen.** Tik op **Optimaliseer mijn week**. De app kiest uit ruim 67.000 gerechten met de prijzen en aanbiedingen van nu, en let ook op hele pakken, je voorraad en je prioriteiten.
+- **Laat de app je hele week kiezen.** Tik op **Optimaliseer mijn week**. De app kiest uit ruim 70.000 gerechten met de prijzen en aanbiedingen van nu, en let ook op hele pakken, je voorraad en je prioriteiten.
 - **Kies zelf uit wat nu goedkoop is.** Tik op **Goedkope gerechten**. Je ziet avondeten, lunch of ontbijt met de prijs per persoon, het goedkoopst eerst. Is een gerecht goedkoop door een aanbieding, dan staat die erbij. Tik op een gerecht, kijk wat elk ingrediënt kost en in welke winkel, en zet het op een dag.
 
-Die duizenden gerechten zijn 112 basisgerechten met vrije plekken, zoals "Roerbak met …, … en …", en 23 vaste recepten. Is prei in de Bonus, dan wordt het een roerbak met prei. De app kookt met 398 ingrediënten: groente, aardappelen, vlees, vis, kaas, zuivel, pasta, rijst, sauzen, pesto, kruiden en meer.
+Die duizenden gerechten zijn 149 basisgerechten met vrije plekken, zoals "Roerbak met …, … en …", en 23 vaste recepten. Is prei in de Bonus, dan wordt het een roerbak met prei. De app kookt met 398 ingrediënten: groente, aardappelen, vlees, vis, kaas, zuivel, pasta, rijst, sauzen, pesto, kruiden en meer.
 
 ### Je week plannen
 
@@ -48,6 +48,15 @@ Tik op **Lekker**. Zoek op wat je graag eet en tik op **Lekker**: een ingrediën
 - **Bij elk ding staat de prijs van nu**, bijvoorbeeld "Avondeten vanaf € 1,87 per persoon". Tik erop voor de gerechten.
 - **Eet je iets liever niet of nooit?** Dat zet je op hetzelfde tabblad neer. Wat bij **Nooit** staat, komt niet meer langs.
 - Je lijstje gaat na koppelen mee naar je andere apparaat.
+
+### Comfortfood
+
+Kiest een app alleen op prijs, dan eet je vooral soep, bonen en stamppot. Daarom staat op het tabblad **Lekker** ook **Comfortfood**: hoeveel avonden per week wil je iets als mac and cheese, patatje oorlog, pizza, pannenkoeken of stoofvlees?
+
+- **Je begint met drie avonden.** Kies 1 tot en met 5, of **Maakt niet uit**. Dan kiest de app weer vooral op prijs. Bij de lunch komt het ongeveer half zo vaak langs, met bijvoorbeeld een tosti, hotdog of warm broodje.
+- **Het kost wat extra.** Drie avonden comfortfood maakten een week avondeten € 3 tot € 10 duurder, met de prijzen van 31 december 2026. Dat hangt vooral af van hoe goed de pakken opgaan. Je weekbudget blijft altijd de grens.
+- **Je ziet wat je krijgt.** Bij het voorstel staat bijvoorbeeld "3 avonden comfortfood: patatje oorlog, wrappizza en ouderwetse macaroni". Lukt het aantal niet binnen je budget of je tijd, dan staat dat er ook.
+- **Zelf kiezen?** Tik op **Bekijk comfortfood op prijs**, of zet bij **Goedkope gerechten** de schakelaar **Alleen comfortfood** aan.
 
 ## Wat je in huis hebt
 

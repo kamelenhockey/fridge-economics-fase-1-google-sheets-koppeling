@@ -141,14 +141,18 @@
       return el('p', { class: 'klein', 'data-lekker': String(l.length) }, l.length ? 'Van je lijstje: ' + l.slice(0, 5).join(', ').toLowerCase() + (l.length > 5 ? ' en nog ' + (l.length - 5) : '') + '.'
         : 'Er zit deze keer niets van je lijstje bij. ', l.length ? null : FE.schermen.goedkoop.kiesknop(app));
     }
-    /** Welk comfortfood staat er 's avonds in dit voorstel? Lukte het niet vaak genoeg, dan staat erbij waar je het kunt aanpassen. */
+    /** Hoeveel avonden comfortfood zitten er in dit voorstel, en wat is het? Lukte het niet vaak genoeg, dan zegt de app dat. */
     function comfortRegel(a, b) {
       const avonden = W.lijst(a.plan).map(function (m) { const c = a.cijfers.perMoment[m.id]; return m.soort === 'diner' ? c && c.r : null; }).filter(Boolean);
       const doel = b.ctx.levering.live ? meten.comfortDoel(b.ctx.profiel, 'diner', avonden.length) : 0;
       if (!doel) return null;
-      const keer = avonden.filter(meten.comfort).length;
-      const l = avonden.filter(meten.comfort).map(function (r) { return r.naam.replace(/ \([^)]*\)$/, '').toLowerCase(); }).filter(function (n, i, alle) { return alle.indexOf(n) === i; });
-      return [el('p', { class: 'klein', 'data-comfort': String(l.length) }, l.length ? 'Comfortfood: ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : l[0]) + '.' + (keer < doel ? ' Dat is ' + keer + ' van de ' + doel + ' avonden. Vaker werd te duur of paste niet in je tijd.' : '') : 'Comfortfood paste deze keer niet in je budget of je tijd.'), el('div', null, knop('Vaker of minder vaak', 'tekst', function () { app.kiesScherm('smaak'); }, { 'data-focus': 'comfort-aanpassen' }))];
+      const troost = avonden.filter(meten.comfort);
+      const n = Array.from(new Set(troost.map(function (r) { const t = FE.gegevens.lekker.TITELS.get('gerecht:' + r.sjabloon) || r.naam; return t.charAt(0).toLowerCase() + t.slice(1); })));
+      const keer = troost.length + (troost.length < doel ? ' van de ' + doel : '') + ((troost.length < doel ? doel : troost.length) === 1 ? ' avond' : ' avonden');
+      return [el('p', { class: 'klein', 'data-comfort': String(troost.length) }, troost.length
+        ? keer + ' comfortfood: ' + (n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1] : n[0]) + '.' + (troost.length < doel ? ' Vaker werd te duur of paste niet in je tijd.' : '')
+        : 'Comfortfood paste deze keer niet in je budget of je tijd.'),
+      el('div', null, knop('Vaker of minder vaak', 'tekst', function () { app.kiesScherm('smaak'); }, { 'data-focus': 'comfort-aanpassen' }))];
     }
     /** Welke dingen van je lijstje zitten er in dit gerecht? → [naam] */
     function mijn(r, ctx) { return FE.gegevens.lekker.inGerecht(r, ctx.profiel, ctx.ingredienten); }

@@ -1,6 +1,33 @@
 # Voortgang
 
-**Versie 4.6.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet op de echte website bekeken. Daarvoor stond versie 4.5.0 online, sinds 31 december 2026, 13.08 uur.**
+**Versie 4.7.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Nog niet online. Online staat versie 4.6.0, sinds 1 januari 2027, kwart over vier.**
+
+## Nieuw in versie 4.7.0
+
+Gevraagd door de gebruiker: "Er mag ook wel wat meer comfort food gerechten. Nu is het allemaal altijd wel heel gezond."
+
+Dat klopte. Zonder deze versie bestond een week avondeten voor twee personen vooral uit soep, bonen, kikkererwten en chili, want dat is het goedkoopst. Alleen gerechten toevoegen had dus niet geholpen: de app had ze bijna nooit gekozen.
+
+- **37 nieuwe gerechten**: 29 voor het avondeten, 5 voor de lunch en 3 voor het ontbijt. Bijvoorbeeld mac and cheese, patatje oorlog, loaded fries, friet met stoofvlees, saté met friet, krokante kip, moussaka, jachtschotel, aardappelgratin, nachoschotel, Turkse pizza, hotdogs en wentelteefjes. Met wat er al was, zijn er nu 61 basisgerechten die als comfortfood tellen. In totaal kiest de app uit ruim 70.000 gerechten.
+- **Jij kiest hoeveel avonden**, op het tabblad **Lekker**: 1 tot en met 5, of **Maakt niet uit**. Je begint met drie avonden. Bij de lunch komt het ongeveer half zo vaak langs.
+- **Met afwisseling.** Iets anders telt zwaarder dan nog een keer friet.
+- **Bij het voorstel** staat hoeveel avonden het zijn en wat je dan eet. Lukt het niet binnen je budget of je tijd, dan zegt de app dat.
+- **Comfortfood op prijs bekijken** kan vanaf **Lekker** en met een schakelaar bij **Goedkope gerechten**.
+- Een gepofte aardappel met bonen of een lasagne met linzen telt niet als comfortfood.
+
+Comfortfood kost meer. Met dezelfde echte prijzen van 31 december 2026 koos de app deze weken:
+
+| Week | Maakt niet uit | 1 avond | 3 avonden |
+|---|---|---|---|
+| 1 persoon, alleen avondeten | € 16,68 | € 18,01 | € 19,68 |
+| 2 personen, alleen avondeten | € 22,62 | € 23,81 | € 28,06 |
+| 3 personen, alleen avondeten | € 26,46 | € 27,22 | € 36,07 |
+| 4 personen, alleen avondeten | € 32,75 | € 33,94 | € 37,29 |
+| 1 persoon, ontbijt, lunch en avondeten | € 22,28 | niet gemeten | € 28,66 |
+| 2 personen, ontbijt, lunch en avondeten | € 35,04 | niet gemeten | € 42,76 |
+| 4 personen, ontbijt, lunch en avondeten | € 58,80 | niet gemeten | € 69,23 |
+
+Grenzen: de nieuwe gerechten zijn bedacht en nagelezen, niet gekookt. In het voorbeeld staat de keuze niet, want daar kiest de app uit een paar vaste recepten.
 
 ## Nieuw in versie 4.6.0
 
@@ -138,14 +165,15 @@ In fase 4 gebouwd:
 - **Mijn weken**: wat je echt betaalde, kookte en opmaakte, per week, maand, drie maanden of eigen periode.
 - **Restjes**: per product dat overblijft één gerecht, met wat je er nog bij koopt.
 - Bewaart je browser niets, dan zegt de app dat en werkt ze die keer gewoon door, met een reservekopie.
-- 23 vaste recepten, en 112 basisgerechten met vrije plekken.
+- 23 vaste recepten, en 149 basisgerechten met vrije plekken.
+- **Comfortfood**: jij kiest op hoeveel avonden.
 - **Lekker**: wat je graag eet en wat je liever niet eet. Je weekmenu houdt er rekening mee.
 
 Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelijken, eetprofiel, de drie bonnen, koppelen met Google Sheets, wachtrij, verschillen kiezen, offline werken, installeren en reservekopie. De voorbeeldweek geeft nog steeds € 29,42 en het pastavoorbeeld € 5,90, € 4,30 en € 7,30.
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.6.0. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.7.0. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
@@ -155,6 +183,32 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 ## Tests
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 4.7.0, 1 januari 2027
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| 16.443 vullingen nagerekend, uit alle 149 basisgerechten | Elk gerecht heeft bekende ingrediënten, stappen, een tijd en spullen | Computer van de bouwer |
+| Alle 5.927 gerechten van versie 4.5.0 | Bestaan nog, met dezelfde naam en hoeveelheden. Bij gerechten met rodekool zijn twee stappen sinds versie 4.6.0 duidelijker opgeschreven | Computer van de bouwer |
+| `tests/index.html`: 191 tests, in de tijdzones Amsterdam, New York en Tokyo | 191 geslaagd in elke tijdzone | Testbron, Chromium |
+| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
+| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 11 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js` met de lijsten die nu online staan, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 28,66 vrij kiezen, € 30,18 alles bij AH en € 30,19 alles bij Jumbo | Echte prijzen, Chromium |
+| Hoe vaak komt comfortfood langs? 1, 2, 3 en 4 personen, met 2, 3 en 5 avonden | Alle 12 keer precies het gekozen aantal avonden | Echte prijzen, Node |
+| Hoe lang zoeken duurt | 1,9 seconde voor zeven avonden, 6,5 seconden voor een hele week met drie maaltijden per dag | Echte prijzen, Chromium op de computer van de bouwer |
+| Versie 4.6.0 gebruiken met Google, daarna 4.7.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets | Testbron met echte prijzen, Chromium |
+| Een tweede apparaat dat nog op 4.6.0 staat | Leest dezelfde gegevens, toont ook een nieuw gerecht bij naam, en een wijziging daar komt over | Testbron met echte prijzen, Chromium |
+| 12 bewust ingebouwde fouten in de nieuwe regels | Alle 12 gemerkt | Chromium |
+
+Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet. De gerechten zijn niet gekookt en prijzen in een echte winkel zijn niet bekeken.
+
+### Nagekeken na het online zetten van versie 4.6.0, 1 januari 2027
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| De taak **Prijzen van AH en Jumbo** met de nieuwe schappen | Gelukt. Jumbo stond er na 14 minuten, AH na 28. De lijsten hebben 2.935 pakken voor 398 ingrediënten bij AH en 2.753 pakken voor 397 ingrediënten bij Jumbo | GitHub |
+| Start de taak ook vanzelf? | Ja, op 31 december om 20.58 uur en op 1 januari om 13.56 uur. Beide keren gelukt | GitHub |
+| De echte website met een lege browser, laptopformaat en telefoonformaat | Versie 4.6.0 met de nieuwe lijsten. Een hele week voor 1 persoon kwam uit op € 22,28, in ruim 4 seconden. Geen scriptfouten | Echte website, Chromium met iPhone-emulatie |
 
 ### Echt uitgevoerd voor versie 4.6.0, 31 december 2026
 
@@ -410,7 +464,7 @@ Elke gebeurtenis is één record met een vast kenmerk. Bevestigen twee apparaten
 - **De prijslijsten.** `prijzen/lees-jumbo.mjs` en `prijzen/lees-ah.mjs` lezen de schappen. `prijzen/koppel.mjs` zet elk product bij een ingrediënt, met de regels uit `prijzen/regels.mjs`: wat in de naam moet staan, wat er niet in mag staan, en welke inhoud kan. `prijzen/lijst.mjs` bevat wat ze delen. Het resultaat is `jumbo.json` en `ah.json`, die `.github/workflows/prijzen.yml` op de tak `prijzen` zet. Verander je de regels, verhoog dan `VERSIE` in `prijzen/regels.mjs`: dan leest AH ook midden in de week alles opnieuw.
 - Een nieuw ingrediënt staat in `js/gegevens/ingredienten.js` en krijgt een regel in `prijzen/regels.mjs`. `tests/prijslezer.test.mjs` bewaakt dat.
 - `js/prijzen/prijslijst.js` haalt die twee bestanden op, laat alles weg wat niet precies klopt en bewaart ze alleen op dit apparaat. `js/gegevens/prijslaag.js` legt ze samen met je eigen prijzen: jouw prijs vervangt precies dat pak. De lijstprijzen komen nooit in je spreadsheet, alleen de regels van je winkellijst.
-- **Kiezen op prijs.** `js/gegevens/gerechten.js` en `js/gegevens/meer-gerechten.js` bevatten de basisgerechten. `js/plan/kansen.js` rekent alle vullingen door en geeft de voordeligste aan de planner (`kandidaten`) of aan het scherm (`zoek`). Een gerecht heet `gerecht:<basis>:<keuzes>` en is altijd uit die naam terug te maken. Verander een basisgerecht dus nooit; maak een nieuw en geef het oude `uit: true`.
+- **Kiezen op prijs.** `js/gegevens/gerechten.js`, `js/gegevens/meer-gerechten.js` en `js/gegevens/comfort-gerechten.js` bevatten de basisgerechten. `js/plan/kansen.js` rekent alle vullingen door en geeft de voordeligste aan de planner (`kandidaten`) of aan het scherm (`zoek`). Een gerecht heet `gerecht:<basis>:<keuzes>` en is altijd uit die naam terug te maken. Verander een basisgerecht dus nooit; maak een nieuw en geef het oude `uit: true`.
 - Bron `winkel` is wat de gebruiker echt betaalde (`winkelprijs` in `js/gegevens/administratie.js`). Net als bij bron `zelf` gaat die voor de lijst.
 - Bron `schatting` met het veld `productlink` komt uit versie 4.1 en mag worden vervangen. Zonder dat veld is het een schatting van de gebruiker zelf.
 - Een opgehaalde aanbieding komt pas in je gegevens als je hem kiest (`js/gegevens/aanbiedingen.js`). Wat je zelf verbeterde, blijft staan.
@@ -508,6 +562,20 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 - Google staat 60 leesverzoeken per minuut per gebruiker toe. T56c bewaakt dat.
 
 ## Gewijzigde bestanden
+
+### Van 4.6.0 naar 4.7.0
+
+Vervallen: geen bestanden. De spreadsheet is niet van vorm veranderd. Je keuze voor comfortfood staat bij je eetprofiel.
+
+| Bestand | Wat |
+|---|---|
+| `js/gegevens/comfort-gerechten.js` (nieuw) | 37 nieuwe basisgerechten, en welke gerechten als comfortfood tellen |
+| `js/gegevens/gerechten.js`, `js/gegevens/lekker.js` | Nieuwe gerechten laden, hun namen en zoekwoorden |
+| `js/kern/plansoorten.js`, `js/plan/` kansen, meten, wensen, zoeken | Het aantal avonden bewaren en er een weekmenu bij zoeken |
+| `js/schermen/` goedkoop, smaak, weekmenu | De keuze op **Lekker**, de schakelaar en de regel bij het voorstel |
+| `index.html`, `sw.js`, `js/naamruimte.js` | Nieuw bestand en versie 4.7.0 |
+| `tests/` index, plan en `tests/e2e/` lekker, winkel | Z24, Z25 en K08 tot en met K10 zijn nieuw |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
 
 ### Van 4.5.0 naar 4.6.0
 
@@ -651,8 +719,7 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Versie 4.6.0 online zetten, als de gebruiker dat wil. Daarna kijken of de taak **Prijzen van AH en Jumbo** alle nieuwe schappen leest. Tot die tijd rekent de app met de lijst van 4.5.0 en kiest ze alleen gerechten waarvan ze de prijzen kent.
-2. Kijken of die taak ook vanzelf start. Op 31 december 2026, 19.23 uur was dat nog niet gebeurd: alle drie de keren startte ze door een nieuwe versie of met de hand. GitHub begint bij een nieuwe taak soms pas later. Start ze na een dag nog niet vanzelf, dan kan het met **Run workflow**, zie `README.md`.
-3. Stap P, G, O, L en D uit "Na het online zetten" in `README.md`.
-4. De maker van AH Prijsindex een berichtje sturen.
-5. Daarna de rest van de controle van fase 4, en fase 5.
+1. Versie 4.7.0 online zetten, als de gebruiker dat wil.
+2. Stap P, G, O, L en D uit "Na het online zetten" in `README.md`.
+3. De maker van AH Prijsindex een berichtje sturen.
+4. Daarna de rest van de controle van fase 4, en fase 5.
