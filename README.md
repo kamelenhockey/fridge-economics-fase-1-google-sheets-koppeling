@@ -1,18 +1,18 @@
 # Fridge Economics
 
-Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.9.0, fase 4 van 7.
+Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 5.0.0, fase 5 van 7.
 
 De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. De app kent van alles wat ze in gerechten gebruikt de prijzen bij AH en Jumbo, en kiest je gerechten op die prijzen. De prijzen van Jumbo komen vier keer per dag van Jumbo.com, die van Albert Heijn elke week van AH Prijsindex.
 
 ## Meteen uitproberen
 
-Pak de ZIP uit en dubbelklik op `index.html`. Je ziet een voorbeeldweek met verzonnen prijzen: vijf keer ontbijt, lunch en avondeten, met rechts de kassabon. Op je telefoon staat de week onder elkaar en blijven de bedragen onderin in beeld. Met **Mijn eigen week** open je je eigen week.
+Pak de ZIP uit en dubbelklik op `index.html`. Je ziet een voorbeeldweek met verzonnen prijzen: links je koelkast, in het midden vijf keer ontbijt, lunch en avondeten, en rechts de kassabon. Op je telefoon begin je bij **Vandaag**. Met **Mijn eigen week** open je je eigen week.
 
 Zo werkt alles op dat ene apparaat. Koppelen met Google en installeren op je iPhone kan alleen via een website. Dat zijn de stappen hieronder.
 
 ## Je weekmenu
 
-Bovenin wissel je tussen **Weekmenu**, **Boodschappen**, **Voorraad en bon** en **Prioriteiten**. Op je telefoon heet het derde tabblad kortweg **Voorraad**.
+Op je laptop wissel je bovenin tussen **Weekmenu**, **Boodschappen**, **Voorraad** en **Prioriteiten**. Op je telefoon staat onderaan **Vandaag**, **Voorraad**, **Week**, **Lijst** en **Meer**. Je prioriteiten vind je daar bij **Meer**. In de stappen hieronder heet **Week** soms **Weekmenu**, en **Lijst** soms **Boodschappen**.
 
 Wat je niet elke dag nodig hebt, zit achter een regel met een pijltje. Tik erop om het open te klappen.
 
@@ -23,7 +23,7 @@ De app kijkt eerst wat er nu goedkoop is bij AH en Jumbo, en zoekt daar gerechte
 - **Laat de app je hele week kiezen.** Tik op **Optimaliseer mijn week**. De app kiest uit ruim 70.000 gerechten met de prijzen en aanbiedingen van nu, en let ook op hele pakken, je voorraad en je prioriteiten.
 - **Kies zelf uit wat nu goedkoop is.** Tik op **Goedkope gerechten**. Je ziet avondeten, lunch of ontbijt met de prijs per persoon, het goedkoopst eerst. Is een gerecht goedkoop door een aanbieding, dan staat die erbij. Tik op een gerecht, kijk wat elk ingrediënt kost en in welke winkel, en zet het op een dag.
 
-Die duizenden gerechten zijn 149 basisgerechten met vrije plekken, zoals "Roerbak met …, … en …", en 23 vaste recepten. Is prei in de Bonus, dan wordt het een roerbak met prei. De app kookt met 398 ingrediënten: groente, aardappelen, vlees, vis, kaas, zuivel, pasta, rijst, sauzen, pesto, kruiden en meer.
+Die duizenden gerechten zijn 149 basisgerechten met vrije plekken, zoals "Roerbak met …, … en …", en 34 vaste recepten. Die 34 vind je bij **Meer**, **Recepten**. Is prei in de Bonus, dan wordt het een roerbak met prei. De app kookt met 398 ingrediënten: groente, aardappelen, vlees, vis, kaas, zuivel, pasta, rijst, sauzen, pesto, kruiden en meer.
 
 ### Je week plannen
 
@@ -39,9 +39,17 @@ Wat je niet eet en welke pannen je hebt, vul je in bij **Meer**, **Mijn eetprofi
 
 De app zoekt snel, maar niet eindeloos. "Voordeligste gevonden" betekent dus: het beste dat ze vond, niet het bewezen minimum.
 
+## Je koelkast door de week heen
+
+- **Kijk wat er ligt.** Kies **Koelkast**, **Vriezer** of **Voorraadkast**. De deur en de groentelade open je met een klik op de greep. Liever een gewone lijst? Kies **Alles als lijst**.
+- **Klik op een product.** Je ziet hoeveel je hebt en in welke maaltijden het gaat. Je kunt de hoeveelheid wijzigen of er gerechten bij zoeken. Op je laptop kun je het ook naar een dag slepen.
+- **Kijk vooruit.** Onder de koelkast kies je een dag en een moment, of je speelt de hele week af. Op je telefoon kun je ook vegen. **Verwacht** betekent: dit volgt uit je weekmenu, je hebt het nog niet bevestigd. **Terug naar nu** laat zien wat er echt ligt.
+- **Kijken verandert niets.** Je voorraad verandert pas als je iets koopt, kookt, eet of zelf aanpast.
+- **Optimaliseer restanten** zoekt een week waarin minder vers eten overblijft. Je ziet eerst welke gerechten veranderen. Daarna kies je **Toepassen** of **Terug**.
+
 ## Je prioriteiten
 
-Alles wat jij belangrijk en lekker vindt, staat op één tabblad: **Prioriteiten**. Van boven naar beneden: wat vind ik belangrijk, hoe vaak, wat vind ik lekker, en wat eet ik liever niet.
+Alles wat jij belangrijk en lekker vindt, staat op één tabblad: **Prioriteiten**. Van boven naar beneden: wat vind ik belangrijk, hoe vaak, wat vind ik lekker, en wat eet ik liever niet. Met **Mijn prioriteiten** in je weekmenu open je dezelfde schuiven naast je week.
 
 **Wat vind ik belangrijk?** heeft zeven schuiven: kosten laag houden, gezond eten, weinig kookwerk, weinig afwas, veel variatie, voorraad opmaken en lekker eten. 0 is "speelt geen rol", 100 is "heel belangrijk". Ze staan los van elkaar en hoeven samen geen 100 te zijn. Met knoppen zoals **Drukke week** of **Strak budget** zet je ze alle zeven tegelijk.
 
@@ -177,6 +185,23 @@ AH Prijsindex is gratis en van een hobbyist. Stuur de maker een berichtje dat je
 
 Safari en het icoon hebben elk hun eigen opslag. Koppel daarom in het icoon zelf. Lukt het Google-venster daar niet, lees dan "Als het icoon niet wil koppelen" onderaan.
 
+## Controle van fase 5
+
+Schrijf op wat je ziet. Stap 1 tot en met 7 doe je in het voorbeeld, zonder Google. Zet het eerst terug met **Meer**, **Herstel het voorbeeld**. De kolom "Bij de bouwer" is gezien in Chromium, met het voorbeeld of een nagebouwde Google.
+
+| Nr | Wat je doet | Wat je hoort te zien | Bij de bouwer | Bij jou |
+|---|---|---|---|---|
+| 1 (T28) | Laptop: open het voorbeeld en klik op de greep van de koelkast | Deur dicht en weer open. Hij valt nergens over je weekmenu. De bon van € 29,42 blijft leesbaar | Geslaagd | |
+| 2 (T27) | Klik op de yoghurt en kies een andere hoeveelheid. Kies daarna **Ongedaan maken** | De tekening, de lijst en de bon veranderen mee, en alles komt terug | Geslaagd | |
+| 3 (T41) | Kies onder de koelkast **zo**. Kies daarna **Terug naar nu** | Zondag staat er "verwacht". Terug bij nu staat er weer 300 g yoghurt | Geslaagd | |
+| 4 (T42) | Kies **Optimaliseer restanten** en lees wat verandert. Kies **Terug** | Een lijst met gerechten die wisselen, van € 29,42 naar € 16,18, en wat er vers overblijft. Na **Terug** is alles als eerst | Geslaagd | |
+| 5 (T22) | Kies **Mijn prioriteiten**, zet **Weinig kookwerk** op 100 en kies **Terug** | De bon blijft in beeld. Na **Terug** zijn je week en je voorraad gelijk gebleven | Geslaagd | |
+| 6 | **Meer**, **Recepten** | 34 recepten met elk een eigen tekening. Noteer welke je niet herkent | Bekeken | |
+| 7 (T43) | iPhone: open **Vandaag**, kies **Gekookt** en bevestig. Kies daarna **Ongedaan maken** | De voorraad gaat omlaag en komt terug | Geslaagd in emulatie | |
+| 8 (T43) | iPhone: wijzig een hoeveelheid met het toetsenbord open | Het veld en **Bewaar** blijven in beeld. Het scherm springt niet en zoomt niet in | Externe controle nodig | |
+| 9 (T65) | iPhone, **Lijst**: tik op **Albert Heijn · Mijn lijst**, ga terug en tik op **Jumbo · Je lijstjes** | Steeds alleen die ene winkel. Terug in de app staat je lijst er nog, op dezelfde plek | Externe controle nodig | |
+| 10 | Eigen week met Google, laptop en iPhone: kijk of alles van 4.9.0 er nog is. Speel de week af op de laptop | Menu, lijst, budget en voorraad staan er. Door het afspelen verandert er niets op de iPhone | Geslaagd met nagebouwde Google | |
+
 ## Controle van fase 4
 
 Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Google. Bij een andere uitkomst: noteer het nummer en wat er stond.
@@ -188,7 +213,7 @@ Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Googl
 | 3 (T10) | Tik weer op het avondeten van maandag en op **Draai terug** | Penne staat weer op 200 g. Al betaald blijft € 29,42 | |
 | 4 (T12) | Herstel het voorbeeld. Tik bij **Boodschappen** op **Afdrukken** en kijk in het voorbeeld van de printer. Annuleer daarna | Lijst per winkel met samen € 29,42 en een menu met ontbijt, lunch en avondeten. Geen knoppen | |
 | 5 (T37) | **Weekmenu**, **Meer keuzes**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Laat zien wat er verandert**. Tik op **Toepassen** en daarna op **Ongedaan maken** | Voor en na: weektotaal van € 29,42 naar € 24,09, zonder couscous en kipfilet. Na ongedaan maken staat alles er weer | |
-| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.9.0, fase 4 van 7" | |
+| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 5.0.0, fase 5 van 7" | |
 | 7 (T11) | Eigen week, **Voorraad en bon**, **Prijzen en aanbiedingen**, **Plak aanbiedingen**. Plak de vier regels onder deze tabel, vul de dagen van deze week in, lees en bewaar | Vier prijzen. Staat het product in je menu, dan verandert de bon | |
 | 8 (T61, T64) | iPhone, **Boodschappen**: klap onder de lijst van AH **Kopieer of deel deze lijst** open, tik op **Kopieer AH-lijst** en plak in Notities. Doe hetzelfde bij Jumbo met **Deel Jumbo-lijst** | Alleen de producten van die winkel. Het gedeelde bericht eindigt met de link naar Jumbo | |
 | 9 (T63) | iPhone: klap onderaan **Open je boodschappenlijstje** open. Tik op **Albert Heijn · Mijn lijst** en op **Jumbo · Je lijstjes** | Je lijst bij de winkel, in Safari of in de app. Noteer welke van de twee. In Fridge Economics is niets veranderd | |

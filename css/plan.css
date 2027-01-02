@@ -78,6 +78,8 @@ input[type="range"]:focus-visible { outline: 3px solid var(--den); outline-offse
 .voorstel-bedrag { display: flex; align-items: baseline; gap: .6rem; }
 .voorstel-bedrag strong { font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
 .voorstel-bedrag span { color: var(--inkt-zacht); }
+/* Toepassen en Terug blijven in beeld terwijl je door de lijst met wissels bladert */
+.voorstel-knoppen { position: sticky; bottom: var(--onder-vrij, 0px); z-index: 1; margin: 0 -1.1rem -1.1rem; padding: .7rem 1.1rem; background: var(--boter-licht); border-radius: 0 0 22px 3px; }
 .voorstel .let { font-weight: 600; }
 .voorstel .punten { list-style: disc; padding-left: 1.2rem; }
 .voorstel .knop:not(.hoofd):not(.tekst) { background: var(--papier); }

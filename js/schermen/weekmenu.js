@@ -188,10 +188,11 @@
       else delen.push(wasLeeg ? null : lijstje(anders, 'verschillen'), wisselLijst(a, b, wasLeeg));
       if (v.bezig) delen.push(el('p', { class: 'klein', role: 'status' }, 'We zoeken nog verder…'));
       const geldig = a.wissels.length;
-      delen.push(el('div', { class: 'knoppen' },
+      if (geldig) delen.push(el('div', null, knop(kijk === 'nu' ? 'Laat het voorstel zien' : 'Laat mijn huidige menu zien', 'tekst', function () { kijk = kijk === 'nu' ? 'voorstel' : 'nu'; toon(); }, { 'data-focus': 'voorstel-kijk' })));
+      delen.push(el('div', { class: 'knoppen voorstel-knoppen' },
         geldig ? knop('Toepassen', zoeken ? '' : 'hoofd', v.toepassen, { 'data-focus': 'voorstel-toepassen' }) : null,
         a.soort === 'vullen' ? knop('Optimaliseer de hele week', '', v.optimaliseer, { 'data-focus': 'hele-week' }) : null,
-        terug(), geldig ? knop(kijk === 'nu' ? 'Laat het voorstel zien' : 'Laat mijn huidige menu zien', 'tekst', function () { kijk = kijk === 'nu' ? 'voorstel' : 'nu'; toon(); }, { 'data-focus': 'voorstel-kijk' }) : null));
+        terug()));
       vakVoorstel.replaceChildren(el('section', { class: 'voorstel', 'aria-label': 'Voorstel' }, delen.flat(3).filter(Boolean)));
     }
     /** Breng het voorstel in beeld, ook als je nu naar de koelkast of de bon kijkt. */

@@ -120,6 +120,7 @@
   .vak-kast .als-lijst .kastlijst { overflow-y: auto; padding-right: .5rem; }
   .met-paneel .vak-kast { visibility: hidden; }
   .vak-prio { overflow-y: auto; padding-bottom: 1rem; }
+  .planner-midden .voorstel { --onder-vrij: -1rem; }
   .planner-midden { grid-column: 2; grid-row: 1; min-height: 0; overflow-y: auto; padding: .75rem 1rem 1rem; background: #fbf7ea; border-radius: 4px 4px 0 0; box-shadow: 0 0 0 1px rgb(21 63 50 / .07), 0 2px 10px rgb(21 63 50 / .1); }
   .planner .vak-bon { grid-column: 3; grid-row: 1; align-self: stretch; display: flex; flex-direction: column; min-height: 0; position: static; padding-bottom: 0; }
   /* De bon rolt achter een vaste, afgescheurde onderrand langs: het totaal blijft in beeld. */

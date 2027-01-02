@@ -44,6 +44,16 @@ const START = '€ 29,42 | € 30,43 | € 32,57';
     eis(r.ok, (waar || plek) + ' staat niet helemaal in beeld: ' + JSON.stringify(r));
   };
   const nieuw = async function (naam, w, h, extra) { const a = breid(await apparaat(naam, Object.assign({ viewport: { width: w, height: h }, klok: KLOK, dicht: true, echtBegin: true }, extra))); await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.eigen && FE.app.voorstel && FE.app.maandag && FE.app.voorstel.basis().plan && /\d/.test((document.getElementById('bon-totaal') || document.getElementById('weekprijs') || { textContent: '' }).textContent); }); await a.p.evaluate(function () { return navigator.serviceWorker.ready.then(function () {}); }); return a; };
+  /** Kun je Toepassen en Terug nu aanraken, zonder te bladeren en zonder dat er iets overheen ligt? */
+  const bovenop = function (a) {
+    return a.p.evaluate(function () {
+      return ['voorstel-toepassen', 'voorstel-terug'].map(function (n) {
+        const e = document.querySelector('[data-focus="' + n + '"]');
+        const k = e.getBoundingClientRect();
+        return [k.top + 3, k.bottom - 3].every(function (y) { return e.contains(document.elementFromPoint((k.left + k.right) / 2, y)); });
+      });
+    });
+  };
   const TELEFOON = { hasTouch: true, isMobile: true };
 
   // ====================================================================================================
@@ -127,6 +137,13 @@ const START = '€ 29,42 | € 30,43 | € 32,57';
       gelijk(await a.tekst('.verdeelzin'), '300 g uit je koelkast → 200 g gebruikt + 100 g over.', 'de zin');
       const balk = await a.p.locator('.verdeelbalk .stuk').evaluateAll(function (l) { return l.map(function (x) { return Number(x.getAttribute('width')); }); });
       eis(balk.length === 3 && Math.abs(balk[0] / balk[1] - 3) < 0.05 && Math.abs(balk[2] / balk[1] - 2) < 0.05, 'de balk is zo breed als de hoeveelheid: ' + balk);
+      // De stromen beginnen precies onder de hele voorraad: geen gat en niets ernaast.
+      const stroom = await a.p.locator('.verdeelbalk').evaluate(function (v) {
+        const rand = Array.from(v.querySelectorAll('rect.kast, rect.koop')).map(function (r) { return Number(r.getAttribute('x')) + Number(r.getAttribute('width')); });
+        const d = Array.from(v.querySelectorAll('path.stroom')).pop().getAttribute('d');
+        return [Math.max.apply(null, rand), Number(d.match(/([\d.]+) 10z$/)[1])];
+      });
+      eis(Math.abs(stroom[0] - stroom[1]) < 0.5, 'de stromen samen zijn zo breed als de voorraad: ' + stroom);
       gelijk(await a.tekst('.verdeellijst'), 'di ontbijt\nOvernight oats met banaan\n150 g\nwo avondeten\nKipshoarma met couscous\n50 g\nover\nBlijft over na deze week\n100 g', 'de lijst');
       await a.p.locator('[data-weergave="week"]').click();
       gelijk([await a.p.locator('.hoort, .verdeelbalk').count(), await a.p.locator('.detail').count()], [0, 0], 'je gaat verder: alles weg');
@@ -395,6 +412,7 @@ const START = '€ 29,42 | € 30,43 | € 32,57';
       gelijk(await a.bewaard(), voor, 'een voorstel bewaart niets');
       if (await a.p.locator('[data-focus="voorstel-toepassen"]').count()) {
         eis(/ wordt /.test(await a.tekst('.voorstel .wissels li')), 'welke gerechten veranderen staat er meteen');
+        gelijk(await bovenop(a), [true, true], 'Toepassen en Terug staan in beeld zonder te bladeren');
         gelijk(await a.p.evaluate(function () { const W = FE.plan.week; const t = function (p) { const x = W.telling(p); return [x.eetmomenten, x.porties]; }; return t(FE.app.voorstel.actief.plan); }), [15, 15], 'evenveel maaltijden en porties');
         eis(await a.p.evaluate(function () { const s = FE.app.voorstel.actief; const b = FE.app.voorstel.basis(); return FE.plan.uitleg.versOver(s.uitkomst, b.ctx.ingredienten) <= FE.plan.uitleg.versOver(b.uitkomst, b.ctx.ingredienten); }).catch(function () { return true; }), 'er blijft niet meer vers over dan eerst');
         await a.moment('zo', 'diner');
@@ -655,6 +673,7 @@ const START = '€ 29,42 | € 30,43 | € 32,57';
       await tel.uitgezocht();
       eis(await tel.p.evaluate(function () { return document.body.dataset.scherm; }) === 'menu', 'op het scherm Week');
       await inBeeld(tel, '.voorstel h2', 'de kop van het voorstel');
+      gelijk(await bovenop(tel), [true, true], 'Toepassen en Terug staan in beeld zonder te bladeren');
       eis(/ wordt /.test(await tel.tekst('.voorstel .wissels li')), 'welke gerechten veranderen staat er meteen');
       gelijk(await tel.bewaard(), voor, 'nog niets bewaard');
       await onder(tel, 'Voorraad');

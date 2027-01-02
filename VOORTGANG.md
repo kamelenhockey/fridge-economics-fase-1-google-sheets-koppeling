@@ -1,6 +1,27 @@
 # Voortgang
 
-**Versie 4.9.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Diezelfde dag rond drie uur 's middags online gezet, met akkoord van de gebruiker.**
+**Versie 5.0.0, fase 5 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Nog niet online gezet. Online staat versie 4.9.0.**
+
+## Nieuw in versie 5.0.0: de koelkast
+
+Fase 5: een interactieve koelkast en een eigen vormgeving voor laptop en telefoon.
+
+- **Een getekende koelkast** met deur, deurvakken, schappen, groentelade, vriezer en voorraadkast. Je ziet je echte voorraad. Elk product heeft een eigen tekening, en hoeveel erin zit zie je eraan.
+- **Klik op een product** en je ziet hoeveel je hebt, tot wanneer het goed is en in welke maaltijden het gaat. Een balk verdeelt het over je week, bijvoorbeeld: 200 g uit je kast + 500 g gekocht → 300 g gebruikt + 400 g over. Je wijzigt daar ook de hoeveelheid, of zoekt er gerechten bij.
+- **Een tijdlijn.** Kies een dag en een moment, speel de week af, of ga terug naar nu. Je ziet wat er dan nog ligt, met de boodschappen en de restbakjes erbij. Wat je nog niet bevestigde, heet **verwacht**. Kijken bewaart en deelt niets.
+- **Optimaliseer restanten** zoekt een week met minder vers eten over. Je ziet vooraf welke gerechten veranderen, wat er overblijft en wat het kost. Pas met **Toepassen** verandert je week.
+- **Laptop:** links de koelkast, in het midden je weekmenu op papier, rechts de kassabon. Alles tegelijk in beeld.
+- **Telefoon:** onderaan **Vandaag**, **Voorraad**, **Week**, **Lijst** en **Meer**. **Vandaag** begint met je eerstvolgende maaltijd, de bereiding en **Gekookt**.
+- **Restbakjes** kun je in de vriezer zetten of weggooien.
+- **34 vaste recepten** in plaats van 23: 7 keer ontbijt, 9 keer lunch en 18 keer avondeten, elk met een eigen tekening. Je vindt ze bij **Meer**, **Recepten**.
+
+Keuzes die ik maakte:
+
+- **Je prioriteiten staan op twee plekken, met dezelfde schuiven.** Het tabblad **Prioriteiten**, waar je zelf om vroeg, blijft. **Mijn prioriteiten** in je weekmenu opent ze naast je week, zodat je bon in beeld blijft. **Mijn smaak & keuken** is voor wat bijna nooit verandert, zoals je apparaten en wat je niet eet.
+- **Een maaltijd haalt pas iets weg als je hem bevestigt.** Ging een dag voorbij zonder **Gekookt**, dan staat het eten er nog. De app verzint niet dat je het opat.
+- **Terugkijken gaat niet verder dan je eerste telling.** Daarvoor staat er "geen gegevens".
+
+Grenzen: de tekeningen van gerechten met vrije plekken worden uit onderdelen opgebouwd. Ze lijken dus op het soort gerecht, niet op elk ingrediënt. De kookstand volgt in fase 6, de extra weekback-up in fase 7. Die knoppen staan er nog niet.
 
 ## Nieuw in versie 4.9.0
 
@@ -195,6 +216,8 @@ Daar kwamen geschatte inhouden bij, omdat die bij AH ontbraken. De prijzen komen
 
 ## Wat werkt
 
+In fase 5 gebouwd: de getekende koelkast, de tijdlijn, **Optimaliseer restanten**, de indeling voor laptop en telefoon, **Vandaag**, restbakjes in de vriezer, en **Recepten**.
+
 In fase 4 gebouwd:
 
 - **Voorraad**: typ meerdere producten tegelijk, kijk ze na en bewaar ze. Losse verpakkingen met eigen datum en plek, plus en min, eerst opmaken en opzijzetten. Een onbekende of geschatte hoeveelheid blijft als onzeker staan.
@@ -207,7 +230,7 @@ In fase 4 gebouwd:
 - **Mijn weken**: wat je echt betaalde, kookte en opmaakte, per week, maand, drie maanden of eigen periode.
 - **Restjes**: per product dat overblijft één gerecht, met wat je er nog bij koopt.
 - Bewaart je browser niets, dan zegt de app dat en werkt ze die keer gewoon door, met een reservekopie.
-- 23 vaste recepten, en 149 basisgerechten met vrije plekken.
+- 34 vaste recepten, en 149 basisgerechten met vrije plekken.
 - **Comfortfood**: jij kiest op hoeveel avonden.
 - **Lekker**: wat je graag eet en wat je liever niet eet. Je weekmenu houdt er rekening mee.
 
@@ -215,7 +238,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.9.0. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 5.0.0. Online staat nog 4.9.0. Een volgende fase begint met 5.0.0.
 
 ## Hoe je het opent
 
@@ -225,6 +248,43 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 ## Tests
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 5.0.0, 2 januari 2027
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| Alle tests van versie 4.9.0, vóór de eerste wijziging | Alles geslaagd | Testbron, Chromium |
+| `tests/index.html`: 213 tests, in de tijdzones Amsterdam, New York en Tokyo | 213 geslaagd in elke tijdzone | Testbron, Chromium |
+| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
+| Nieuw: `tests/e2e/keukenscherm.js`, koelkast, laptop en telefoon | 10, 11 en 13 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| De bestaande schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 18 geslaagd, samen ook synchroniseren, wachtrij en offline uit fase 1 | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js` met de prijslijsten die nu online staan, laptopformaat en telefoonformaat | Alles geslaagd. Een hele week voor 1 persoon: € 28,20 vrij kiezen, € 30,49 alles bij AH en € 32,12 alles bij Jumbo, net als in 4.9.0 | Echte prijzen, Chromium |
+| Versie 4.9.0 gebruiken met Google, daarna 5.0.0 op hetzelfde adres zetten | Alle gegevens, het menu, het bedrag en de schuiven gelijk. Openen, de deur en de tijdlijn schrijven niets | Testbron met een opgeslagen echte prijslijst, Chromium |
+| Een tweede apparaat dat nog op 4.9.0 staat | Leest alles, en een wijziging daar komt over. Een bakje in de vriezer blijft daar staan | Testbron, Chromium |
+| Contrast en lettergrootte op laptop en telefoon, alle hoofdschermen | Geen tekst onder 4,5 op 1 (laagste 4,65), geen letter kleiner dan 12 punten | Gemeten in Chromium |
+| 14 bewust ingebouwde fouten in de nieuwe code | Alle 14 gemerkt. Voor drie ervan zijn de tests eerst strenger gemaakt | Chromium |
+
+| Opdracht fase 5 | Uitkomst |
+|---|---|
+| T22: demo op laptop, drie maaltijdsoorten, offline tekeningen, smaak wijzigen en **Terug** | Geslaagd in Chromium |
+| T27: koelkast open en dicht, lade, vriezer en kast met 0, 8 en 30 producten, hoeveelheid wijzigen, toetsenbord en minder beweging | Geslaagd in Chromium |
+| T28: 1280 × 720 en 1440 × 900 | Geslaagd in Chromium en zelf bekeken |
+| T41: 1 liter melk, twee keer 200 ml, 600 ml over, ook na twee keer terugspoelen en na bevestigen | Geslaagd in Chromium |
+| T42: zondag vóór en na **Optimaliseer restanten**, en annuleren | Geslaagd in Chromium |
+| T43: laptop en 393 × 852 met dezelfde week | Geslaagd in Chromium. Het toetsenbord is nagebootst door het beeld lager te maken. Op een echte iPhone is externe controle nodig |
+| T65: 320, 393 en laptop met lange namen, beide winkellinks | Geslaagd in Chromium. Of de app van de winkel opengaat, is externe controle nodig |
+
+**Echt bekeken op schermafbeeldingen**, met het voorbeeld: 1280 × 720 en 1440 × 900 (koelkast, week per dag, hele week, boodschappen, prioriteiten, voorraad, productdetail), 393 × 852 (alle vijf de schermen, prioriteiten, recepten en het restantenvoorstel), 320 × 640, een tablet van 820 × 1100 en een telefoon op zijn kant. Ook alle 34 vaste gerechten naast elkaar. Alleen gemeten en niet bekeken: 375 × 667, 430 × 932 en 667 × 375.
+
+Gevonden en hersteld tijdens het testen: de laptoppagina kon ver naar een leeg stuk scrollen, het restantenvoorstel bleef op de telefoon onzichtbaar op een ander scherm, een paar knoppen waren te smal om te tikken, sommige broodjes waren een leeg bord, en bij een lang voorstel stonden **Toepassen** en **Terug** niet in beeld.
+
+**Bestaande tests die ik aanpaste**, omdat het scherm of het aantal recepten veranderde:
+
+- `tests/plan.test.js`: telt nu 34 recepten (7, 9 en 18). Drie proeven die op een exacte grens letten, rekenen met de eerste 23.
+- `bon.js` en `week.js`: met de muis mag een regel op de bon lager zijn dan 44 punten, minstens 24. Met de vinger blijft het 44. "Nog over" staat op de telefoon bovenaan, en wordt daar los vergeleken.
+- `lekker.js`, `week.js`, `run.js`, `live.js` en `opzet.js`: nieuwe plek en naam van knoppen. De kopieerknop staat nu direct in beeld.
+
+Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet.
 
 ### Echt uitgevoerd voor versie 4.9.0, 2 januari 2027
 
@@ -486,6 +546,7 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 
 | Controle | Status |
 |---|---|
+| Fase 5: koelkast, tijdlijn en schermen op echte laptop en iPhone (T41 tot en met T43, T65, stap 1 tot en met 10) | nog niet uitgevoerd |
 | GitHub Pages: prijsbron, verversen van het adres met map erachter, en opslag (T30, stap P en A tot en met C) | nog niet uitgevoerd |
 | Van versie 3 naar 4 op je eigen apparaten: alles staat er nog (fase 4, stap 6) | nog niet uitgevoerd |
 | Kopen en koken op echte laptop en iPhone via de echte Google Sheet (T58, stap 10 tot en met 12) | nog niet uitgevoerd |
@@ -511,13 +572,23 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 3. **De prijzen van Jumbo hangen af van hoe hun pagina's eruitzien.** Verandert Jumbo de site, dan faalt de taak en blijven de vorige prijzen staan, met hun dag erbij. `prijzen/lees-jumbo.mjs` moet dan worden aangepast. Hun robots.txt staat productoverzichten toe en de zoekfunctie niet. Het programma zoekt dus niet. KoopWizer, nu alleen nog voor folders, noemt de eigen voorwaarden een concept. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
 4. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
 5. **Voedingswaarden zijn afgeronde schattingen.** Heb je een allergie, lees dan het etiket.
-6. **De begeleide kookstand en je oordeel na het koken** komen in fase 5 en 6. De knop **Gekookt** werkt al.
+6. **De begeleide kookstand en je oordeel na het koken** komen in fase 6. De knop **Gekookt** werkt al.
 7. **Eén week exporteren** komt in fase 7. De volledige reservekopie werkt.
 8. **Mixacties** kent de rekenmotor wel, het invulvenster nog niet.
 9. **Toegang geldt ongeveer een uur.** Daarna is één tik op "Opnieuw verbinden" nodig.
 10. Safari en Firefox zijn niet door de bouwer getest. De iPhone-tests zijn een emulatie in Chromium.
 
 ## Voor de volgende fase
+
+### De koelkast en de tijdlijn
+
+- `js/plan/tijdlijn.js` rekent uit wat er op elk moment ligt. Hij kent alleen gebeurtenissen: bevestigd of verwacht. Een verwachte gebeurtenis vervalt zodra je hem bevestigt. `js/gegevens/tijdlijn.js` maakt die gebeurtenissen uit je weekplan, je bon en je administratie.
+- Niets hiervan wordt bewaard. Er is geen aparte demostand: het voorbeeld gebruikt dezelfde berekening.
+- `js/gegevens/inhoud.js` bepaalt op welke plek in de koelkast iets ligt, en wat de lijst en de tekening laten zien.
+- Een `bereiding` kreeg twee velden die mogen ontbreken: `vriezer` (porties in het vriesvak) en `op` (restjes weg). De schemaversie blijft 1. Zonder die velden staat een bakje in de koelkast. Een apparaat met 4.9.0 laat ze staan.
+- De tekeningen zijn code: `tekenkast.js`, `tekenproduct.js` en `tekengerecht.js` in `js/schermen/`. Ze werken dus zonder internet. Een nieuw recept heeft een `beeld` nodig. `keukenscherm.js` merkt het als een tekening leeg is.
+- `css/scene.css` is de laptop, `css/telefoon.css` de telefoon, `css/koelkast.css` de koelkast zelf.
+- Fase 6, de kookstand, kan beginnen bij de bereiding op **Vandaag** (`js/schermen/vandaag.js`) en in `js/schermen/dagweergave.js`.
 
 ### Aankopen, koken en historie
 
@@ -642,6 +713,28 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 - Google staat 60 leesverzoeken per minuut per gebruiker toe. T56c bewaakt dat.
 
 ## Gewijzigde bestanden
+
+### Van 4.9.0 naar 5.0.0
+
+Vervallen: `fonts/gabarito.woff2`, `fonts/LICENTIE-Gabarito.txt`, `img/koelkast.svg` en `img/voorraad.svg`. De app gebruikt ze niet meer. De spreadsheet is niet van vorm veranderd.
+
+| Bestand | Wat |
+|---|---|
+| Nieuw: `js/plan/tijdlijn.js`, `js/gegevens/` tijdlijn, inhoud | Wat er op elk moment ligt, en waar |
+| Nieuw: `js/gegevens/meer-recepten.js` | Elf vaste recepten erbij |
+| Nieuw: `js/schermen/` koelkast, tijdbalk, detail, samenhang, voorraadlijst | De koelkast met alles eromheen |
+| Nieuw: `js/schermen/` tekenkast, tekenproduct, tekengerecht | De tekeningen |
+| Nieuw: `js/schermen/` vandaag, dagweergave, receptenboek | Vandaag op de telefoon, de week per dag, en alle vaste recepten |
+| Nieuw: `css/` koelkast, scene, telefoon | Vormgeving |
+| Nieuw: `tests/tijdlijn.test.js`, `tests/koelkast.test.js`, `tests/e2e/keukenscherm.js` | Tests van fase 5 |
+| `index.html`, `js/app.js`, `sw.js`, `js/naamruimte.js` | Nieuwe schermen, onderste balk en versie 5.0.0 |
+| `js/schermen/` balk, goedkoop, kassabon, keuken, lijst, maaltijd, meer, overdracht, overzicht, plaatjes, prijszoeker, proef, profiel, smaak, vanavond, voorraad, voorstel, week, weekinstellen, weekmenu | Aangepast aan de nieuwe indeling, en het restantenvoorstel |
+| `js/gegevens/` administratie, recepten, weekdemo, `js/kern/winkelsoorten.js`, `js/plan/uitleg.js` | Restbakjes, tekeningen bij recepten, en hoeveel vers eten overblijft |
+| `css/` basis, plan, smaak, tafel, vensters, week, winkel | Kleuren, letters en indeling |
+| `tests/index.html`, `tests/plan.test.js`, `tests/e2e/` bon, lekker, live, opzet, run, week | Zie "Bestaande tests die ik aanpaste" |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
+
+Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmanifest`, `js/google/`, `js/sync/`, `js/reken/`, `js/prijzen/` en `prijzen/`.
 
 ### Van 4.8.0 naar 4.9.0
 
@@ -830,6 +923,7 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Stap P, G, O, L en D uit "Na het online zetten" in `README.md`.
-2. De maker van AH Prijsindex een berichtje sturen.
-3. Daarna de rest van de controle van fase 4, en fase 5.
+1. Versie 5.0.0 bekijken en beslissen of hij online mag.
+2. "Controle van fase 5" in `README.md`, op je eigen laptop en iPhone.
+3. Daarna fase 6: de kookstand. Die begint met versie 5.0.0.
+4. Nog open van eerder: stap P, G, O, L en D in `README.md`, en een berichtje naar de maker van AH Prijsindex.

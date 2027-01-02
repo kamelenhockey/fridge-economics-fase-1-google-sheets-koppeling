@@ -20,6 +20,8 @@
   /* wat onderin blijft plakken, komt boven de balk */
   .bon-keuze, .toevoegen, .gevolg { bottom: calc(var(--onderbalk) + var(--veilig-onder)); padding-bottom: .6rem; }
 
+  .voorstel { --onder-vrij: calc(var(--onderbalk) + var(--veilig-onder) + 72px); } /* boven de balk en de drie bedragen */
+
   /* Vandaag */
   .vandaag-scherm { display: grid; align-content: start; gap: 1.1rem; padding: .25rem 1rem 1.25rem; }
   .vandaag-kop p { color: var(--inkt-zacht); }
@@ -95,5 +97,5 @@
   :root { --onderbalk: 46px; }
   .onderbalk button { display: flex; align-items: center; justify-content: center; gap: .4rem; }
   .koelkast-vak .toneel, .koelkast-vak:not(.klein) .toneel { height: 300px; }
-  .bon-keuze, .toevoegen { position: static; }
+  .bon-keuze, .toevoegen, .voorstel-knoppen { position: static; }
 }

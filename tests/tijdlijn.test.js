@@ -109,6 +109,21 @@
     await doe(a, A.tel(a.blad.stand, melk, { aantal: 300, eenheid: 'ml' }, '2026-12-31'));
     const na = lijn(a, '2026-12-31');
     t.gelijk([er(a, na, null, 'Halfvolle melk'), na.stand('ma-lunch').onbekend.indexOf(ing('Halfvolle melk')) !== -1], [300, true]);
+    t.gelijk([na.rekening(ing('Halfvolle melk'), null).eind, na.rekening(ing('Halfvolle melk'), null).rijen.map(function (x) { return [x.soort, x.aantal]; })], [300, [['begin', 300]]], 'het ontbijt van maandag zat al in die telling');
+  });
+
+  test('T41', 'De rekenkern zelf: meer nodig dan er ligt geeft nul en een tekort, nooit een negatief getal', function (t) {
+    const maak = function (ligt) {
+      return FE.plan.tijdlijn.maak({
+        week: WEEK, vandaag: WEEK, bevestigd: [],
+        partijen: [{ id: 'p1', ingredientId: 'i1', aantal: ligt, begin: ligt, sinds: WEEK, gekocht: null, verwerkt: [] }],
+        verwacht: [{ id: 'e1', soort: 'koken', datum: WEEK, stap: 'diner', naam: 'Proef', eraf: [{ partijId: 'p1', ingredientId: 'i1', aantal: 300 }] }]
+      });
+    };
+    const krap = maak(200).stand('eind');
+    t.gelijk([krap.aantallen.get('p1'), krap.tekorten.map(function (x) { return x.aantal; })], [0, [100]]);
+    t.gelijk([maak(300).stand('eind').aantallen.get('p1'), maak(300).stand('eind').tekorten.length], [0, 0]);
+    t.gelijk([maak(null).stand('eind').aantallen.get('p1'), maak(null).stand('eind').tekorten.length], [null, 0], 'nooit geteld blijft onbekend');
   });
 
   test('T42', 'Je kookt voor vier en eet met twee: er komen bakjes bij. Het restje haalt alleen het bakje weg', async function (t) {
