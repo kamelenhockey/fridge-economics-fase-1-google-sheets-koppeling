@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 6.0.0, fase 6 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Nog niet online gezet. Online staat versie 5.0.0.**
+**Versie 6.0.0, fase 6 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Diezelfde dag online gezet, met akkoord van de gebruiker.**
 
 ## Nieuw in versie 6.0.0: eigen recepten, smaak en koken
 
@@ -258,7 +258,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. Daar staat versie 5.0.0. Versie 6.0.0 zit in de ZIP van fase 6 en gaat pas online na een akkoord van de gebruiker. Fase 7 begint met 6.0.0.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. Daar staat versie 6.0.0. Fase 7 begint met 6.0.0.
 
 ## Hoe je het opent
 
