@@ -84,11 +84,12 @@
     ['ah', 'Halfvolle yoghurt 25% korting', { soort: 'percentage', procent: 25 }, ['Halfvolle yoghurt'], 'ahBonus', null, 2],
     ['jumbo', 'Kipfilet voor € 2,99', { soort: 'vaste-prijs', cent: 299 }, ['Kipfilet'], 'jumboExtras', null, 6]
   ];
-  // ingrediënt, hoeveelheid, dagen na maandag dat het op moet (of niets)
+  // ingrediënt, hoeveelheid, dagen na maandag dat het op moet (of niets), plek als die anders is dan gewoonlijk
   const VOORRAAD = [
     ['Penne', 200], ['Havermout', 150], ['Rijst', 150], ['Olijfolie', 400], ['Uien', 200], ['Kaneel', 25], ['Knoflook', 20],
     ['Shoarmakruiden', 15], ['Chilikruiden', 10], ['Groentebouillon', 3], ['Sojasaus', 60],
-    ['Halfvolle yoghurt', 300, 2], ['Eieren', 3, 5], ['Wortels', 250, 3], ['Tomaten', 200, 2], ['Feta', 60, 4]
+    ['Halfvolle yoghurt', 300, 2], ['Eieren', 3, 5], ['Wortels', 250, 3], ['Tomaten', 200, 2], ['Feta', 60, 4],
+    ['Tomatenketchup', 250, null, 'koelkast'], ['Mayonaise', 180, null, 'koelkast'], ['Mosterd', 120, null, 'koelkast'] // open potten staan in de deur
   ];
   // Eén vast, met de hand gekozen startmenu. De planner mag er iets beters bij zoeken.
   const MENU = {
@@ -128,7 +129,7 @@
   function voorraad() {
     return VOORRAAD.map(function (r) {
       const i = FE.gegevens.ingredienten.PER_ID.get(ingredientId(r[0]));
-      return { naam: r[0], ingredientId: i.id, hoeveelheid: { aantal: r[1], eenheid: i.eenheid }, plaats: i.plaats, gebruikVoor: r[2] == null ? null : datum.verschuif(WEEK, r[2]) };
+      return { naam: r[0], ingredientId: i.id, hoeveelheid: { aantal: r[1], eenheid: i.eenheid }, plaats: r[3] || i.plaats, gebruikVoor: r[2] == null ? null : datum.verschuif(WEEK, r[2]) };
     });
   }
   function momenten() {

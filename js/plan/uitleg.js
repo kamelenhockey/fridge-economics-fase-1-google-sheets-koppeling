@@ -64,6 +64,15 @@
     return uit;
   }
 
+  /** Hoeveel gram vers eten blijft er over? Een stuk telt voor zijn gewicht, of voor 60 gram als we dat niet weten. */
+  function versOver(c, ctx) {
+    return Math.round(c.over.reduce(function (n, o) {
+      const i = ctx.ingredienten.get(o.ingredientId);
+      const per = o.eenheid === 'stuks' ? (i && i.omrekening && i.omrekening.g ? 1 / i.omrekening.g : 60) : 1;
+      return n + o.totaal * per;
+    }, 0));
+  }
+
   /** Komt er vaker langs wat jij wilt: comfortfood, vlees of vis, of iets van je lijstje? Alleen wat je zelf hebt ingesteld. → als verschillen() */
   function lekkerder(nieuw, oud, ctx) {
     const avonden = function (c) { return week.IDS.filter(function (id) { return week.soortVan(id) === 'diner' && c.perMoment[id] && c.perMoment[id].r; }).map(function (id) { return c.perMoment[id].r; }); };
@@ -185,5 +194,5 @@
     return verschillen(dit, goedkoper).filter(function (v) { return v.goed; }).sort(function (a, b) { return (standen[b.code] || 0) - (standen[a.code] || 0); }).slice(0, 3);
   }
 
-  FE.plan.uitleg = { dagtaken, koelkast, waaromWeek, samenvat, verschillen, lekkerder, wissels, waaromWissel, waaromLeeg, afwisseling, smaakredenen, opmaken, doelen: geschikt.doelen };
+  FE.plan.uitleg = { versOver, dagtaken, koelkast, waaromWeek, samenvat, verschillen, lekkerder, wissels, waaromWissel, waaromLeeg, afwisseling, smaakredenen, opmaken, doelen: geschikt.doelen };
 })(FE);

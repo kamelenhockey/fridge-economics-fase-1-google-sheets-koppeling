@@ -15,7 +15,7 @@
 
 .smaak .prioriteiten { margin: 0 -.25rem; }
 .smaak .profielen { margin-top: .6rem; }
-.geldt { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid #e3dac3; }
+.geldt { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid var(--lijn); }
 .geldt .knop.tekst { min-height: 44px; }
 .geldt.apart { margin-top: 1.1rem; padding: .7rem .8rem; border: 0; border-radius: 12px; background: var(--emaille-licht); }
 .geldt.apart .knoppen { margin-top: .5rem; }
@@ -25,7 +25,7 @@
 .smaak-zoek input { width: 100%; min-height: 52px; font-size: 1.125rem; }
 .gevonden:empty { display: none; }
 .gevonden > p { padding: .5rem 0; }
-.gevonden li, .dingen li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .15rem .5rem; padding: .4rem 0; border-bottom: 1px solid #e3dac3; }
+.gevonden li, .dingen li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .15rem .5rem; padding: .4rem 0; border-bottom: 1px solid var(--lijn); }
 .gevonden .knop { padding-inline: .7rem; }
 .ding-naam { display: grid; justify-items: start; line-height: 1.3; }
 .ding-naam strong { overflow-wrap: anywhere; }
@@ -34,7 +34,7 @@
 .smaak .briefje { max-width: none; margin: 1rem 0 .5rem; padding: 1.5rem 1.1rem .8rem; }
 .lekker-lijst .briefje-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0 0 .4rem; }
 .lekker-lijst .briefje-kop p { color: var(--inkt-zacht); }
-.dingen li { grid-template-columns: minmax(0, 1fr) auto; border-bottom-color: #dfe6dc; }
+.dingen li { grid-template-columns: minmax(0, 1fr) auto; border-bottom-color: var(--lijn); }
 .dingen li:last-child { border-bottom: 0; }
 .dingen .knop.tekst.klein { min-height: 32px; color: var(--inkt-zacht); }
 .knop.rond.weg { border-color: transparent; color: var(--inkt-zacht); margin-right: -.6rem; }
@@ -59,7 +59,7 @@
 body:has(.gevolg:not([hidden])) .toast { bottom: calc(9.5rem + var(--veilig-onder)); }
 
 @media (min-width: 860px) {
-  .smaak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; padding-inline: 1.5rem; }
+  .smaak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; padding: .75rem 1.5rem 0; }
   .smaak-kop, .gevolg { grid-column: 1 / -1; }
   .springen { display: none; }
   .smaak .prioriteiten { margin: 0; }

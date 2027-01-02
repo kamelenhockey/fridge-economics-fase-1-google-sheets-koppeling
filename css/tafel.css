@@ -1,18 +1,17 @@
 /* Het scherm "Voorraad en bon". Telefoon eerst: alles onder elkaar, de drie bedragen blijven onderin in beeld. */
-.schermen { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; margin: .35rem 0 .75rem; border-bottom: 2px solid var(--emaille); }
+.schermen { display: none; }
 .schermen button {
   min-height: 46px;
   padding: 0 .5rem;
   border: 0;
-  border-bottom: 4px solid transparent;
-  margin-bottom: -2px;
+  border-bottom: 3px solid transparent;
   background: none;
   font-weight: 600;
   color: var(--inkt-zacht);
   cursor: pointer;
   touch-action: manipulation;
 }
-.schermen button[aria-current] { color: var(--inkt); border-bottom-color: var(--den); }
+.schermen button[aria-current] { color: var(--inkt); border-bottom-color: var(--tomaat-vlak); }
 
 .alleen-lezer { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .getal, .tafel td, .bon-rij span:last-child, .bon-keuze strong { font-variant-numeric: tabular-nums; }
@@ -31,7 +30,6 @@
 .vak-eten .uitklap { border-bottom: 0; }
 
 /* Voorraad */
-.kasten { display: block; width: 100%; max-width: 200px; height: auto; margin: 0 auto; }
 .planken { display: grid; grid-template-columns: 1fr 1.35fr; gap: 0 1rem; margin-bottom: .75rem; }
 .plank { border-top: 5px solid var(--emaille); padding-top: .5rem; }
 .plank.voorraadkast { border-top-color: #b98552; }
@@ -52,11 +50,11 @@
 .eetmoment > .knop { justify-self: start; padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
 .eetmoment h3 { font-size: 1.2rem; line-height: 1.2; }
 .geweest { opacity: .75; }
-.blaadje { width: 4.6rem; border-radius: 8px; overflow: hidden; background: var(--papier); box-shadow: 0 1px 0 #d9cfb6, 0 0 0 1px #e6dec9; text-align: center; line-height: 1.15; }
+.blaadje { width: 4.6rem; border-radius: 8px; overflow: hidden; background: var(--papier); box-shadow: 0 1px 0 var(--lijn), 0 0 0 1px var(--lijn); text-align: center; line-height: 1.15; }
 .blaadje span { display: block; padding: .15rem 0; background: var(--den); color: #fff; font-size: .875rem; }
 .blaadje strong { display: block; padding: .1rem 0 .2rem; font-size: 1.5rem; }
 .eten-tabel { width: 100%; border-collapse: collapse; }
-.eten-tabel th, .eten-tabel td { padding: .35rem 0 .35rem .6rem; border-bottom: 1px solid #e3dac3; text-align: right; font-weight: 400; white-space: nowrap; }
+.eten-tabel th, .eten-tabel td { padding: .35rem 0 .35rem .6rem; border-bottom: 1px solid var(--lijn); text-align: right; font-weight: 400; white-space: nowrap; }
 .eten-tabel th:first-child { padding-left: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .eten-tabel thead th { color: var(--inkt-zacht); font-size: .9375rem; }
 .eten-tabel td:last-child { font-weight: 700; }
@@ -92,7 +90,7 @@
 }
 .schakelaar input:checked { background: radial-gradient(circle at 30px 12px, #fff 8px, transparent 8.5px) var(--den); }
 .prijzen { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.prijzen th, .prijzen td { padding: .4rem .5rem .5rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid #e3dac3; }
+.prijzen th, .prijzen td { padding: .4rem .5rem .5rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--lijn); }
 .prijzen thead th { padding-top: 0; font-weight: 700; }
 .prijzen th:first-child { width: 5.4rem; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
 .prijzen tbody th { padding-top: .95rem; font-weight: 600; }
@@ -125,8 +123,8 @@
 .bon-keuze input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
 .bon-keuze label:has(:checked) { background: var(--papier); box-shadow: inset 0 -4px 0 var(--tomaat); }
 .bon-keuze label:has(:focus-visible) { outline: 3px solid var(--den); outline-offset: 2px; }
-.bon-keuze span { font-size: .9375rem; }
-.bon-keuze strong { font-size: 1.2rem; }
+.bon-keuze span { font-size: .875rem; }
+.bon-keuze strong { font-size: 1.15rem; }
 .bon-papier {
   position: relative;
   margin: 0 -1rem;
@@ -135,7 +133,7 @@
   scroll-margin-top: .5rem;
 }
 .tafel .bon-kop h2 { margin: 0; }
-.bon-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .6rem; border-bottom: 2px dashed #b9c4b5; }
+.bon-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .6rem; border-bottom: 2px dashed #b8b39e; }
 .bon-kop p, .bon-leeg { color: var(--inkt-zacht); }
 .bon-leeg { padding: 1.25rem 0; }
 .bon-winkel, .bon-resten { padding: .7rem 0 .5rem; }
@@ -145,9 +143,9 @@
 .bon-rij.subtotaal { margin-top: .2rem; font-weight: 600; }
 .bon-rij.mist span:last-child { color: var(--tomaat); font-weight: 600; }
 .bon-totaal { display: flex; justify-content: space-between; align-items: baseline; margin-top: .3rem; padding: .5rem 0 .3rem; border-top: 2px solid var(--inkt); font-weight: 700; font-size: 1.25rem; }
-.bon-totaal strong { font-size: 2.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.bon-totaal strong { font-size: 2.4rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .bon-totaal.open strong { font-size: 1.4rem; color: var(--tomaat); }
-.bon-advies { font-weight: 600; padding-bottom: .8rem; border-bottom: 2px dashed #b9c4b5; }
+.bon-advies { font-weight: 600; padding-bottom: .8rem; border-bottom: 2px dashed #b8b39e; }
 .bon-advies small { display: block; margin-top: .15rem; }
 .bon-opmerkingen { padding: .6rem 0; color: var(--inkt-zacht); }
 .bon-opmerkingen li + li { margin-top: .3rem; }
@@ -160,7 +158,7 @@
 .uitklap.bon-rol > summary { padding: .5rem 1.25rem; min-height: 56px; }
 .bon-rol .bon-papier { margin: 0; }
 @media (min-width: 860px) { .uitklap.bon-rol { margin: 0; background: none; } .uitklap.bon-rol > summary { display: none; } }
-.bon-papier .uitklap { border-color: #dfe6dc; }
+.bon-papier .uitklap { border-color: var(--lijn); }
 .bon-papier .bon-resten { padding: 0; }
 
 @media (min-width: 620px) {
@@ -174,16 +172,13 @@
 }
 
 @media (min-width: 860px) {
-  .kasten { max-width: 340px; }
-  .kop { max-width: 1240px; grid-template-columns: auto auto 1fr auto; column-gap: 2rem; }
-  .schermen { grid-column: 2; grid-row: 1; display: flex; gap: 1.25rem; margin: 0; border: 0; }
-  .schermen button { padding: 0; margin: 0; }
-  .kop .status { grid-column: 3; }
-  .kop #meer { grid-column: 4; }
+  .schermen { display: flex; gap: 1.25rem; }
+  .schermen button { padding: 0; }
   .balk { max-width: 1208px; }
 
   .tafel { display: grid; grid-template-columns: minmax(0, 1fr) 350px; grid-template-rows: auto auto auto 1fr; gap: 0 2.25rem; padding: 0 1.5rem 2.5rem; }
   .tafel > section { min-width: 0; }
+  .tafel .toneel { height: 430px; }
   .tafel-kop { grid-column: 1; align-self: start; }
   .vak-voorraad, .vak-eten, .vak-winkel { grid-column: 1; }
   .vak-bon { grid-column: 2; grid-row: 1 / 5; display: block; position: sticky; top: 1rem; align-self: start; }
@@ -201,7 +196,7 @@
 }
 
 @media (min-width: 1120px) {
-  .tafel { grid-template-columns: 280px minmax(0, 1fr) 350px; grid-template-rows: auto auto 1fr; }
+  .tafel { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 330px; grid-template-rows: auto auto 1fr; max-width: 1440px; }
   .tafel-kop { grid-column: 1 / 3; }
   .vak-voorraad { grid-column: 1; grid-row: 2 / 4; }
   .vak-eten { grid-column: 2; grid-row: 2; margin-top: 0; }

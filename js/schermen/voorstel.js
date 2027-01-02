@@ -50,7 +50,7 @@
         stop();
         // Zocht je al terwijl de winkelprijzen er nog niet waren, dan beginnen we opnieuw, nu met die prijzen.
         // Verander je op het tabblad "Prioriteiten" nog iets, bijvoorbeeld hoe vaak je vlees wilt, dan gaat het voorstel mee.
-        const mee = app.scherm === 'smaak' && v.tePlannen(b);
+        const mee = (app.scherm === 'smaak' || app.paneelOpen()) && v.tePlannen(b);
         if ((binnen || mee) && bezig && laatste && !v.concept) { v.bezig = true; Promise.resolve().then(function () { zoekVerder(mee ? b.standen : laatste.standen, mee ? 'prioriteiten' : laatste.soort); }); }
         else if (had) toast('Je week is veranderd. Het voorstel is vervallen.');
         if (v.concept) Promise.resolve().then(function () { if (v.concept) zoekVerder(v.concept, 'prioriteiten'); });
@@ -138,6 +138,32 @@
         if (g) { voorstel('goedkoopste', sessie.pl.pas(g), v.basis().standen, { status: v.basis().ctx.budget == null || g.cent <= v.basis().ctx.budget ? 'gevonden' : 'te-duur', tekort: g.cent - (v.basis().ctx.budget || 0), goedkoopste: g }); } else toonKeuze(v.basis().standen, 'goedkoopste');
         teken();
         if (v.actief.status === 'te-duur') zoekIdeeen(v.actief);
+      });
+      teken();
+    };
+    /**
+     * Met dezelfde maaltijden zo min mogelijk vers eten over. Kijkt alleen naar complete menu's die binnen je budget passen
+     * en bij je voorkeuren horen. Verandert niets: je krijgt een voorstel, en pas Toepassen schrijft iets op.
+     */
+    v.restanten = function () {
+      metVerzameling(function () {
+        const s = sessie;
+        const standen = v.concept || v.basis().standen;
+        v.bezig = true;
+        loper.start(s.pl.verdiep(standen), function () {
+          v.bezig = false;
+          const b = v.basis();
+          const nu = b.cijfers;
+          const past = s.pl.verzameling(standen).filter(function (x) { return x.volledig && (b.ctx.budget == null || x.cent <= b.ctx.budget); })
+            .sort(function (x, y) { return x.bederf - y.bederf || x.cent - y.cent; }).slice(0, 24);
+          // Van de beste rekenen we precies na wat er vers overblijft, ook van wat je al in huis hebt.
+          const gram = nu && nu.volledig ? uitleg.versOver(nu, b.ctx) : Infinity;
+          const beste = past.map(function (x) { const plan = s.pl.pas(x); const c = uitleg.samenvat(plan, b.ctx, weekmenu.maakBon(b.stand, plan, b.vandaag, b.levering).uitkomst); return { plan: plan, over: uitleg.versOver(c, b.ctx), cent: c.cent, mag: c.volledig }; })
+            .filter(function (x) { return x.mag && x.over < gram; }).sort(function (x, y) { return x.over - y.over || x.cent - y.cent; })[0];
+          voorstel('restanten', beste ? beste.plan : b.plan, b.standen, null);
+          v.actief.restnu = nu ? nu.over : [];
+          teken();
+        }, stuk);
       });
       teken();
     };

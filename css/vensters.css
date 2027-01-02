@@ -53,5 +53,5 @@ dialog::backdrop { background: rgb(29 46 37 / .55); }
 .keuze span { color: var(--inkt-zacht); }
 
 .menu { display: grid; }
-.menu .knop { border: 0; border-top: 1px solid #dfe6dc; border-radius: 0; text-align: left; padding: .7rem 0; min-height: 56px; }
+.menu .knop { border: 0; border-top: 1px solid var(--lijn); border-radius: 0; text-align: left; padding: .7rem 0; min-height: 56px; }
 .menu .knop span { display: block; font-weight: 400; color: var(--inkt-zacht); }

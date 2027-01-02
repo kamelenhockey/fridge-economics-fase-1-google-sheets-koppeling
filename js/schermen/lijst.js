@@ -60,7 +60,7 @@
       const gewoon = meestal(l[x].map(function (r) { return r.bron; }));
       const groepen = Array.from(per).filter(function (g) { return g[1].length; }).map(function (g) { return [g[0], g[1].map(function (r) { return regel(app, week, r, p, gewoon); })]; });
       if (eigen.length) groepen.push(['Zelf toegevoegd', eigen.map(los)]);
-      uit.push(el('section', { class: 'winkeldeel', 'data-winkeldeel': x, 'aria-label': WINKELNAAM[x] }, el('div', { class: 'briefje-kop' }, el('h2', null, WINKELNAAM[x]), el('p', null, klaar + ' van ' + (l[x].length + eigen.length) + ' gepakt')), l[x].length ? el('p', { class: 'herkomst', 'data-herkomst': gewoon }, herkomstregel(l[x], gewoon, p)) : null,
+      uit.push(el('section', { class: 'winkeldeel', 'data-winkeldeel': x, 'aria-label': WINKELNAAM[x] }, el('div', { class: 'briefje-kop' }, el('h2', null, WINKELNAAM[x]), el('p', null, 'In je mandje: ' + klaar + ' van ' + (l[x].length + eigen.length))), l[x].length ? el('p', { class: 'herkomst', 'data-herkomst': gewoon }, herkomstregel(l[x], gewoon, p)) : null,
         el('ul', { class: 'menuregels', 'data-winkel': x }, groepen.map(function (g) { return el('li', { class: 'afdeling' }, el('h3', null, g[0]), el('ul', null, g[1])); })),
         FE.schermen.overdracht.knoppen(app, x)));
     });
@@ -177,7 +177,8 @@
     if (x.bon && !x.bon.regels.length && !x.bon.ontbreekt.length && !x.betaald.cent) return null;
     const samen = x.nog == null ? null : x.nog + x.betaald.cent;
     const over = samen == null || x.weekbudget == null ? null : x.weekbudget - samen;
-    return el('section', { class: 'bedragen', 'aria-label': 'Bedragen' }, el('h3', null, 'Aan de kassa'),
+    const per = x.bon ? WINKELS.map(function (w) { const l = x.bon.regels.filter(function (r) { return r.winkel === w; }); return l.length ? rij(overdracht.LINKS[w].kop, geld.alsEuro(l.reduce(function (n, r) { return n + r.cent; }, 0)), 'bon-per-winkel') : null; }) : null;
+    return el('section', { class: 'bedragen', 'aria-label': 'Bedragen' }, el('div', { class: 'bon-kop' }, el('h2', null, 'Aan de kassa'), el('p', null, 'week ' + datum.weeknummer(app.maandag).week)), per,
       rij('Al betaald', geld.alsEuro(x.betaald.cent)), rij('Nog te kopen', x.nog == null ? 'niet compleet' : geld.alsEuro(x.nog)), rij('Samen', samen == null ? 'niet compleet' : geld.alsEuro(samen), 'subtotaal'),
       x.betaald.onbekend ? el('p', { class: 'klein' }, 'Van ' + x.betaald.onbekend + (x.betaald.onbekend === 1 ? ' aankoop' : ' aankopen') + ' weet je het bedrag niet. Die tellen niet mee.') : null,
       over == null ? (x.nog == null && x.weekbudget != null ? el('p', { class: 'budgetregel te-veel' }, 'Niet elke prijs is bekend. We weten dus nog niet of dit binnen je budget past.') : null)

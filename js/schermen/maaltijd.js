@@ -28,12 +28,29 @@
     return uit.join('. ') + '.';
   }
 
-  function open(app, id) {
+  /** Waarom past dit gerecht bij je? Alleen dingen die echt in je gegevens staan. ruim: ook wat er al in huis is en hoeveel werk het is. */
+  function redenen(b, r, ruim) {
+    const uit = uitleg.smaakredenen(r, b.ctx).map(function (x) { return 'jouw smaak: ' + x; });
+    const op = uitleg.opmaken(r, b.ctx);
+    if (op) uit.push('gebruikt je ' + op + ', die snel op moet');
+    const vd = recept.voeding(r, b.ctx.ingredienten);
+    if (vd.peulvrucht) uit.push('met peulvruchten');
+    if (vd.volkoren) uit.push('volkoren');
+    if (!ruim) return uit;
+    const in_ = r.ingredienten.filter(function (x) { return b.ctx.partijen.some(function (p) { return p.ingredientId === x.ingredientId && (p.basis || FE.reken.voorraad.aanwezig(p) > 0); }); }).length;
+    if (in_) uit.push((in_ === r.ingredienten.length ? 'alle' : in_ + ' van de') + ' ' + r.ingredienten.length + ' ingrediënten liggen al in huis');
+    const t = recept.tijd(r, 1);
+    if (t.actief != null) uit.push(t.actief + ' minuten werk, klaar na ' + t.totaal);
+    return uit;
+  }
+
+  /** begin: { zoek: naam van een ingrediënt } opent meteen de gerechten waar dat in zit. { deel } opent een ander deel. */
+  function open(app, id, begin) {
     const v = app.voorstel;
-    let deel = 'maaltijd';
+    let deel = begin && begin.zoek ? 'alle' : (begin && begin.deel) || 'maaltijd';
     let gevolgTekst = '';
     let vraag = null;       // { tekst, ja, nee }: eerst een keuze, dan pas veranderen
-    let zoekterm = '';
+    let zoekterm = begin && begin.zoek ? begin.zoek : '';
     if (!v.basis().plan) return;
 
     let stand = null;
@@ -147,12 +164,7 @@
         extra != null ? el('p', { class: 'klein' }, 'Zoveel lager wordt je hele weekbon zonder deze maaltijd' + (m.resten.length ? ' en de restjes ervan' : '') + '. De rest blijft gelijk. Gerechten delen verpakkingen, dus tel deze bedragen niet bij elkaar op.') : null];
     }
     function waarom(b, m, r) {
-      const uit = uitleg.smaakredenen(r, b.ctx).map(function (x) { return 'jouw smaak: ' + x; });
-      const op = uitleg.opmaken(r, b.ctx);
-      if (op) uit.push('gebruikt je ' + op + ', die snel op moet');
-      const vd = recept.voeding(r, b.ctx.ingredienten);
-      if (vd.peulvrucht) uit.push('met peulvruchten');
-      if (vd.volkoren) uit.push('volkoren');
+      const uit = redenen(b, r);
       return uit.length ? el('p', null, el('strong', null, 'Waarom dit? '), hoofd(uit.slice(0, 3).join(', ')) + '.') : null;
     }
     function gekozen(b, m, r) {
@@ -333,5 +345,5 @@
     }
   }
 
-  FE.schermen.maaltijd = { open, gevolg };
+  FE.schermen.maaltijd = { open, gevolg, redenen };
 })(FE);

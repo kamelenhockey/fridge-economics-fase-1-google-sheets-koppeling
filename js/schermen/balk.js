@@ -10,6 +10,12 @@
     const chip = document.getElementById('status');
     if (chip.textContent !== s.tekst) chip.textContent = s.tekst;
     chip.dataset.toon = s.toon;
+    const p = FE.schermen.prijszoeker.kort(app);
+    const prijs = document.getElementById('prijsstatus');
+    if (prijs.textContent !== p.tekst) prijs.textContent = p.tekst;
+    prijs.dataset.toon = p.toon;
+    prijs.title = p.uitleg;
+    prijs.disabled = app.demoOpen;
     vak.replaceChildren.apply(vak, [inhoud(app, s)].filter(Boolean));
   }
 

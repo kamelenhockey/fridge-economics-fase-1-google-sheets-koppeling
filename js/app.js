@@ -5,11 +5,19 @@
   const { datum, samenvoegen } = FE.kern;
   const { toast, naLoslaten } = FE.schermen.dom;
 
-  const SCHERMEN = { menu: true, lijst: true, bon: true, smaak: true };
+  const SCHERMEN = { vandaag: true, menu: true, lijst: true, bon: true, smaak: true };
+  // Op de telefoon is er per scherm één hoofdtaak, met een vaste balk onderin. Op een breder scherm staat alles naast elkaar.
+  const smal = matchMedia('(max-width: 859px)');
+  const begin = function () { return smal.matches ? 'vandaag' : 'menu'; };
 
   const app = {
     eigen: null, demo: null, verbinding: null, demoOpen: true, maandag: null, nieuweVersie: null,
-    scherm: 'menu',  // 'menu' (weekmenu), 'lijst' (boodschappen), 'bon' (voorraad en kassabon) of 'smaak' (het tabblad Prioriteiten)
+    scherm: 'menu',  // 'vandaag' (alleen op de telefoon), 'menu' (weekmenu), 'lijst' (boodschappen), 'bon' (voorraad en kassabon) of 'smaak' (het tabblad Prioriteiten)
+    weergave: 'dag', // hoe zie je je weekmenu: 'dag' voor dag of de hele 'week'? Hoort bij dit apparaat.
+    koelkast: null,  // de getekende koelkast met de tijdlijn. Er is er één, die verhuist mee, zie js/schermen/koelkast.js
+    samenhang: null, // welk product heb je nu aangewezen? zie js/schermen/samenhang.js
+    prio: null,      // de zeven regelaars, zie js/schermen/prioriteiten.js
+    sleepProduct: null, // het ingrediënt dat je nu naar een dag sleept
     pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
     voorstel: null,  // zoeken en het voorstel, zie js/schermen/voorstel.js
     prijzen: null,   // de opgehaalde aanbiedingen op dit apparaat, zie js/prijzen/cache.js
@@ -29,16 +37,22 @@
 
     toon: function () { naLoslaten('scherm', app.teken); },
     teken: function () {
+      if (app.scherm === 'vandaag' && !smal.matches) app.scherm = 'menu';
       Object.keys(SCHERMEN).forEach(function (naam) {
         const aan = naam === app.scherm;
-        const tab = document.getElementById('naar-' + naam);
         document.getElementById('scherm-' + naam).hidden = !aan;
-        if (aan) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+        ['naar-', 'onder-'].forEach(function (waar) {
+          const tab = document.getElementById(waar + naam);
+          if (!tab) return;
+          if (aan) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+        });
       });
+      document.body.dataset.scherm = app.scherm;
       if (app.scherm !== 'menu') menuscherm.verberg();
       if (app.scherm !== 'bon') tafel.verberg(); // er is altijd maar één kassabon op de pagina
       if (app.scherm !== 'smaak') smaakscherm.weg();
-      ({ menu: menuscherm, lijst: weekscherm, bon: tafel, smaak: smaakscherm })[app.scherm].toon();
+      ({ vandaag: vandaagscherm, menu: menuscherm, lijst: weekscherm, bon: tafel, smaak: smaakscherm })[app.scherm].toon();
+      if (app.scherm === 'lijst' || app.scherm === 'smaak') app.koelkast.ververs();
       FE.schermen.balk.toon(app);
       FE.schermen.google.ververs();
     },
@@ -46,6 +60,9 @@
     /** plek: naar welk deel van het tabblad "Prioriteiten"? */
     kiesScherm: function (naam, plek) {
       smaakscherm.bewaarNu();
+      FE.schermen.detail.sluit(true);
+      const nu = datum.maandagVan(app.vandaag());
+      if (naam === 'vandaag' && app.maandag !== nu) app.kiesWeek(nu); // vandaag gaat altijd over deze week
       if (plek) smaakscherm.springNaar(plek);
       app.scherm = naam;
       app.pasta = false;
@@ -54,9 +71,24 @@
       app.toon();
     },
     toonPrioriteiten: function () { smaakscherm.toonPrioriteiten(); },
+    /** Staan de regelaars open naast je weekmenu? */
+    paneelOpen: function () { return !!menuscherm && menuscherm.paneelOpen(); },
+    /** Je weekmenu, met de kassabon in beeld. */
+    naarBon: function () {
+      app.kiesScherm('menu');
+      menuscherm.toonBon();
+      const bon = document.querySelector('#scherm-menu .bon-rol');
+      if (bon && smal.matches) { bon.open = true; bon.scrollIntoView({ block: 'start' }); }
+    },
+    zetWeergave: function (x) {
+      app.weergave = x;
+      app.eigen.opslag.zetInstelling('weergave', x).catch(function () {});
+      app.toon();
+    },
 
     kiesWeek: function (maandag) {
       smaakscherm.bewaarNu();
+      FE.schermen.detail.sluit(true);
       weekscherm.vergeetInvoer();
       menuscherm.vergeet();
       app.maandag = maandag;
@@ -78,7 +110,7 @@
       app.demoOpen = false;
       app.eigen.opslag.zetInstelling('eigenGestart', true);
       Promise.all([app.eigen.opslag.leesInstelling('laatsteWeek'), app.eigen.opslag.leesInstelling('scherm')]).then(function (r) {
-        app.scherm = SCHERMEN[r[1]] ? r[1] : 'menu';
+        app.scherm = SCHERMEN[r[1]] ? r[1] : begin();
         app.pasta = false;
         app.kiesWeek(r[0] || datum.maandagVan(datum.vandaag()));
         herstelPlek();
@@ -89,7 +121,7 @@
     naarDemo: async function () {
       smaakscherm.bewaarNu();
       app.demoOpen = true;
-      app.scherm = 'menu';
+      app.scherm = begin();
       app.pasta = false;
       await FE.gegevens.demo.zorgVoor(app.demo);
       app.kiesWeek(FE.gegevens.weekdemo.WEEK);
@@ -191,13 +223,17 @@
     }).catch(function () {});
   }
 
+  let vandaagscherm = null;
   let menuscherm = null;
   let weekscherm = null;
   let tafel = null;
   let smaakscherm = null;
 
   async function start() {
+    app.samenhang = FE.schermen.samenhang.maak(app);
+    app.koelkast = FE.schermen.koelkast.maak(app);
     menuscherm = FE.schermen.weekmenu.maak(app);
+    vandaagscherm = FE.schermen.vandaag.maak(app);
     weekscherm = FE.schermen.week.maak(app);
     tafel = FE.schermen.tafel.maak(app);
     smaakscherm = FE.schermen.smaak.maak(app);
@@ -242,6 +278,7 @@
     await app.prijzen.open();
     app.later = new Set((await eigenDb.leesInstelling('later')) || []);
     app.winkelkeuze = (await eigenDb.leesInstelling('winkelkeuze')) || '';
+    app.weergave = (await eigenDb.leesInstelling('weergave')) === 'week' ? 'week' : 'dag';
     app.prijslijsten = await app.prijslijst.bewaard();
     FE.schermen.afdruk.luister(app);
 
@@ -251,10 +288,17 @@
       if (actief && actief !== app.eigen.wr && !app.verbinding.planner.stand.bezig) app.eigen.kies(actief);
     });
 
+    document.getElementById('merkje').append(FE.schermen.tekenkast.merk());
     if (await eigenDb.leesInstelling('eigenGestart')) app.naarEigen(); else await app.naarDemo();
+    app.koelkast.begin();
 
-    Object.keys(SCHERMEN).forEach(function (naam) { document.getElementById('naar-' + naam).addEventListener('click', function () { app.kiesScherm(naam); }); });
-    document.getElementById('meer').addEventListener('click', function () { FE.schermen.meer.open(app); });
+    Object.keys(SCHERMEN).forEach(function (naam) {
+      ['naar-', 'onder-'].forEach(function (waar) { const t = document.getElementById(waar + naam); if (t) t.addEventListener('click', function () { app.kiesScherm(naam); }); });
+    });
+    ['meer', 'onder-meer'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { FE.schermen.meer.open(app); }); });
+    document.getElementById('smaak-keuken').addEventListener('click', function () { FE.schermen.profiel.open(app); });
+    document.getElementById('prijsstatus').addEventListener('click', function () { FE.schermen.prijszoeker.open(app); });
+    smal.addEventListener('change', function () { if (app.maandag) app.toon(); });
     document.getElementById('status').addEventListener('click', function () {
       if (app.demoOpen) { FE.schermen.meer.open(app); return; }
       if (app.eigen.stand.verschillen.length) FE.schermen.verschil.open(app); else FE.schermen.google.open(app);

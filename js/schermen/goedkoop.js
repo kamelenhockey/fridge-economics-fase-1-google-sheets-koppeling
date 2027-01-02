@@ -77,7 +77,7 @@
           return el('button', { type: 'button', class: 'optie prijsgerecht', 'data-gerecht': x.r.id, 'data-focus': 'g-' + x.r.id, onclick: function () { s.gerecht = x.r.id; w.teken(true); } }, plaatje(x.r.beeld, x.r),
             el('span', null, el('strong', null, x.r.naam), waarom(x).map(function (t) { return el('small', { class: 'reden' }, t); }), x.r.tijd.actief == null ? null : el('small', null, x.r.tijd.actief + ' min werk')),
             el('span', { class: 'pp getal' }, el('strong', null, geld.alsEuro(x.cent)), el('small', null, 'per persoon')));
-        })) : el('p', null, s.term.trim() ? 'Geen gerecht gevonden met “' + s.term.trim() + '” dat bij je eetprofiel past.' : s.lijstje ? 'Voor deze maaltijd staat er niets op je lijstje. Kies een andere maaltijd, of zet er iets bij in het tabblad Lekker.' : 'Geen gerecht gevonden dat bij je eetprofiel past.'),
+        })) : el('p', null, s.term.trim() ? 'Geen gerecht gevonden met “' + s.term.trim() + '” dat bij je past.' : s.lijstje ? 'Voor deze maaltijd staat er niets op je lijstje. Kies een andere maaltijd, of zet er iets bij in het tabblad Lekker.' : 'Geen gerecht gevonden dat bij je past.'),
         l.length > s.aantal ? knop('Toon meer', '', function () { s.aantal += PER_KEER; w.teken(); }, { 'data-focus': 'meer' }) : null,
         el('p', { class: 'klein' }, 'De prijs telt wat je van een pak gebruikt. Op je bon staan hele pakken. Wat je overhoudt, kun je later in de week gebruiken.')] };
     }

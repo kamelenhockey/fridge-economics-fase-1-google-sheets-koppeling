@@ -11,19 +11,22 @@
 
   const SOORTEN = [['vrij', 'Vrij kiezen'], ['ah', 'Alles bij AH'], ['jumbo', 'Alles bij Jumbo']];
 
-  function rij(links, rechts, soort) { return el('p', { class: 'bon-rij' + (soort ? ' ' + soort : '') }, el('span', null, links), el('span', null, rechts)); }
+  function rij(links, rechts, soort, extra) { return el('p', Object.assign({ class: 'bon-rij' + (soort ? ' ' + soort : '') }, extra), el('span', null, links), el('span', null, rechts)); }
 
   /** Geeft { delen, toon(uitkomst, leeg) }. leeg is de tekst als er nog niets te kopen valt. kort: laat weg wat precies opgaat.
-   *  mist(): een knop voor onder een bon waar nog een prijs op ontbreekt. open: ook op de telefoon meteen uitgeklapt. */
-  function maak(naam, kort, mist, open) {
+   *  mist(): een knop voor onder een bon waar nog een prijs op ontbreekt. open: ook op de telefoon meteen uitgeklapt.
+   *  kies(ingredientId): je tikt op een regel en wilt weten waar het voor is. */
+  function maak(naam, kort, mist, open, kies) {
     let gekozen = 'vrij';
     let laatst = null;
+    let vorige = null;  // wat stond er net op de bon? Alleen wat anders is, licht kort op.
     const bedragen = {};
     const keuze = el('div', { class: 'bon-keuze', role: 'radiogroup', 'aria-label': 'Welke bon wil je zien?' }, SOORTEN.map(function (s) {
       bedragen[s[0]] = el('strong', { 'data-bedrag': s[0] });
       return el('label', null, el('input', { type: 'radio', name: naam, value: s[0], checked: s[0] === 'vrij', onchange: function () {
         gekozen = s[0];
-        toon(laatst.uitkomst, laatst.leeg);
+        vorige = null;
+        toon(laatst.uitkomst, laatst.leeg, laatst.budget, laatst.week);
         rol.open = true;
         if (matchMedia('(max-width: 859px)').matches) papier.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       } }), el('span', null, s[1]), bedragen[s[0]]);
@@ -37,27 +40,38 @@
     pasAan();
     const melding = el('p', { class: 'alleen-lezer', role: 'status' }); // leest een nieuw totaal voor
 
-    function toon(uitkomst, leeg) {
-      laatst = { uitkomst: uitkomst, leeg: leeg };
+    /** budget: een blokje dat bij het eindtotaal hoort. week: andere week, andere bon, dus dan licht er niets op. */
+    function toon(uitkomst, leeg, budget, week) {
+      laatst = { uitkomst: uitkomst, leeg: leeg, budget: budget, week: week };
       SOORTEN.forEach(function (s) {
         const m = uitkomst.manden[s[0]];
         bedragen[s[0]].textContent = m && !leeg ? (m.volledig ? geld.alsEuro(m.cent) : 'Niet compleet') : '–';
       });
-      papier.replaceChildren.apply(papier, inhoud(uitkomst, leeg).flat(3).filter(Boolean));
+      papier.replaceChildren.apply(papier, inhoud(uitkomst, leeg, budget).flat(3).filter(Boolean));
+      licht(week);
       const m = leeg ? null : uitkomst.manden[gekozen];
       const zin = m ? 'Totaal ' + (m.volledig ? geld.alsEuro(m.cent) : 'niet compleet') : '';
       if (zin !== melding.textContent) melding.textContent = zin;
     }
 
-    function inhoud(u, leeg) {
+    /** Vergelijkt met de vorige bon van deze week. */
+    function licht(week) {
+      const regels = new Map();
+      papier.querySelectorAll('[data-regel], .bon-totaal').forEach(function (r) { regels.set(r.dataset.regel || 'totaal', r); });
+      const nieuw = { week: week, soort: gekozen, tekst: new Map(Array.from(regels, function (x) { return [x[0], x[1].textContent]; })) };
+      if (vorige && vorige.week === week && vorige.soort === gekozen && vorige.tekst.size) regels.forEach(function (r, id) { if (vorige.tekst.get(id) !== nieuw.tekst.get(id)) r.classList.add('verandert'); });
+      vorige = nieuw;
+    }
+
+    function inhoud(u, leeg, budget) {
       const kop = el('div', { class: 'bon-kop' }, el('h2', null, 'Kassabon'), el('p', null, datum.isDatum(u.keuze.datum) ? datum.lang(u.keuze.datum) : ''));
       if (leeg) return [kop, el('p', { class: 'bon-leeg' }, leeg)];
       if (u.problemen.length) {
         return [kop, el('div', { class: 'bon-leeg', role: 'alert' }, el('p', null, 'Er is nog geen bedrag.'), u.problemen.map(function (p) { return el('p', { class: 'fout' }, p); }))];
       }
       const m = u.manden[gekozen];
-      return [kop, m.regels.length || m.ontbreekt.length ? m.winkels.map(function (w) { return winkel(m, w); }) : el('p', { class: 'bon-leeg' }, 'Je hebt alles al in huis.'),
-        ontbrekend(m, u), totaal(m), el('p', { class: 'bon-advies' }, advies(u, m)), !m.volledig && mist ? mist() : null, belangrijk(m), resten(m, kort), opmerkingen(u, m),
+      return [kop, m.regels.length || m.ontbreekt.length ? m.winkels.map(function (w) { return winkel(m, w, kies); }) : el('p', { class: 'bon-leeg' }, 'Je hebt alles al in huis.'),
+        ontbrekend(m, u), el('div', { class: 'bon-slot' }, totaal(m), budget || null, el('p', { class: 'bon-advies' }, advies(u, m))), !m.volledig && mist ? mist() : null, belangrijk(m), resten(m, kort), opmerkingen(u, m),
         m.regels.length ? knop('Kopieer bon', 'stil', function () { kopieer(bontekst(u, gekozen)); }) : null];
     }
 
@@ -67,11 +81,16 @@
   /** Het getal en de maat blijven samen op één regel: niet "520" en daaronder "g". */
   function heleMaat(tekst) { return tekst.replace(/(\d) (?=\S+$)/, '$1\u00a0'); }
 
-  function winkel(m, w) {
+  /** Voor welk ingrediënt is deze regel? Kocht je één pak voor twee dingen, dan het eerste. */
+  function productVan(r) { return r.ingredientId || null; }
+
+  function winkel(m, w, kies) {
     const regels = m.regels.filter(function (r) { return r.winkel === w; });
     return el('section', { class: 'bon-winkel', 'data-winkel': w }, el('h3', null, WINKELS[w].naam),
       regels.map(function (r) {
-        return [rij(r.bron === 'schatting' ? [heleMaat(regelnaam(r)), el('small', { class: 'richt' }, ' richtprijs')] : heleMaat(regelnaam(r)), geld.alsEuro(r.volCent)),
+        const id = productVan(r);
+        const tekst = r.bron === 'schatting' ? [heleMaat(regelnaam(r)), el('small', { class: 'richt' }, ' richtprijs')] : heleMaat(regelnaam(r));
+        return [rij(kies && id ? el('button', { type: 'button', class: 'bonknop', 'data-focus': 'bon-' + w + id, title: 'Waar is dit voor?', onclick: function () { kies(id); } }, tekst) : tekst, geld.alsEuro(r.volCent), null, { 'data-bonproduct': id, 'data-regel': w + '|' + (r.productId || r.naam) }),
           r.korting ? rij(r.acties.map(function (a) { return a.tekst; }).join(', '), '−\u00a0' + geld.alsEuro(r.korting), 'korting') : null];
       }),
       rij('Samen bij ' + WINKELS[w].naam, geld.alsEuro(regels.reduce(function (s, r) { return s + r.cent; }, 0)), 'subtotaal'));

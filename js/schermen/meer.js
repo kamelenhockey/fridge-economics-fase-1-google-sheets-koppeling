@@ -18,7 +18,9 @@
       const naar = function (f) { return function () { v.sluit(); f(); }; };
       return el('div', { class: 'menu' },
         regel('Mijn weken', 'Wat je echt kocht, kookte en betaalde', naar(function () { FE.schermen.weken.open(app); })),
-        regel('Mijn eetprofiel', 'Smaak, dieet, moeite en keuken', naar(function () { FE.schermen.profiel.open(app); })),
+        regel('Mijn prioriteiten', 'Wat vind je belangrijk, en wat eet je graag?', naar(function () { app.kiesScherm('smaak'); })),
+        regel('Recepten', 'Zoek een gerecht of blader door de gerechten die de app kent', naar(function () { FE.schermen.receptenboek.open(app); })),
+        regel('Mijn smaak & keuken', 'Je vaste instellingen: smaak, dieet, moeite en keukenspullen', naar(function () { FE.schermen.profiel.open(app); })),
         regel('Google Sheets', app.verbinding.status().tekst, naar(function () { app.naarEigen(); FE.schermen.google.open(app); })),
         app.demoOpen
           ? [regel('Mijn eigen week', 'Je eigen weekmenu, boodschappen en voorraad', naar(app.naarEigen)),

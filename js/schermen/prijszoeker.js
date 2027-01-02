@@ -29,6 +29,15 @@
   function wanneer(winkel, dag) { return (FE.prijzen.prijslijst.LIJSTEN[winkel].week ? 'uit de week van ' : 'van ') + datum.lang(dag); }
   /** Is deze lijst zo oud dat de prijzen in de winkel nu anders kunnen zijn? */
   function oud(app, lijst) { return nieuwste(lijst) < datum.verschuif(app.vandaag(), FE.prijzen.prijslijst.LIJSTEN[lijst.winkel].week ? -9 : -3); }
+  /** Hoe staan de winkelprijzen ervoor? Kort, voor in de bovenrand. → { tekst, toon, uitleg } */
+  function kort(app) {
+    if (app.demoOpen) return { tekst: 'Verzonnen prijzen', toon: '', uitleg: 'In het voorbeeld zijn de prijzen verzonnen' };
+    if (app.prijsstand.bezig) return { tekst: 'Prijzen ophalen…', toon: '', uitleg: 'De app haalt de winkelprijzen op' };
+    if (!app.prijslijsten.length) return { tekst: 'Nog geen winkelprijzen', toon: 'let-op', uitleg: 'Er zijn nog geen winkelprijzen opgehaald' };
+    const dag = app.prijslijsten.map(nieuwste).sort().pop();
+    const te = app.prijslijsten.some(function (l) { return oud(app, l); });
+    return { tekst: 'Prijzen van ' + datum.kort(dag), toon: te || app.prijslijsten.length < 2 ? 'let-op' : '', uitleg: app.prijslijsten.map(function (l) { return WINKELS[l.winkel].naam + ' ' + wanneer(l.winkel, nieuwste(l)); }).join(', ') };
+  }
   function merk(winkel) { return el('span', { class: 'winkelmerk', 'data-merk': winkel }, WINKELS[winkel].naam); }
 
   /** Van welke dag zijn de prijzen van deze winkel? */
@@ -151,5 +160,5 @@
       el('p', { class: 'klein' }, 'Zonder kaart tellen aanbiedingen van AH niet mee.')];
   }
 
-  FE.schermen.prijszoeker = { open, startknop, kaartvraag, stand, storing, overzicht, oud, wanneer, AH_BRON };
+  FE.schermen.prijszoeker = { open, kort, startknop, kaartvraag, stand, storing, overzicht, oud, wanneer, AH_BRON };
 })(FE);

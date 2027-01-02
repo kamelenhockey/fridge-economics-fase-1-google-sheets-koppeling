@@ -26,7 +26,11 @@
     const vakComfort = el('div', { class: 'comfort' });
     const vakVlees = el('div', { class: 'vlees' });
     const vakOver = el('div', { class: 'over-mij' });
-    const prio = FE.schermen.prioriteiten.maak(app, function () { toonPrioriteiten(); });
+    const kolom = el('div', { class: 'smaak-kolom' });
+    // De regelaars bestaan één keer. Naast je weekmenu gaan ze open in een paneel, daarna komen ze hier weer terug.
+    const prio = app.prio = FE.schermen.prioriteiten.maak(app, function () { if (app.scherm === 'menu') app.toon(); else toonPrioriteiten(); });
+    kolom.append(prio.el);
+    prio.klaar = function () { kolom.append(prio.el); prio.vergeet(); };
     const telt = [0, 1].map(function () { return el('p', { class: 'let', 'data-telt': 'niet', hidden: true }, 'Dit telt nu niet mee, want Lekker eten staat op 0.'); });
     const vakVaak = el('section', { class: 'smaak-vaak', 'aria-labelledby': 'vaak-titel' }, el('h2', { id: 'vaak-titel' }, 'Hoe vaak?'), telt[0], vakComfort, vakVlees);
     const vakLekker = el('section', { class: 'smaak-lekker', 'aria-labelledby': 'lekker-kop' }, el('h2', { id: 'lekker-kop' }, 'Wat vind ik lekker?'),
@@ -41,7 +45,7 @@
     const PLEKKEN = { vaak: ['Hoe vaak', vakVaak], lekker: ['Lekker', vakLekker], niet: ['Liever niet', vakNiet] };
     const alles = [
       el('div', { class: 'smaak-kop' }, el('h1', null, 'Mijn prioriteiten'), el('p', null, 'Wat vind jij belangrijk, en wat eet je graag? Je weekmenu houdt er rekening mee.'), springen),
-      el('div', { class: 'smaak-kolom' }, prio.el), el('div', { class: 'smaak-kolom' }, vakVaak, vakLekker, vakNiet, vakOver), balk
+      kolom, el('div', { class: 'smaak-kolom' }, vakVaak, vakLekker, vakNiet, vakOver), balk
     ];
     let gemeten = null; // de prijzen horen bij één stand van zaken
     let open = false;
@@ -226,7 +230,7 @@
       toonVlees(p);
       toonSnel(p);
       toonNiet(p.voorkeur);
-      vakOver.replaceChildren(keuzeregel('Mijn eetprofiel', 'Aantal personen, dieet, kooktijd en keukenspullen', function () { FE.schermen.profiel.open(app); }, 'naar-profiel'));
+      vakOver.replaceChildren(keuzeregel('Mijn smaak & keuken', 'Aantal personen, dieet, kooktijd en keukenspullen', function () { FE.schermen.profiel.open(app); }, 'naar-profiel'));
       terug(houder);
       if (spring) { const x = spring; spring = null; ga(x); }
     }

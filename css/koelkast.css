@@ -1,0 +1,185 @@
+/*
+  De getekende koelkast en alles eromheen. De kast is plat getekend met diepte erin. De deur en de lade draaien en schuiven echt,
+  met CSS. --b is de breedte van de kast, --hoek hoe ver de deur openstaat; die maten zet js/schermen/koelkast.js.
+*/
+.koelkast-vak { --draai: 0deg; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.kastkop { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; }
+.kasttabs { display: flex; flex-wrap: wrap; flex: 1 1 auto; }
+.kasttabs button { min-height: 44px; padding: 0 .5rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--inkt-zacht); font-weight: 600; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.kasttabs button:first-child { margin-left: -.1rem; }
+.kasttabs button[aria-pressed="true"] { border-bottom-color: var(--emaille-diep); color: var(--inkt); }
+.kastkop > .knop { background: var(--papier); padding: .25rem .8rem; border-color: var(--emaille-diep); }
+
+.toneel { position: relative; flex: 1 1 auto; min-height: 300px; user-select: none; -webkit-user-select: none; }
+.grondschaduw { position: absolute; left: calc(var(--kastx, 50%) - var(--b, 200px) * .56); bottom: calc(var(--vloer, 0px) - 6px); width: calc(var(--b, 200px) * 1.12); height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgb(21 63 50 / .34), rgb(21 63 50 / 0)); transition: left .28s ease-out; }
+.kastplek { position: absolute; perspective: calc(var(--b) * 9); perspective-origin: 50% 34%; transition: left .28s ease-out; }
+.romp, .romp svg, .deur-tekening, .lade-tekening, .kast-tekening { position: absolute; inset: 0; width: 100%; height: 100%; }
+.licht { opacity: .15; transition: opacity .28s ease-out; }
+.kastplek.open .licht { opacity: 1; }
+.kastdingen { position: absolute; inset: 0; }
+.bakken { pointer-events: none; }
+
+/* ---------- De deur ---------- */
+.kastplek.open { --draai: var(--hoek); }
+.deur3d { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 50%; transform-style: preserve-3d; transform: rotateY(var(--draai, 0deg)); transition: transform .28s ease-out; }
+.deur-voor, .deur-binnen { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.deur-voor { cursor: pointer; filter: drop-shadow(0 1px 1px rgb(21 63 50 / .2)); }
+.deur-binnen { transform: rotateY(180deg) translateZ(calc(var(--b) * .055)); }
+.deur-dingen { position: absolute; inset: 0; }
+.randjes { pointer-events: none; }
+/* de dikte van de deur: emaille met de donkere rubberen rand ertegenaan */
+.deur-zij { position: absolute; top: 1.2%; bottom: 1.2%; left: 100%; width: calc(var(--b) * .055); transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(to right, #7f9c89 0 62%, #b9b8ab 62% 78%, #e7e3d3 78%); }
+.kastplek:not(.open) .deur-zij { opacity: 0; transition: opacity 0s .25s; }
+.greep { position: absolute; top: 39%; left: calc(100% - 34px); width: 48px; height: 24%; min-height: 84px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 34px 50%; transform: rotateY(calc(var(--draai, 0deg) * -1)) translateZ(6px); transition: transform .28s ease-out; touch-action: manipulation; }
+.greep span { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 9px; margin-left: -5px; border-radius: 5px; background: linear-gradient(to right, #6f7672 0, #c9cecb 26%, #fff 40%, #d5dad7 54%, #858c88 100%); box-shadow: 1px 2px 3px rgb(21 63 50 / .35); }
+.greep span::before, .greep span::after { content: ""; position: absolute; left: 2px; width: 12px; height: 7px; border-radius: 2px; background: linear-gradient(#dfe3e1, #8b928e); z-index: -1; }
+.greep span::before { top: 7px; }
+.greep span::after { bottom: 7px; }
+.greep span { transition: transform .28s ease-out; }
+.kastplek.open .greep span { transform: translateX(3px); }
+.greep:hover span { filter: brightness(1.06); }
+.kastplek.begin .deur3d { transform: rotateY(calc(var(--hoek) * .84)); transition: none; }
+.kastplek.begin .greep { transform: rotateY(calc(var(--hoek) * -.84)) translateZ(6px); transition: none; }
+.kastplek.begin .licht { opacity: .55; transition: none; }
+.kastplek.komt .deur3d, .kastplek.komt .greep { transition: transform .5s cubic-bezier(.2, .7, .3, 1); }
+.kastplek.komt .licht { transition: opacity .5s ease-out; }
+
+/* ---------- De groentelade ---------- */
+.lade { position: absolute; left: 5%; width: 90%; transform-origin: 50% 50%; transition: transform .24s ease-out; }
+.lade-inhoud { position: absolute; inset: 0; }
+.lade-voor { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 0; transition: transform .24s ease-out, top .24s ease-out; touch-action: manipulation; }
+.lade-voor:disabled { cursor: default; }
+/* open schuift hij naar je toe: groter, lager, en de voorkant zakt zodat je erin kijkt */
+.lade-bak { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; }
+.kastplek.lade-uit .lade { transform: translateY(15%) scale(1.09); z-index: 2; }
+.kastplek.lade-uit .lade-bak { opacity: 1; filter: drop-shadow(0 7px 7px rgb(21 63 50 / .3)); }
+.kastplek.lade-uit .lade-inhoud { transform: translateY(-12%); }
+.kastplek.lade-uit .lade-voor { top: 60%; }
+
+/* ---------- Producten ---------- */
+.ding { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; transition: left .24s ease-out, opacity .2s, transform .2s; }
+.ding svg { position: absolute; left: 50%; overflow: visible; transform: translateX(-50%); pointer-events: none; transition: height .24s ease-out; }
+.contact { position: absolute; left: 50%; bottom: 3px; height: 7px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(21 63 50 / .42), rgb(21 63 50 / 0)); }
+.ding:hover svg, .ding:focus-visible svg { filter: brightness(1.04) drop-shadow(0 2px 2px rgb(21 63 50 / .25)); }
+.ding:focus-visible { outline: 2.5px solid var(--den); outline-offset: -2px; border-radius: 6px; background: rgb(255 255 255 / .55); }
+.ding.straks svg { opacity: .62; }
+.ding.nieuw { animation: erin .22s ease-out; }
+.ding.weg { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+@keyframes erin { from { opacity: 0; transform: translateY(8px); } }
+.etiket { position: absolute; left: 50%; transform: translateX(-50%); padding: 0 3px; overflow: hidden; border-radius: 2px; background: #fffdf2; color: var(--inkt); font-size: 11px; line-height: 1.15; text-align: center; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.keer { position: absolute; top: 2px; right: 0; padding: 0 4px; border-radius: 8px; background: var(--den); color: #fff; font-size: 11px; font-weight: 700; line-height: 1.45; pointer-events: none; }
+.verdeling-klein { position: absolute; left: 14%; right: 14%; bottom: -1px; height: 4px; display: flex; overflow: hidden; border-radius: 2px; background: #fff; pointer-events: none; }
+.verdeling-klein i { display: block; height: 100%; }
+.verdeling-klein .vrij { background: var(--emaille-diep); }
+.verdeling-klein .gepland { background: #e0b23c; }
+.verdeling-klein .opzij { background: repeating-linear-gradient(90deg, var(--den) 0 2px, #fff 2px 4px); }
+.ding.haast::after { content: ""; position: absolute; top: 4px; left: 50%; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: var(--tomaat-vlak); box-shadow: 0 0 0 1.5px #fff; }
+.ding.gekozen { z-index: 1; border-radius: 6px; background: rgb(244 217 132 / .55); box-shadow: 0 0 0 2px #d9a928; }
+body.met-keuze .ding:not(.gekozen) svg { opacity: .5; }
+.meer-plank { position: absolute; display: grid; align-content: center; justify-items: center; padding: 0; border: 1.5px solid var(--emaille-diep); border-radius: 8px; background: rgb(255 253 247 / .92); color: var(--inkt); font-size: 12px; line-height: 1.1; cursor: pointer; max-height: 46px; margin-top: auto; transform: translateY(0); }
+.meer-plank strong { font-size: 15px; }
+.uitgeklapt { position: absolute; inset: auto 0 0 0; z-index: 4; max-height: 100%; overflow-y: auto; padding: .6rem .9rem .9rem; border-radius: 14px; background: var(--papier); box-shadow: 0 2px 14px rgb(21 63 50 / .28); user-select: auto; }
+.uitgeklapt-kop { display: flex; align-items: center; justify-content: space-between; }
+.uitgeklapt ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .4rem; }
+.uitgeklapt li button { display: grid; justify-items: center; align-content: start; width: 100%; min-height: 104px; padding: .4rem .2rem; border: 0; border-radius: 10px; background: none; line-height: 1.2; cursor: pointer; }
+.uitgeklapt li button:hover { background: var(--emaille-licht); }
+.uitgeklapt strong { font-size: .9375rem; overflow-wrap: anywhere; hyphens: auto; }
+.uitgeklapt li span:last-child { color: var(--inkt-zacht); font-size: .9375rem; }
+.vak-beeld { display: grid; align-items: end; justify-items: center; height: 60px; margin-bottom: .2rem; }
+.naamkaart { position: absolute; z-index: 5; max-width: 230px; padding: .35rem .6rem; border-radius: 8px; background: var(--den); color: #fff; font-size: .9375rem; line-height: 1.3; pointer-events: none; }
+.naamkaart strong, .naamkaart span { display: block; }
+.kast-leeg { position: absolute; left: var(--kastx, 50%); top: var(--kasty, 40%); z-index: 1; display: grid; justify-items: center; gap: .4rem; width: max-content; max-width: 210px; transform: translate(-50%, -50%); text-align: center; color: var(--inkt-zacht); }
+.kast-leeg .knop { background: var(--papier); }
+
+.kastmelding { padding: .3rem 0; color: var(--inkt-zacht); font-size: .9375rem; line-height: 1.3; }
+.kastmelding.tekort { color: var(--tomaat); font-weight: 600; }
+.als-lijst .kastlijst { flex: 1 1 auto; min-height: 0; order: 1; }
+.als-lijst .tijdbalk { order: 2; }
+.kijklijst li { min-height: 44px; }
+
+/* ---------- De tijdlijn ---------- */
+.tijdbalk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .5rem; padding: .35rem 0 .2rem; }
+.tijdkop { display: flex; align-items: center; gap: 0 .6rem; min-height: 50px; }
+.tijdkop .knop { flex: none; }
+.tijdkop .knop.tekst { max-width: 4.6rem; line-height: 1.15; }
+.knop.speel { flex: none; width: 44px; min-height: 44px; background: var(--papier); }
+.speel::before { content: ""; display: block; margin: auto; width: 0; height: 0; border-left: 13px solid var(--den); border-block: 8px solid transparent; transform: translateX(2px); }
+.speel.bezig::before { width: 12px; height: 15px; border: 0; transform: none; background: linear-gradient(90deg, var(--den) 0 4px, transparent 4px 8px, var(--den) 8px); }
+.tijdlabel { flex: 1 1 0; min-width: 0; line-height: 1.2; }
+.tijdlabel strong, .tijdlabel span { display: block; }
+.tijdlabel strong { width: fit-content; }
+.tijdlabel strong { font-family: var(--titel); font-size: 1.1rem; }
+.tijdlabel span { color: var(--inkt-zacht); font-size: .9375rem; }
+.tijdbalk[data-soort="verwacht"] .tijdlabel strong { border-bottom: 2px dashed #d9a928; }
+.tijdbalk > .klein-knop { max-width: 7.4rem; background: var(--papier); border-color: var(--emaille-diep); padding: .1rem .6rem; font-size: .9375rem; line-height: 1.15; }
+.tijddagen, .tijdstappen { grid-column: 1 / -1; }
+.tijdbalk > .klein-knop { grid-column: 2; grid-row: 1; align-self: center; }
+.tijddagen { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.tijddagen button { position: relative; display: flex; align-items: baseline; justify-content: center; gap: .25rem; min-height: 44px; padding: .55rem 0 0; border: 0; border-top: 3px solid var(--lijn); background: none; color: var(--inkt-zacht); line-height: 1.2; cursor: pointer; touch-action: manipulation; }
+.tijddagen button::before { content: ""; position: absolute; top: -6px; left: 50%; width: 9px; height: 9px; margin-left: -5px; border-radius: 50%; background: var(--muur); box-shadow: 0 0 0 2px var(--lijn); }
+.tijddagen .gebeurt::before { background: var(--emaille); box-shadow: 0 0 0 2px var(--muur); }
+.tijddagen .vandaag { color: var(--inkt); font-weight: 600; }
+.tijddagen .vandaag::before { background: var(--tomaat-vlak); }
+.tijddagen button[aria-pressed="true"] { color: var(--inkt); font-weight: 700; border-top-color: var(--den); }
+.tijddagen button[aria-pressed="true"]::before { width: 13px; height: 13px; top: -8px; margin-left: -7px; background: var(--den); box-shadow: 0 0 0 2px var(--muur); }
+.tijddagen b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+.tijdstappen { display: grid; grid-template-columns: repeat(4, auto); gap: .25rem; }
+.tijdstappen button { min-height: 44px; padding: 0 .2rem; border: 0; border-radius: 8px; background: none; color: var(--inkt-zacht); font-size: .9375rem; cursor: pointer; touch-action: manipulation; }
+.tijdstappen .gebeurt { color: var(--inkt); font-weight: 600; }
+.tijdstappen button[aria-pressed="true"] { background: var(--den); color: #fff; }
+
+/* ---------- Eén product van dichtbij ---------- */
+.detailplek { position: absolute; inset: auto 0 0 0; z-index: 6; display: none; max-height: 78%; }
+.detailplek.open { display: block; overflow-y: auto; border-radius: 16px; background: var(--papier); box-shadow: 0 0 0 1px var(--lijn), 0 4px 22px rgb(21 63 50 / .3); overscroll-behavior: contain; }
+.detail { display: grid; gap: .5rem; padding: .8rem 1rem .9rem; }
+.detail-kop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .75rem; }
+.detail-kop h3 { font: 700 1.2rem/1.2 var(--titel); outline-offset: 4px; }
+.detail-kop p, .detail-regel { color: var(--inkt-zacht); line-height: 1.3; }
+.detail-beeld { display: grid; align-items: end; justify-items: center; width: 48px; height: 48px; }
+.detail-aantal { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.detail-aantal .stapper { margin: 0; }
+.detail-aantal .maat { min-width: 2.2rem; color: var(--inkt-zacht); }
+.detail-gebruik { display: grid; gap: .45rem; border-top: 1px solid var(--lijn); padding-top: .6rem; }
+.detail-gebruik h4 { margin: 0; font-size: 1rem; }
+.verdeelzin { font-weight: 600; line-height: 1.35; }
+.verdeelbalk { display: block; width: 100%; height: 44px; }
+.verdeelbalk .kast { fill: var(--emaille-diep); }
+.verdeelbalk .koop { fill: #d9a928; }
+.verdeelbalk .tekort { fill: none; stroke: var(--tomaat-vlak); stroke-dasharray: 4 3; }
+.verdeelbalk .stroom { fill: var(--boter); opacity: .5; }
+.verdeelbalk .stroom.over { fill: #d5d9cd; }
+.verdeelbalk .stuk.deel { fill: #e0b23c; }
+.verdeelbalk .stuk.over { fill: #aab7aa; }
+.verdeellijst li > * { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; gap: .6rem; align-items: baseline; width: 100%; min-height: 44px; padding: .6rem 0; border: 0; border-top: 1px solid var(--lijn); background: none; text-align: left; line-height: 1.3; }
+.verdeellijst button { cursor: pointer; }
+.verdeellijst button .verdeel-naam { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.verdeel-dag { color: var(--inkt-zacht); }
+.verdeellijst .getal { font-weight: 700; }
+.verdeellijst .over .getal, .verdeellijst .over .verdeel-naam { font-weight: 400; color: var(--inkt-zacht); }
+.rekening { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.rekening th, .rekening td { padding: .35rem 0 .35rem .6rem; border-bottom: 1px solid var(--lijn); text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; vertical-align: top; }
+.rekening th:first-child { padding-left: 0; text-align: left; }
+.rekening small { display: block; color: var(--inkt-zacht); }
+.rekening thead th { color: var(--inkt-zacht); }
+.rekening td:last-child { font-weight: 700; }
+.rekening .tekort td { color: var(--tomaat); }
+.detail-onder { margin-top: -.2rem; gap: 0 1rem; }
+
+/* Wat bij het gekozen product hoort, licht op in je weekmenu en op de bon */
+.maal.hoort, .dagstrook .hoort { background: var(--boter-licht); box-shadow: 0 0 0 2px #d9a928; }
+.maal[data-deel]::after { content: attr(data-deel); grid-column: 2; justify-self: start; padding: 0 .5rem; border-radius: 6px; background: var(--boter); font-size: .9375rem; font-weight: 700; }
+.dagstrook [data-deel]::after { content: attr(data-deel); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
+.bon-rij.hoort { background: var(--boter-licht); box-shadow: 0 0 0 3px var(--boter-licht); }
+body.sleept .maal:not(.over):not(.geweest), body.sleept .dagstrook button { outline: 2px dashed var(--emaille-diep); outline-offset: -2px; }
+
+/* Het onderdeel dat anders werd, licht heel kort op */
+.bon-rij.verandert, .bon-totaal.verandert { animation: anders .3s ease-out; }
+@keyframes anders { from { background: var(--boter); box-shadow: 0 0 0 4px var(--boter); } }
+
+@media (max-width: 859px) {
+  .detail-venster .venster-inhoud { gap: .7rem; }
+  .detail-venster { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .koelkast-vak *, .koelkast-vak *::before, .bon-rij.verandert, .bon-totaal.verandert { transition: none !important; animation: none !important; }
+}

@@ -151,6 +151,11 @@
       const stap = m.stap === 'eind' ? null : m.stap;
       return bevestigd.concat(verwacht).filter(function (e) { return e.datum === m.datum && (e.stap === stap || (e.stap === 'laat' && stap === 'diner')); });
     }
+    /** Wat er op dit moment nog moet gebeuren volgens je plan. id null: vanaf nu. */
+    function later(id) {
+      const m = id ? zoek(id) : null;
+      return m ? verwacht.filter(function (e) { return !voor(e.datum, BIJ[e.stap], m.datum, KIJK[m.stap]); }) : verwacht;
+    }
     /** De momenten waar iets gebeurt, om af te spelen. */
     function haltes() { return alle.filter(function (m) { return m.stap === 'eind' || bij(m).length; }); }
 
@@ -202,7 +207,7 @@
       return { rijen: uit, eind: er, onbekend: onbekend };
     }
 
-    return { momenten: alle, nu: nu, geweest: geweest, zoek: zoek, stand: stand, haltes: haltes, rekening: rekening, bij: bij, bevestigd: bevestigd, verwacht: verwacht };
+    return { momenten: alle, nu: nu, geweest: geweest, zoek: zoek, stand: stand, haltes: haltes, later: later, rekening: rekening, bij: bij, bevestigd: bevestigd, verwacht: verwacht };
   }
 
   FE.plan.tijdlijn = { DAGEN, STAPPEN, KLOK, momenten, maak };

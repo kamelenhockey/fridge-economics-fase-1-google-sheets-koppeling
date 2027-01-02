@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fridge Economics</title>
   <meta name="description" content="Je weekmenu, voorraad en voordeligste kassabon, op je laptop en je telefoon.">
-  <meta name="theme-color" content="#f8f4e8">
+  <meta name="theme-color" content="#f7f4eb">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fridge">
@@ -20,6 +20,9 @@
   <link rel="stylesheet" href="css/plan.css">
   <link rel="stylesheet" href="css/winkel.css">
   <link rel="stylesheet" href="css/smaak.css">
+  <link rel="stylesheet" href="css/koelkast.css">
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/telefoon.css">
 
   <!-- Vaste volgorde. Elk script vult alleen de naamruimte FE. -->
   <script defer src="config.js"></script>
@@ -90,6 +93,7 @@
   <script defer src="js/gegevens/weekmenu.js"></script>
   <script defer src="js/gegevens/administratie.js"></script>
   <script defer src="js/gegevens/tijdlijn.js"></script>
+  <script defer src="js/gegevens/inhoud.js"></script>
   <script defer src="js/gegevens/historie.js"></script>
   <script defer src="js/gegevens/overdracht.js"></script>
   <script defer src="js/gegevens/aanbiedingen.js"></script>
@@ -105,7 +109,9 @@
   <script defer src="js/schermen/plaatjes.js"></script>
   <script defer src="js/schermen/tekenproduct.js"></script>
   <script defer src="js/schermen/tekengerecht.js"></script>
+  <script defer src="js/schermen/tekenkast.js"></script>
   <script defer src="js/schermen/invoer.js"></script>
+  <script defer src="js/schermen/voorraadlijst.js"></script>
   <script defer src="js/schermen/controle.js"></script>
   <script defer src="js/schermen/overzicht.js"></script>
   <script defer src="js/schermen/aankoop.js"></script>
@@ -128,14 +134,21 @@
   <script defer src="js/schermen/voorstel.js"></script>
   <script defer src="js/schermen/prioriteiten.js"></script>
   <script defer src="js/schermen/maaltijd.js"></script>
+  <script defer src="js/schermen/dagweergave.js"></script>
+  <script defer src="js/schermen/samenhang.js"></script>
+  <script defer src="js/schermen/detail.js"></script>
+  <script defer src="js/schermen/tijdbalk.js"></script>
+  <script defer src="js/schermen/koelkast.js"></script>
   <script defer src="js/schermen/weekinstellen.js"></script>
   <script defer src="js/schermen/inventaris.js"></script>
   <script defer src="js/schermen/profiel.js"></script>
   <script defer src="js/schermen/smaak.js"></script>
   <script defer src="js/schermen/budgetten.js"></script>
   <script defer src="js/schermen/vanavond.js"></script>
+  <script defer src="js/schermen/receptenboek.js"></script>
   <script defer src="js/schermen/cijfers.js"></script>
   <script defer src="js/schermen/weekmenu.js"></script>
+  <script defer src="js/schermen/vandaag.js"></script>
   <script defer src="js/schermen/verschil.js"></script>
   <script defer src="js/schermen/google.js"></script>
   <script defer src="js/schermen/meer.js"></script>
@@ -144,22 +157,29 @@
 </head>
 <body>
   <header class="kop">
-    <p class="merk">Fridge Economics</p>
-    <button type="button" class="knop stil" id="meer">Meer</button>
-    <button type="button" class="status" id="status" aria-live="polite">Laden…</button>
+    <p class="merk"><span id="merkje" aria-hidden="true"></span>Fridge Economics</p>
+    <div id="kop-week"></div>
     <nav class="schermen" aria-label="Scherm kiezen">
       <button type="button" id="naar-menu">Weekmenu</button>
       <button type="button" id="naar-lijst">Boodschappen</button>
-      <button type="button" id="naar-bon" aria-label="Voorraad en bon">Voorraad<span class="op-laptop"> en bon</span></button>
+      <button type="button" id="naar-bon" aria-label="Voorraad en bon">Voorraad</button>
       <button type="button" id="naar-smaak">Prioriteiten</button>
     </nav>
+    <div class="kop-rechts">
+      <button type="button" class="knop stil" id="smaak-keuken">Mijn smaak &amp; keuken</button>
+      <div class="kop-stand">
+        <button type="button" class="prijsstatus" id="prijsstatus"></button>
+        <button type="button" class="status" id="status" aria-live="polite">Laden…</button>
+      </div>
+      <button type="button" class="knop stil" id="meer">Meer</button>
+    </div>
   </header>
   <div id="balk"></div>
 
+  <main class="vandaag-scherm" id="scherm-vandaag" hidden></main>
   <main class="planner" id="scherm-menu" hidden></main>
   <main class="week" id="scherm-lijst" hidden>
     <section class="keuken" aria-label="Week en budget">
-      <img class="koelkast" src="img/koelkast.svg" alt="" width="260" height="300">
       <div class="keuken-tekst">
         <h1 id="week-titel"></h1>
         <p id="week-periode"></p>
@@ -180,6 +200,7 @@
 
     <section class="deur" aria-labelledby="lijst-titel">
       <div id="controle"></div>
+      <div id="lijst-bon"></div>
       <div class="briefje">
         <div id="winkelkeuze"></div>
         <div id="menu-lijst"></div>
@@ -201,6 +222,14 @@
   </main>
   <main class="tafel" id="scherm-bon" hidden></main>
   <main class="smaak" id="scherm-smaak" hidden></main>
+
+  <nav class="onderbalk" aria-label="Schermen">
+    <button type="button" id="onder-vandaag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7M6.500 10v9h11v-9"/></svg>Vandaag</button>
+    <button type="button" id="onder-bon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h10a1.500 1.500 0 0 1 1.500 1.500v15h-13V5A1.500 1.500 0 0 1 7 3.500zM5.500 10h13M9 6v2M9 12.500v3"/></svg>Voorraad</button>
+    <button type="button" id="onder-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 6h15v14h-15zM4.500 10.500h15M8.500 4v3M15.500 4v3"/></svg>Week</button>
+    <button type="button" id="onder-lijst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h12V20l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500L6 20zM9 8h6M9 11.500h6"/></svg>Lijst</button>
+    <button type="button" id="onder-meer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></svg>Meer</button>
+  </nav>
 
   <div id="afdruk" hidden></div>
   <div id="toast" class="toast" role="status"></div>

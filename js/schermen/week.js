@@ -5,6 +5,7 @@
   const { geld, datum, hoeveelheid, samenvoegen, soorten } = FE.kern;
   const { el, knop, venster, toast } = FE.schermen.dom;
   const { administratie } = FE.gegevens;
+  const WINKELKOP = { ah: FE.gegevens.overdracht.LINKS.ah.kop, jumbo: FE.gegevens.overdracht.LINKS.jumbo.kop };
   const $ = function (id) { return document.getElementById(id); };
 
   function eenheidKeuze(select, gekozen) {
@@ -65,14 +66,15 @@
       const teKoop = open.regels.length || menu.some(function (x) { return x.dataset.winkeldeel; });
       zet('controle', controle.blok(app));
       zet('winkelkeuze', keuze(menu));
+      zet('lijst-bon', [bedragen]);
       zet('menu-lijst', menu);
       $('lijst').replaceChildren.apply($('lijst'), los.map(regel));
       $('lijst-titel').textContent = menu.length ? 'Zelf toegevoegd' : 'Boodschappen';
       $('lijst-leeg').textContent = menu.length ? 'Heb je nog iets anders nodig? Typ het hieronder.' : gekocht ? 'Je lijst is leeg. Heb je nog iets nodig? Typ het hieronder.' : 'Nog niets op je lijst voor deze week. Typ hieronder wat je nodig hebt.';
       $('lijst-leeg').hidden = los.length > 0;
       $('lijst-telling').textContent = los.length ? los.filter(function (r) { return r.velden.afgevinkt; }).length + ' van ' + los.length + ' afgevinkt' : '';
-      zet('lijst-onder', [bedragen, gekocht, el('div', { class: 'knoppen lijstknoppen' },
-        teKoop ? knop('Aankoop bevestigen', 'hoofd', function () { aankoop.kopen(app); }, { 'data-focus': 'kopen' }) : null,
+      zet('lijst-onder', [teKoop ? el('section', { class: 'kassa', 'aria-label': 'Betaald?' }, el('p', null, 'Afvinken betekent: het ligt in je mandje. Heb je betaald? Bevestig dan je aankoop. Pas dan komt het in je voorraad.'), knop('Aankoop bevestigen', 'hoofd', function () { aankoop.kopen(app); }, { 'data-focus': 'kopen' })) : null,
+        gekocht, el('div', { class: 'knoppen lijstknoppen' },
         teKoop ? knop('Afdrukken', '', function () { FE.schermen.afdruk.druk(app); }, { 'data-focus': 'afdrukken' }) : null,
         knop('Mijn weken', '', function () { FE.schermen.weken.open(app); }, { 'data-focus': 'mijn-weken' }))]);
       zet('meenemen', overdracht.blok(app));
@@ -85,7 +87,10 @@
       const nu = er.length > 1 ? app.winkelkeuze || '' : '';
       er.forEach(function (x) { x.hidden = !!nu && x.dataset.winkeldeel !== nu; });
       if (er.length < 2) return null;
-      return FE.schermen.velden.keuzerij('Welke winkel wil je zien?', [['', 'Alles'], ['ah', soorten.WINKELNAAM.ah], ['jumbo', soorten.WINKELNAAM.jumbo]], nu, app.zetWinkelkeuze, 'winkelkeuze');
+      const open = function (x) { return er.filter(function (y) { return !x || y.dataset.winkeldeel === x; }).reduce(function (n, y) { return n + y.querySelectorAll('.regel:not(.klaar)').length; }, 0); };
+      const rij = FE.schermen.velden.keuzerij('Welke winkel wil je zien?', ['ah', 'jumbo', ''].map(function (x) { return [x, [el('strong', null, x ? WINKELKOP[x] : 'Alles'), el('small', null, open(x) ? 'nog ' + open(x) : 'alles gepakt')]]; }), nu, app.zetWinkelkeuze, 'winkelkeuze');
+      rij.classList.add('winkeltabs');
+      return rij;
     }
 
     function regel(r) {

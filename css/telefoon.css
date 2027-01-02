@@ -1,0 +1,96 @@
+/* De telefoon: één hoofdtaak per scherm en een vaste balk onderin, binnen bereik van je duim. */
+.onderbalk { display: none; }
+
+@media (max-width: 859px) {
+  :root { --onderbalk: 58px; }
+  body { padding-bottom: calc(var(--onderbalk) + var(--veilig-onder)); }
+  .onderbalk { position: fixed; inset: auto 0 0 0; z-index: 4; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 env(safe-area-inset-right, 0px) var(--veilig-onder) env(safe-area-inset-left, 0px); background: var(--papier); border-top: 1.5px solid var(--emaille); }
+  .onderbalk button { display: grid; justify-items: center; align-content: center; gap: .1rem; min-height: var(--onderbalk); padding: 0; border: 0; border-top: 3px solid transparent; margin-top: -1.5px; background: none; color: var(--inkt-zacht); font-size: .8125rem; font-weight: 600; line-height: 1.1; cursor: pointer; touch-action: manipulation; }
+  .onderbalk svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .onderbalk button[aria-current] { color: var(--inkt); border-top-color: var(--tomaat-vlak); }
+  .onderbalk button[aria-current] svg { fill: var(--emaille-licht); }
+
+  .kop { padding-block: .2rem; }
+  .kop #meer, #smaak-keuken, .prijsstatus { display: none; }
+  .kop-stand { text-align: right; }
+
+  .bon-keuze label { min-height: 54px; padding: .3rem .4rem; }
+  .bon-keuze span { font-size: .8125rem; }
+
+  /* wat onderin blijft plakken, komt boven de balk */
+  .bon-keuze, .toevoegen, .gevolg { bottom: calc(var(--onderbalk) + var(--veilig-onder)); padding-bottom: .6rem; }
+
+  /* Vandaag */
+  .vandaag-scherm { display: grid; align-content: start; gap: 1.1rem; padding: .25rem 1rem 1.25rem; }
+  .vandaag-kop p { color: var(--inkt-zacht); }
+  .vandaag-kop p::first-letter { text-transform: uppercase; }
+  .zo { display: grid; gap: .7rem; padding: .9rem 1rem 1rem; border-radius: 4px; background: #fbf7ea; box-shadow: 0 0 0 1px rgb(21 63 50 / .07), 0 2px 8px rgb(21 63 50 / .1); }
+  .zo-kop { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: .9rem; align-items: center; }
+  .zo-kop .plaatje { width: 92px; height: 92px; }
+  .zo-kop h2 { overflow-wrap: anywhere; }
+  .zo .bereiding { padding-bottom: .5rem; }
+  .vandaag-kastkop { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .koelkast-vak.klein .kastkop, .koelkast-vak.klein .tijdbalk, .koelkast-vak.klein .kastmelding { display: none; }
+  .koelkast-vak.klein .toneel { height: 330px; }
+  .weekprijs { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 1rem; width: 100%; padding: .7rem 1rem; border: 1.5px solid var(--emaille-diep); border-radius: 12px; background: var(--papier); text-align: left; cursor: pointer; }
+  .weekprijs strong { font-size: 1.5rem; }
+  .weekprijs small { grid-column: 1 / -1; color: var(--inkt-zacht); font-size: .9375rem; }
+  .weekprijs .te-veel { color: var(--tomaat); font-weight: 600; }
+
+  /* De uitleg van het voorbeeld blijft klein: je kwam voor de koelkast */
+  .balk { padding: .5rem .8rem; }
+  .balk p { font-size: .9375rem; line-height: 1.3; }
+  .balk .knoppen { flex-wrap: nowrap; }
+  .balk .knop { flex: 1 1 auto; padding: .3rem .5rem; min-height: 44px; font-size: .9375rem; }
+
+  /* Voorraad: de koelkast over de volle breedte */
+  .tafel .bon-keuze { position: static; padding-bottom: .6rem; }
+  .tafel-kop { gap: 0 1rem; margin-bottom: 0; }
+  .tafel-kop p { display: flex; align-items: center; min-height: 44px; }
+  .tafel .kastkop { position: relative; }
+  .tafel .kastkop > .knop { position: absolute; right: 0; top: -44px; }
+  .koelkast-vak:not(.klein) .toneel { height: min(104vw, 54vh, 500px); margin-inline: -.5rem; }
+  .tijdbalk > .klein-knop { grid-column: 1 / -1; grid-row: auto; max-width: none; justify-self: stretch; margin-top: .4rem; font-size: 1rem; }
+  .tijdstappen { grid-template-columns: repeat(4, auto); }
+  .vandaag-scherm, .tafel { overflow-x: clip; }
+  .kasttabs { flex-wrap: nowrap; justify-content: space-between; flex: 1 1 100%; }
+  .kasttabs button { padding: 0 .25rem; font-size: .9375rem; }
+
+  /* Week */
+  .per-dag .maal { grid-template-columns: 76px minmax(0, 1fr); }
+  .per-dag .maal .plaatje { width: 76px; height: 76px; }
+  .maal-bij { padding-left: .3rem; }
+  .prio-rij .knop { flex: 1 1 auto; }
+  .prio-rij { flex-wrap: nowrap; }
+  .prio-rij .prioriteiten-knop { flex: 1.1 1 0; min-width: 0; padding: .35rem .7rem; }
+  .prio-rij .planner-knoppen { flex: 1 1 0; }
+  .prio-rij .planner-knoppen .knop { width: 100%; padding-inline: .5rem; line-height: 1.2; }
+  .menu-kop { flex-wrap: nowrap; }
+  .planner-kop { margin-bottom: .5rem; }
+
+  /* Lijst */
+  .keuken-tekst { padding-bottom: .6rem; }
+  .keuken-tekst { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .5rem; }
+  .keuken-tekst .weekkiezer { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  .keuken-tekst #week-nu { flex: none; font-size: .9375rem; }
+  .keuken-tekst #week-nu:disabled { display: none; }
+  .keuken .budget { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 .9rem; }
+  .keuken .budget-veld, .keuken .budget-veld input { font-size: 1.5rem; }
+  .keuken .budget .fout { grid-column: 1 / -1; }
+}
+@media (min-width: 600px) and (max-width: 859px) {
+  .tafel .kastkop { flex-wrap: nowrap; }
+  .tafel .kastkop > .knop { position: static; }
+  .tafel .kasttabs { flex: 1; justify-content: flex-start; gap: 1.5rem; }
+}
+@media (max-width: 359px) {
+  .keuken-tekst #week-nu { padding-inline: .3rem; }
+  .kasttabs button { font-size: .8438rem; padding: 0 .1rem; }
+  .onderbalk button { font-size: .75rem; }
+}
+@media (max-width: 859px) and (orientation: landscape) and (max-height: 480px) {
+  :root { --onderbalk: 46px; }
+  .onderbalk button { display: flex; align-items: center; justify-content: center; gap: .4rem; }
+  .koelkast-vak .toneel, .koelkast-vak:not(.klein) .toneel { height: 300px; }
+  .bon-keuze, .toevoegen { position: static; }
+}

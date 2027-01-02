@@ -36,9 +36,9 @@
         ['richt', 'Richtbedragen', Object.keys(p.richtbedragen).some(function (s) { return p.richtbedragen[s] != null; }) ? 'Ingevuld' : 'Niet ingevuld', richtdeel]
       ];
       const gekozen = DELEN.find(function (d) { return d[0] === deel; });
-      if (gekozen && gekozen[3]) return { titel: gekozen[1], delen: [knop('Terug naar mijn eetprofiel', 'tekst', function () { naar(null); }, { 'data-focus': 'terug' })].concat(gekozen[3]()) };
+      if (gekozen && gekozen[3]) return { titel: gekozen[1], delen: [knop('Terug naar mijn smaak & keuken', 'tekst', function () { naar(null); }, { 'data-focus': 'terug' })].concat(gekozen[3]()) };
 
-      return { titel: 'Mijn eetprofiel', delen: [
+      return { titel: 'Mijn smaak & keuken', delen: [
         el('p', { class: 'klein' }, 'Dit geldt voor al je weken. Afwijken voor één maaltijd kan bij die maaltijd zelf.'),
         el('div', { class: 'rijtje' }, el('h3', null, 'Gewoonlijk aantal personen'), stapper('Gewoonlijk aantal personen', p.eters, 1, 12, function (n) { zet({ eters: n }); }, 'eters')),
         el('div', { class: 'menu' }, DELEN.map(function (d) {

@@ -11,7 +11,7 @@ const CACHE = VOORVOEGSEL + VERSIE;
 const BESTANDEN = [
   'index.html', 'config.js', 'manifest.webmanifest',
   'css/basis.css', 'css/week.css', 'css/tafel.css', 'css/vensters.css', 'css/plan.css',
-  'fonts/gabarito.woff2', 'img/koelkast.svg', 'img/voorraad.svg',
+  'css/koelkast.css', 'css/scene.css', 'css/telefoon.css',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/naamruimte.js', 'js/app.js',
   'js/kern/geld.js', 'js/kern/datum.js', 'js/kern/ids.js', 'js/kern/hoeveelheid.js', 'js/kern/schema.js', 'js/kern/samenvoegen.js', 'js/kern/soorten.js',
@@ -31,10 +31,12 @@ const BESTANDEN = [
   'js/schermen/budgetten.js', 'js/schermen/vanavond.js', 'js/schermen/cijfers.js', 'js/schermen/weekmenu.js', 'js/schermen/verschil.js', 'js/schermen/google.js',
   'js/schermen/meer.js', 'js/schermen/balk.js',
   'js/kern/winkelsoorten.js', 'js/reken/grens.js', 'js/plan/restgerecht.js', 'js/plan/tijdlijn.js', 'js/plan/veranderd.js', 'js/opslag/geheugen.js',
-  'js/gegevens/woorden.js', 'js/gegevens/lekker.js', 'js/gegevens/lezen.js', 'js/gegevens/administratie.js', 'js/gegevens/tijdlijn.js', 'js/gegevens/historie.js', 'js/gegevens/overdracht.js',
+  'js/gegevens/woorden.js', 'js/gegevens/lekker.js', 'js/gegevens/lezen.js', 'js/gegevens/administratie.js', 'js/gegevens/tijdlijn.js', 'js/gegevens/inhoud.js', 'js/gegevens/historie.js', 'js/gegevens/overdracht.js',
   'js/gegevens/aanbiedingen.js', 'js/gegevens/prijslaag.js', 'js/prijzen/koopwizer.js', 'js/prijzen/cache.js', 'js/prijzen/prijslijst.js', 'js/prijzen/winkelkoppeling.js', 'js/schermen/invoer.js',
   'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/prijszoeker.js', 'js/schermen/goedkoop.js', 'js/schermen/overdracht.js',
-  'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js', 'css/winkel.css', 'css/smaak.css'
+  'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js',
+  'js/schermen/tekenkast.js', 'js/schermen/samenhang.js', 'js/schermen/voorraadlijst.js', 'js/schermen/tijdbalk.js', 'js/schermen/detail.js', 'js/schermen/koelkast.js', 'js/schermen/dagweergave.js',
+  'js/schermen/receptenboek.js', 'js/schermen/vandaag.js', 'css/winkel.css', 'css/smaak.css'
 ];
 
 const BASIS = new URL('./', self.location).href; // werkt in elke projectmap
