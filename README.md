@@ -1,6 +1,6 @@
 # Fridge Economics
 
-Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.8.0, fase 4 van 7.
+Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 4.9.0, fase 4 van 7.
 
 De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. De app kent van alles wat ze in gerechten gebruikt de prijzen bij AH en Jumbo, en kiest je gerechten op die prijzen. De prijzen van Jumbo komen vier keer per dag van Jumbo.com, die van Albert Heijn elke week van AH Prijsindex.
 
@@ -12,7 +12,7 @@ Zo werkt alles op dat ene apparaat. Koppelen met Google en installeren op je iPh
 
 ## Je weekmenu
 
-Bovenin wissel je tussen **Weekmenu**, **Boodschappen**, **Voorraad en bon** en **Lekker**. Op je telefoon heet het derde tabblad kortweg **Voorraad**.
+Bovenin wissel je tussen **Weekmenu**, **Boodschappen**, **Voorraad en bon** en **Prioriteiten**. Op je telefoon heet het derde tabblad kortweg **Voorraad**.
 
 Wat je niet elke dag nodig hebt, zit achter een regel met een pijltje. Tik erop om het open te klappen.
 
@@ -30,8 +30,8 @@ Die duizenden gerechten zijn 149 basisgerechten met vrije plekken, zoals "Roerba
 1. Kies welke maaltijden je thuis eet, met **Zelf kiezen** of een van de snelle keuzes. Onder **Meer keuzes** staat **Week instellen**, daar wijzig je dat later.
 2. Vul je weekbudget in en tik op **Optimaliseer mijn week**. Je ziet eerst een voorstel. Pas na **Toepassen** verandert je menu.
 3. Tik op een maaltijd om te wisselen, vast te zetten, het aantal personen te wijzigen of het recept te bekijken. Bij avondeten staat ook **Maak morgen mijn lunch**.
-4. Onder **Meer keuzes** staat **Mijn prioriteiten**, met zeven schuifregelaars. Ze staan los van elkaar en hoeven samen geen 100 te zijn.
-5. Daar staat ook **Vergelijk budgetten**. Je ziet dan wat een paar euro meer of minder je oplevert.
+4. Wat je belangrijk vindt, zet je op het tabblad **Prioriteiten**. Zie hieronder.
+5. Onder **Meer keuzes** staat ook **Vergelijk budgetten**. Je ziet dan wat een paar euro meer of minder je oplevert.
 
 **Lunch en avondeten zijn op één dag nooit hetzelfde** in wat de app voorstelt. Ook twee keer soep of twee keer pasta op een dag doet ze niet, en een restje telt mee. Alleen als het echt niet anders kan, bijvoorbeeld omdat je bijna alles hebt uitgezet, kiest ze twee gerechten die op elkaar lijken. Zet je zelf iets neer dat erop lijkt, dan zegt de app dat erbij en laat ze het staan.
 
@@ -39,11 +39,23 @@ Wat je niet eet en welke pannen je hebt, vul je in bij **Meer**, **Mijn eetprofi
 
 De app zoekt snel, maar niet eindeloos. "Voordeligste gevonden" betekent dus: het beste dat ze vond, niet het bewezen minimum.
 
-## Wat je lekker vindt
+## Je prioriteiten
 
-Tik op **Lekker**. Zoek op wat je graag eet en tik op **Lekker**: een ingrediënt zoals zalm, een gerecht zoals lasagne, een keuken zoals Italiaans, of alles met kip. Bij **Snel aantikken** staan soorten eten, keukens en smaken om aan te vinken.
+Alles wat jij belangrijk en lekker vindt, staat op één tabblad: **Prioriteiten**. Van boven naar beneden: wat vind ik belangrijk, hoe vaak, wat vind ik lekker, en wat eet ik liever niet.
 
-- **Je weekmenu geeft het voorrang**, ook als het iets duurder is. Het eerste avondeten van je lijstje mag ongeveer € 4,50 per persoon duurder zijn dan het voordeligste, het tweede ongeveer € 2, en daarna steeds minder. Je budget gaat altijd voor. Kosten zelf belangrijker of minder belangrijk maken doe je bij **Mijn prioriteiten**.
+**Wat vind ik belangrijk?** heeft zeven schuiven: kosten laag houden, gezond eten, weinig kookwerk, weinig afwas, veel variatie, voorraad opmaken en lekker eten. 0 is "speelt geen rol", 100 is "heel belangrijk". Ze staan los van elkaar en hoeven samen geen 100 te zijn. Met knoppen zoals **Drukke week** of **Strak budget** zet je ze alle zeven tegelijk.
+
+- **Loslaten is bewaren.** Je hoeft nergens op **Opslaan** te tikken, en je prioriteiten gelden voor elke week.
+- **Je menu verandert niet vanzelf.** Onderin zie je meteen wat je keuze met je week doet: wat het kost en wat er beter of minder wordt. Tik op **Bekijk het voorstel** en daarna op **Toepassen** als je het wilt.
+- **Eén drukke week?** Tik op **Alleen week … anders**. Je gewone prioriteiten blijven dan staan voor de andere weken.
+- **Verandert er niets?** Zet dan **Kosten laag houden** lager. Staat die bijna op 100, dan wint het goedkoopste menu vaak toch, wat je verder ook kiest. Rond 60 of lager krijgen de andere zes echt ruimte.
+- **Lekker eten op 0** betekent dat je lijstje, comfortfood en vlees of vis niet meetellen. Dat staat er dan ook bij.
+
+### Wat je lekker vindt
+
+Zoek bij **Wat vind ik lekker?** op wat je graag eet en tik op **Lekker**: een ingrediënt zoals zalm, een gerecht zoals lasagne, een keuken zoals Italiaans, of alles met kip. Bij **Snel aantikken** staan soorten eten, keukens en smaken om aan te vinken.
+
+- **Je weekmenu geeft het voorrang**, ook als het iets duurder is. Het eerste avondeten van je lijstje mag ongeveer € 4,50 per persoon duurder zijn dan het voordeligste, het tweede ongeveer € 2, en daarna steeds minder. Je budget gaat altijd voor. Wil je dat de kosten zwaarder of minder zwaar tellen, dan gebruik je de schuif **Kosten laag houden** bovenaan.
 - **Je ziet het terug.** Bij het voorstel staat "Van je lijstje: …" en in je menu staat een hartje achter die gerechten.
 - **Bij elk ding staat de prijs van nu**, bijvoorbeeld "Avondeten vanaf € 1,87 per persoon". Tik erop voor de gerechten.
 - **Eet je iets liever niet of nooit?** Dat zet je op hetzelfde tabblad neer. Wat bij **Nooit** staat, komt niet meer langs.
@@ -51,7 +63,7 @@ Tik op **Lekker**. Zoek op wat je graag eet en tik op **Lekker**: een ingrediën
 
 ### Comfortfood
 
-Kiest een app alleen op prijs, dan eet je vooral soep, bonen en stamppot. Daarom staat op het tabblad **Lekker** ook **Comfortfood**: hoeveel avonden per week wil je iets als mac and cheese, patatje oorlog, pizza, pannenkoeken of stoofvlees?
+Kiest een app alleen op prijs, dan eet je vooral soep, bonen en stamppot. Daarom staat bij **Hoe vaak?** ook **Comfortfood**: hoeveel avonden per week wil je iets als mac and cheese, patatje oorlog, pizza, pannenkoeken of stoofvlees?
 
 - **Je begint met drie avonden.** Kies 1 tot en met 5, of **Maakt niet uit**. Dan kiest de app weer vooral op prijs. Bij de lunch komt het ongeveer half zo vaak langs, met bijvoorbeeld een tosti, hotdog of warm broodje.
 - **Het kost wat extra.** Drie avonden comfortfood maakten een week avondeten € 3 tot € 10 duurder, met de prijzen van 31 december 2026. Dat hangt vooral af van hoe goed de pakken opgaan. Je weekbudget blijft altijd de grens.
@@ -60,10 +72,10 @@ Kiest een app alleen op prijs, dan eet je vooral soep, bonen en stamppot. Daarom
 
 ### Vlees, vis en vleesvervangers
 
-Vegaburgers, vegagehakt en tofu zijn vaak het goedkoopst. Koos de app alleen op prijs, dan zaten ze dus overal in. Daarom staat op het tabblad **Lekker** ook **Vlees en vis**.
+Vegaburgers, vegagehakt en tofu zijn vaak het goedkoopst. Koos de app alleen op prijs, dan zaten ze dus overal in. Daarom staat bij **Hoe vaak?** ook **Vlees en vis**.
 
 - **Vleesvervangers staan uit.** Vegaburgers, vegaschnitzels, vegaworst, vegaballetjes, vegaspekjes, vegagehakt, vegakipstukjes, tofu en tempeh komen niet meer vanzelf langs. Wil je ze wel, zet dan **Vleesvervangers mogen ook** aan. Zoek je er zelf op of zet je er een op je lijstje, dan vind je ze altijd.
-- **Je begint met vijf avonden vlees of vis.** Kies 3 tot en met 7, of **Maakt niet uit**. Bouillon en vissaus tellen niet mee. De andere avonden kiest de app wat voordelig is, bijvoorbeeld pasta met tomatensaus of soep met bonen. Eet je liever geen bonen of linzen, zoek ze dan op bij **Lekker** en tik op **Liever niet**.
+- **Je begint met vijf avonden vlees of vis.** Kies 3 tot en met 7, of **Maakt niet uit**. Bouillon en vissaus tellen niet mee. De andere avonden kiest de app wat voordelig is, bijvoorbeeld pasta met tomatensaus of soep met bonen. Eet je liever geen bonen of linzen, zoek ze dan op bij **Wat vind ik lekker?** en tik op **Liever niet**.
 - **Je ziet wat je krijgt.** Bij het voorstel staat bijvoorbeeld "5 avonden met vlees of vis". Lukt het niet binnen je budget of je tijd, dan staat dat er ook.
 - **Goedkope gerechten** begint bij het avondeten met alleen vlees en vis. Met de schakelaar **Alleen met vlees of vis** zie je weer alles.
 - Staat er nu nog een vegaburger in je weekmenu, dan blijft die staan tot je een nieuw voorstel vraagt.
@@ -176,7 +188,7 @@ Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Googl
 | 3 (T10) | Tik weer op het avondeten van maandag en op **Draai terug** | Penne staat weer op 200 g. Al betaald blijft € 29,42 | |
 | 4 (T12) | Herstel het voorbeeld. Tik bij **Boodschappen** op **Afdrukken** en kijk in het voorbeeld van de printer. Annuleer daarna | Lijst per winkel met samen € 29,42 en een menu met ontbijt, lunch en avondeten. Geen knoppen | |
 | 5 (T37) | **Weekmenu**, **Meer keuzes**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Laat zien wat er verandert**. Tik op **Toepassen** en daarna op **Ongedaan maken** | Voor en na: weektotaal van € 29,42 naar € 24,09, zonder couscous en kipfilet. Na ongedaan maken staat alles er weer | |
-| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.8.0, fase 4 van 7" | |
+| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 4.9.0, fase 4 van 7" | |
 | 7 (T11) | Eigen week, **Voorraad en bon**, **Prijzen en aanbiedingen**, **Plak aanbiedingen**. Plak de vier regels onder deze tabel, vul de dagen van deze week in, lees en bewaar | Vier prijzen. Staat het product in je menu, dan verandert de bon | |
 | 8 (T61, T64) | iPhone, **Boodschappen**: klap onder de lijst van AH **Kopieer of deel deze lijst** open, tik op **Kopieer AH-lijst** en plak in Notities. Doe hetzelfde bij Jumbo met **Deel Jumbo-lijst** | Alleen de producten van die winkel. Het gedeelde bericht eindigt met de link naar Jumbo | |
 | 9 (T63) | iPhone: klap onderaan **Open je boodschappenlijstje** open. Tik op **Albert Heijn · Mijn lijst** en op **Jumbo · Je lijstjes** | Je lijst bij de winkel, in Safari of in de app. Noteer welke van de twee. In Fridge Economics is niets veranderd | |
@@ -202,7 +214,7 @@ Deze negen dingen kan de bouwer niet voor je controleren. Doe ze op je eigen adr
 | P (T30), prijzen | Eigen week, **Voorraad en bon**, **Prijzen en aanbiedingen**: tik op **Bekijk alle prijzen** en kies **Alles**. Vergelijk vijf prijzen van Jumbo met Jumbo.com en vijf van AH met ah.nl | Bij AH ongeveer 2.900 prijzen "van deze week" of van de week ervoor, bij Jumbo ongeveer 2.700 "van vandaag, gelezen om …" of van gisteren. De prijzen van Jumbo kloppen. Die van AH ook, op een enkele na die deze week is veranderd | |
 | G, goedkope gerechten | **Weekmenu**, **Goedkope gerechten**. Tik op het eerste gerecht en zet het op een dag | Gerechten met de prijs per persoon, het goedkoopst eerst. Per ingrediënt de prijs en de winkel. Daarna staat het in je week en op je bon, zonder dat je prijzen hoeft op te halen | |
 | O, hele week op prijs | **Weekmenu**: vul een budget in en tik op **Optimaliseer mijn week** | Een voorstel met een totaalbedrag en gerechten die passen bij wat nu goedkoop is. Kijk of je ze ook echt zou willen eten, en noteer wat raar is | |
-| L, lekker | Tabblad **Lekker**: zet drie dingen neer die je graag eet. Ga naar **Weekmenu** en tik op **Optimaliseer mijn week** | "Van je lijstje: …" bij het voorstel en een hartje bij die gerechten. Past er niets binnen je budget, dan staat dat er. Kijk of je lijstje ook op je andere apparaat staat | |
+| L, prioriteiten | Tabblad **Prioriteiten**: zet **Kosten laag houden** op 50 en **Weinig afwas** op 100. Zet daarna drie dingen neer die je graag eet. Ga naar **Weekmenu** en tik op **Optimaliseer mijn week** | "Van je lijstje: …" bij het voorstel en een hartje bij die gerechten. Past er niets binnen je budget, dan staat dat er. Kijk of je lijstje ook op je andere apparaat staat | |
 | D, lunch en avondeten | Plan een hele week met lunch en avondeten en tik op **Optimaliseer mijn week** | Op geen enkele dag twee keer hetzelfde, ook niet twee keer soep of twee keer pasta | |
 | W, prijs van jouw winkel | Na het boodschappen doen: **Boodschappen**, **Aankoop bevestigen**. Vul bij één product in wat er op je kassabon staat en tik op **Bevestig aankoop**. Zoek dat product daarna op bij **Bekijk alle prijzen** | Onder het totaal staat "Onthoud deze prijs van jouw winkel" met de oude en de nieuwe prijs. Daarna staat jouw prijs bij dat pak | |
 | A (T30), aanbiedingen | Eigen week, **Voorraad en bon**, **Prijzen en aanbiedingen**, **Aanbiedingen verversen** | Per winkel "… online opgehaald" met de tijd, of "Ophalen lukte niet" met de reden. Noteer het per winkel en per apparaat. Lukt het niet, dan werkt plakken gewoon | |
@@ -221,12 +233,12 @@ Schrijf op wat je ziet. De eerste zes doe je in het voorbeeld, ook zonder Google
 | 2 (T09) | Tik op het avondeten van woensdag en zet het vast. Zet het budget op 20 en tik op **Optimaliseer mijn week** | Een voorstel binnen € 20. Woensdag blijft hetzelfde gerecht. Je gewone bon verandert nog niet | |
 | 3 (T09) | Tik op **Terug**. Zet het budget op 5 en optimaliseer opnieuw | "Geen passend menu gevonden binnen € 5,00" met het bedrag erboven. Geen groene melding | |
 | 4 (T16) | Herstel het voorbeeld. Tik op het avondeten van maandag, kies **Maak morgen mijn lunch** en daarna **Vervang** | Dinsdag lunch wordt een restje penne. Nog steeds 15 eetmomenten, maar 14 keer koken | |
-| 5 (T24) | Open **Meer keuzes**, **Mijn prioriteiten** en sleep alle zeven naar 0. Schuif daarna alleen **Veel variatie** omhoog | Bij alles op 0: "Geen voorkeuren, laagste kassaprijs eerst". De zes andere blijven op 0 staan | |
-| 6 (T33) | Tik op **Annuleren** en daarna bij **Meer keuzes** op **Vergelijk budgetten**. Bekijk een paar bedragen en sluit het venster | Een grafiek en een vergelijking. Na sluiten zijn je menu en budget hetzelfde | |
+| 5 (T24) | Open het tabblad **Prioriteiten** en sleep alle zeven naar 0. Schuif daarna alleen **Veel variatie** omhoog | Bij alles op 0: "Geen voorkeuren, laagste kassaprijs eerst". De zes andere blijven op 0 staan | |
+| 6 (T33) | Tik op **Terug naar hoe het was**. Ga naar **Weekmenu** en tik bij **Meer keuzes** op **Vergelijk budgetten**. Bekijk een paar bedragen en sluit het venster | Een grafiek en een vergelijking. Na sluiten zijn je menu en budget hetzelfde | |
 | 7 | Laptop, eigen week: kijk of alles van versie 2 er nog is | Je lijst, budget, voorraad en prijzen staan er | |
-| 8 (T57) | Laptop, eigen week: plan één avondmaaltijd, zet het aantal personen op 4 en zet die maaltijd vast. Kies **Maak morgen mijn lunch**. Wijzig twee prioriteiten en tik op **Toepassen** | De status wordt "Bijgewerkt om …" | |
+| 8 (T57) | Laptop, eigen week: plan één avondmaaltijd, zet het aantal personen op 4 en zet die maaltijd vast. Kies **Maak morgen mijn lunch**. Verschuif op **Prioriteiten** twee schuiven | De status wordt "Bijgewerkt om …" | |
 | 9 (T57) | iPhone: open **Weekmenu**, tik zo nodig op **Opnieuw verbinden** | Dezelfde maaltijd voor 4 personen, vastgezet, met het restje en dezelfde prioriteiten. Ook dezelfde bon | |
-| 10 (T57) | iPhone: schuif een paar regelaars en tik op **Annuleren**. Wacht 30 seconden | Op de laptop verandert er niets | |
+| 10 (T57) | iPhone: verschuif op **Prioriteiten** één schuif en tik niet op **Toepassen**. Wacht 30 seconden | Op de laptop staat de schuif ook anders, maar je weekmenu en bon zijn niet veranderd | |
 | 11 | Kijk in je spreadsheet bij Weekmenu en Voorkeuren | Je eigen week met de namen van de gerechten. Nog steeds één bestand in Drive, zonder de voorbeeldweek | |
 
 ## Controle van fase 2

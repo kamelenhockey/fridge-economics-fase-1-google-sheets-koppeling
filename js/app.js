@@ -9,7 +9,7 @@
 
   const app = {
     eigen: null, demo: null, verbinding: null, demoOpen: true, maandag: null, nieuweVersie: null,
-    scherm: 'menu',  // 'menu' (weekmenu), 'lijst' (boodschappen), 'bon' (voorraad en kassabon) of 'smaak' (wat je lekker vindt)
+    scherm: 'menu',  // 'menu' (weekmenu), 'lijst' (boodschappen), 'bon' (voorraad en kassabon) of 'smaak' (het tabblad Prioriteiten)
     pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
     voorstel: null,  // zoeken en het voorstel, zie js/schermen/voorstel.js
     prijzen: null,   // de opgehaalde aanbiedingen op dit apparaat, zie js/prijzen/cache.js
@@ -37,20 +37,26 @@
       });
       if (app.scherm !== 'menu') menuscherm.verberg();
       if (app.scherm !== 'bon') tafel.verberg(); // er is altijd maar één kassabon op de pagina
+      if (app.scherm !== 'smaak') smaakscherm.weg();
       ({ menu: menuscherm, lijst: weekscherm, bon: tafel, smaak: smaakscherm })[app.scherm].toon();
       FE.schermen.balk.toon(app);
       FE.schermen.google.ververs();
     },
 
-    kiesScherm: function (naam) {
+    /** plek: naar welk deel van het tabblad "Prioriteiten"? */
+    kiesScherm: function (naam, plek) {
+      smaakscherm.bewaarNu();
+      if (plek) smaakscherm.springNaar(plek);
       app.scherm = naam;
       app.pasta = false;
       if (!app.demoOpen) app.eigen.opslag.zetInstelling('scherm', naam);
-      app.toon();
       window.scrollTo(0, 0);
+      app.toon();
     },
+    toonPrioriteiten: function () { smaakscherm.toonPrioriteiten(); },
 
     kiesWeek: function (maandag) {
+      smaakscherm.bewaarNu();
       weekscherm.vergeetInvoer();
       menuscherm.vergeet();
       app.maandag = maandag;
@@ -68,6 +74,7 @@
 
     naarEigen: function () {
       if (!app.demoOpen) return;
+      smaakscherm.bewaarNu();
       app.demoOpen = false;
       app.eigen.opslag.zetInstelling('eigenGestart', true);
       Promise.all([app.eigen.opslag.leesInstelling('laatsteWeek'), app.eigen.opslag.leesInstelling('scherm')]).then(function (r) {
@@ -80,6 +87,7 @@
       });
     },
     naarDemo: async function () {
+      smaakscherm.bewaarNu();
       app.demoOpen = true;
       app.scherm = 'menu';
       app.pasta = false;
@@ -252,9 +260,9 @@
       if (app.eigen.stand.verschillen.length) FE.schermen.verschil.open(app); else FE.schermen.google.open(app);
     });
     document.addEventListener('visibilitychange', function () {
-      if (omgeving.zichtbaar()) { app.verbinding.planner.wek(); app.kijkPrijzen(false); } else { app.verbinding.planner.rust(); bewaarPlek(); }
+      if (omgeving.zichtbaar()) { app.verbinding.planner.wek(); app.kijkPrijzen(false); } else { smaakscherm.bewaarNu(); app.verbinding.planner.rust(); bewaarPlek(); }
     });
-    window.addEventListener('pagehide', bewaarPlek);
+    window.addEventListener('pagehide', function () { smaakscherm.bewaarNu(); bewaarPlek(); });
     window.addEventListener('online', function () { app.verbinding.planner.wek(); app.kijkPrijzen(false); straksTonen(); });
     window.addEventListener('offline', function () { app.verbinding.planner.rust(); straksTonen(); });
     installeerOffline();

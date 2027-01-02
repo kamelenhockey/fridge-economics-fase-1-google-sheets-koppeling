@@ -1,5 +1,5 @@
 /*
-  Schermtests voor versie 4.6 tot en met 4.8: het tabblad Lekker, nooit twee keer hetzelfde op één dag, rustige schermen, comfortfood, en vlees en vis.
+  Schermtests voor versie 4.6 tot en met 4.9: het tabblad Prioriteiten, nooit twee keer hetzelfde op één dag, rustige schermen, comfortfood, en vlees en vis.
     node tests/e2e/lekker.js
   De prijslijsten zijn verzonnen. De klok staat vast op dinsdag 5 januari 2027. Ingeklapte delen blijven hier dicht, zoals bij een gebruiker.
 */
@@ -47,7 +47,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
   await stap('K01 Lekker: iets opzoeken, op je lijstje zetten, de prijs van deze week zien, eraf halen en terugzetten. Na herladen staat het er nog', async function () {
     const a = tel;
     await a.begin();
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     eis(/Je lijstje is nog leeg/.test(await a.tekst('.lekker-lijst')), await a.tekst('.lekker-lijst'));
     await a.klik('tip-Kip');
     await a.toast('Kip staat op je lijstje');
@@ -66,10 +66,10 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     gelijk(await a.lijstje(), ['Lasagne'], 'eraf');
     await a.p.locator('#toast').getByRole('button', { name: 'Zet terug' }).click();
     await a.p.waitForFunction(function () { return document.querySelectorAll('.lekker-lijst [data-lekker]').length === 2; });
-    await a.past('Lekker');
+    await a.past('Prioriteiten');
     await a.p.reload();
     await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag && !FE.app.demoOpen; });
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     gelijk((await a.lijstje()).sort(), ['Kip', 'Lasagne'], 'na herladen');
   });
 
@@ -91,7 +91,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
 
   await stap('K03 Wat je nooit eet, komt nergens meer langs. Nooit varkensvlees geldt ook voor spek, ham en half-om-half', async function () {
     const a = tel;
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     await a.p.fill('#lekker-zoek', 'varken');
     await a.p.getByRole('button', { name: 'Varkensvlees eet ik liever niet' }).click();
     await a.toast('Varkensvlees eet je liever niet');
@@ -218,15 +218,15 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
   await stap('K08 Comfortfood: je kiest hoeveel avonden, je weekmenu houdt zich eraan en zegt welke gerechten het zijn. Na herladen staat je keuze er nog', async function () {
     const a = await maak('comfort', telefoon);
     await a.open();
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     eis(!(await a.p.locator('.comfort').isVisible()), 'in het voorbeeld staat de keuze er niet');
     await a.scherm('Weekmenu');
     await a.begin();
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     gelijk(await gekozen(a), ['3'], 'je begint met drie avonden');
-    await a.past('Lekker');
+    await a.past('Prioriteiten');
     for (const n of [3, 1, 0]) {
-      await a.scherm('Lekker');
+      await a.scherm('Prioriteiten');
       await a.klik('comfort-' + n);
       await a.p.waitForFunction(function (x) { return document.querySelector('.comfort [aria-pressed="true"]').textContent === x; }, n ? String(n) : 'Maakt niet uit');
       await a.scherm('Weekmenu');
@@ -248,14 +248,14 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     }
     await a.p.reload();
     await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag && !FE.app.demoOpen; });
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     gelijk(await gekozen(a), ['Maakt niet uit'], 'na herladen');
     await a.c.close();
   });
 
   await stap('K09 Comfortfood opzoeken: op prijs bekijken, zoeken op je eigen woorden, en liever niet en een aantal spreken elkaar nooit tegen', async function () {
     const a = tel;
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     await a.klik('comfort-prijzen');
     await a.p.locator('dialog h2', { hasText: 'Comfortfood op prijs' }).waitFor();
     const klopt = async function () { return a.p.evaluate(function () {
@@ -276,7 +276,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     k = await klopt();
     eis(k.n >= 8 && k.vaakst <= 2, 'ook met de schakelaar bij Goedkope gerechten: ' + JSON.stringify(k));
     await a.p.keyboard.press('Escape');
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     await a.p.fill('#lekker-zoek', 'comfort food');
     await a.p.getByRole('button', { name: 'Comfortfood eet ik liever niet' }).click();
     await a.toast('Comfortfood eet je liever niet');
@@ -316,19 +316,19 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
   await stap('K11 Vlees en vis: je kiest hoeveel avonden en je weekmenu houdt zich eraan. Na herladen staat je keuze er nog. Eet je vegetarisch, dan is de vraag weg', async function () {
     const a = await maak('vlees', telefoon);
     await a.open();
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     eis(!(await a.p.locator('.smaak-rest .vlees').isVisible()), 'in het voorbeeld staat de keuze er niet');
     await a.scherm('Weekmenu');
     await a.begin();
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     const gekozenVlees = function () { return a.p.locator('.vlees [aria-pressed="true"]').allInnerTexts(); };
     gelijk(await gekozenVlees(), ['5'], 'je begint met vijf avonden');
     eis(!(await a.op('vervangers').isChecked()), 'vleesvervangers staan uit');
-    await a.past('Lekker');
+    await a.past('Prioriteiten');
     await doe(a, { comfort: 0 });
     for (const x of [[5, 4], [7, 7], [0, 0]]) { // het is dinsdag: van de eerste week zijn nog zes avonden over
       const n = x[0];
-      await a.scherm('Lekker');
+      await a.scherm('Prioriteiten');
       await a.klik('vlees-' + n);
       await a.p.waitForFunction(function (x) { return document.querySelector('.vlees [aria-pressed="true"]').textContent === x; }, n ? String(n) : 'Maakt niet uit');
       await a.scherm('Weekmenu');
@@ -349,10 +349,10 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     }
     await a.p.reload();
     await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag; });
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     gelijk(await gekozenVlees(), ['Maakt niet uit'], 'na herladen');
     await doe(a, { dieet: 'vegetarisch', vlees: 5 });
-    await a.p.waitForFunction(function () { return document.querySelector('.smaak-rest .vlees').hidden; });
+    await a.p.waitForFunction(function () { return document.querySelector('.smaak-vaak .vlees').hidden; });
     await a.c.close();
   });
 
@@ -377,7 +377,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     eis((await inLijst(a)).nep > 0, 'zoek je erop, dan vind je ze');
     gelijk(await a.op('vlees').count(), 0, 'bij zoeken kijkt de app in alles');
     await a.p.locator('dialog').getByRole('button', { name: 'Sluit', exact: true }).click(); // Escape in een zoekveld wist eerst wat je typte
-    await a.scherm('Lekker');
+    await a.scherm('Prioriteiten');
     await a.klik('vervangers');
     await a.p.waitForFunction(function () { return FE.app.voorstel.basis().ctx.profiel.vervangers; });
     eis(/doen nu mee/.test(await a.tekst('.vlees')), 'de tekst klopt mee');
@@ -407,6 +407,208 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     const t = await a.tekst('.voorstel');
     eis(/\d van de 6 avonden met vlees of vis\. Vaker werd te duur|Vlees of vis paste deze keer niet/.test(t), 'de app zegt dat het niet lukte: ' + t.slice(0, 400));
     await a.past('Weekmenu');
+    await a.c.close();
+  });
+
+  // ---------- Alles op één tabblad ----------
+
+  const standen = async function (a) { return (await a.p.locator('.prioriteit input').evaluateAll(function (l) { return l.map(function (x) { return x.value; }); })).join(' '); };
+  /** Wat er echt bewaard is: je gewone prioriteiten, en die van elke week. */
+  const bewaard = function (a) { return a.p.evaluate(function () { const s = FE.gegevens.weekmenu.prioriteiten(FE.app.blad().stand, FE.app.vandaag()); const rij = function (x) { return FE.plan.wensen.IDS.map(function (id) { return x[id]; }).join(' '); }; return [rij(s.standaard)].concat(Object.keys(s.weken).sort().map(function (w) { return rij(s.weken[w]); })); }); };
+  const menu = function (a) { return a.p.evaluate(function () { const p = FE.app.voorstel.basis().plan; return FE.plan.week.lijst(p).filter(function (m) { return m.recept; }).map(function (m) { return m.id + ' ' + m.recept.naam; }).join(' | '); }); };
+  const schuif = async function (a, id, n) { await a.p.locator('#prio-' + id).fill(String(n)); await a.p.waitForFunction(function () { return !FE.app.voorstel.concept; }); await a.rust(); };
+  const NORMAAL = '100 70 60 45 60 65 75';
+  /** Een week met alleen avondeten, al toegepast. */
+  const metWeek = async function (a) {
+    await a.scherm('Weekmenu');
+    await a.knop('Alleen avondeten').click();
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    await a.klik('voorstel-toepassen');
+    await a.p.waitForFunction(function () { return !FE.app.voorstel.actief && FE.plan.week.lijst(FE.app.voorstel.basis().plan).some(function (m) { return m.recept; }); });
+  };
+
+  await stap('K14 Alles op één tabblad: schuiven, hoe vaak, lekker en liever niet. Schuiven is meteen bewaard, je menu verandert pas na Toepassen', async function () {
+    await Promise.all([telefoon, laptop].map(async function (soort, i) {
+      const a = await maak('prio-' + i, soort);
+      await a.open();
+      await a.begin();
+      await a.scherm('Prioriteiten');
+      gelijk(await a.p.locator('#scherm-smaak h1, #scherm-smaak h2').allInnerTexts(), ['Mijn prioriteiten', 'Wat vind ik belangrijk?', 'Hoe vaak?', 'Wat vind ik lekker?', 'Dit eet ik liever niet'], 'alles staat er');
+      gelijk([await standen(a), await a.p.locator('.gevolg').isVisible(), await a.p.locator('.geldt').isVisible()], [NORMAAL, false, false], 'begin, nog zonder menu');
+      await schuif(a, 'variatie', 80);
+      gelijk([await bewaard(a), await a.tekst('.live'), await a.tekst('.gevolg button')], [['100 70 60 45 80 65 75'], 'Bewaard. Je volgende weekmenu houdt er rekening mee.', 'Naar je weekmenu'], 'ook zonder menu bewaard');
+      await metWeek(a);
+      const voor = await menu(a);
+      gelijk(await bewaard(a), ['100 70 60 45 80 65 75', '100 70 60 45 80 65 75'], 'de nieuwe week gebruikt ze');
+      await a.klik('klap-meer-keuzes');
+      eis(!(await a.p.locator('#scherm-menu .prioriteit').count()), 'geen tweede plek met schuiven');
+      await a.klik('prioriteiten');
+      await schuif(a, 'kosten', 0);
+      await schuif(a, 'kookwerk', 100);
+      eis(/^€ \d+,\d\d in plaats van € \d+,\d\d/.test(await a.tekst('.live')), 'de balk zegt wat het doet: ' + await a.tekst('.live'));
+      gelijk([await bewaard(a), await menu(a)], [['0 70 100 45 80 65 75', '0 70 100 45 80 65 75'], voor], 'bewaard, menu nog hetzelfde');
+      await a.past('Prioriteiten');
+      await a.klik('balk-voorstel');
+      await a.p.locator('.voorstel').waitFor();
+      eis(await a.p.locator('#voorstel-bedrag').evaluate(function (e) { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'het voorstel staat meteen in beeld');
+      await a.klik('voorstel-toepassen');
+      await a.p.locator('.voorstel').waitFor({ state: 'detached' });
+      eis(await menu(a) !== voor, 'nu wel een ander menu');
+      await a.scherm('Prioriteiten');
+      eis(!(await a.p.locator('.gevolg').isVisible()), 'je menu past er nu bij, dus geen balk');
+      await a.p.reload();
+      await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag && !FE.app.demoOpen; });
+      await a.scherm('Prioriteiten');
+      gelijk([await standen(a), await a.p.locator('.gevolg').isVisible()], ['0 70 100 45 80 65 75', false], 'na herladen');
+      await a.c.close();
+    }));
+  });
+
+  await stap('K15 Alleen deze week anders: de andere weken houden je gewone prioriteiten. Daarna toch voor elke week, of weer terug', async function () {
+    const a = await maak('prio-week', telefoon);
+    await a.open();
+    await a.begin();
+    await metWeek(a);
+    await a.knop('Volgende week').click();
+    await metWeek(a);
+    gelijk(await bewaard(a), [NORMAAL, NORMAAL, NORMAAL], 'twee weken, allebei gewoon');
+    await a.scherm('Prioriteiten');
+    eis((await a.tekst('.geldt')).startsWith('Dit geldt voor elke week.'), await a.tekst('.geldt'));
+    await schuif(a, 'afwas', 90);
+    gelijk(await bewaard(a), ['100 70 60 90 60 65 75', '100 70 60 90 60 65 75', '100 70 60 90 60 65 75'], 'geldt voor elke week, ook voor weken die al gepland zijn');
+    await a.klik('prio-apart');
+    eis((await a.tekst('.geldt')).startsWith('Dit geldt alleen voor week 2.'), await a.tekst('.geldt'));
+    await a.klik('profiel-druk');
+    await a.p.waitForFunction(function () { return !FE.app.voorstel.concept; });
+    await a.rust();
+    gelijk(await bewaard(a), ['100 70 60 90 60 65 75', '100 70 60 90 60 65 75', '80 60 100 90 30 50 55'], 'alleen week 2');
+    await a.scherm('Weekmenu');
+    await a.knop('Vorige week').click();
+    await a.scherm('Prioriteiten');
+    gelijk([await standen(a), (await a.tekst('.geldt')).slice(0, 25)], ['100 70 60 90 60 65 75', 'Dit geldt voor elke week.'], 'week 1 heeft je gewone');
+    await schuif(a, 'gezond', 20);
+    gelijk(await bewaard(a), ['100 20 60 90 60 65 75', '100 20 60 90 60 65 75', '80 60 100 90 30 50 55'], 'je gewone veranderen laat de aparte week met rust');
+    await a.scherm('Weekmenu');
+    await a.knop('Volgende week').click();
+    await a.scherm('Prioriteiten');
+    gelijk([await standen(a), (await a.tekst('.geldt')).slice(0, 29)], ['80 60 100 90 30 50 55', 'Dit geldt alleen voor week 2.'], 'week 2 is nog apart');
+    await a.past('Prioriteiten');
+    await a.klik('prio-gewoon');
+    await a.toast('Je gewone prioriteiten gelden weer');
+    gelijk([await bewaard(a), await standen(a)], [['100 20 60 90 60 65 75', '100 20 60 90 60 65 75', '100 20 60 90 60 65 75'], '100 20 60 90 60 65 75'], 'weer gewoon');
+    await a.klik('prio-apart');
+    await schuif(a, 'kosten', 50);
+    await a.klik('prio-elke');
+    await a.toast('Dit geldt nu voor elke week');
+    gelijk(await bewaard(a), ['50 20 60 90 60 65 75', '50 20 60 90 60 65 75', '50 20 60 90 60 65 75'], 'toch voor elke week');
+    await a.klik('prio-terug');
+    await a.toast('Je prioriteiten staan weer zoals ze stonden');
+    gelijk(await bewaard(a), ['100 20 60 90 60 65 75', '100 20 60 90 60 65 75', '80 60 100 90 30 50 55'], 'terug naar hoe het was');
+    await schuif(a, 'kosten', 0);
+    await schuif(a, 'kookwerk', 20);
+    eis(await a.p.evaluate(function () { return FE.app.voorstel.actief.wissels.length > 0; }), 'nu is er een ander menu te kiezen');
+    await a.scherm('Weekmenu');
+    await a.knop('Vorige week').click();
+    await a.scherm('Prioriteiten');
+    gelijk([await a.p.locator('[data-focus="prio-terug"]').count(), await a.p.locator('.gevolg').isVisible()], [0, false], 'in een andere week begin je opnieuw');
+    await a.c.close();
+  });
+
+  await stap('K16 Verander je hoe vaak of wat je lekker vindt, dan gaat het voorstel mee. Zonder voorstel vraag je er een met één knop', async function () {
+    const a = await maak('prio-mee', telefoon);
+    await a.open();
+    await a.begin();
+    await metWeek(a);
+    const voor = await menu(a);
+    await a.klik('klap-meer-keuzes');
+    await a.klik('prioriteiten');
+    await a.klik('vlees-0');
+    await a.op('balk-zoek').waitFor();
+    eis(/verandert pas als jij dat wilt/.test(await a.tekst('.live')), await a.tekst('.live'));
+    await a.klik('vlees-5');
+    await a.p.waitForFunction(function () { return document.querySelector('.gevolg').hidden; });
+    await schuif(a, 'gezond', 80);
+    const een = await a.p.evaluate(function () { return FE.app.voorstel.actief.sleutel; });
+    await schuif(a, 'kosten', 40);
+    const met = await a.p.evaluate(function () { return FE.app.voorstel.actief.sleutel; });
+    gelijk(met, een, 'schuiven hergebruikt wat al is uitgerekend');
+    await a.klik('comfort-0');
+    await a.p.waitForFunction(function (x) { const v = FE.app.voorstel; return v.actief && v.actief.sleutel !== x && !v.bezig; }, met, { timeout: 40000 });
+    eis(!/vervallen/.test(await a.p.locator('#toast').innerText()), 'geen melding dat het voorstel vervallen is');
+    gelijk(await a.p.evaluate(function () { const v = FE.app.voorstel; return [v.basis().ctx.profiel.comfort, v.actief.standen.kosten]; }), [0, 40], 'het nieuwe voorstel kent allebei');
+    gelijk(await menu(a), voor, 'je menu zelf bleef staan');
+    await a.scherm('Weekmenu');
+    await a.klik('voorstel-terug');
+    await a.scherm('Prioriteiten');
+    await a.klik('comfort-3');
+    await a.klik('balk-zoek');
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
+    await a.c.close();
+  });
+
+  await stap('K17 Ga je meteen na het schuiven weg, dan is het toch bewaard. Het menu dat je net koos kun je daarna nog ongedaan maken', async function () {
+    const a = await maak('prio-snel', laptop);
+    await a.open();
+    await a.begin();
+    await metWeek(a);
+    await a.p.locator('.prioriteiten-knop').evaluate(function (k) { k.click(); });
+    const snel = function (id, n, dan) { return a.p.evaluate(function (x) { const r = document.getElementById('prio-' + x[0]); r.value = String(x[1]); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); document.getElementById(x[2]).click(); }, [id, n, dan]); };
+    await snel('gezond', 30, 'naar-lijst');
+    await a.p.waitForFunction(function () { return !FE.app.voorstel.concept; });
+    gelijk(await bewaard(a), ['100 30 60 45 60 65 75', '100 30 60 45 60 65 75'], 'bewaard');
+    await a.scherm('Weekmenu');
+    if (await a.op('voorstel-terug').count()) await a.klik('voorstel-terug');
+    await a.klik('ongedaan');
+    await a.toast('Teruggezet');
+    gelijk([await menu(a), await bewaard(a)], ['', ['100 30 60 45 60 65 75', '100 30 60 45 60 65 75']], 'het menu is weg, je prioriteiten niet');
+    // Zonder te wachten naar het voorbeeld, en weer terug.
+    await a.scherm('Prioriteiten');
+    await a.p.evaluate(function () { const r = document.getElementById('prio-afwas'); r.value = '80'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); return FE.app.naarDemo(); });
+    await a.p.waitForTimeout(500);
+    gelijk([await a.p.evaluate(function () { return FE.app.demoOpen; }), (await bewaard(a))[0]], [true, NORMAAL], 'het voorbeeld krijgt jouw prioriteiten niet');
+    await a.p.evaluate(function () { FE.app.naarEigen(); });
+    await a.p.waitForFunction(function () { return !FE.app.demoOpen; });
+    gelijk(await bewaard(a), ['100 30 60 80 60 65 75', '100 30 60 80 60 65 75'], 'in je eigen week is het bewaard');
+    await a.p.reload();
+    await a.p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag && !FE.app.demoOpen; });
+    await a.scherm('Prioriteiten');
+    await schuif(a, 'variatie', 90);
+    gelijk(await a.p.locator('[data-focus="prio-terug"]').count(), 1, 'hier kun je terug');
+    await a.p.evaluate(function () { return FE.app.naarDemo(); });
+    await a.scherm('Prioriteiten');
+    gelijk([await standen(a), await a.p.locator('[data-focus="prio-terug"]').count()], [NORMAAL, 0], 'in het voorbeeld is er niets om terug te zetten');
+    await a.c.close();
+  });
+
+  await stap('K18 De schuiven leggen zichzelf uit: wat doet Lekker eten op 0, en waarom verandert er soms niets. Alles past op een kleine telefoon', async function () {
+    const a = await maak('prio-smal', Object.assign({}, telefoon, { viewport: { width: 320, height: 568 } }));
+    await a.open();
+    await a.begin();
+    await a.scherm('Prioriteiten');
+    const let0 = function () { return a.p.locator('[data-telt="niet"]:visible').count(); };
+    gelijk(await let0(), 0, 'eerst geen melding');
+    await schuif(a, 'smaak', 0);
+    gelijk(await let0(), 2, 'bij Hoe vaak en bij Lekker staat dat het niet meetelt');
+    await schuif(a, 'smaak', 75);
+    gelijk(await let0(), 0, 'melding weg');
+    await metWeek(a);
+    await a.scherm('Prioriteiten');
+    await schuif(a, 'kosten', 95);
+    const t = await a.tekst('.live');
+    eis(/^Hetzelfde menu blijft het beste: € \d+,\d\d\. Zet Kosten laag houden lager, dan krijgt de rest meer ruimte\.$/.test(t), t);
+    await a.scherm('Weekmenu');
+    gelijk(await a.p.locator('.voorstel').count(), 0, 'hetzelfde menu is geen voorstel');
+    await a.scherm('Prioriteiten');
+    gelijk([await a.p.locator('.gevolg').isVisible(), await a.p.locator('[data-focus="prio-terug"]').count(), await a.p.locator('#prio-kosten').inputValue()], [false, 0, '95'], 'dit is vanaf nu het begin');
+    await a.past('Prioriteiten');
+    const boven = function (s) { return a.p.locator(s).first().evaluate(function (e) { return Math.round(e.getBoundingClientRect().top); }); };
+    await a.klik('ga-lekker');
+    await a.p.waitForTimeout(100);
+    eis(Math.abs(await boven('#lekker-kop')) < 60, 'de knop Lekker springt naar je lijstje: ' + await boven('#lekker-kop'));
+    const klein = await a.p.evaluate(function () { return Array.from(document.querySelectorAll('#scherm-smaak button, #scherm-smaak input')).filter(function (e) { const r = e.getBoundingClientRect(); return r.width && r.height < 43.5 && !e.classList.contains('klein') && e.type !== 'checkbox' && !(e.classList.contains('tekst') && e.closest('p')); }).map(function (e) { return (e.textContent || e.id) + ' ' + Math.round(e.getBoundingClientRect().height); }); });
+    gelijk(klein, [], 'knoppen groot genoeg voor je duim');
     await a.c.close();
   });
 

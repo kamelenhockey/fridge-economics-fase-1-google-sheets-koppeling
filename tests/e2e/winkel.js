@@ -414,12 +414,12 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       await b.toast('Prijs bewaard');
       await b.scherm('Weekmenu');
       await b.knop('Alleen avondeten').click();
-      const rust = function () { return b.p.waitForFunction(function () { return !document.querySelector('.zoekt') && !/We zoeken nog verder|We rekenen/.test(document.getElementById('scherm-menu').innerText); }, null, { timeout: 20000 }); };
+      const rust = function () { return b.p.waitForFunction(function () { return !document.querySelector('.zoekt') && !FE.app.voorstel.bezig && !FE.app.voorstel.concept; }, null, { timeout: 20000 }); };
       await b.p.waitForTimeout(300); await rust();
-      await b.p.locator('.prioriteiten-knop').click();
-      await b.p.waitForTimeout(300); await rust();
+      await b.scherm('Prioriteiten');
       await b.p.locator('#prio-kosten').fill('60');
       await b.p.waitForTimeout(300); await rust();
+      await b.scherm('Weekmenu');
       await b.klik('voorstel-toepassen');
       await b.toast('Weekmenu bijgewerkt');
       eis(await b.p.locator('.maal .maal-naam').count() > 0, 'er staat een menu');

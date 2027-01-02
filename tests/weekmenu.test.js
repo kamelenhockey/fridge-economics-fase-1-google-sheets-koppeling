@@ -328,4 +328,34 @@
     await doe(a, weekmenu.zetSmaak(a.blad.stand, 'recept', TOFU, 'Noedels met tofu', 'favoriet'));
     t.waar(kan().indexOf(TOFU) !== -1, 'een favoriet blijft altijd');
   });
+
+  test('O15', 'Je prioriteiten: elke week die met je gewone meeliep gaat mee. Een aparte week, een week die voorbij is en je menu blijven staan. Terugzetten kan', async function (t) {
+    const a = await maakApparaat(null, 'laptop');
+    const weken = ['2026-12-21', WEEK, '2027-01-04', '2027-01-11'];
+    const P = wensen.PROFIELEN;
+    const nu = function () { return weken.map(function (w) { return weekmenu.standen(a.blad.stand, w); }); };
+    await bewaar(a, plan({ 'ma-diner': kook('penne-tomaat') }, { week: weken[0] }), wensen.BEGIN);
+    await bewaar(a, plan(VIER), wensen.BEGIN);
+    await bewaar(a, plan({ 'ma-diner': kook('groentecurry') }, { week: weken[2] }), P[1].standen);
+    await bewaar(a, plan({ 'ma-diner': kook('groentecurry') }, { week: weken[3] }), wensen.BEGIN);
+    const menus = function () { return weken.map(function (w) { return [weekmenu.lees(a.blad.stand, w), weekmenu.bon(a.blad.stand, w)]; }); };
+    const voor = menus();
+    const begin = weekmenu.prioriteiten(a.blad.stand, VANDAAG);
+    t.gelijk([begin.standaard, Object.keys(begin.weken).sort()], [wensen.BEGIN, weken.slice(1)], 'weken die voorbij zijn horen er niet bij');
+    await doe(a, weekmenu.zetPrioriteiten(a.blad.stand, P[3].standen, { week: WEEK, vandaag: VANDAAG, apart: false }));
+    t.gelijk([weekmenu.standaardStanden(a.blad.stand), nu()], [P[3].standen, [wensen.BEGIN, P[3].standen, P[1].standen, P[3].standen]], 'elke week');
+    await doe(a, weekmenu.zetPrioriteiten(a.blad.stand, P[2].standen, { week: WEEK, vandaag: VANDAAG, apart: true }));
+    t.gelijk([weekmenu.standaardStanden(a.blad.stand), nu()], [P[3].standen, [wensen.BEGIN, P[2].standen, P[1].standen, P[3].standen]], 'alleen deze week');
+    await doe(a, weekmenu.zetPrioriteiten(a.blad.stand, P[4].standen, { week: WEEK, vandaag: VANDAAG, apart: false }));
+    t.gelijk(nu(), [wensen.BEGIN, P[4].standen, P[1].standen, P[4].standen], 'de week waar je in staat gaat altijd mee');
+    t.gelijk([weekmenu.zetPrioriteiten(a.blad.stand, P[2].standen, { week: weken[0], vandaag: VANDAAG, apart: true }), weekmenu.zetPrioriteiten(a.blad.stand, P[2].standen, { week: '2027-02-01', vandaag: VANDAAG, apart: true }), weekmenu.zetPrioriteiten(a.blad.stand, P[4].standen, { week: WEEK, vandaag: VANDAAG, apart: false })], [[], [], []], 'niets te bewaren');
+    t.gelijk(menus(), voor, 'geen gerecht of bon is veranderd');
+    t.gelijk(weekmenu.profiel(a.blad.stand).prioriteiten, undefined, 'ze zitten niet in je eetprofiel: anders begint het zoeken opnieuw bij elke schuif');
+    await doe(a, weekmenu.zetPrioriteitenTerug(a.blad.stand, begin));
+    t.gelijk([weekmenu.standaardStanden(a.blad.stand), nu()], [wensen.BEGIN, [wensen.BEGIN, wensen.BEGIN, P[1].standen, wensen.BEGIN]], 'terug');
+    await doe(a, weekmenu.zetPrioriteiten(a.blad.stand, P[3].standen, { week: WEEK, vandaag: VANDAAG, apart: false }));
+    await doe(a, [FE.gegevens.invullen.weg(a.blad.stand.records.get(FE.kern.soorten.weekplanId(weken[3])))]);
+    await doe(a, weekmenu.zetPrioriteitenTerug(a.blad.stand, begin));
+    t.gelijk([weekmenu.lees(a.blad.stand, weken[3]), weekmenu.standen(a.blad.stand, WEEK)], [null, wensen.BEGIN], 'een week die intussen weg is, komt niet terug');
+  });
 })();

@@ -1,13 +1,14 @@
 /*
-  Het tabblad "Lekker": zoek op wat je graag eet en zet het op je lijstje. Het weekmenu houdt daar rekening mee.
-  Bij elk ding staat wat het deze week kost. Wat je liever niet eet, staat eronder.
+  Het tabblad "Prioriteiten": alles wat jij belangrijk vindt op één plek. De zeven regelaars, hoe vaak je comfortfood en vlees wilt,
+  je lijstje met wat je lekker vindt en wat je liever niet eet. Alles is meteen bewaard. Je weekmenu verandert pas als jij dat wilt:
+  onderin zie je wat het met je week doet.
 */
 (function (FE) {
   'use strict';
 
-  const { geld } = FE.kern;
+  const { geld, ids } = FE.kern;
   const { el, knop, toast } = FE.schermen.dom;
-  const { keuzerij, schakel, uitklap } = FE.schermen.velden;
+  const { keuzerij, schakel, uitklap, keuzeregel } = FE.schermen.velden;
   const { wensen, kansen } = FE.plan;
   const { weekmenu, keuken, lekker } = FE.gegevens;
   const COMFORT = { soort: 'gerecht', waarde: 'comfort', naam: FE.plan.wensen.GERECHTEN.comfort };
@@ -20,17 +21,32 @@
     const veld = el('input', { type: 'search', id: 'lekker-zoek', 'data-focus': 'lekker-zoek', placeholder: 'Bijvoorbeeld zalm of lasagne', autocomplete: 'off', enterkeyhint: 'done', oninput: function () { toonGevonden(); } });
     const vakGevonden = el('div', { class: 'gevonden' });
     const vakLijst = el('div');
-    const vakNiet = el('div');
+    const vakNiet = el('section', { class: 'smaak-niet' });
     const vakSnel = el('div', { class: 'snelkeuzes' });
     const vakComfort = el('div', { class: 'comfort' });
     const vakVlees = el('div', { class: 'vlees' });
-    const alles = [
-      el('div', { class: 'smaak-kop' }, el('h1', null, 'Wat vind ik lekker?'), el('p', null, 'Zet hier neer wat je graag eet. Je weekmenu geeft dat voorrang, ook als het iets duurder is.')),
+    const vakOver = el('div', { class: 'over-mij' });
+    const prio = FE.schermen.prioriteiten.maak(app, function () { toonPrioriteiten(); });
+    const telt = [0, 1].map(function () { return el('p', { class: 'let', 'data-telt': 'niet', hidden: true }, 'Dit telt nu niet mee, want Lekker eten staat op 0.'); });
+    const vakVaak = el('section', { class: 'smaak-vaak', 'aria-labelledby': 'vaak-titel' }, el('h2', { id: 'vaak-titel' }, 'Hoe vaak?'), telt[0], vakComfort, vakVlees);
+    const vakLekker = el('section', { class: 'smaak-lekker', 'aria-labelledby': 'lekker-kop' }, el('h2', { id: 'lekker-kop' }, 'Wat vind ik lekker?'),
+      telt[1], el('p', null, 'Je weekmenu geeft dit voorrang, ook als het iets duurder is.'),
       el('form', { class: 'smaak-zoek', role: 'search', novalidate: true, onsubmit: function (e) { e.preventDefault(); veld.blur(); } }, el('label', { for: 'lekker-zoek' }, 'Zoek een ingrediënt, gerecht of keuken'), veld, vakGevonden),
-      el('section', { class: 'briefje lekker-lijst', 'aria-labelledby': 'lekker-titel' }, vakLijst),
-      el('div', { class: 'smaak-rest' }, vakComfort, vakVlees, vakSnel, vakNiet)
+      el('div', { class: 'briefje lekker-lijst' }, vakLijst), vakSnel);
+    const springen = el('nav', { class: 'springen', 'aria-label': 'Ga naar' });
+    const balk = el('div', { class: 'gevolg', hidden: true });
+    const live = el('p', { class: 'live', role: 'status' });
+    const balkKnop = el('div');
+    balk.append(live, balkKnop);
+    const PLEKKEN = { vaak: ['Hoe vaak', vakVaak], lekker: ['Lekker', vakLekker], niet: ['Liever niet', vakNiet] };
+    const alles = [
+      el('div', { class: 'smaak-kop' }, el('h1', null, 'Mijn prioriteiten'), el('p', null, 'Wat vind jij belangrijk, en wat eet je graag? Je weekmenu houdt er rekening mee.'), springen),
+      el('div', { class: 'smaak-kolom' }, prio.el), el('div', { class: 'smaak-kolom' }, vakVaak, vakLekker, vakNiet, vakOver), balk
     ];
     let gemeten = null; // de prijzen horen bij één stand van zaken
+    let open = false;
+    let begin = null;   // zo stond alles bij het menu dat je nu hebt
+    let spring = null;  // hier wil je naartoe zodra het tabblad er staat
 
     async function zet(x, oordeel) {
       return app.wijzig(function (blad) { const l = weekmenu.zetSmaak(blad.stand, x.soort, x.waarde, x.naam, oordeel); return l.length ? blad.voerUit(l) : null; });
@@ -83,7 +99,7 @@
 
     function toonLijst(voorkeur) {
       const l = lekker.lijst(voorkeur, naamVan, ['favoriet']);
-      vakLijst.replaceChildren(el('div', { class: 'briefje-kop' }, el('h2', { id: 'lekker-titel' }, 'Dit vind ik lekker'), l.length ? el('p', null, l.length + (l.length === 1 ? ' ding' : ' dingen')) : null),
+      vakLijst.replaceChildren(el('div', { class: 'briefje-kop' }, el('h3', null, 'Mijn lijstje'), l.length ? el('p', null, l.length + (l.length === 1 ? ' ding' : ' dingen')) : null),
         l.length ? el('ul', { class: 'dingen' }, l.map(function (x) {
           const k = kost(x);
           return el('li', { 'data-lekker': x.waarde }, el('span', { class: 'ding-naam' }, el('strong', null, x.naam),
@@ -107,10 +123,9 @@
 
     /** Hoeveel avonden per week? Stond comfortfood bij "liever niet", dan halen we dat meteen weg. Anders spreekt de ene keuze de andere tegen. */
     function toonComfort(p) {
-      vakComfort.hidden = app.demoOpen; // in het voorbeeld kiest de app uit een handvol vaste recepten
       const nee = p.voorkeur.gerecht.comfort === 'liever' || p.voorkeur.gerecht.comfort === 'nooit';
       const nu = nee ? 0 : p.comfort;
-      vakComfort.replaceChildren(el('h2', null, 'Comfortfood'), el('p', null, 'Mac and cheese, patatje oorlog, pizza of pannenkoeken. Hoeveel avonden per week mag dat?'),
+      vakComfort.replaceChildren(el('h3', null, 'Comfortfood'), el('p', null, 'Mac and cheese, patatje oorlog, pizza of pannenkoeken. Hoeveel avonden per week mag dat?'),
         keuzerij('Avonden comfortfood', [[0, 'Maakt niet uit']].concat([1, 2, 3, 4, 5].map(function (n) { return [n, String(n)]; })), nu, function (n) {
           app.wijzig(function (blad) { const l = weekmenu.zetProfiel(blad.stand, { comfort: n }).concat(nee && n ? weekmenu.zetSmaak(blad.stand, 'gerecht', 'comfort', wensen.GERECHTEN.comfort, 'prima') : []); return l.length ? blad.voerUit(l) : null; });
         }, 'comfort'),
@@ -122,9 +137,9 @@
 
     /** Hoeveel avonden vlees of vis, en mogen er vleesvervangers in? Wie vegetarisch eet, krijgt deze vraag niet. */
     function toonVlees(p) {
-      vakVlees.hidden = app.demoOpen || p.dieet !== 'alles';
+      vakVlees.hidden = p.dieet !== 'alles';
       const zet = function (velden) { app.wijzig(function (blad) { const l = weekmenu.zetProfiel(blad.stand, velden); return l.length ? blad.voerUit(l) : null; }); };
-      vakVlees.replaceChildren(el('h2', null, 'Vlees en vis'), el('p', null, 'Op hoeveel avonden per week wil je vlees of vis?'),
+      vakVlees.replaceChildren(el('h3', null, 'Vlees en vis'), el('p', null, 'Op hoeveel avonden per week wil je vlees of vis?'),
         keuzerij('Avonden met vlees of vis', [[0, 'Maakt niet uit']].concat([3, 4, 5, 6, 7].map(function (n) { return [n, String(n)]; })), p.vlees, function (n) { zet({ vlees: n }); }, 'vlees'),
         el('p', { class: 'klein' }, p.vlees === 7 ? 'Lukt dat niet binnen je budget of je tijd, dan zie je dat bij het voorstel.' : p.vlees ? 'De andere avonden kiest de app wat voordelig is, bijvoorbeeld pasta met tomatensaus of een soep met bonen.' : 'De app kiest dan op prijs. Dat is vaak iets met bonen, linzen of pasta.'),
         schakel('Vleesvervangers mogen ook', p.vervangers, function (aan) { zet({ vervangers: aan }); }, 'vervangers'),
@@ -157,27 +172,80 @@
       const v = p.voorkeur;
       const gekozen = function (soort, kaart) { return Object.keys(kaart).filter(function (id) { return v[soort][id] === 'favoriet'; }).map(function (id) { return kaart[id]; }).slice(0, 3).join(', '); };
       const pit = p.pit == null ? '' : wensen.PIT[p.pit];
-      vakSnel.replaceChildren(el('h2', null, 'Snel aantikken'),
+      vakSnel.replaceChildren(el('h3', null, 'Snel aantikken'),
         uitklap('snel-gerecht', 'Soorten eten', gekozen('gerecht', wensen.GERECHTEN) || 'Pasta, soep, wraps…', tegels('gerecht', wensen.GERECHTEN, v)),
         uitklap('snel-keuken', 'Keukens', gekozen('keuken', wensen.KEUKENS) || 'Italiaans, Mexicaans, Indiaas…', tegels('keuken', wensen.KEUKENS, v)),
         uitklap('snel-smaak', 'Smaken en hoe pittig', [gekozen('smaak', wensen.SMAKEN), pit].filter(Boolean).join(', ') || 'Romig, fris, kruidig…', [
           el('div', { class: 'keuzerij', role: 'group', 'aria-label': 'Smaken' }, Object.keys(wensen.SMAKEN).map(function (id) { const aan = v.smaak[id] === 'favoriet'; return el('button', { type: 'button', 'aria-pressed': String(aan), 'data-focus': 'smaak-' + id, onclick: function () { zet({ soort: 'smaak', waarde: id, naam: wensen.SMAKEN[id] }, aan ? 'prima' : 'favoriet'); } }, wensen.SMAKEN[id]); })),
-          el('h3', null, 'Hoe pittig?'), keuzerij('Pittigheid', [['', 'Maakt niet uit']].concat(wensen.PIT.map(function (t, i) { return [String(i), t]; })), p.pit == null ? '' : String(p.pit), function (x) { app.wijzig(function (blad) { const l = weekmenu.zetProfiel(blad.stand, { pit: x === '' ? null : Number(x) }); return l.length ? blad.voerUit(l) : null; }); }, 'pit')]));
+          el('h4', null, 'Hoe pittig?'), keuzerij('Pittigheid', [['', 'Maakt niet uit']].concat(wensen.PIT.map(function (t, i) { return [String(i), t]; })), p.pit == null ? '' : String(p.pit), function (x) { app.wijzig(function (blad) { const l = weekmenu.zetProfiel(blad.stand, { pit: x === '' ? null : Number(x) }); return l.length ? blad.voerUit(l) : null; }); }, 'pit')]));
+    }
+
+    // ---------- Wat doet het met je week? ----------
+
+    function toonBalk(b) {
+      const v = app.voorstel;
+      const nu = ids.stabiel([b.ctx.profiel, v.concept || b.standen, b.standaard]);
+      const waar = ids.stabiel([app.demoOpen, app.blad().wr, b.week, b.plan]); // een ander menu is een nieuw begin
+      if (!begin || begin.waar !== waar) begin = { waar: waar, was: nu };
+      const kijk = v.tePlannen(b) && (v.actief || v.bezig || v.concept);
+      balk.hidden = !kijk && begin.was === nu;
+      if (balk.hidden) return;
+      const regels = kijk ? prio.gevolg(b) : [v.tePlannen(b) ? 'Je menu verandert pas als jij dat wilt.' : 'Bewaard. Je volgende weekmenu houdt er rekening mee.'];
+      const tekst = regels.filter(Boolean).join('|');
+      if (live.dataset.tekst !== tekst) { live.dataset.tekst = tekst; live.replaceChildren(el('strong', null, regels[0]), regels[1] ? el('span', null, regels[1]) : ''); }
+      const naarMenu = function () { app.kiesScherm('menu'); };
+      const naarVoorstel = function () { const vak = document.querySelector('.vak-voorstel'); if (vak && vak.getBoundingClientRect().top > innerHeight / 2) vak.scrollIntoView({ block: 'start' }); }; // staat Meer keuzes open, dan zou je het niet zien
+      balkKnop.replaceChildren.apply(balkKnop, [
+        !v.tePlannen(b) ? knop('Naar je weekmenu', '', naarMenu, { 'data-focus': 'balk-menu' })
+          : !kijk ? knop('Maak een nieuw voorstel', 'hoofd', function () { naarMenu(); v.optimaliseer(); naarVoorstel(); }, { 'data-focus': 'balk-zoek' })
+            : v.actief && (v.actief.status === 'geen' || v.actief.wissels.length) ? knop('Bekijk het voorstel', 'hoofd', function () { naarMenu(); naarVoorstel(); }, { 'data-focus': 'balk-voorstel' }) : null].filter(Boolean));
+    }
+    /** Alleen de regelaars en de balk. Tijdens het slepen hoeft de rest niet opnieuw. */
+    function toonPrioriteiten() {
+      if (!prio.el.isConnected) return;
+      const terug = FE.schermen.dom.onthoudFocus();
+      const b = app.voorstel.basis();
+      prio.toon(b);
+      const smaak = (app.voorstel.concept || b.standen).smaak;
+      telt.forEach(function (x) { x.hidden = smaak > 0; });
+      toonBalk(b);
+      terug(houder);
     }
 
     function toon() {
+      open = true;
       if (houder.children.length !== alles.length) houder.replaceChildren.apply(houder, alles);
       const terug = FE.schermen.dom.onthoudFocus();
       const p = weekmenu.profiel(app.blad().stand);
+      vakVaak.hidden = app.demoOpen; // in het voorbeeld kiest de app uit een handvol vaste recepten
+      springen.replaceChildren.apply(springen, Object.keys(PLEKKEN).filter(function (x) { return !PLEKKEN[x][1].hidden; }).map(function (x) { return knop(PLEKKEN[x][0], '', function () { ga(x); }, { 'data-focus': 'ga-' + x }); }));
+      toonPrioriteiten();
       toonGevonden();
       toonLijst(p.voorkeur);
       toonComfort(p);
       toonVlees(p);
       toonSnel(p);
       toonNiet(p.voorkeur);
+      vakOver.replaceChildren(keuzeregel('Mijn eetprofiel', 'Aantal personen, dieet, kooktijd en keukenspullen', function () { FE.schermen.profiel.open(app); }, 'naar-profiel'));
       terug(houder);
+      if (spring) { const x = spring; spring = null; ga(x); }
     }
-    return { toon: toon };
+    function ga(x) { PLEKKEN[x][1].scrollIntoView({ block: 'start' }); }
+    return {
+      toon: toon, toonPrioriteiten: toonPrioriteiten, bewaarNu: prio.bewaarNu,
+      springNaar: function (x) { spring = x; },
+      weg: function () {
+        if (!open) return;
+        open = false;
+        prio.vergeet();
+        const v = app.voorstel;
+        if (v.actief && !v.bezig && v.actief.soort === 'prioriteiten' && v.actief.status === 'gevonden' && !v.actief.wissels.length) { // hetzelfde menu, dat stond al in de balk: dit is vanaf nu het begin
+          begin = null;
+          v.standenVoor = null;
+          v.terug();
+        }
+      }
+    };
   }
 
   FE.schermen.smaak = { maak };

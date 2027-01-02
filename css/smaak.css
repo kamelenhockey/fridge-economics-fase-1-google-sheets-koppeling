@@ -1,8 +1,25 @@
-/* Het tabblad "Lekker": zoeken, je lijstje op een briefje, en daaronder wat je snel kunt aantikken. */
-.smaak { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 1rem 2.5rem; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.5rem; }
+/* Het tabblad "Prioriteiten": de zeven regelaars, hoe vaak, wat je lekker vindt op een briefje, en wat je liever niet eet. */
+.smaak { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 1rem; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.75rem; }
 .smaak-kop { display: grid; gap: .4rem; }
 .smaak-kop h1 { font-size: 2.1rem; }
-.smaak-kop p { max-width: 38rem; color: var(--inkt-zacht); }
+.smaak p { max-width: 38rem; }
+.smaak-kop p, .smaak-lekker > p { color: var(--inkt-zacht); }
+.springen { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.springen .knop { flex: 1 1 auto; min-height: 44px; padding: .2rem .5rem; }
+.smaak-kolom { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.75rem; }
+.smaak-kolom > * { scroll-margin-top: 1rem; }
+.smaak-vaak, .smaak-lekker, .smaak-niet, .smaak-vaak > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; justify-items: stretch; }
+.smaak-vaak { gap: 1.25rem; }
+.smaak-vaak[hidden] { display: none; }
+.smaak .knop.tekst { justify-self: start; }
+
+.smaak .prioriteiten { margin: 0 -.25rem; }
+.smaak .profielen { margin-top: .6rem; }
+.geldt { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid #e3dac3; }
+.geldt .knop.tekst { min-height: 44px; }
+.geldt.apart { margin-top: 1.1rem; padding: .7rem .8rem; border: 0; border-radius: 12px; background: var(--emaille-licht); }
+.geldt.apart .knoppen { margin-top: .5rem; }
+
 .smaak-zoek { display: grid; gap: .35rem; }
 .smaak-zoek label { font-weight: 600; }
 .smaak-zoek input { width: 100%; min-height: 52px; font-size: 1.125rem; }
@@ -14,7 +31,7 @@
 .ding-naam strong { overflow-wrap: anywhere; }
 .ding-naam small { color: var(--inkt-zacht); font-size: .9688rem; }
 
-.smaak .briefje { max-width: none; margin: .75rem 0 0; padding: 1.5rem 1.1rem .8rem; }
+.smaak .briefje { max-width: none; margin: 1rem 0 .5rem; padding: 1.5rem 1.1rem .8rem; }
 .lekker-lijst .briefje-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0 0 .4rem; }
 .lekker-lijst .briefje-kop p { color: var(--inkt-zacht); }
 .dingen li { grid-template-columns: minmax(0, 1fr) auto; border-bottom-color: #dfe6dc; }
@@ -23,10 +40,8 @@
 .knop.rond.weg { border-color: transparent; color: var(--inkt-zacht); margin-right: -.6rem; }
 .lekker-leeg { display: grid; gap: .7rem; padding-bottom: .5rem; }
 
-.smaak-rest { display: grid; gap: 1.75rem; }
-.smaak-rest > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; justify-items: stretch; }
-.smaak-rest .knop.tekst { justify-self: start; }
-.snelkeuzes h3 { margin: 1rem 0 .4rem; }
+.snelkeuzes h3 { margin: .5rem 0 .4rem; }
+.snelkeuzes h4 { margin: 1rem 0 .4rem; }
 .smaaktegels { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: .4rem; }
 .smaaktegel { display: grid; align-content: start; justify-items: center; gap: .3rem; padding: .6rem .3rem; border: 0; border-radius: 14px; background: none; cursor: pointer; line-height: 1.2; touch-action: manipulation; }
 .smaaktegel .plaatje { width: 60px; height: 60px; }
@@ -34,9 +49,22 @@
 .smaaktegel.favoriet { background: var(--boter); }
 .smaaktegel.liever .plaatje, .smaaktegel.nooit .plaatje { opacity: .4; }
 
+/* Wat doet het met je week? Blijft onderin staan zodra je iets verandert. */
+.gevolg { position: sticky; bottom: 0; z-index: 3; display: grid; gap: .5rem; margin: 0 -1rem; padding: .7rem 1rem calc(.7rem + var(--veilig-onder)); background: var(--boter); }
+.gevolg[hidden] { display: none; }
+.live { line-height: 1.3; }
+.live strong, .live span { display: block; }
+.live span { font-size: .9688rem; font-weight: 400; }
+.gevolg .knop { width: 100%; }
+body:has(.gevolg:not([hidden])) .toast { bottom: calc(9.5rem + var(--veilig-onder)); }
+
 @media (min-width: 860px) {
   .smaak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; padding-inline: 1.5rem; }
-  .smaak-kop, .smaak-zoek { grid-column: 1 / -1; }
-  .smaak-zoek { max-width: 40rem; }
-  .smaak .briefje { align-self: start; }
+  .smaak-kop, .gevolg { grid-column: 1 / -1; }
+  .springen { display: none; }
+  .smaak .prioriteiten { margin: 0; }
+  .smaak .regelaars { grid-template-columns: 1fr; }
+  .gevolg { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; margin: 0; padding: .8rem 1.5rem; border-radius: 16px 16px 0 0; }
+  .gevolg .knop { width: auto; }
+  body:has(.gevolg:not([hidden])) .toast { bottom: 6.5rem; }
 }

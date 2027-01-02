@@ -4,20 +4,20 @@
 
   // De volgorde is vast en geldt overal, ook in de weekprofielen.
   const DOELEN = [
-    { id: 'kosten', naam: 'Kosten laag houden', kort: 'Kosten', begin: 100, uitleg: 'Het bedrag dat je deze week echt afrekent, na voorraad en korting.' },
-    { id: 'gezond', naam: 'Gezond eten', kort: 'Gezond', begin: 70, uitleg: 'Meer groente, fruit, volkoren en peulvruchten, en jouw eigen wensen.' },
-    { id: 'kookwerk', naam: 'Weinig kookwerk', kort: 'Kookwerk', begin: 60, uitleg: 'Minder minuten bezig, minder snijden, eenvoudiger koken.' },
-    { id: 'afwas', naam: 'Weinig afwas', kort: 'Afwas', begin: 45, uitleg: 'Minder pannen, schalen, messen en planken om schoon te maken.' },
-    { id: 'variatie', naam: 'Veel variatie', kort: 'Variatie', begin: 60, uitleg: 'Verschillende gerechten, keukens en manieren van koken.' },
-    { id: 'voorraad', naam: 'Voorraad opmaken', kort: 'Voorraad', begin: 65, uitleg: 'Eerst gebruiken wat je al hebt, vooral wat op moet.' },
-    { id: 'smaak', naam: 'Favoriete smaken', kort: 'Smaken', begin: 75, uitleg: 'Vaker de gerechten, ingrediënten en keukens die jij lekker vindt.' }
+    { id: 'kosten', naam: 'Kosten laag houden', kort: 'Kosten', begin: 100, uitleg: 'Wat je deze week echt afrekent.' },
+    { id: 'gezond', naam: 'Gezond eten', kort: 'Gezond', begin: 70, uitleg: 'Meer groente, volkoren en peulvruchten.' },
+    { id: 'kookwerk', naam: 'Weinig kookwerk', kort: 'Kookwerk', begin: 60, uitleg: 'Minder snijden en korter bezig.' },
+    { id: 'afwas', naam: 'Weinig afwas', kort: 'Afwas', begin: 45, uitleg: 'Minder pannen, schalen en planken.' },
+    { id: 'variatie', naam: 'Veel variatie', kort: 'Variatie', begin: 60, uitleg: 'Vaker iets anders op tafel.' },
+    { id: 'voorraad', naam: 'Voorraad opmaken', kort: 'Voorraad', begin: 65, uitleg: 'Eerst gebruiken wat je al hebt.' },
+    { id: 'smaak', naam: 'Lekker eten', kort: 'Lekker', begin: 75, uitleg: 'Je lijstje, comfortfood en vlees of vis.' }
   ];
   const IDS = DOELEN.map(function (d) { return d.id; });
 
   function standen(rij) { const uit = {}; IDS.forEach(function (id, i) { uit[id] = rij[i]; }); return uit; }
   const BEGIN = standen(DOELEN.map(function (d) { return d.begin; }));
   const PROFIELEN = [
-    { id: 'standaard', naam: 'Mijn standaard', standen: null },
+    { id: 'standaard', naam: 'Normaal', standen: null }, // de beginstanden
     { id: 'budget', naam: 'Strak budget', standen: standen([100, 40, 25, 20, 20, 80, 35]) },
     { id: 'druk', naam: 'Drukke week', standen: standen([80, 60, 100, 90, 30, 50, 55]) },
     { id: 'gezond', naam: 'Gezond & gevarieerd', standen: standen([75, 100, 40, 35, 95, 55, 70]) },
@@ -29,8 +29,8 @@
   function zijnStanden(w) { return !!w && typeof w === 'object' && !Array.isArray(w) && IDS.every(function (id) { return isStand(w[id]); }); }
   function gelijk(a, b) { return IDS.every(function (id) { return a[id] === b[id]; }); }
   /** Welk weekprofiel hoort bij deze standen? Geen enkel: dan is het je eigen mix. */
-  function profielVan(s, standaard) {
-    const p = PROFIELEN.find(function (x) { return gelijk(s, x.standen || standaard || BEGIN); });
+  function profielVan(s) {
+    const p = PROFIELEN.find(function (x) { return gelijk(s, x.standen || BEGIN); });
     return p ? p.naam : 'Eigen mix';
   }
   function soort(s) {

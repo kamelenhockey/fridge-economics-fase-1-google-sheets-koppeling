@@ -290,7 +290,7 @@
       [null, [100, 40, 25, 20, 20, 80, 35], [80, 60, 100, 90, 30, 50, 55], [75, 100, 40, 35, 95, 55, 70], [85, 55, 45, 50, 30, 100, 60], [100, 0, 0, 0, 0, 0, 0]]);
     t.gelijk(wensen.IDS.map(function (id) { return wensen.BEGIN[id]; }), [100, 70, 60, 45, 60, 65, 75]);
     const eigen = Object.assign({}, wensen.PROFIELEN[2].standen, { afwas: 85 });
-    t.gelijk([wensen.profielVan(wensen.PROFIELEN[2].standen, null), wensen.profielVan(eigen, null), wensen.samenvatting(wensen.BEGIN)], ['Drukke week', 'Eigen mix', 'Kosten 100, Smaken 75']);
+    t.gelijk([wensen.profielVan(wensen.PROFIELEN[2].standen), wensen.profielVan(eigen), wensen.profielVan(wensen.BEGIN), wensen.samenvatting(wensen.BEGIN)], ['Drukke week', 'Eigen mix', 'Normaal', 'Kosten 100, Lekker 75']);
     const p = plan(voor('ma di wo do vr', 'diner', function () { return kook(null); }));
     const druk = wensen.PROFIELEN[2].standen;
     const via = function (route) { const pl = planner.maak(p, omgeving(), wensen.BEGIN); zoeken.ineens(pl.bereid()); route.forEach(function (s) { zoeken.ineens(pl.verdiep(s)); }); return pl.kies(druk).beste.sleutel; };
@@ -944,5 +944,21 @@
     const samen = doeWeek(p, { levering: w(200), profiel: { comfort: 3, vlees: 5 } });
     const r = inPlan(samen.plan, samen.ctx);
     t.waar(r.filter(meten.comfort).length >= 3 && r.filter(function (x) { return meten.vlees(x, samen.ctx.ingredienten); }).length >= 5, 'samen met comfortfood');
+  });
+
+  test('Z28', 'De balk bij je prioriteiten zegt wat je wint: meer van je lijstje, meer comfortfood, meer vlees of vis. Meer dan je vroeg telt niet als winst', async function (t) {
+    const ids = new Map(FE.gegevens.ingredienten.LIJST.map(function (i) { return [i.id, i]; }));
+    const week = function (l) { const per = {}; l.forEach(function (r, i) { per[W.DAGEN[i] + '-diner'] = { r: r }; }); return { perMoment: per }; };
+    const ctx = function (v) { return { profiel: wensen.profiel(v), ingredienten: ids }; };
+    const zeg = function (nieuw, oud, v) { return FE.plan.uitleg.lekkerder(week(nieuw), week(oud), ctx(v)).map(function (x) { return x.tekst + (x.goed ? ' +' : ' -'); }); };
+    const B = vul('burger', { eiwit: 'Hamburgers' });
+    const U = vul('uiensoep');
+    t.waar(meten.comfort(B) && !meten.comfort(U), 'een burger is comfortfood, uiensoep niet');
+    t.gelijk(zeg([U, U, U], [U, U, U], {}), []);
+    t.gelijk(zeg([B, B, U, U, U, U, U], [U, U, U, U, U, U, U], { comfort: 3, vlees: 5 }), ['2 avonden meer comfortfood +', '2 avonden meer vlees of vis +']);
+    t.gelijk(zeg([U, U, U, U, U, U, U], [B, U, U, U, U, U, U], { comfort: 3, vlees: 5 }), ['1 avond minder comfortfood -', '1 avond minder vlees of vis -']);
+    t.gelijk(zeg([B, B, B, B, U, U, U], [B, B, B, U, U, U, U], { comfort: 3, vlees: 3 }), [], 'meer dan je vroeg');
+    t.gelijk(zeg([B, B, U, U, U, U, U], [U, U, U, U, U, U, U], { comfort: 0, vlees: 0 }), [], 'niets gevraagd, niets gewonnen');
+    t.gelijk(zeg([B, B, U, U, U, U, U], [U, U, U, U, U, U, U], Object.assign({ comfort: 0, vlees: 0 }, lijstje({ gerecht: { burger: 'favoriet' } }))), ['1 ding meer van je lijstje +'], 'twee keer burger is één ding');
   });
 })();

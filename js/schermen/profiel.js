@@ -42,7 +42,7 @@
         el('p', { class: 'klein' }, 'Dit geldt voor al je weken. Afwijken voor één maaltijd kan bij die maaltijd zelf.'),
         el('div', { class: 'rijtje' }, el('h3', null, 'Gewoonlijk aantal personen'), stapper('Gewoonlijk aantal personen', p.eters, 1, 12, function (n) { zet({ eters: n }); }, 'eters')),
         el('div', { class: 'menu' }, DELEN.map(function (d) {
-          return knop([d[1], el('span', null, d[2])], '', function () { if (d[0] === 'keuken') { w.sluit(); FE.schermen.inventaris.open(app, function () { open(app); }); } else if (d[0] === 'smaak') { w.sluit(); app.kiesScherm('smaak'); } else naar(d[0]); }, { 'data-focus': 'deel-' + d[0] });
+          return knop([d[1], el('span', null, d[2])], '', function () { if (d[0] === 'keuken') { w.sluit(); FE.schermen.inventaris.open(app, function () { open(app); }); } else if (d[0] === 'smaak') { w.sluit(); app.kiesScherm('smaak', 'lekker'); } else naar(d[0]); }, { 'data-focus': 'deel-' + d[0] });
         }))
       ] };
 

@@ -17,6 +17,7 @@
 
   function profiel(stand) {
     const p = Object.assign({}, waarde(stand, soorten.PROFIEL));
+    delete p.prioriteiten; // die vraag je op met standen(): anders begint het zoeken opnieuw bij elke schuif
     const k = waarde(stand, soorten.KEUKEN);
     if (k) p.keuken = { spullen: k.spullen, ingesteld: k.ingesteld === true };
     p.voorkeur = { ingredient: {}, recept: {}, keuken: {}, gerecht: {}, smaak: {} };
@@ -226,6 +227,31 @@
   }
 
   function zetProfiel(stand, velden) { return invullen.zet(stand, 'eetprofiel', soorten.PROFIEL, velden); }
+
+  /** Je gewone prioriteiten, en die van elke geplande week vanaf deze week. → { standaard, weken: { maandag: standen } } */
+  function prioriteiten(stand, vandaag) {
+    const nu = datum.maandagVan(vandaag);
+    const weken = {};
+    levend(stand, 'weekplan').forEach(function (r) { if (r.velden.week >= nu) weken[r.velden.week] = standen(stand, r.velden.week); });
+    return { standaard: standaardStanden(stand), weken: weken };
+  }
+  function zetWeekstanden(stand, week, s) { return wensen.gelijk(standen(stand, week), s) ? [] : invullen.zet(stand, 'weekplan', soorten.weekplanId(week), { prioriteiten: s }); }
+  /**
+   * Zet je prioriteiten. Menu's en bonnen blijven staan. o: { week, vandaag, apart }
+   * apart: alleen voor die week. Anders worden het je gewone prioriteiten, ook voor die week en voor elke geplande week die tot nu toe met je gewone meeliep.
+   * Een week die je eerder apart zette, houdt zijn eigen standen. Weken die voorbij zijn ook.
+   */
+  function zetPrioriteiten(stand, s, o) {
+    const oud = prioriteiten(stand, o.vandaag);
+    if (o.apart) return oud.weken[o.week] ? zetWeekstanden(stand, o.week, s) : [];
+    return Object.keys(oud.weken).filter(function (w) { return w === o.week || wensen.gelijk(oud.weken[w], oud.standaard); })
+      .reduce(function (uit, w) { return uit.concat(zetWeekstanden(stand, w, s)); }, wensen.gelijk(oud.standaard, s) ? [] : zetProfiel(stand, { prioriteiten: s }));
+  }
+  /** Zet ze terug zoals prioriteiten() ze eerder gaf. Een week die intussen weg is, komt niet terug. */
+  function zetPrioriteitenTerug(stand, oud) {
+    return Object.keys(oud.weken).filter(function (w) { return lees(stand, w); })
+      .reduce(function (uit, w) { return uit.concat(zetWeekstanden(stand, w, oud.weken[w])); }, wensen.gelijk(standaardStanden(stand), oud.standaard) ? [] : zetProfiel(stand, { prioriteiten: oud.standaard }));
+  }
   function zetKeuken(stand, spullen) { return invullen.zet(stand, 'keukenspullen', soorten.KEUKEN, { spullen: spullen, ingesteld: true }); }
   /** soort: ingredient | recept | keuken | gerecht | smaak */
   function zetSmaak(stand, soort, waardeId, naam, oordeel, reden) {
@@ -279,5 +305,5 @@
     }, []);
   });
 
-  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, vulBonnenAan, zetProfiel, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, profielRecords, winkellijsten };
+  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, vulBonnenAan, zetProfiel, prioriteiten, zetPrioriteiten, zetPrioriteitenTerug, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, profielRecords, winkellijsten };
 })(FE);

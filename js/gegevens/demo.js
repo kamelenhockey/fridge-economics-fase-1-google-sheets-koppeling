@@ -3,7 +3,7 @@
   'use strict';
 
   const EXTRA = [['Keukenpapier', 1, 'stuks'], ['Koffie', 250, 'g'], ['Sinaasappels', 6, 'stuks']];
-  // Wat het voorbeeld lekker vindt. Zonder voorkeuren doet de regelaar “Favoriete smaken” niets.
+  // Wat het voorbeeld lekker vindt. Zonder voorkeuren doet de regelaar “Lekker eten” niets.
   const SMAAK = [['keuken', 'italiaans', 'Italiaans', 'favoriet'], ['keuken', 'indiaas', 'Indiaas', 'favoriet'],
     ['ingredient', 'ingredient:feta', 'Feta', 'favoriet'], ['ingredient', 'ingredient:rookworst', 'Rookworst', 'liever']];
 

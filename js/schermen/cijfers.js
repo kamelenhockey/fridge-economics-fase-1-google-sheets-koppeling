@@ -62,7 +62,7 @@
       return { titel: titel, delen: [
         el('p', { class: 'kernzin' }, 'Het goedkoopste menu dat we vonden kost ' + geld.alsEuro(uit.cijfers.cent) + '. Jij betaalt ' + geld.alsEuro(extra) + ' meer' + (redenen.length ? ', en krijgt daarvoor:' : '. Op kookwerk, afwas, groente en variatie levert dat niets extra op.')),
         redenen.length ? el('ul', { class: 'punten' }, redenen.map(function (r) { return el('li', null, r.tekst); })) : null, smaak(b),
-        el('div', { class: 'knoppen' }, knop('Bekijk de goedkoopste week', '', function () { w.sluit(); v.goedkoopste(); }), knop('Pas mijn prioriteiten aan', '', function () { w.sluit(); document.querySelector('.prioriteiten-knop').click(); }))] };
+        el('div', { class: 'knoppen' }, knop('Bekijk de goedkoopste week', '', function () { w.sluit(); v.goedkoopste(); }), knop('Pas mijn prioriteiten aan', '', function () { w.sluit(); app.kiesScherm('smaak'); }))] };
     });
     function smaak(b) {
       const n = Object.keys(b.cijfers.perMoment).filter(function (id) { return uitleg.smaakredenen(b.cijfers.perMoment[id].r, b.ctx).length; }).length;

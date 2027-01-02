@@ -1,6 +1,23 @@
 # Voortgang
 
-**Versie 4.8.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels. Op 1 januari 2027 rond zes uur 's avonds online gezet, met akkoord van de gebruiker.**
+**Versie 4.9.0, fase 4 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Nog niet online: dat gebeurt pas met akkoord van de gebruiker. Online staat versie 4.8.0.**
+
+## Nieuw in versie 4.9.0
+
+Gevraagd door de gebruiker: "Ik wil dat je 1 tab maakt waarin ik al mn prioriteiten kan aangeven, voeg dit samen met het lekker tabje."
+
+De zeven schuiven zaten verstopt onder **Weekmenu**, **Meer keuzes**. Nu staat alles wat jij belangrijk en lekker vindt op één tabblad: **Prioriteiten**. Het tabblad **Lekker** is daarin opgegaan.
+
+- **Van boven naar beneden:** wat vind ik belangrijk (de zeven schuiven), hoe vaak (comfortfood, vlees en vis), wat vind ik lekker, en wat eet ik liever niet.
+- **Loslaten is bewaren.** De schuiven gelden voor elke week, ook voor weken die al gepland zijn. Met **Alleen week … anders** zet je één week apart. Een week die je eerder zelf apart zette, houdt zijn eigen stand.
+- **Je weekmenu verandert niet vanzelf.** Onderin staat meteen wat je keuze doet: het nieuwe bedrag, hoeveel maaltijden anders worden, en wat er beter of minder wordt. Pas met **Bekijk het voorstel** en **Toepassen** verandert je menu.
+- **Alles terug** kan met één knop: **Terug naar hoe het was**.
+- **De schuiven leggen zichzelf uit.** Staat **Lekker eten** op 0, dan zegt het tabblad dat je lijstje, comfortfood en vlees of vis niet meetellen. Verandert er niets door hoge kosten, dan staat dat er ook.
+- Het snelle profiel "Mijn standaard" heet nu **Normaal**.
+
+Anders dan in versie 4.8.0: eerst bewaarde je prioriteiten pas met **Toepassen**, per week. Nu zijn ze bewaard zodra je loslaat, en gaan ze ook meteen naar je andere apparaat. Tijdens het slepen wordt niets verstuurd. Gerechten en bon veranderen nog steeds alleen met **Toepassen**.
+
+Grens: de manier waarop de app kiest, is niet veranderd. Met echte prijzen bleef bij **Kosten laag houden** op 80 of hoger vaak hetzelfde menu staan, ook met de andere schuiven op 100. Vanaf ongeveer 60 veranderde het wel. Daarom geeft het tabblad die tip.
 
 ## Nieuw in versie 4.8.0
 
@@ -198,7 +215,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.8.0. Een volgende fase begint met deze versie.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 4.9.0. Een volgende fase begint met deze versie.
 
 ## Hoe je het opent
 
@@ -208,6 +225,23 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 ## Tests
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 4.9.0, 2 januari 2027
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| `tests/index.html`: 196 tests, in de tijdzones Amsterdam, New York en Tokyo | 196 geslaagd in elke tijdzone | Testbron, Chromium |
+| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
+| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 19 geslaagd | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js` met de prijslijsten die nu online staan, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 28,20 vrij kiezen, € 30,49 alles bij AH en € 32,12 alles bij Jumbo | Echte prijzen, Chromium |
+| Kiest de app met dezelfde schuiven nog hetzelfde menu als versie 4.8.0? | Ja, in elke proef | Echte prijzen, Node |
+| Wanneer verandert het menu als je schuift? | Met kosten op 80 tot 100 vaak niet, vanaf ongeveer 60 wel | Echte prijzen, Node |
+| Versie 4.8.0 gebruiken met Google, daarna 4.9.0 op hetzelfde adres zetten | Alle gegevens, het menu, het bedrag en de schuiven van die week gelijk. Openen schrijft niets | Testbron met echte prijzen, Chromium |
+| Een tweede apparaat dat nog op 4.8.0 staat | Rekent met je nieuwe prioriteiten, en een wijziging daar komt over | Testbron met echte prijzen, Chromium |
+| Het tabblad op 320, 390 en 1280 punten breed | Niets te breed, geen scriptfouten | Testbron, Chromium |
+| 26 bewust ingebouwde fouten in de nieuwe code | Alle 26 gemerkt. Voor drie ervan zijn de tests eerst strenger gemaakt | Chromium |
+
+Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet.
 
 ### Echt uitgevoerd voor versie 4.8.0, 1 januari 2027
 
@@ -542,6 +576,7 @@ Alles staat in `js/plan/`, zonder scherm, opslag of klok. `FE.reken.bereken` bli
 - Je lijstje: `lekkerCenten` in `meten.js` zegt hoeveel cent per persoon elk volgend gerecht van je lijstje extra mag kosten. `smaakwaarde` in `rangschik.js` haalt die punten weer weg als een week veel te duur wordt.
 - Elk weekmenu krijgt eerst zijn eigen goedkoopste bon. De schuifregelaars kiezen daarna tussen weekmenu's, nooit tussen winkels (T08b).
 - Een voorstel leeft alleen in het schermgeheugen (`js/schermen/voorstel.js`) en hoort bij één week. Pas **Toepassen** bewaart het, samen met de bon.
+- Prioriteiten staan op twee plekken: je gewone in het eetprofiel, en die van een week bij dat weekmenu. `zetPrioriteiten` in `js/gegevens/weekmenu.js` zet beide. Een geplande week die nog gelijk was aan je gewone prioriteiten gaat mee, een week die je apart zette niet (O15).
 - Wijzigt een recept, maak dan een nieuwe versie in `js/gegevens/recepten.js` en laat de oude staan. Een bewaarde week noemt de versie.
 
 ### Soorten uit fase 3 (schemaversie blijft 1)
@@ -607,6 +642,23 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 - Google staat 60 leesverzoeken per minuut per gebruiker toe. T56c bewaakt dat.
 
 ## Gewijzigde bestanden
+
+### Van 4.8.0 naar 4.9.0
+
+Vervallen: geen bestanden. Er zijn ook geen nieuwe bestanden. De spreadsheet is niet van vorm veranderd.
+
+| Bestand | Wat |
+|---|---|
+| `js/schermen/prioriteiten.js` | De zeven schuiven, nu voor het tabblad. Loslaten bewaart |
+| `js/schermen/smaak.js`, `css/smaak.css` | Het hele tabblad **Prioriteiten**, met de gele balk onderin |
+| `js/schermen/voorstel.js` | Een voorstel gaat mee als je op het tabblad iets verandert |
+| `js/schermen/` weekmenu, cijfers, profiel | Knoppen die naar het nieuwe tabblad gaan. De oude plek met schuiven is weg |
+| `js/gegevens/weekmenu.js` | Prioriteiten voor elke week of voor één week bewaren, en terugzetten |
+| `js/plan/` uitleg, wensen | Wat je wint bij een ander menu, en kortere uitleg bij de schuiven |
+| `js/app.js`, `index.html`, `css/plan.css`, `js/gegevens/demo.js` | De naam van het tabblad, en bewaren als je meteen weggaat |
+| `sw.js`, `js/naamruimte.js` | Versie 4.9.0 |
+| `tests/` plan, weekmenu en `tests/e2e/` lekker, week, winkel | O15, Z28 en K14 tot en met K18 zijn nieuw. De tests van de schuiven gebruiken nu het tabblad |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt |
 
 ### Van 4.7.0 naar 4.8.0
 

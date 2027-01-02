@@ -64,6 +64,24 @@
     return uit;
   }
 
+  /** Komt er vaker langs wat jij wilt: comfortfood, vlees of vis, of iets van je lijstje? Alleen wat je zelf hebt ingesteld. → als verschillen() */
+  function lekkerder(nieuw, oud, ctx) {
+    const avonden = function (c) { return week.IDS.filter(function (id) { return week.soortVan(id) === 'diner' && c.perMoment[id] && c.perMoment[id].r; }).map(function (id) { return c.perMoment[id].r; }); };
+    const uit = [];
+    const zeg = function (code, past, doel, wat) { // meer dan je vroeg telt niet als winst
+      const tel = function (c) { return Math.min(doel, avonden(c).filter(past).length); };
+      const n = tel(nieuw) - tel(oud);
+      if (n) uit.push({ code: code, tekst: meer(n, 'avond', 'avonden') + ' ' + (n > 0 ? 'meer ' : 'minder ') + wat, goed: n > 0 });
+    };
+    const hoeveel = avonden(nieuw).length;
+    const dingen = function (c) { return new Set([].concat.apply([], avonden(c).map(function (r) { return FE.gegevens.lekker.inGerecht(r, ctx.profiel, ctx.ingredienten); }))).size; }; // twee keer kip is één ding
+    const d = dingen(nieuw) - dingen(oud);
+    if (d) uit.push({ code: 'lijstje', tekst: meer(d, 'ding', 'dingen') + ' ' + (d > 0 ? 'meer' : 'minder') + ' van je lijstje', goed: d > 0 });
+    zeg('comfort', function (r) { return !!meten.comfort(r); }, meten.comfortDoel(ctx.profiel, 'diner', hoeveel), 'comfortfood');
+    zeg('vlees', function (r) { return meten.vlees(r, ctx.ingredienten); }, meten.vleesDoel(ctx.profiel, 'diner', hoeveel), 'vlees of vis');
+    return uit;
+  }
+
   /** Welke maaltijden wisselen? → [{ id, van, naar }] met de namen van de gerechten */
   function wissels(nieuw, oud, zoek) {
     const naam = function (plan, id) {
@@ -167,5 +185,5 @@
     return verschillen(dit, goedkoper).filter(function (v) { return v.goed; }).sort(function (a, b) { return (standen[b.code] || 0) - (standen[a.code] || 0); }).slice(0, 3);
   }
 
-  FE.plan.uitleg = { dagtaken, koelkast, waaromWeek, samenvat, verschillen, wissels, waaromWissel, waaromLeeg, afwisseling, smaakredenen, opmaken, doelen: geschikt.doelen };
+  FE.plan.uitleg = { dagtaken, koelkast, waaromWeek, samenvat, verschillen, lekkerder, wissels, waaromWissel, waaromLeeg, afwisseling, smaakredenen, opmaken, doelen: geschikt.doelen };
 })(FE);
