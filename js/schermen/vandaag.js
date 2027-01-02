@@ -44,10 +44,10 @@
     }
 
     function toonPrijs(b) {
-      const c = b.cijfers;
+      const c = b.cijfers || b.uitkomst.manden.vrij || { volledig: false }; // zonder weekmenu tellen alleen je losse eetmomenten
       const nodig = b.uitkomst.behoefte.length;
       const budget = b.ctx.weekbudget;
-      const over = budget != null && c && c.volledig ? budget - b.ctx.betaald - c.cent : null;
+      const over = budget != null && c.volledig ? budget - b.ctx.betaald - c.cent : null;
       prijs.replaceChildren(el('button', { type: 'button', class: 'weekprijs', 'data-focus': 'weekprijs', onclick: function () { app.naarBon(); } },
         el('span', null, nodig ? 'Nog te kopen deze week' : 'Deze week'), el('strong', { class: 'getal', id: 'weekprijs' }, !nodig ? 'niets te kopen' : c.volledig ? geld.alsEuro(c.cent) : 'niet compleet'),
         el('small', { class: over != null && over < 0 ? 'te-veel' : null }, !nodig ? 'Alles is in huis of gekocht' : over == null ? (budget == null ? 'Nog geen weekbudget' : 'Niet elke prijs is bekend') : over < 0 ? geld.alsEuro(-over) + ' boven je budget' : geld.alsEuro(over) + ' over van ' + geld.alsEuro(budget))));

@@ -51,7 +51,7 @@ async function begin() {
   const tokens = [];
 
   async function apparaat(naam, opties) {
-    const { klok, zonderOpslag, dicht, ...rest } = opties || {};
+    const { klok, zonderOpslag, dicht, echtBegin, ...rest } = opties || {};
     const c = await browser.newContext(Object.assign({ locale: 'nl-NL', timezoneId: 'Europe/Amsterdam' }, rest));
     c.setDefaultTimeout(9000); // vlot melden als iets ontbreekt
     if (klok) await c.clock.install({ time: new Date(klok) }); // een vaste dag, zodat de week altijd hetzelfde is
@@ -101,13 +101,30 @@ async function begin() {
       p.on('console', function (m) { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fouten.push(naam + ': ' + m.text()); });
       await p.goto(basis);
       a.p = p;
+      await naarWeek(p);
+      // Ook na herladen verder op het weekmenu, zoals de stappen het verwachten.
+      const herlaad = p.reload.bind(p);
+      p.reload = async function (o) { const r = await herlaad(o); await naarWeek(p); return r; };
       return p;
     };
+    /** De meeste stappen gaan over de hele week in één raster. De telefoon begint op Vandaag en het weekmenu per dag: echtBegin: true laat dat zo. */
+    async function naarWeek(p) {
+      if (echtBegin) return;
+      await p.waitForFunction(function () { return window.FE && FE.app && FE.app.maandag; }, null, { timeout: 8000 });
+      await p.evaluate(function () { if (FE.app.weergave !== 'week') FE.app.zetWeergave('week'); if (FE.app.scherm === 'vandaag') FE.app.kiesScherm('menu'); });
+    }
     a.zetOffline = async function (w) { a.offline = w; await c.setOffline(w); };
     a.status = function (tekst) { return a.p.waitForFunction(function (t) { return document.getElementById('status').textContent.startsWith(t); }, tekst, { timeout: 8000 }); };
     a.foto = async function (n) { if (FOTO) await a.p.screenshot({ path: path.join(FOTO, naam + '-' + n + '.png') }); };
     a.knop = function (n) { return a.p.getByRole('button', { name: n, exact: true }); };
-    a.scherm = async function (n) { await a.p.locator('.schermen').getByRole('button', { name: n }).click(); };
+    /** Naar een scherm: bovenaan op de laptop, in de onderste balk op de telefoon. Prioriteiten staan daar onder Meer. */
+    a.scherm = async function (n) {
+      const naam = n === 'Voorraad en bon' ? 'Voorraad' : n;
+      if (await a.p.locator('.schermen').isVisible()) { await a.p.locator('.schermen').getByRole('button', { name: naam }).click(); return; }
+      const onder = { Weekmenu: 'Week', Boodschappen: 'Lijst', Voorraad: 'Voorraad', Vandaag: 'Vandaag' }[naam];
+      await a.p.locator('.onderbalk').getByRole('button', { name: onder || 'Meer', exact: true }).click();
+      if (!onder) await a.p.locator('dialog[open]').getByRole('button', { name: /^Mijn prioriteiten/ }).click();
+    };
     /** Naar je eigen week op het scherm Boodschappen, of een ander scherm. */
     a.eigenWeek = async function (n) { await a.knop('Mijn eigen week').click(); await a.scherm(n || 'Boodschappen'); };
     /** Verzonnen testgegevens in je eigen week, zie zaai.js. */
@@ -119,7 +136,7 @@ async function begin() {
       await a.p.waitForFunction(function () {
         const t = document.getElementById('status').textContent;
         return /^(Bijgewerkt om|Controleer)/.test(t) && !/wacht/.test(t);
-      }, null, { timeout: 25000 });
+      }, null, { timeout: 25000 }).catch(async function (e) { throw new Error('niet verstuurd, status: ' + await a.p.locator('#status').innerText() + '. ' + e.message); });
     };
     /** Meer, Google Sheets, Nu synchroniseren */
     a.nu = async function () {

@@ -11,7 +11,9 @@
   function maak() {
     let stand = pasta.begin();
     const fouten = {};           // veld → uitleg, zolang de invoer niet klopt
-    const bon = FE.schermen.kassabon.maak('proef-bon', false, null, true);
+    let gekozen = 'ingredient:penne';  // waarvan zie je waar het blijft? Tik op een bonregel voor een ander product
+    const bon = FE.schermen.kassabon.maak('proef-bon', false, null, true, function (id) { gekozen = id; reken(); waarheen.scrollIntoView({ block: 'nearest' }); });
+    const waarheen = el('section', { class: 'proef-verdeling', 'aria-live': 'polite', 'aria-label': 'Waar blijft dit product?' });
     const eten = el('div', { class: 'eten-lijst' });
     const foutvak = el('div', { class: 'fout', role: 'alert' });
     const velden = el('div', { class: 'proef-winkel' });
@@ -103,10 +105,25 @@
         return el('article', { class: 'eetmoment' }, FE.schermen.eten.blaadje(m.datum), el('h3', null, m.naam), FE.schermen.eten.tabel(m, u, namen));
       }));
       bon.toon(u);
+      toonVerdeling(invoer, u, namen.get(gekozen));
+    }
+
+    /** Wat je had en kocht, en waar het heen gaat. Dezelfde zin en balk als bij je eigen producten. */
+    function toonVerdeling(invoer, u, i) {
+      const partij = invoer.partijen.find(function (p) { return p.ingredientId === i.id; });
+      const delen = invoer.eetmomenten.map(function (m) { const x = m.ingredienten.find(function (y) { return y.ingredientId === i.id; }); return { id: m.id, naam: m.naam, datum: m.datum, aantal: x ? x.hoeveelheid.aantal : 0 }; }).filter(function (d) { return d.aantal; });
+      const gebruikt = delen.reduce(function (n, d) { return n + d.aantal; }, 0);
+      const rest = u.manden.vrij ? u.manden.vrij.resten.find(function (r) { return r.ingredientId === i.id; }) : null;
+      const kast = partij ? partij.begin : 0;
+      if (kast == null || !rest || rest.totaal == null) { waarheen.replaceChildren(el('h3', null, i.naam), el('p', null, 'Vul eerst alles in. Dan zie je waar het blijft.')); return; }
+      const v = { kast: kast, koop: Math.max(0, rest.totaal + gebruikt - kast), delen: delen, gebruikt: gebruikt, over: rest.totaal, tekort: 0 };
+      waarheen.replaceChildren(el('h3', null, 'Waar blijft de ' + i.naam.toLowerCase() + '?'), el('p', { class: 'verdeelzin', 'data-verdeling': i.id }, FE.schermen.samenhang.zin(v, i.eenheid, partij ? partij.plaats : 'voorraadkast') + '.'), FE.schermen.samenhang.balk(v),
+        el('ul', { class: 'verdeellijst' }, delen.map(function (d) { return el('li', null, el('span', null, el('span', { class: 'verdeel-dag' }, datum.dagnaam(d.datum).slice(0, 2)), el('span', { class: 'verdeel-naam' }, d.naam), el('span', { class: 'getal' }, alsTekst(d.aantal, i.eenheid)))); })));
     }
 
     function herstel() {
       stand = pasta.begin();
+      gekozen = 'ingredient:penne';
       Object.keys(fouten).forEach(function (k) { delete fouten[k]; });
       penne.value = hoeveelheid.getal(stand.penne);
       penne.setAttribute('aria-invalid', 'false');
@@ -120,7 +137,7 @@
     return {
       kop: [el('h1', null, 'Demoweek'), el('p', null, datum.periode(pasta.DEMOWEEK) + ', alles is verzonnen'),
         knop('Herstel voorbeeld', '', function () { herstel(); toast('Het voorbeeld staat weer in de beginstand'); })],
-      delen: { voorraad: voorraad, eten: [el('h2', null, 'Twee keer eten'), eten], winkel: [el('h2', null, 'In de winkel'), velden], bon: bon.delen },
+      delen: { voorraad: voorraad, eten: [el('h2', null, 'Twee keer eten'), waarheen, eten], winkel: [el('h2', null, 'In de winkel'), velden], bon: bon.delen },
       herstel: herstel
     };
   }

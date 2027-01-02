@@ -24,7 +24,7 @@
 
   function maak(app) {
     const houder = document.getElementById('scherm-menu');
-    const v = app.voorstel = FE.schermen.voorstel.maak(app, function () { if (app.scherm === 'menu') straks(); else if (app.scherm === 'smaak') app.toonPrioriteiten(); else app.toon(); });
+    const v = app.voorstel = FE.schermen.voorstel.maak(app, function () { if (app.scherm === 'menu') toon(); else if (app.scherm === 'smaak') app.toonPrioriteiten(); else app.toon(); });
     const bon = FE.schermen.kassabon.maak('menu-bon', true, function () { return FE.schermen.prijszoeker.startknop(app, '', 'bon-prijzen'); }, false, function (id) { app.koelkast.kiesProduct(id); });
     let filter = 'alles';
     let kijk = 'voorstel'; // of 'nu': wat laat het raster zien zolang er een voorstel is

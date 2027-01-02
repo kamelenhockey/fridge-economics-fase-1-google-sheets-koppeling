@@ -14,7 +14,7 @@ textarea { width: 100%; min-height: 7.5rem; padding: .7rem .8rem; border: 1.5px 
 .plank li:first-child { border-top: 0; }
 .partij-naam { min-width: 0; line-height: 1.25; }
 .partij-naam .knop.tekst { overflow-wrap: anywhere; }
-.partij-naam .knop.tekst { line-height: 1.2; }
+.partij-naam .knop.tekst { min-width: 44px; line-height: 1.2; text-align: left; }
 .partij-naam small { display: block; padding-bottom: .2rem; }
 .partij-naam .snel { color: var(--inkt); font-weight: 600; }
 .partij-naam .snel::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 2px; background: var(--boter); box-shadow: 0 0 0 1px #c49a1f; }

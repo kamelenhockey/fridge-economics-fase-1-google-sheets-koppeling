@@ -202,9 +202,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     });
     await a.p.locator('.regel', { hasText: 'Mijn vondst' }).waitFor();
     eis(/eigen prijs|zelf/i.test(await a.tekst('.regel:has-text("Mijn vondst") small')), naam + ': ' + await a.tekst('.regel:has-text("Mijn vondst")'));
-    eis(!(await a.op('kopieer-ah').isVisible()), 'kopieerknoppen zitten achter één regel');
-    await a.klik('klap-deel-ah');
-    await a.op('kopieer-ah').waitFor();
+    eis(await a.op('kopieer-ah').isVisible(), 'de kopieerknop staat meteen bij de producten van die winkel');
     await a.past('Boodschappen');
   });
 
@@ -260,7 +258,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     await a.p.locator('dialog h2', { hasText: 'Comfortfood op prijs' }).waitFor();
     const klopt = async function () { return a.p.evaluate(function () {
       const ids = Array.from(document.querySelectorAll('dialog [data-gerecht]')).map(function (x) { return x.dataset.gerecht; });
-      const r = ids.map(function (id) { return FE.plan.recept.maak(FE.gegevens.gerechten.lees(id, 1), null); });
+      const r = ids.map(function (id) { return FE.plan.recept.maak(FE.gegevens.recepten.RECEPTEN.find(function (r) { return r.id === id; }) || FE.gegevens.gerechten.lees(id, 1), null); });
       const per = {};
       r.forEach(function (x) { per[x.familie] = (per[x.familie] || 0) + 1; });
       return { n: r.length, comfort: r.every(function (x) { return FE.plan.meten.comfort(x); }), vaakst: Math.max.apply(null, Object.values(per)) };
@@ -272,7 +270,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     await a.scherm('Weekmenu');
     await a.klik('goedkoop');
     await a.p.locator('dialog [data-focus="comfort"]').click();
-    await a.p.waitForFunction(function () { return Array.from(document.querySelectorAll('dialog [data-gerecht]')).every(function (x) { return FE.plan.meten.comfort(FE.plan.recept.maak(FE.gegevens.gerechten.lees(x.dataset.gerecht, 1), null)); }); });
+    await a.p.waitForFunction(function () { return Array.from(document.querySelectorAll('dialog [data-gerecht]')).every(function (x) { return FE.plan.meten.comfort(FE.plan.recept.maak(FE.gegevens.recepten.RECEPTEN.find(function (r) { return r.id === x.dataset.gerecht; }) || FE.gegevens.gerechten.lees(x.dataset.gerecht, 1), null)); }); });
     k = await klopt();
     eis(k.n >= 8 && k.vaakst <= 2, 'ook met de schakelaar bij Goedkope gerechten: ' + JSON.stringify(k));
     await a.p.keyboard.press('Escape');
@@ -309,7 +307,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
   const inLijst = function (a) { return a.p.evaluate(function () {
     const ctx = FE.app.voorstel.basis().ctx;
     const nep = FE.plan.wensen.VERVANGERS.map(FE.kern.soorten.ingredientId);
-    const l = Array.from(document.querySelectorAll('dialog [data-gerecht]')).map(function (x) { return FE.plan.recept.maak(FE.gegevens.gerechten.lees(x.dataset.gerecht, 1) || ctx.recepten.find(function (r) { return r.id === x.dataset.gerecht; }), null); });
+    const l = Array.from(document.querySelectorAll('dialog [data-gerecht]')).map(function (x) { return FE.plan.recept.maak(FE.gegevens.recepten.RECEPTEN.find(function (r) { return r.id === x.dataset.gerecht; }) || FE.gegevens.gerechten.lees(x.dataset.gerecht, 1), null); });
     return { n: l.length, vlees: l.filter(function (r) { return FE.plan.meten.vlees(r, ctx.ingredienten); }).length, nep: l.filter(function (r) { return r.ingredienten.some(function (y) { return nep.indexOf(y.ingredientId) !== -1; }); }).length };
   }); };
 
@@ -443,7 +441,7 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
       gelijk(await bewaard(a), ['100 70 60 45 80 65 75', '100 70 60 45 80 65 75'], 'de nieuwe week gebruikt ze');
       await a.klik('klap-meer-keuzes');
       eis(!(await a.p.locator('#scherm-menu .prioriteit').count()), 'geen tweede plek met schuiven');
-      await a.klik('prioriteiten');
+      await a.scherm('Prioriteiten');
       await schuif(a, 'kosten', 0);
       await schuif(a, 'kookwerk', 100);
       eis(/^€ \d+,\d\d in plaats van € \d+,\d\d/.test(await a.tekst('.live')), 'de balk zegt wat het doet: ' + await a.tekst('.live'));

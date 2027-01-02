@@ -65,7 +65,6 @@
   .prio-rij .prioriteiten-knop { flex: 1.1 1 0; min-width: 0; padding: .35rem .7rem; }
   .prio-rij .planner-knoppen { flex: 1 1 0; }
   .prio-rij .planner-knoppen .knop { width: 100%; padding-inline: .5rem; line-height: 1.2; }
-  .menu-kop { flex-wrap: nowrap; }
   .planner-kop { margin-bottom: .5rem; }
 
   /* Lijst */
@@ -87,6 +86,10 @@
   .keuken-tekst #week-nu { padding-inline: .3rem; }
   .kasttabs button { font-size: .8438rem; padding: 0 .1rem; }
   .onderbalk button { font-size: .75rem; }
+  /* Zeven dagen naast elkaar op 320 breed: elke dag blijft 44 breed om te tikken */
+  .dagstrook, .tijddagen { gap: 0; width: 308px; margin-inline: calc(50% - 154px); }
+  .tijdstappen { gap: 0; }
+  .tijdstappen button { padding: 0; font-size: .875rem; }
 }
 @media (max-width: 859px) and (orientation: landscape) and (max-height: 480px) {
   :root { --onderbalk: 46px; }

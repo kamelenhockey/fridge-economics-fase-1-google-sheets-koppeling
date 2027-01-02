@@ -282,7 +282,7 @@ const DEEL = process.argv[2] || 'rest';
     const nodig = Array.from(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/(?:src|href)="([^"#]+)"/g), function (x) { return x[1]; });
     const lijst = Array.from(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/'([\w./-]+\.(?:html|js|css|png|svg|woff2|webmanifest))'/g), function (x) { return x[1]; });
     eis(nodig.every(function (n) { return lijst.includes(n); }), 'ontbreekt in sw.js: ' + nodig.filter(function (n) { return !lijst.includes(n); }));
-    const inMap = ['css', 'img'].flatMap(function (m) { return fs.readdirSync(path.join(ROOT, m)).map(function (n) { return m + '/' + n; }); });
+    const inMap = ['css'].flatMap(function (m) { return fs.readdirSync(path.join(ROOT, m)).map(function (n) { return m + '/' + n; }); });
     eis(inMap.every(function (n) { return lijst.includes(n); }), 'ontbreekt in sw.js: ' + inMap.filter(function (n) { return !lijst.includes(n); }));
     eis(lijst.every(function (n) { return fs.existsSync(path.join(ROOT, n)); }), 'sw.js noemt een bestand dat niet bestaat');
     const cdp = await laptop.c.newCDPSession(laptop.p);

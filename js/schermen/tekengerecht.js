@@ -306,7 +306,7 @@
     const s = hoe(r, namen);
     if (!s || !SOORT[s]) return null;
     namen.roer = /roer/i.test(r.familie || r.naam || '');
-    const svg = vorm('svg', { viewBox: '0 0 100 100', class: 'plaatje', 'aria-hidden': 'true', focusable: 'false', 'data-gerecht': s });
+    const svg = vorm('svg', { viewBox: '0 0 100 100', class: 'plaatje', 'aria-hidden': 'true', focusable: 'false', 'data-tekening': s });
     svg.append.apply(svg, SOORT[s](namen, dobbel(r.id || r.naam || '')));
     return svg;
   }

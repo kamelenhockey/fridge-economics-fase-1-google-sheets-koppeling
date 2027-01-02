@@ -226,7 +226,7 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' '); };
     await tel.p.reload();
     await tel.p.locator('#bon-totaal').waitFor();
     gelijk(await bedragen(tel), '€ 8,20 | € 9,80 | € 9,15', 'offline');
-    eis(await tel.p.evaluate(function () { return document.querySelector('.kasten').naturalWidth > 0; }), 'tekening offline');
+    eis(await tel.p.evaluate(function () { return document.querySelectorAll('#scherm-bon .kastplek svg path').length > 5; }), 'getekende koelkast offline');
     await tel.zetOffline(false);
   });
 
@@ -256,8 +256,8 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' '); };
       return a.p.evaluate(function () {
         const zicht = function (e) { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
         const naam = function (e) { return e.id || e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30); };
-        const klein = Array.from(document.querySelectorAll('#scherm-bon button, .schermen button, #scherm-bon .dagen label, #scherm-bon .schakelaar, #scherm-bon .bon-keuze label'))
-          .filter(zicht).filter(function (e) { return e.getBoundingClientRect().height < 43.5; }).map(naam);
+        const klein = Array.from(document.querySelectorAll('#scherm-bon button, .schermen button, .onderbalk button, #scherm-bon .dagen label, #scherm-bon .schakelaar, #scherm-bon .bon-keuze label'))
+          .filter(zicht).filter(function (e) { return e.getBoundingClientRect().height < (e.matches('.bonknop') && matchMedia('(pointer: fine)').matches ? 24 : 43.5); }).map(naam); // met de muis mag een regel op de bon zo hoog zijn als de regel zelf
         const zoom = Array.from(document.querySelectorAll('#scherm-bon input:not([type=radio]):not([type=checkbox]), #scherm-bon select')).filter(zicht)
           .filter(function (e) { return parseFloat(getComputedStyle(e).fontSize) < 16; }).map(naam);
         const zonder = Array.from(document.querySelectorAll('#scherm-bon input, #scherm-bon select')).filter(function (e) { return !e.labels.length && !e.getAttribute('aria-label'); }).length;
