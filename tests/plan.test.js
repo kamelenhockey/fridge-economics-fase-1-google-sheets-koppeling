@@ -6,6 +6,7 @@
   'use strict';
   const { week: W, geschikt, recept, wensen, rangschik, zoeken, planner, uitleg, kosten, meten } = FE.plan;
   const { RECEPTEN } = FE.gegevens.recepten;
+  const EERSTE = RECEPTEN.slice(0, 23); // de eerste reeks: 5 ontbijten, 6 lunches en 12 avondmaaltijden. Genoeg om een regel op de grens te testen
   const { AANGENOMEN, PER_ID } = FE.gegevens.spullen;
   const D = FE.gegevens.weekdemo;
   const WEEK = D.WEEK;
@@ -368,7 +369,7 @@
     const u = bon(p, ctx);
     t.gelijk([W.telling(p).eetmomenten, W.telling(p).porties, W.controles(p, ctx.zoek, ctx)], [15, 15, []]);
     t.waar(u.manden.vrij.volledig && u.manden.ah.volledig && u.manden.jumbo.volledig && u.manden.vrij.cent <= D.BUDGET, 'binnen budget: ' + u.manden.vrij.cent);
-    t.gelijk([RECEPTEN.length, W.SOORTEN.map(function (s) { return RECEPTEN.filter(function (r) { return r.soorten[0] === s; }).length; })], [23, [5, 6, 12]]);
+    t.gelijk([RECEPTEN.length, W.SOORTEN.map(function (s) { return RECEPTEN.filter(function (r) { return r.soorten[0] === s; }).length; })], [34, [7, 9, 18]]);
     const bekend = Object.keys(D.CATALOGUS).map(ing);
     RECEPTEN.forEach(function (r) {
       recept.manieren(r).forEach(function (x) {
@@ -413,7 +414,7 @@
   });
 
   test('Z03', 'Bij een kleine week vindt het zoeken hetzelfde als alles uitproberen', async function (t) {
-    const ctx = omgeving({ voorraad: [['Penne', 200], ['Uien', 200]] });
+    const ctx = omgeving({ recepten: EERSTE, voorraad: [['Penne', 200], ['Uien', 200]] });
     const p = plan(voor('ma di wo do', 'diner', function () { return kook(null); }));
     const pl = planner.maak(p, ctx, wensen.BEGIN);
     zoeken.ineens(pl.bereid());
@@ -429,7 +430,7 @@
 
   test('Z04', 'Harde afwisseling: hooguit één keer hetzelfde lukt met vijf avonden, zes verschillende ontbijten niet', async function (t) {
     const zoek = function (soort, profiel, dagen) {
-      const pl = planner.maak(plan(voor(dagen || 'ma di wo do vr', soort, function () { return kook(null); })), omgeving({ profiel: profiel, vandaag: '2027-01-03' }), wensen.BEGIN);
+      const pl = planner.maak(plan(voor(dagen || 'ma di wo do vr', soort, function () { return kook(null); })), omgeving({ recepten: EERSTE, profiel: profiel, vandaag: '2027-01-03' }), wensen.BEGIN);
       zoeken.ineens(pl.bereid());
       return pl.kies(nul({ kosten: 100 }));
     };
@@ -875,7 +876,7 @@
     const gewoon = week(200, {});
     t.waar(gewoon.keer === 3 && gewoon.soorten >= 2, 'wie niets instelt, krijgt drie avonden: ' + JSON.stringify(gewoon));
     t.gelijk(week(200, lijstje({ gerecht: { comfort: 'nooit' } })).keer, 0, 'nooit is nooit');
-    t.gelijk(week(4000, {}).keer, 0, 'voor € 40 per pak hoeft het niet');
+    t.gelijk(week(4000, {}, { recepten: EERSTE }).keer, 0, 'voor € 40 per pak hoeft het niet'); // met de tweede reeks erbij kost de gehaktbal hier maar 60 cent meer
     // Je budget blijft de grens, en "Alleen op prijs" blijft alleen op prijs.
     const krap = week(200, {}, { budget: geen.cent + 100 });
     t.waar(krap.cent <= geen.cent + 100, 'binnen budget: ' + JSON.stringify(krap));

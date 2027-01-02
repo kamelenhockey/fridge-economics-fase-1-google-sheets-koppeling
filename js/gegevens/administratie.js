@@ -246,6 +246,12 @@
     return invullen.zet(stand, 'gegeten', id, { week: week, plek: plek, datum: dag, bereidingId: b.recordId, naam: b.velden.naam, porties: Math.max(1, W.eters(plan, m)) });
   }
 
+  /** Wat gebeurt er met de porties die over zijn? f: { vriezer: zoveel porties in het vriesvak } of { op: true }. Wat je kookte en gebruikte blijft staan. */
+  function bewaarPorties(stand, id, f) {
+    const r = stand.records.get(id);
+    return r && !r.verwijderd && r.recordType === 'bereiding' ? invullen.gewijzigd(r, f) : [];
+  }
+
   // ---------- Tellen en los verbruiken ----------
 
   /** Een nieuwe telling vervangt alles wat er eerder af ging. hoeveelheid mag een schatting hebben. */
@@ -307,5 +313,5 @@
     }).map(function (p) { return 'Van ' + namen.get(p.ingredientId).naam.toLowerCase() + ' is meer gebruikt dan er lag. Tel even na wat je nog hebt.'; });
   });
 
-  FE.gegevens.administratie = { WINKELS, kassaprijs, betaald, kassa, bedrag, winkelprijs, gekochteLosse, koop, voorraadvoordeel, kookvoorstel, kook, eetRestje, tel, verbruik, afhankelijk, terug };
+  FE.gegevens.administratie = { WINKELS, kassaprijs, betaald, kassa, bedrag, winkelprijs, gekochteLosse, koop, voorraadvoordeel, kookvoorstel, kook, eetRestje, bewaarPorties, tel, verbruik, afhankelijk, terug };
 })(FE);

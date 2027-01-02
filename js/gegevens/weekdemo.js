@@ -64,7 +64,18 @@
     'Tomatenblokjes': [['ah', 400, 79, 'blik'], ['jumbo', 400, 75, 'blik']],
     'Noedels': [['ah', 250, 125], ['jumbo', 250, 119]],
     'Tofu': [['ah', 375, 249], ['jumbo', 375, 239]],
-    'Courgette': [['ah', 1, 95, 'los'], ['jumbo', 1, 89, 'los']]
+    'Courgette': [['ah', 1, 95, 'los'], ['jumbo', 1, 89, 'los']],
+    'Ham': [['ah', 150, 215, 'plakken'], ['jumbo', 150, 205, 'plakken']],
+    'Mozzarella': [['ah', 125, 99], ['jumbo', 125, 95]],
+    'Pesto': [['ah', 190, 199, 'pot'], ['jumbo', 190, 189, 'pot']],
+    'Hamburgers': [['ah', 2, 349], ['jumbo', 4, 599]],
+    'Hamburgerbroodjes': [['ah', 4, 149], ['jumbo', 4, 145]],
+    'Macaroni': [['ah', 500, 125], ['jumbo', 500, 119]],
+    'Kookroom': [['ah', 250, 129], ['jumbo', 250, 125]],
+    'Spekblokjes': [['ah', 250, 299], ['jumbo', 250, 289]],
+    'Doperwten': [['ah', 450, 139, 'diepvries'], ['jumbo', 450, 129, 'diepvries']],
+    'Satésaus': [['ah', 300, 249], ['jumbo', 300, 239]],
+    'Sperziebonen': [['ah', 400, 199], ['jumbo', 400, 189]]
   };
   // winkel, naam, regel, ingrediënten, kaart, hooguit zo vaak, t/m welke dag van de week
   const ACTIES = [

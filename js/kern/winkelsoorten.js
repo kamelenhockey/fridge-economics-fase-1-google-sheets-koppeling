@@ -66,7 +66,8 @@
     tab: 'Historie',
     velden: {
       week: datum.isMaandag, plek: ofLeeg(plek), eetmomentId: ofLeeg(verwijzing), datum: datum.isDatum, naam: tekst(160), receptId: ofLeeg(verwijzing), familie: ofLeeg(tekst(120)),
-      porties: heel(0, 60), eters: heel(0, 50), gebruikt: lijst(60, gebruik), tekort: lijst(60, gebruik), basis: lijst(60, verwijzing), eerstOp: lijst(60, verwijzing)
+      porties: heel(0, 60), eters: heel(0, 50), gebruikt: lijst(60, gebruik), tekort: lijst(60, gebruik), basis: lijst(60, verwijzing), eerstOp: lijst(60, verwijzing),
+      vriezer: heel(0, 60), op: janee // sinds fase 5: zoveel bewaarde porties liggen in het vriesvak, en is alles wat over was weg?
     },
     verplicht: ['week', 'datum', 'naam', 'porties', 'gebruikt'],
     hoogste: ['datum', 'tekort', 'basis', 'eerstOp'],
@@ -122,6 +123,8 @@
   V.aankopen = ['aankopen', function (w) { return w.length + ' regels'; }];
   V.referentie = ['prijs bij één winkel', function (w) { return Object.keys(w).map(function (k) { return (WINKELNAAM[k] || k) + ' ' + euro(w[k]); }).join(', '); }];
   V.gebruikt = ['gebruikt', function (w) { return w.map(function (g) { return hoeveelheid.getal(g.aantal) + ' ' + g.eenheid + ' ' + g.ingredientId.replace(/^ingredient:/, ''); }).join(', ') || 'Niets'; }];
+  V.vriezer = ['porties in het vriesvak'];
+  V.op = ['restjes op of weg', jaNee];
   V.tekort = ['kwam tekort', V.gebruikt[1]];
   V.voorraadCent = ['voordeel van je voorraad', euro];
   V.status = ['status', function (w) { return { bevestigd: 'Doet mee', controle: 'Controle nodig', uit: 'Uitgeschakeld' }[w] || w; }];
