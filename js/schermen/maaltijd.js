@@ -126,7 +126,7 @@
       const x = rec ? rec.velden : null;
       const eet = m.wat === 'rest';
       const naam = x ? x.naam : r ? r.naam : 'Deze maaltijd';
-      return el('section', { class: 'gekozen' }, el('div', { class: 'gekozen-kop' }, plaatje(r ? r.beeld : { vorm: 'leeg' }), el('div', null, el('h3', null, (eet ? 'Restje ' + klein(naam) : naam)),
+      return el('section', { class: 'gekozen' }, el('div', { class: 'gekozen-kop' }, plaatje(r ? r.beeld : { vorm: 'leeg' }, r), el('div', null, el('h3', null, (eet ? 'Restje ' + klein(naam) : naam)),
         el('p', null, (eet ? 'Gegeten' : 'Gekookt') + (x ? ' op ' + datum.lang(x.datum) + (x.porties ? ', ' + x.porties + (x.porties === 1 ? ' portie' : ' porties') : '') : '') + '.'))),
         el('p', { class: 'klein' }, eet ? 'Dit restje vraagt geen nieuwe boodschappen.' : 'De ingrediënten zijn van je voorraad af. Deze maaltijd verandert niet meer vanzelf.'),
         el('div', { class: 'knoppen' }, knop('Draai terug', '', function () { aankoop.terug(app, [rec.recordId], null, naam + ' staat weer op je menu'); }, { 'data-focus': 'draai-terug', disabled: !rec }), r && !eet ? knop('Bekijk recept', '', function () { naar('recept'); }, { 'data-focus': 'recept' }) : null));
@@ -158,7 +158,7 @@
     function gekozen(b, m, r) {
       const x = b.cijfers.perMoment[id];
       const kijk = x && x.b ? Array.from(new Set(x.b.kijk)) : [];
-      return el('section', { class: 'gekozen' }, el('div', { class: 'gekozen-kop' }, plaatje(r.beeld), el('div', null, el('h3', null, r.naam), waarom(b, m, r))), feiten(b, m, r),
+      return el('section', { class: 'gekozen' }, el('div', { class: 'gekozen-kop' }, plaatje(r.beeld, r), el('div', null, el('h3', null, r.naam), waarom(b, m, r))), feiten(b, m, r),
         kijk.length ? el('ul', { class: 'punten klein' }, kijk.map(function (t) { return el('li', null, t); })) : null,
         el('div', { class: 'knoppen' }, knop('Wissel gerecht', 'hoofd', function () { naar('wissel'); }, { 'data-focus': 'wissel' }), knop('Zelf kiezen', '', function () { naar('alle'); }, { 'data-focus': 'alle' }), knop('Bekijk recept', '', function () { naar('recept'); }, { 'data-focus': 'recept' })),
         schakel('Zet dit gerecht vast', m.vast, function (aan) { zet({ vast: aan }); }, 'vast'));
@@ -181,7 +181,7 @@
       }).filter(function (x) { return x.nee.every(function (y) { return y.code !== 'volgorde'; }); });
       return el('section', null, el('h3', null, 'Restje van welke maaltijd?'), bronnen.length ? el('div', { class: 'opties' }, bronnen.map(function (x) {
         return el('button', { type: 'button', class: 'optie', disabled: !!x.nee.length, 'aria-pressed': String(m.van === x.m.id), 'data-focus': 'bron-' + x.m.id, onclick: function () { zet({ wat: 'rest', van: x.m.id, recept: null, vast: false }); } },
-          plaatje(x.r && x.r.beeld), el('span', null, el('strong', null, x.r ? x.r.naam : x.m.recept.naam), el('span', null, hoofd(W.naamVan(x.m.id))), x.nee.length ? el('small', null, x.nee[0].tekst) : el('small', null, 'Dan kook je ' + (W.porties(b.plan, x.m.id) + (m.van === x.m.id ? 0 : m.eten)) + ' porties.')));
+          plaatje(x.r && x.r.beeld, x.r), el('span', null, el('strong', null, x.r ? x.r.naam : x.m.recept.naam), el('span', null, hoofd(W.naamVan(x.m.id))), x.nee.length ? el('small', null, x.nee[0].tekst) : el('small', null, 'Dan kook je ' + (W.porties(b.plan, x.m.id) + (m.van === x.m.id ? 0 : m.eten)) + ' porties.')));
       })) : el('p', { class: 'klein' }, 'Er staat eerder in de week geen maaltijd waarvan je iets kunt bewaren.'));
     }
 
@@ -279,7 +279,7 @@
       const nieuw = c ? c.over.filter(function (o) { const oud = b.cijfers.over.find(function (y) { return y.ingredientId === o.ingredientId; }); return !oud || o.totaal > oud.totaal; }) : [];
       const minder = c ? b.cijfers.over.filter(function (o) { return !c.over.some(function (y) { return y.ingredientId === o.ingredientId; }); }) : [];
       const over = nieuw.length ? 'Vers over: ' + nieuw.slice(0, 2).map(function (o) { return alsTekst(o.totaal, o.eenheid) + ' ' + o.naam.toLowerCase(); }).join(' en ') + '.' : minder.length ? 'Er blijft geen ' + minder.slice(0, 2).map(function (o) { return o.naam.toLowerCase(); }).join(' of ') + ' meer over.' : c ? 'Geen extra vers over.' : '';
-      return el('button', Object.assign({ type: 'button', class: 'optie', onclick: klik }, extra), plaatje(x.r.beeld), el('span', null, el('strong', null, x.r.naam), el('span', null, t), over ? el('small', null, over) : null));
+      return el('button', Object.assign({ type: 'button', class: 'optie', onclick: klik }, extra), plaatje(x.r.beeld, x.r), el('span', null, el('strong', null, x.r.naam), el('span', null, t), over ? el('small', null, over) : null));
     }
     async function kies(plan) { if (await pas(plan)) naar('maaltijd'); }
 
@@ -321,7 +321,7 @@
       const naam = function (i) { return (b.ctx.ingredienten.get(i) || { naam: 'onbekend' }).naam; };
       const { PER_ID } = FE.gegevens.spullen;
       const manieren = recept.manieren(b.ctx.recepten.find(function (x) { return x.id === r.id && x.versie === r.versie; }) || { ingredienten: [], varianten: [], id: r.id });
-      return [el('div', { class: 'gekozen-kop' }, plaatje(r.beeld), el('div', null, el('h3', null, r.naam), el('p', { class: 'klein' }, 'Voor ' + n + (n === 1 ? ' portie' : ' porties')))),
+      return [el('div', { class: 'gekozen-kop' }, plaatje(r.beeld, r), el('div', null, el('h3', null, r.naam), el('p', { class: 'klein' }, 'Voor ' + n + (n === 1 ? ' portie' : ' porties')))),
         manieren.length > 1 ? el('section', null, el('h3', null, 'Zo kun je het ook maken'), el('div', { class: 'opties' }, manieren.map(function (x) {
           const o = W.beoordeel(b.plan, id, x, b.ctx);
           return el('button', { type: 'button', class: 'optie', 'aria-pressed': String((x.variant || null) === (r.variant || null)), disabled: !o.ok, 'data-focus': 'variant-' + x.variant, onclick: function () { pas(W.kies(b.plan, id, x, b.ctx)); } }, el('span', null, el('strong', null, x.naam), o.ok ? null : el('small', null, o.redenen[0].tekst)));

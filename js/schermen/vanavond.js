@@ -28,7 +28,7 @@
             if (app.maandag !== week) app.kiesWeek(week);
             w.sluit();
             app.voorstel.bewaar(W.kies(plan, uit.id, x.r, ctx), { tekst: 'Vanavond: ' + x.r.naam.toLowerCase() });
-          } }, FE.schermen.plaatjes.gerecht(x.r.beeld), el('span', null, el('strong', null, x.r.naam), el('span', null, 'Klaar in ' + x.b.tijd.totaal + ' min, ' + x.b.tijd.actief + ' min werk.'),
+          } }, FE.schermen.plaatjes.gerecht(x.r.beeld, x.r), el('span', null, el('strong', null, x.r.naam), el('span', null, 'Klaar in ' + x.b.tijd.totaal + ' min, ' + x.b.tijd.actief + ' min werk.'),
             el('small', null, !x.mist.length ? 'Alles is in huis.' : 'Nog nodig: ' + x.mist.map(function (m) { return alsTekst(m.aantal, m.eenheid) + ' ' + ctx.ingredienten.get(m.ingredientId).naam.toLowerCase(); }).join(', ') + '.' + (x.extraCent != null ? ' ' + geld.alsEuro(Math.max(0, x.extraCent)) + ' extra op je bon.' : ''))));
         })) : el('p', { class: 'kader' }, zonder ? 'Met wat er nu vrij in huis is, kun je geen van deze gerechten helemaal maken.' : 'Geen gerecht past vanavond bij je smaak, tijd en keuken.'),
         zonder && !lijst.length ? knop('Laat ook gerechten met boodschappen zien', '', function () { zonder = false; w.teken(); }) : null] };

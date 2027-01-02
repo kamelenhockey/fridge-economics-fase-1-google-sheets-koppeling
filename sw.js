@@ -26,7 +26,7 @@ const BESTANDEN = [
   'js/google/api.js', 'js/google/toegang.js', 'js/google/bestand.js',
   'js/sync/slot.js', 'js/sync/motor.js', 'js/sync/koppeling.js', 'js/sync/planner.js', 'js/sync/status.js', 'js/sync/verbinding.js',
   'js/schermen/dom.js', 'js/schermen/week.js', 'js/schermen/voorraad.js', 'js/schermen/eten.js', 'js/schermen/kassabon.js', 'js/schermen/proef.js',
-  'js/schermen/vragen.js', 'js/schermen/keuken.js', 'js/schermen/tafel.js', 'js/schermen/plaatjes.js', 'js/schermen/velden.js', 'js/schermen/voorstel.js',
+  'js/schermen/vragen.js', 'js/schermen/keuken.js', 'js/schermen/tafel.js', 'js/schermen/plaatjes.js', 'js/schermen/tekenproduct.js', 'js/schermen/tekengerecht.js', 'js/schermen/velden.js', 'js/schermen/voorstel.js',
   'js/schermen/prioriteiten.js', 'js/schermen/maaltijd.js', 'js/schermen/weekinstellen.js', 'js/schermen/inventaris.js', 'js/schermen/profiel.js', 'js/schermen/smaak.js',
   'js/schermen/budgetten.js', 'js/schermen/vanavond.js', 'js/schermen/cijfers.js', 'js/schermen/weekmenu.js', 'js/schermen/verschil.js', 'js/schermen/google.js',
   'js/schermen/meer.js', 'js/schermen/balk.js',

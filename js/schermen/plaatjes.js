@@ -16,7 +16,10 @@
     STROOI.forEach(function (p) { svg.append(vorm('circle', { cx: p[0], cy: p[1], r: 1.5, fill: b.strooi })); });
   }
 
-  function gerecht(beeld) {
+  /** r: het recept. Dan tekenen we wat er echt in zit. Zonder recept een bord in de kleuren van beeld. */
+  function gerecht(beeld, r) {
+    const echt = r ? FE.schermen.tekengerecht.teken(r) : null;
+    if (echt) return echt;
     const b = beeld || { vorm: 'leeg' };
     const svg = blad(72, 'plaatje');
     if (b.vorm === 'kom' || b.vorm === 'soep') {

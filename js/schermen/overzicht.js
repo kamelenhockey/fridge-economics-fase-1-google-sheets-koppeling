@@ -73,7 +73,7 @@
         el('p', null, 'Dit bederft het eerst. Bij elk product staat één gerecht voor volgende week.'),
         alle.length ? el('ul', { class: 'restjes' }, alle.map(function (r) {
           const i = r.idee;
-          return el('li', { 'data-rest': r.ingredientId }, i ? FE.schermen.plaatjes.gerecht(i.r.beeld) : FE.schermen.plaatjes.gerecht({ vorm: 'leeg' }), el('div', null,
+          return el('li', { 'data-rest': r.ingredientId }, i ? FE.schermen.plaatjes.gerecht(i.r.beeld, i.r) : FE.schermen.plaatjes.gerecht({ vorm: 'leeg' }), el('div', null,
             el('strong', null, alsTekst(r.aantal, r.eenheid) + ' ' + r.naam.toLowerCase()),
             el('p', null, r.gebruikVoor ? 'Te gebruiken t/m ' + datum.lang(r.gebruikVoor) + '.' : 'Geen datum bekend. Kijk zelf op de verpakking.'),
             i ? el('p', null, i.r.naam + ' voor ' + i.porties + (i.porties === 1 ? ' persoon' : ' personen') + '. ' + (i.extra.length ? 'Nog nodig: ' + i.extra.map(function (x) { return alsTekst(x.aantal, x.eenheid) + ' ' + x.naam.toLowerCase(); }).join(', ') + '. ' + (i.cent == null ? 'Niet van alles is de prijs bekend.' : 'Dat kost ' + geld.alsEuro(i.cent) + ' aan hele verpakkingen.') : 'De rest heb je dan al in huis.'))

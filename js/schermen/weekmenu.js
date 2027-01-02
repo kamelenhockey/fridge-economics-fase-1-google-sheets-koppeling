@@ -209,7 +209,7 @@
         ondragover: function (e) { if (mag(m)) { e.preventDefault(); e.currentTarget.classList.add('doel'); } },
         ondragleave: function (e) { e.currentTarget.classList.remove('doel'); },
         ondrop: function (e) { if (!mag(m)) return; e.preventDefault(); const van = sleep; sleep = null; verplaats(van, m.id); }
-      }, plaatjes.gerecht(beeld), el('span', { class: 'maal-tekst' }, el('span', { class: 'maal-soort' }, soort), el('span', { class: 'maal-naam' + (graag.length ? ' graag' : ''), title: graag.length ? 'Van je lijstje: ' + graag.join(', ').toLowerCase() : null }, naam), el('span', { class: 'maal-info' }, info(m, cijfers)),
+      }, plaatjes.gerecht(beeld, r), el('span', { class: 'maal-tekst' }, el('span', { class: 'maal-soort' }, soort), el('span', { class: 'maal-naam' + (graag.length ? ' graag' : ''), title: graag.length ? 'Van je lijstje: ' + graag.join(', ').toLowerCase() : null }, naam), el('span', { class: 'maal-info' }, info(m, cijfers)),
         anders ? el('span', { class: 'maal-was' }, 'was ' + anders.van.charAt(0).toLowerCase() + anders.van.slice(1)) : null,
         merk.length ? el('span', { class: 'maal-merken' }, merk.map(function (t) { return el('span', { class: t === klaar ? 'merk-klaar' : null }, t); })) : null));
       return x;

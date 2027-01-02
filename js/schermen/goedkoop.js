@@ -74,7 +74,7 @@
         s.ding || s.lijstje ? null : schakel('Alleen comfortfood', s.comfort, function (aan) { s.comfort = aan; s.aantal = PER_KEER; w.teken(); }, 'comfort'),
         s.ding || s.lijstje || s.term.trim() || s.soort !== 'diner' || v.basis().ctx.profiel.dieet !== 'alles' ? null : schakel('Alleen met vlees of vis', s.vlees, function (aan) { s.vlees = aan; s.aantal = PER_KEER; w.teken(); }, 'vlees'),
         l.length ? el('div', { class: 'opties', 'data-gerechten': String(l.length) }, l.slice(0, s.aantal).map(function (x) {
-          return el('button', { type: 'button', class: 'optie prijsgerecht', 'data-gerecht': x.r.id, 'data-focus': 'g-' + x.r.id, onclick: function () { s.gerecht = x.r.id; w.teken(true); } }, plaatje(x.r.beeld),
+          return el('button', { type: 'button', class: 'optie prijsgerecht', 'data-gerecht': x.r.id, 'data-focus': 'g-' + x.r.id, onclick: function () { s.gerecht = x.r.id; w.teken(true); } }, plaatje(x.r.beeld, x.r),
             el('span', null, el('strong', null, x.r.naam), waarom(x).map(function (t) { return el('small', { class: 'reden' }, t); }), x.r.tijd.actief == null ? null : el('small', null, x.r.tijd.actief + ' min werk')),
             el('span', { class: 'pp getal' }, el('strong', null, geld.alsEuro(x.cent)), el('small', null, 'per persoon')));
         })) : el('p', null, s.term.trim() ? 'Geen gerecht gevonden met “' + s.term.trim() + '” dat bij je eetprofiel past.' : s.lijstje ? 'Voor deze maaltijd staat er niets op je lijstje. Kies een andere maaltijd, of zet er iets bij in het tabblad Lekker.' : 'Geen gerecht gevonden dat bij je eetprofiel past.'),
@@ -92,7 +92,7 @@
       const p = kansen.prijzen(b.ctx);
       const terug = knop('Terug naar de lijst', 'tekst', function () { s.gerecht = null; w.teken(true); }, { 'data-focus': 'terug' });
       return { titel: r.naam, delen: [terug,
-        el('div', { class: 'gekozen-kop' }, plaatje(r.beeld), el('div', null, el('p', { class: 'pp-groot' }, el('strong', { class: 'getal' }, geld.alsEuro(x.cent)), ' per persoon'), el('p', { class: 'klein' }, [r.tijd.actief == null ? null : r.tijd.actief + ' minuten werk', r.tijd.totaal == null ? null : 'klaar in ' + r.tijd.totaal + ' minuten'].filter(Boolean).join(', ')))),
+        el('div', { class: 'gekozen-kop' }, plaatje(r.beeld, r), el('div', null, el('p', { class: 'pp-groot' }, el('strong', { class: 'getal' }, geld.alsEuro(x.cent)), ' per persoon'), el('p', { class: 'klein' }, [r.tijd.actief == null ? null : r.tijd.actief + ' minuten werk', r.tijd.totaal == null ? null : 'klaar in ' + r.tijd.totaal + ' minuten'].filter(Boolean).join(', ')))),
         el('section', null, el('h3', null, 'Zet in je week'), el('div', { class: 'dagkeuze' }, dagen(b, r))),
         el('section', null, el('h3', null, 'Dit kost het voor ' + n + (n === 1 ? ' persoon' : ' personen')), el('ul', { class: 'ingredienten prijsdelen' }, recept.hoeveelheden(r, n).map(function (h) {
           const i = b.ctx.ingredienten.get(h.ingredientId);

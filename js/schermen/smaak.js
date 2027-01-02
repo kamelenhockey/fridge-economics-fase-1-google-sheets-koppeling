@@ -157,7 +157,7 @@
         const vast = FE.gegevens.recepten.RECEPTEN.find(past);
         const s = vast ? null : G.SJABLONEN.find(past) || G.SJABLONEN.find(function (x) { return (x.ook || []).indexOf(id) !== -1; });
         const v = s ? G.vul(s, Object.keys(s.kies).reduce(function (k, plek) { k[plek] = s.kies[plek][0]; return k; }, {})) || G.vul(s, G.vullingen(s)[0]) : null;
-        beelden.set(id, vast ? vast.beeld : v ? v.beeld : { vorm: 'leeg' });
+        beelden.set(id, vast || v || null);
       }
       return beelden.get(id);
     }
@@ -165,7 +165,7 @@
       return el('div', { class: 'smaaktegels' }, Object.keys(kaart).filter(function (id) { return id !== 'comfort'; }).map(function (id) { // daar is een eigen keuze voor
         const nu = voorkeur[soort][id] || 'prima';
         const x = { soort: soort, waarde: id, naam: kaart[id], oordeel: nu };
-        return el('button', { type: 'button', class: 'smaaktegel ' + nu, 'aria-pressed': String(nu === 'favoriet'), 'data-focus': soort + '-' + id, onclick: function () { zet(x, nu === 'favoriet' ? 'prima' : 'favoriet'); } }, plaatje(voorbeeld(soort, id)), el('strong', null, x.naam));
+        return el('button', { type: 'button', class: 'smaaktegel ' + nu, 'aria-pressed': String(nu === 'favoriet'), 'data-focus': soort + '-' + id, onclick: function () { zet(x, nu === 'favoriet' ? 'prima' : 'favoriet'); } }, (function (r) { return plaatje(r ? r.beeld : { vorm: 'leeg' }, r); })(voorbeeld(soort, id)), el('strong', null, x.naam));
       }));
     }
     function toonSnel(p) {
