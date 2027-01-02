@@ -64,7 +64,7 @@
       }) };
     }
     // Meer eters geeft meer snijden en voorbereiden. Een bak- of kooktijd wordt nooit vanzelf langer.
-    const erbij = Math.max(0, Math.round((r.tijd && r.tijd.extra || 0) * Math.max(0, porties - r.porties)));
+    const erbij = Math.max(0, Math.round((r.tijd && r.tijd.extra || 0) * Math.max(0, porties - r.porties * (r.groter || 1))));
     const rekbaar = lijst.filter(function (t) { return t.bezig > 1 && !(t.wek && !t.wacht); });
     const som = rekbaar.reduce(function (n, t) { return n + t.bezig; }, 0);
     let gezien = 0;

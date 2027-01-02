@@ -147,7 +147,8 @@
       return el('section', { class: 'gekozen' }, el('div', { class: 'gekozen-kop' }, plaatje(r ? r.beeld : { vorm: 'leeg' }, r), el('div', null, el('h3', null, (eet ? 'Restje ' + klein(naam) : naam)),
         el('p', null, (eet ? 'Gegeten' : 'Gekookt') + (x ? ' op ' + datum.lang(x.datum) + (x.porties ? ', ' + x.porties + (x.porties === 1 ? ' portie' : ' porties') : '') : '') + '.'))),
         el('p', { class: 'klein' }, eet ? 'Dit restje vraagt geen nieuwe boodschappen.' : 'De ingrediënten zijn van je voorraad af. Deze maaltijd verandert niet meer vanzelf.'),
-        el('div', { class: 'knoppen' }, knop('Draai terug', '', function () { aankoop.terug(app, [rec.recordId], null, naam + ' staat weer op je menu'); }, { 'data-focus': 'draai-terug', disabled: !rec }), r && !eet ? knop('Bekijk recept', '', function () { naar('recept'); }, { 'data-focus': 'recept' }) : null));
+        el('div', { class: 'knoppen' }, knop('Draai terug', '', function () { aankoop.terug(app, [rec.recordId], null, naam + ' staat weer op je menu'); }, { 'data-focus': 'draai-terug', disabled: !rec }), r && !eet ? knop('Bekijk recept', '', function () { naar('recept'); }, { 'data-focus': 'recept' }) : null),
+        rec ? FE.schermen.beoordeling.blok(app, rec, function () { w.teken(); }) : null);
     }
 
     function feiten(b, m, r) {

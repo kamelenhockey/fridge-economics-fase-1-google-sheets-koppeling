@@ -230,7 +230,8 @@
       toonVlees(p);
       toonSnel(p);
       toonNiet(p.voorkeur);
-      vakOver.replaceChildren(keuzeregel('Mijn smaak & keuken', 'Aantal personen, dieet, kooktijd en keukenspullen', function () { FE.schermen.profiel.open(app); }, 'naar-profiel'));
+      vakOver.replaceChildren(keuzeregel('Mijn smaak & keuken', 'Aantal personen, dieet, kooktijd en keukenspullen', function () { FE.schermen.profiel.open(app); }, 'naar-profiel'),
+        keuzeregel('Wat heb ik van jou geleerd?', 'Wat de app opmaakt uit je beoordelingen, en welke gerechten je nooit meer wilt', function () { FE.schermen.beoordeling.open(app); }, 'naar-geleerd'));
       terug(houder);
       if (spring) { const x = spring; spring = null; ga(x); }
     }

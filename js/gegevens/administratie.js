@@ -297,6 +297,7 @@
     let uit = [];
     weg.forEach(function (r) {
       uit.push(invullen.weg(r));
+      if (r.recordType === 'bereiding' || r.recordType === 'gegeten') uit = uit.concat(FE.gegevens.oordelen.wis(stand, soorten.beoordelingId(r.recordId)));
       if (r.recordType !== 'aankoop') return;
       const p = stand.records.get(soorten.partijVanAankoop(r.recordId));
       if (p && !p.verwijderd) uit.push(invullen.weg(p));

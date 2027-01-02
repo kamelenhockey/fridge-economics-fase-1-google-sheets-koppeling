@@ -36,7 +36,9 @@ const BESTANDEN = [
   'js/schermen/controle.js', 'js/schermen/overzicht.js', 'js/schermen/aankoop.js', 'js/schermen/aanbiedingen.js', 'js/schermen/prijszoeker.js', 'js/schermen/goedkoop.js', 'js/schermen/overdracht.js',
   'js/schermen/lijst.js', 'js/schermen/afdruk.js', 'js/schermen/weken.js', 'js/schermen/veranderd.js',
   'js/schermen/tekenkast.js', 'js/schermen/samenhang.js', 'js/schermen/voorraadlijst.js', 'js/schermen/tijdbalk.js', 'js/schermen/detail.js', 'js/schermen/koelkast.js', 'js/schermen/dagweergave.js',
-  'js/schermen/receptenboek.js', 'js/schermen/vandaag.js', 'css/winkel.css', 'css/smaak.css'
+  'js/schermen/receptenboek.js', 'js/schermen/vandaag.js', 'css/winkel.css', 'css/smaak.css',
+  'js/plan/koken.js', 'js/plan/kooksessie.js', 'js/plan/leren.js', 'js/gegevens/kookstappen.js', 'js/gegevens/extra-recepten.js', 'js/gegevens/receptlezer.js', 'js/gegevens/eigenrecepten.js', 'js/gegevens/oordelen.js',
+  'js/schermen/kookstand.js', 'js/schermen/eigenrecept.js', 'js/schermen/beoordeling.js', 'css/kook.css', 'css/recept.css', 'css/oordeel.css'
 ];
 
 const BASIS = new URL('./', self.location).href; // werkt in elke projectmap

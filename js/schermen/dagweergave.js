@@ -2,11 +2,10 @@
 (function (FE) {
   'use strict';
 
-  const { datum } = FE.kern;
+  const { datum, soorten } = FE.kern;
   const { el, knop } = FE.schermen.dom;
   const { vorm } = FE.schermen.plaatjes;
   const { week: W, recept, uitleg } = FE.plan;
-  const { alsTekst } = FE.reken.eenheden;
   const plaatjes = FE.schermen.plaatjes;
   const open = new Set(); // welke bereiding of uitleg heb je opengeklapt? Die blijft open als het scherm opnieuw tekent.
 
@@ -49,6 +48,7 @@
         b.week <= b.vandaag ? FE.schermen.kookstand.startknop(o.app, { week: b.week, plek: m.id, recept: m.recept, porties: W.porties(plan, m.id) }, 'klein-knop', 'koken-' + m.id) : null,
         el('button', { type: 'button', class: 'knop klein-knop vastknop', 'aria-pressed': String(!!m.vast), 'data-focus': 'vast-' + m.id, 'aria-label': (m.vast ? 'Maak los: ' : 'Zet vast: ') + r.naam.toLowerCase(), title: m.vast ? 'Staat vast, tik om los te maken' : 'Zet vast', onclick: function () { o.vast(!m.vast); } }, slot(m.vast)),
         knop('Wissel', 'klein-knop', o.wissel, { 'data-focus': 'wissel-' + m.id, 'aria-label': 'Wissel ' + r.naam.toLowerCase() })) : null,
+      klaar && !o.alleenKijken ? FE.schermen.beoordeling.knopje(o.app, soorten.bereidingId(b.week, m.id), r.naam) : null,
       r.stappen.length ? el('details', { open: open.has(s), ontoggle: klap(s) }, el('summary', { 'data-focus': s }, 'Bereiding'), bereiding(b, plan, m, r)) : null,
       redenen.length ? el('details', { open: open.has(w), ontoggle: klap(w) }, el('summary', { 'data-focus': w }, 'Waarom dit?'), el('ul', { class: 'punten' }, redenen.map(function (x) { return el('li', null, x.charAt(0).toUpperCase() + x.slice(1) + '.'); }))) : null);
   }

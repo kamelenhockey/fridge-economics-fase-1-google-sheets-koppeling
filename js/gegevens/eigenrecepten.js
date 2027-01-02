@@ -39,7 +39,8 @@
   }
   /** Een bestaand recept openen om te wijzigen (kopie: false) of als begin van een eigen recept (kopie: true). r: uitgewerkt of ruw. */
   function uitRecept(r, kopie, ingredienten) {
-    const x = Array.isArray(r.gerecht) ? r : FE.plan.recept.maak(r, null);
+    const y = Array.isArray(r.gerecht) ? r : FE.plan.recept.maak(r, null);
+    const x = y.groter ? Object.assign({}, y, { porties: y.porties * y.groter, groter: null }) : y; // je recept zelf, zonder het kwart extra
     const naam = function (id) { return (ingredienten.get(id) || { naam: 'Onbekend' }).naam; };
     const kook = x.kook || (x.eigen ? null : FE.gegevens.kookstappen.van(x));
     const per = new Map(x.ingredienten.map(function (i) { return [i.ingredientId, i]; }));

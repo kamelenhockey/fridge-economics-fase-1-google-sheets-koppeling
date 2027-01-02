@@ -343,5 +343,128 @@ const KLOK = '2027-01-04T17:00:00+01:00'; // maandag om vijf uur
       await a.foto('recepten-lijst');
     });
   }
+
+  // ====================================================================================================
+  if (DEEL === 'smaak') {
+    const oordelen = function (a) { return a.stand(function () { return FE.gegevens.oordelen.lijst(FE.app.blad().stand).map(function (x) { return [x.naam, x.oordeel, x.redenen]; }); }); };
+    /** Kookt een gerecht echt, met een bevestigde bereiding in de historie. */
+    const eet = function (a, id, n) {
+      return a.stand(async function (x) {
+        const A = FE.gegevens.administratie; const b = FE.app.blad(); const r = FE.gegevens.recepten.RECEPTEN.find(function (y) { return y.id === 'recept:' + x[0]; });
+        const v = A.kookvoorstel(b.stand, FE.app.maandag, 'los-proef' + x[1], FE.app.vandaag(), { recept: { id: r.id, versie: 1, variant: null, naam: r.naam }, porties: 2 });
+        await b.voerUit(A.kook(b.stand, v, { regels: [], tekort: [], porties: 2, eters: 2 }, FE.app.vandaag())); FE.app.toon(); return v.id;
+      }, [id, n]);
+    };
+
+    await stap('L01 Telefoon: na Gekookt vraagt Vandaag hoe het was. Overslaan, beoordelen, verbeteren, blokkeren en weer toestaan', async function () {
+      const a = breid(await apparaat('tel-oordeel', TEL));
+      await a.p.getByRole('button', { name: 'Mijn eigen week' }).click();
+      await a.zaai({ prijzen: true, eters: 2, menu: { 'wo-diner': 'nasi-groente' }, budget: 4000 });
+      await a.rustig();
+      await a.p.evaluate(function () { FE.app.kiesScherm('vandaag'); });
+      gelijk(await a.p.locator('.zo-vond').isVisible(), false, 'nog niets gegeten, geen vraag');
+      await eet(a, 'penne-tomaat', 1);
+      await a.p.locator('.zo-vond').waitFor();
+      await a.klik('oordeel-over');
+      await a.p.locator('.zo-vond').waitFor({ state: 'hidden' });
+      await a.p.reload(); await a.rustig();
+      await a.p.evaluate(function () { FE.app.kiesScherm('vandaag'); });
+      gelijk(await a.p.locator('.zo-vond').isVisible(), false, 'overslaan blijft overslaan');
+      const id = await eet(a, 'penne-tomaat', 2);
+      await a.p.locator('.zo-vond').scrollIntoViewIfNeeded();
+      gelijk(await a.p.locator('.zo-vond .oordeelrij button').allInnerTexts(), ['Heerlijk, vaker maken', 'Lekker', 'Prima', 'Liever niet meer', 'Nooit meer voorstellen'], 'vijf antwoorden');
+      await a.foto('hoe-was-het');
+      await a.klik('vond-liever'); await a.klik('reden-afwas');
+      await a.p.getByText('Dit zegt niets over je smaak').waitFor();
+      gelijk(await oordelen(a), [['Penne met tomatensaus', 'liever', ['afwas']]], 'bewaard');
+      // Nooit meer vraagt eerst of het klopt.
+      await a.klik('vond-nooit');
+      gelijk((await oordelen(a))[0][1], 'liever', 'nog niets veranderd');
+      await a.klik('nooit-nee');
+      await a.klik('vond-nooit'); await a.klik('nooit-ja');
+      await a.toast('komt niet meer in je voorstellen');
+      const geblokkeerd = function () { return a.stand(function () { const v = FE.app.voorstel.basis().ctx.profiel.voorkeur; return [v.recept['recept:penne-tomaat'] || null, Object.keys(v.ingredient).length]; }); };
+      gelijk(await geblokkeerd(), ['nooit', 0], 'het gerecht wel, geen enkel ingrediënt');
+      await a.klik('naar-geleerd');
+      await a.klik('mag-recept:penne-tomaat');
+      await a.toast('mag weer in je voorstellen');
+      gelijk((await geblokkeerd())[0], null, 'weer toegestaan');
+      await a.p.keyboard.press('Escape');
+      await a.klik('oordeel-weg');
+      await a.toast('Je beoordeling is weg');
+      gelijk(await oordelen(a), [], 'verwijderd');
+      await a.p.getByRole('button', { name: 'Zet terug' }).click();
+      await a.p.waitForTimeout(150);
+      gelijk((await oordelen(a)).length, 1, 'ongedaan gemaakt');
+      gelijk(await a.stand(function (x) { return !!FE.app.blad().stand.records.get(x); }, id), true, 'de maaltijd zelf blijft');
+      eis(await a.stand(function () { return document.documentElement.scrollWidth <= innerWidth; }), 'past op de telefoon');
+      const klein = await a.p.locator('.zo-vond button').evaluateAll(function (l) { return l.filter(function (x) { return x.getBoundingClientRect().height < 43.5; }).map(function (x) { return x.textContent; }); });
+      gelijk(klein, [], 'knoppen groot genoeg voor een vinger');
+    });
+
+    await stap('L02 Laptop: later beoordelen bij Mijn weken, een kwart meer met meerprijs, en wat de app leerde negeren, herstellen en wissen', async function () {
+      const a = breid(await apparaat('lap-oordeel', LAPTOP));
+      await a.eigenWeek('Weekmenu');
+      await a.zaai({ prijzen: true, eters: 2, menu: { 'wo-diner': 'penne-tomaat' }, budget: 4000 });
+      await a.rustig();
+      const drie = await a.stand(function () {
+        const S = FE.plan.wensen.SMAKEN; const l = FE.gegevens.recepten.RECEPTEN.map(function (r) { return FE.plan.recept.maak(r, null); }).filter(function (r) { return r.soorten.indexOf('diner') !== -1 && r.id !== 'recept:penne-tomaat'; });
+        for (const s of Object.keys(S)) { const k = new Set(); const u = l.filter(function (r) { if (r.smaken.indexOf(s) === -1 || k.has(r.keuken)) return false; k.add(r.keuken); return true; }); if (u.length >= 3) return [s].concat(u.slice(0, 3).map(function (r) { return r.id.slice(7); })); }
+      });
+      const ids = [];
+      for (let i = 1; i < 4; i++) ids.push(await eet(a, drie[i], i));
+      const penne = await eet(a, 'penne-tomaat', 9);
+      await a.p.evaluate(function () { FE.schermen.weken.open(FE.app); });
+      await a.klik('week-2027-01-04');
+      for (const x of ids) {
+        await a.klik('vraag-' + x);
+        await a.p.locator('dialog:last-of-type [data-focus="vond-heerlijk"]').click();
+        await a.p.waitForTimeout(80);
+        await a.p.keyboard.press('Escape');
+      }
+      await a.klik('vraag-' + penne);
+      await a.klik('vond-lekker'); await a.klik('reden-portie');
+      const nodig = function () { return a.stand(function () { const b = FE.app.voorstel.basis(); return b.uitkomst.behoefte.find(function (x) { return x.ingredientId === 'ingredient:penne'; }).nodig || b.uitkomst.behoefte.find(function (x) { return x.ingredientId === 'ingredient:penne'; }).totaal; }); };
+      const voor = await nodig();
+      await a.foto('te-kleine-portie');
+      eis(/Dat kost voor 2 personen ongeveer € \d,\d\d meer/.test(recht(await a.tekst('.oordeelvraag .kader'))), 'meerprijs: ' + await a.tekst('.oordeelvraag .kader'));
+      await a.klik('portie-ja');
+      await a.op('portie-terug').waitFor();
+      gelijk(Math.round(await nodig() / voor * 100), 125, 'je boodschappen gaan mee, na jouw ja');
+      await a.klik('naar-geleerd');
+      const staat = function () { return a.p.locator('[data-gevolg="smaak:' + drie[0] + '"]').getAttribute('data-staat'); };
+      gelijk(await staat(), 'telt', 'algemene conclusie');
+      const details = a.p.locator('[data-gevolg="smaak:' + drie[0] + '"] details li');
+      gelijk(await details.count(), 3, 'drie voorbeelden');
+      await a.klik('vb-smaak:' + drie[0]).catch(function () {});
+      await a.foto('geleerd');
+      await a.klik('negeer-smaak:' + drie[0]); await a.p.waitForTimeout(100);
+      gelijk(await staat(), 'genegeerd', 'negeren');
+      await a.klik('negeer-smaak:' + drie[0]); await a.p.waitForTimeout(100);
+      gelijk(await staat(), 'telt', 'herstellen');
+      await a.op('leren').uncheck(); await a.p.waitForTimeout(100);
+      gelijk(await staat(), 'uit', 'leren uit');
+      gelijk(await a.stand(function () { return FE.app.voorstel.basis().ctx.profiel.geleerd; }), null, 'telt nergens mee');
+      await a.op('leren').check(); await a.p.waitForTimeout(100);
+      await a.klik('wis'); await a.klik('wis-ja');
+      await a.toast('Alles wat de app van je leerde is weg');
+      gelijk([await oordelen(a), Math.round(await nodig() / voor * 100), await a.stand(function () { return FE.gegevens.historie ? Array.from(FE.app.blad().stand.records.values()).filter(function (r) { return r.recordType === 'bereiding' && !r.verwijderd; }).length : 0; })], [[], 100, 4], 'alles gewist, historie blijft');
+    });
+
+    await stap('L03 Met leren aan kiest de app vaker wat je lekker vond, zonder je grenzen te breken. De stand "Nooit meer" gaat voor', async function () {
+      const a = breid(await apparaat('lap-leren', LAPTOP));
+      await a.eigenWeek('Weekmenu');
+      await a.zaai({ prijzen: true, eters: 1, menu: { 'do-diner': 'nasi-groente' }, budget: 6000 });
+      await a.rustig();
+      for (let i = 0; i < 3; i++) { const x = await eet(a, 'penne-tomaat', 20 + i); await a.stand(async function (y) { const b = FE.app.blad(); await b.voerUit(FE.gegevens.oordelen.bewaar(b.stand, y, 'heerlijk', [])); FE.app.toon(); }, x); }
+      const meet = function () { return a.stand(function () { const c = FE.app.voorstel.basis().ctx; const r = c.zoek('recept:penne-tomaat', 1, null); return [Math.round(FE.plan.meten.smaak(r, c.profiel, c.ingredienten).score * 100), c.kiesbaar.some(function (x) { return x.id === r.id; }), FE.plan.uitleg.smaakredenen ? FE.plan.uitleg.smaakredenen(r, c) : []]; }); };
+      const met = await meet();
+      eis(met[0] > 60 && met[1], 'hoger en kiesbaar: ' + met);
+      await a.stand(async function () { const b = FE.app.blad(); await b.voerUit(FE.gegevens.weekmenu.zetSmaak(b.stand, 'recept', 'recept:penne-tomaat', 'Penne', 'nooit', null)); FE.app.toon(); });
+      const weg = await a.stand(function () { const b = FE.app.voorstel.basis(); return FE.plan.zoeken.mogelijkheden(b.plan, 'do-diner', b.ctx).filter(function (x) { return x.r.id === 'recept:penne-tomaat' && x.b.ok; }).length; });
+      gelijk(weg, 0, 'geblokkeerd, hoe hoog de score ook was');
+    });
+  }
+
   await klaar();
 })();

@@ -12,9 +12,11 @@
     const houder = document.getElementById('scherm-vandaag');
     const kop = el('div', { class: 'vandaag-kop' });
     const eten = el('section', { class: 'zo', 'aria-label': 'Eerstvolgende maaltijd' });
+    const vond = el('section', { class: 'zo zo-vond', 'aria-label': 'Je laatste maaltijd', hidden: true });
     const kast = el('section', { class: 'vandaag-kast', 'aria-label': 'Je koelkast' });
     const prijs = el('div', { class: 'vandaag-prijs' });
-    const alles = [kop, eten, kast, prijs];
+    const alles = [kop, eten, vond, kast, prijs];
+    let bezigMet = null; // deze maaltijd blijft staan zolang je hem net beoordeelt
 
     /** De eerste maaltijd die nog komt en waar iets te eten valt. */
     function volgende(b) { return b.plan ? W.lijst(b.plan).filter(function (m) { return m.datum >= b.vandaag && !m.klaar && (m.wat === 'maken' || m.wat === 'rest'); }).sort(function (x, y) { return x.datum < y.datum ? -1 : x.datum > y.datum ? 1 : W.SOORTEN.indexOf(x.soort) - W.SOORTEN.indexOf(y.soort); })[0] || null : null; }
@@ -44,6 +46,16 @@
           knop('Wat kan ik nu maken?', 'tekst', function () { FE.schermen.vanavond.open(app); }, { 'data-focus': 'zo-vanavond' }))].filter(Boolean));
     }
 
+    /** Vraagt vrijblijvend naar wat je vandaag of gisteren at. Sla je over, dan komt de vraag niet terug. */
+    function toonVraag(b) {
+      const sla = new Set(Array.from(app.later).filter(function (x) { return x.indexOf('oordeel:') === 0; }).map(function (x) { return x.slice(8); }));
+      const net = bezigMet && !sla.has(bezigMet) ? b.stand.records.get(bezigMet) : null;
+      const r = net && !net.verwijderd ? net : FE.gegevens.oordelen.vraag(b.stand, app.vandaag(), sla);
+      vond.hidden = !r;
+      if (!r) { vond.replaceChildren(); return; }
+      vond.replaceChildren(el('p', null, (r.recordType === 'gegeten' ? 'Je at een restje: ' : 'Je maakte: ') + r.velden.naam), FE.schermen.beoordeling.blok(app, r, function () { bezigMet = r.recordId; app.toon(); }, { overslaan: async function () { bezigMet = null; await app.zetLater(['oordeel:' + r.recordId], true); app.toon(); } }));
+    }
+
     function toonPrijs(b) {
       const c = b.cijfers || b.uitkomst.manden.vrij || { volledig: false }; // zonder weekmenu tellen alleen je losse eetmomenten
       const nodig = b.uitkomst.behoefte.length;
@@ -60,6 +72,7 @@
       const b = app.voorstel.basis();
       kop.replaceChildren(el('h1', null, 'Vandaag'), el('p', null, datum.lang(app.vandaag())));
       toonEten(b);
+      toonVraag(b);
       toonPrijs(b);
       app.koelkast.toon(kast, { klein: true });
       terug(houder);

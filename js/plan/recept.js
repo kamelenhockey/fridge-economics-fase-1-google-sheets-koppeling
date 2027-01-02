@@ -48,7 +48,7 @@
   /** Meer eters geeft alleen het extra werk van dit recept, geen vermenigvuldiging. Elke extra ronde kost wel de volle rondetijd. */
   function tijd(r, porties, rondes) {
     if (!r.tijd || r.tijd.actief == null) return { actief: null, totaal: null };
-    const erbij = (r.tijd.extra || 0) * Math.max(0, porties - r.porties);
+    const erbij = (r.tijd.extra || 0) * Math.max(0, porties - r.porties * (r.groter || 1));
     const extraRondes = Math.max(0, (rondes || 1) - 1);
     const ronde = r.ronde ? r.ronde.minuten : 0;
     return {

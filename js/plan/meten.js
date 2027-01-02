@@ -63,6 +63,10 @@
     groep(v.gerecht, r.gerecht, 0.15, wensen.GERECHTEN);
     groep(v.smaak, r.smaken, 0.08, wensen.SMAKEN);
     if (profiel.pit != null) s -= r.pit > profiel.pit ? 0.15 * (r.pit - profiel.pit) : r.gerecht.indexOf('brood') === -1 && r.pit > 0 ? 0.04 * (profiel.pit - r.pit) : 0;
+    const g = FE.plan.leren.verschuiving(r, profiel);
+    s += g.som;
+    if (g.recept > 0.05) redenen.push('dit vond je eerder lekker');
+    if (g.algemeen > 0.03) redenen.push('lijkt op wat je vaker lekker vond');
     return { score: klem(s), redenen: redenen };
   }
 
@@ -125,15 +129,15 @@
   function vleesCenten(keer, doel) { return som(VLEES, Math.min(keer, doel)); }
 
   /** Kookwerk in punten: actieve minuten plus de zwaarte van snijden en techniek. Boven je kookzin telt het werk zwaarder. */
-  function kookwerk(r, b, kookzin) {
-    const actief = b.tijd.actief == null ? 60 : b.tijd.actief; // onbekend levert geen voordeel op
+  function kookwerk(r, b, kookzin, erbij) {
+    const actief = (b.tijd.actief == null ? 60 : b.tijd.actief) + (erbij || 0); // onbekend levert geen voordeel op
     const zin = wensen.KOOKZIN[kookzin] || wensen.KOOKZIN.normaal;
     const punten = actief + 2 * (r.snijwerk || 0) + 3 * (r.techniek || 0);
     return zin.actief == null ? punten * 0.6 : punten + Math.max(0, actief - zin.actief);
   }
 
   /** Alles wat bij het koken vuil wordt, plus bakjes om in te bewaren of mee te nemen. */
-  function afwas(b, bakjes) { return b.afwas.length + bakjes; }
+  function afwas(b, bakjes, erbij) { return b.afwas.length + bakjes + (erbij || 0); }
 
   /**
    * Afwisseling binnen elke maaltijdsoort, 0 tot 1. groepen: [{ gerechten: [{ familie, keuken, hoofd, bereiding }], mogelijk, telt }]

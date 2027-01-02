@@ -96,6 +96,7 @@
             x.bereidingen.map(function (b) {
               return el('div', { class: 'gekookt-regel' }, rij(hoofd(datum.dagnaam(b.datum)) + ': ' + b.naam + ', ' + stuks(b.porties, 'portie', 'porties'), b.perPortieCent == null ? 'kosten onbekend' : geld.alsEuro(b.perPortieCent) + ' per portie'),
                 b.onbekend.length ? el('p', { class: 'klein' }, 'We weten niet wat je betaalde voor ' + b.onbekend.map(function (id) { return (namen.get(id) || 'iets').toLowerCase(); }).join(', ') + '.') : null,
+                FE.schermen.beoordeling.knopje(app, b.record.recordId, b.naam, function () { w.teken(); }),
                 knop('Draai terug', 'tekst klein', function () { FE.schermen.aankoop.terug(app, [b.record.recordId], b.naam + ' staat dan weer op je menu. Wat je gebruikte, komt terug in je voorraad.', b.naam + ' teruggedraaid'); }, { 'aria-label': b.naam + ' terugdraaien', 'data-focus': 'terug-' + b.record.recordId }));
             }),
             x.gegeten.length ? rij('Restjes gegeten', stuks(x.gegeten.reduce(function (n, r) { return n + r.velden.porties; }, 0), 'portie', 'porties')) : null,

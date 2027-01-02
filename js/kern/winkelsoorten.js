@@ -79,6 +79,19 @@
   });
 
   // Een restje dat je hebt opgegeten. Het kostte bij het koken al ingrediënten en trekt dus niets meer van je voorraad af.
+  // Wat je ervan vond. Het kenmerk volgt uit de maaltijd, dus een maaltijd heeft altijd hooguit één beoordeling.
+  const OORDEEL = { heerlijk: 'Heerlijk, vaker maken', lekker: 'Lekker', prima: 'Prima', liever: 'Liever niet meer', nooit: 'Nooit meer voorstellen' };
+  const WAAROM = { droog: 'te droog', flauw: 'te flauw', afwas: 'te veel afwas', werk: 'te veel werk', portie: 'te kleine portie' };
+  const waaromTekst = function (w) { return (w || []).map(function (x) { return WAAROM[x] || x; }).join(', '); };
+  schema.registreerType('beoordeling', {
+    tab: 'Recepten',
+    velden: { maaltijdId: verwijzing, week: datum.isMaandag, datum: datum.isDatum, naam: tekst(160), receptId: ofLeeg(verwijzing), receptversie: ofLeeg(heel(1, 100000)), oordeel: tekst(40), redenen: lijst(10, tekst(40)) },
+    verplicht: ['maaltijdId', 'datum', 'naam', 'oordeel'],
+    hoogste: ['datum'],
+    leesbaar: function (v) { return { Recept: v.naam, Receptversie: v.receptversie, Soort: 'Gegeten op ' + datum.kort(v.datum), Beoordeling: OORDEEL[v.oordeel] || v.oordeel, Toelichting: waaromTekst(v.redenen) || null }; },
+    omschrijf: function (v) { return 'Je beoordeling van ' + (v.naam || 'een maaltijd'); }
+  });
+
   schema.registreerType('gegeten', {
     tab: 'Historie',
     velden: { week: datum.isMaandag, plek: plek, datum: datum.isDatum, bereidingId: verwijzing, naam: tekst(160), porties: heel(1, 50) },
@@ -107,6 +120,7 @@
   function rondeId(maandag, aankoopIds) { return 'ronde:' + maandag + ':' + ids.controlegetal(aankoopIds.slice().sort().join('|')); }
   function partijVanAankoop(id) { return id.replace(/^aankoop:/, 'voorraadpartij:'); }
   function bereidingId(maandag, plekOfMoment) { return 'bereiding:' + maandag + ':' + String(plekOfMoment).replace(/^eetmoment:/, ''); }
+  function beoordelingId(maaltijdId) { return 'beoordeling:' + maaltijdId; }
   function gegetenId(maandag, p) { return 'gegeten:' + maandag + ':' + p; }
   function basisproductId(ingredient) { return 'basisproduct:' + ingredient.replace(/^ingredient:/, ''); }
 
@@ -117,6 +131,13 @@
   V.eerstOp = ['eerst opmaken', function (w) { return Array.isArray(w) ? w.length + ' producten' : jaNee(w); }];
   V.gereserveerd = ['gereserveerd', function (w) { return w ? hoeveelheid.alsTekst(w) + ' voor ' + w.voor : 'Niets'; }];
   V.aanwezig = ['altijd in huis', jaNee];
+  const smaakOordeel = V.oordeel[1];
+  V.oordeel = ['oordeel', function (w) { return w === 'nooit' ? 'Nooit' : OORDEEL[w] || smaakOordeel(w); }];
+  V.redenen = ['redenen', function (w) { return waaromTekst(w) || 'Geen'; }];
+  V.leren = ['leren van mijn beoordelingen', jaNee];
+  V.gearchiveerd = ['in je archief', jaNee];
+  V.receptversie = ['receptversie'];
+  V.dier = ['vlees, vis of zuivel', function (w) { return Array.isArray(w) ? w.join(', ') || 'Nee' : 'Onbekend'; }];
   V.betaaldCent = ['betaald', euro];
   V.normaalCent = ['normale prijs', euro];
   V.aantal = ['aantal'];
@@ -129,5 +150,5 @@
   V.voorraadCent = ['voordeel van je voorraad', euro];
   V.status = ['status', function (w) { return { bevestigd: 'Doet mee', controle: 'Controle nodig', uit: 'Uitgeschakeld' }[w] || w; }];
 
-  Object.assign(soorten, { aankoopId, rondeId, partijVanAankoop, bereidingId, gegetenId, basisproductId, REDEN });
+  Object.assign(soorten, { aankoopId, rondeId, partijVanAankoop, bereidingId, gegetenId, beoordelingId, basisproductId, REDEN });
 })(FE);

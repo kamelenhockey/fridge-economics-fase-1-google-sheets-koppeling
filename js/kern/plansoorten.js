@@ -61,7 +61,7 @@
 
   const PROFIELVELDEN = {
     eters: heel(1, 12), dieet: tekst(40), pit: ofLeeg(heel(0, 3)), comfort: heel(0, 7), vlees: heel(0, 7), vervangers: janee, kookzin: tekst(40), vooraf: janee, restjes: janee,
-    tijd: object, grenzen: object, ontbijt: object, lunchplek: object, voeding: object, variatie: object, richtbedragen: object, prioriteiten: standen
+    tijd: object, grenzen: object, ontbijt: object, lunchplek: object, voeding: object, variatie: object, richtbedragen: object, prioriteiten: standen, leren: janee
   };
   schema.registreerType('eetprofiel', {
     tab: 'Voorkeuren', velden: PROFIELVELDEN, verplicht: [],
@@ -77,7 +77,7 @@
     omschrijf: function () { return 'Mijn keuken'; }
   });
 
-  const OORDEEL = { favoriet: 'Favoriet', prima: 'Prima', liever: 'Liever niet', nooit: 'Nooit gebruiken' };
+  const OORDEEL = { favoriet: 'Favoriet', prima: 'Prima', liever: 'Liever niet', nooit: 'Nooit gebruiken', negeer: 'Niet van leren', groter: 'Een kwart meer' };
   schema.registreerType('smaak', {
     tab: 'Voorkeuren',
     velden: { soort: tekst(40), waarde: tekst(120), naam: tekst(160), oordeel: tekst(40), reden: ofLeeg(tekst(200)) },

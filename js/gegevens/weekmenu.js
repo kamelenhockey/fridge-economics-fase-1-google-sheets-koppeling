@@ -22,6 +22,7 @@
     if (k) p.keuken = { spullen: k.spullen, ingesteld: k.ingesteld === true };
     p.voorkeur = { ingredient: {}, recept: {}, keuken: {}, gerecht: {}, smaak: {} };
     levend(stand, 'smaak').forEach(function (r) { const v = r.velden; if (p.voorkeur[v.soort] && v.oordeel !== 'prima') p.voorkeur[v.soort][v.waarde] = v.oordeel; });
+    p.geleerd = FE.gegevens.oordelen.geleerd(stand, p.voorkeur);
     return wensen.profiel(p);
   }
   function standaardStanden(stand) { const v = waarde(stand, soorten.PROFIEL); return (v && v.prioriteiten) || wensen.BEGIN; }
@@ -32,7 +33,7 @@
   function recepten(stand) {
     const uit = new Map();
     FE.gegevens.recepten.RECEPTEN.concat(eigen(stand)).forEach(function (r) { const al = uit.get(r.id); if (!al || al.versie < r.versie) uit.set(r.id, r); });
-    return Array.from(uit.values());
+    return Array.from(uit.values()).map(FE.gegevens.oordelen.vergroter(stand));
   }
   function eigen(stand, ookWeg) {
     return Array.from(stand.records.values()).filter(function (r) { return r.recordType === 'eigenrecept' && r.velden.versies && (ookWeg || (!r.verwijderd && !r.velden.gearchiveerd)); }).reduce(function (uit, r) {
@@ -46,7 +47,8 @@
   /** Vindt ook een eigen recept dat je hebt verwijderd of gearchiveerd: weken waarin het al stond, blijven kloppen. */
   function zoeker(stand) {
     const alle = new Map(FE.gegevens.recepten.RECEPTEN.concat(eigen(stand, true)).map(function (r) { return [r.id + '@' + r.versie, r]; }));
-    return function (id, versie, variant) { const r = alle.get(id + '@' + versie) || gerechten.lees(id, versie); return r ? recept.maak(r, variant) : null; };
+    const groter = FE.gegevens.oordelen.vergroter(stand);
+    return function (id, versie, variant) { const r = groter(alle.get(id + '@' + versie) || gerechten.lees(id, versie)); return r ? recept.maak(r, variant) : null; };
   }
 
   // ---------- Het bewaarde plan ----------
@@ -94,10 +96,12 @@
     const uit = new Map();
     const mee = function (l) { return wensen.zonderVervangers(l.filter(Boolean), ctx.profiel); };
     const vast = mee(ctx.recepten);
-    const zet = function (r) { if (r && !uit.has(r.id)) uit.set(r.id, r); };
+    const zet = function (r) { if (r && !uit.has(r.id)) uit.set(r.id, ctx.groter ? ctx.groter(r) : r); };
     (op || vast).forEach(zet);
     if (op) {
       Object.keys(ctx.profiel.voorkeur.recept).sort().forEach(function (id) { if (ctx.profiel.voorkeur.recept[id] === 'favoriet') zet(ctx.recepten.find(function (r) { return r.id === id; }) || gerechten.lees(id)); });
+      const g = ctx.profiel.geleerd; // wat je eerder lekker vond doet altijd mee bij het kiezen
+      if (g) mee(Object.keys(g.recept).sort().filter(function (id) { return g.recept[id] > 0; }).map(function (id) { return ctx.recepten.find(function (r) { return r.id === id; }) || gerechten.lees(id); })).forEach(zet);
       W.SOORTEN.forEach(function (s) { // is er voor een soort bijna niets te vinden, dan mag alles
         if (Array.from(uit.values()).filter(function (r) { return r.soorten.indexOf(s) !== -1; }).length < 4) vast.forEach(function (r) { if (r.soorten.indexOf(s) !== -1) zet(r); });
       });
@@ -113,7 +117,7 @@
     const b = waarde(stand, FE.kern.schema.weekbudgetId(week));
     const betaald = levend(stand, 'aankoop').reduce(function (n, r) { return n + (r.velden.week === week ? r.velden.betaaldCent || 0 : 0); }, 0);
     const ctx = {
-      profiel: profiel(stand), recepten: recepten(stand), zoek: zoeker(stand), ingredienten: ing, vandaag: vandaag, koopdatum: inv.keuze.datum, zondag: datum.verschuif(week, 6),
+      profiel: profiel(stand), recepten: recepten(stand), zoek: zoeker(stand), groter: FE.gegevens.oordelen.vergroter(stand), ingredienten: ing, vandaag: vandaag, koopdatum: inv.keuze.datum, zondag: datum.verschuif(week, 6),
       partijen: inv.partijen, levering: inv.levering, keuze: inv.keuze, andere: inv.eetmomenten,
       // Wat je al betaalde is op. De planner verdeelt alleen wat er van je weekbudget over is.
       weekbudget: b ? b.budgetCent : null, betaald: betaald, budget: b && b.budgetCent != null ? Math.max(0, b.budgetCent - betaald) : null,

@@ -160,7 +160,7 @@
     if (m.soort === 'ontbijt') wensenOntbijt(r, p, zeg);
     if (m.soort === 'lunch') plek(r, m, zeg, kijk);
 
-    const keuken = past(r, porties, p.keuken.spullen);
+    const keuken = past(r, r.groter ? Math.ceil(porties * r.groter - 1e-9) : porties, p.keuken.spullen); // een kwart meer past ook in een kwart minder pan
     redenen.push.apply(redenen, keuken.redenen);
     if (r.maxPorties && porties > r.maxPorties) zeg('capaciteit', 'Dit recept is geschikt voor hooguit ' + r.maxPorties + ' porties.');
     const t = recept.tijd(r, porties, keuken.rondes);

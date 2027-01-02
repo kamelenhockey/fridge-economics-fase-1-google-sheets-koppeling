@@ -51,7 +51,7 @@
       const bakjes = resten + (m.soort === 'lunch' && m.plek === 'mee' ? 1 : 0);
       return {
         r: r, id: r.id + (r.variant ? '/' + r.variant : ''), vooraf: b.vooraf, vraag: vraag || [], fout: !vraag, actief: b.tijd.actief || 0, minuten: b.tijd,
-        werk: meten.kookwerk(r, b, m.kookzin || plan.kookzin || profiel.kookzin), afwas: meten.afwas(b, bakjes),
+        werk: meten.kookwerk(r, b, m.kookzin || plan.kookzin || profiel.kookzin, FE.plan.leren.erbij(r, profiel, 'werk')), afwas: meten.afwas(b, bakjes, FE.plan.leren.erbij(r, profiel, 'afwas')),
         voeding: v.score * (1 + resten), groente: v.voeding.groente, smaak: meten.smaak(r, profiel, ctx.ingredienten).score * (1 + resten),
         lekker: meten.lekker(r, profiel, ctx.ingredienten), comfort: meten.comfort(r), vlees: meten.vlees(r, ctx.ingredienten), familie: r.familie, keuken: r.keuken, hoofd: r.hoofd, bereiding: r.bereiding, met: null
       };
