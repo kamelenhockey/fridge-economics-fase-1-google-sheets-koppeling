@@ -142,6 +142,7 @@ body.met-keuze .ding:not(.gekozen) svg { opacity: .5; }
 .detail-gebruik { display: grid; gap: .45rem; border-top: 1px solid var(--lijn); padding-top: .6rem; }
 .detail-gebruik h4 { margin: 0; font-size: 1rem; }
 .verdeelzin { font-weight: 600; line-height: 1.35; }
+.proef-verdeling { display: grid; gap: .5rem; margin-bottom: 1.25rem; }
 .verdeelbalk { display: block; width: 100%; height: 44px; }
 .verdeelbalk .kast { fill: var(--emaille-diep); }
 .verdeelbalk .koop { fill: #d9a928; }
@@ -179,6 +180,8 @@ body.sleept .maal:not(.over):not(.geweest), body.sleept .dagstrook button { outl
 @media (max-width: 859px) {
   .detail-venster .venster-inhoud { gap: .7rem; }
   .detail-venster { max-width: none; }
+  .detail-venster .plakkend { flex-wrap: nowrap; }
+  .detail-venster .plakkend .knop { padding-inline: .6rem; flex: 1 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .koelkast-vak *, .koelkast-vak *::before, .bon-rij.verandert, .bon-totaal.verandert { transition: none !important; animation: none !important; }

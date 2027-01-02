@@ -194,6 +194,11 @@
         terug(), geldig ? knop(kijk === 'nu' ? 'Laat het voorstel zien' : 'Laat mijn huidige menu zien', 'tekst', function () { kijk = kijk === 'nu' ? 'voorstel' : 'nu'; toon(); }, { 'data-focus': 'voorstel-kijk' }) : null));
       vakVoorstel.replaceChildren(el('section', { class: 'voorstel', 'aria-label': 'Voorstel' }, delen.flat(3).filter(Boolean)));
     }
+    /** Breng het voorstel in beeld, ook als je nu naar de koelkast of de bon kijkt. */
+    function toonVoorstelvak() {
+      if (!ruim.matches && vlak !== 'week') { vlak = 'week'; toon(); }
+      vakVoorstel.scrollIntoView({ block: 'nearest' });
+    }
     /** Wat blijft er vers over, nu en met dit voorstel? */
     function restRegel(a) {
       const l = function (o) { return o.length ? o.slice(0, 5).map(function (x) { return FE.reken.eenheden.alsTekst(x.totaal, x.eenheid) + ' ' + x.naam.toLowerCase(); }).join(', ') + (o.length > 5 ? ' en nog ' + (o.length - 5) : '') : 'niets'; };
@@ -239,7 +244,7 @@
     }
     let wisselsOpen = false;
     function wisselLijst(a, b, nieuw) {
-      return el('details', { class: 'wissels', open: wisselsOpen, ontoggle: function (e) { wisselsOpen = e.target.open; } }, el('summary', { 'data-focus': 'wissels' }, nieuw ? 'Bekijk ' + telwoord(a.wissels.length, 'gekozen maaltijd', 'gekozen maaltijden') : telwoord(a.wissels.length, 'maaltijd wisselt', 'maaltijden wisselen')),
+      return el('details', { class: 'wissels', open: wisselsOpen || a.soort === 'restanten', ontoggle: function (e) { if (a.soort !== 'restanten') wisselsOpen = e.target.open; } }, el('summary', { 'data-focus': 'wissels' }, nieuw ? 'Bekijk ' + telwoord(a.wissels.length, 'gekozen maaltijd', 'gekozen maaltijden') : telwoord(a.wissels.length, 'maaltijd wisselt', 'maaltijden wisselen')),
         el('ul', null, a.wissels.map(function (w) {
           const waarom = nieuw ? [] : uitleg.waaromWissel(w.id, a.cijfers, b.cijfers, b.ctx);
           return el('li', null, el('strong', null, hoofdletter(W.naamVan(w.id))), el('span', null, nieuw ? w.naar : w.van + ' wordt ' + w.naar.charAt(0).toLowerCase() + w.naar.slice(1) + '.'), waarom.length ? el('small', null, hoofdletter(waarom.join(', ')) + '.') : null);
@@ -480,7 +485,7 @@
     return {
       toon: toon, verberg: function () { sluitPaneel(); houder.replaceChildren(); if (weekkop.parentElement === document.getElementById('kop-week')) weekkop.remove(); },
       vergeet: function () { v.stop(); v.terugweg = null; dag = null; budgetGetoond = veld.value; budgetFout.textContent = ''; },
-      paneelOpen: function () { return paneel; }, toonBon: function () { if (!ruim.matches) { vlak = 'bon'; toon(); } }, kiesDag: function (d) { dag = d; }
+      paneelOpen: function () { return paneel; }, toonBon: function () { if (!ruim.matches) { vlak = 'bon'; toon(); } }, toonVoorstelvak: toonVoorstelvak, kiesDag: function (d) { dag = d; }
     };
   }
 

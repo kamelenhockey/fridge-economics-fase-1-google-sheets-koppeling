@@ -47,6 +47,8 @@
           if (aan) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
         });
       });
+      const meer = document.getElementById('onder-meer'); // op de telefoon ligt dit scherm onder Meer
+      if (app.scherm === 'smaak') meer.setAttribute('aria-current', 'page'); else meer.removeAttribute('aria-current');
       document.body.dataset.scherm = app.scherm;
       if (app.scherm !== 'menu') menuscherm.verberg();
       if (app.scherm !== 'bon') tafel.verberg(); // er is altijd maar één kassabon op de pagina
@@ -79,6 +81,11 @@
       menuscherm.toonBon();
       const bon = document.querySelector('#scherm-menu .bon-rol');
       if (bon && smal.matches) { bon.open = true; bon.scrollIntoView({ block: 'start' }); }
+    },
+    /** Je weekmenu, met het voorstel in beeld. Nodig als je erom vroeg vanaf een scherm waar het niet staat. */
+    naarVoorstel: function () {
+      if (app.scherm !== 'menu') app.kiesScherm('menu');
+      menuscherm.toonVoorstelvak();
     },
     zetWeergave: function (x) {
       app.weergave = x;

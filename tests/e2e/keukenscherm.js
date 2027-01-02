@@ -81,6 +81,13 @@ const START = '€ 29,42 | € 30,43 | € 32,57';
       const namen = new Set(beelden);
       eis(namen.size >= 10 && tekeningen.length === namen.size, 'elk gerecht een eigen tekening: ' + namen.size + ' gerechten, ' + tekeningen.length + ' tekeningen');
       await a.klik('f-alles');
+      // Ook de gerechten met vrije plekken: overal een tekening, en nergens een leeg bord of een lege boterham.
+      const kaal = await a.p.evaluate(function () {
+        const G = FE.gegevens.gerechten; const uit = []; let n = 0;
+        G.SJABLONEN.forEach(function (s) { for (let i = 0; i < 6; i++) { const k = {}; Object.keys(s.kies).forEach(function (p) { k[p] = s.kies[p][i % s.kies[p].length]; }); const r = G.vul(s, k); if (!r) continue; n += 1; const t = FE.schermen.tekengerecht.teken(r); if (!t || t.querySelectorAll('path, circle, ellipse, rect').length < (t.dataset.tekening === 'pap' ? 6 : t.dataset.tekening === 'tosti' ? 10 : 11)) uit.push(r.naam); } });
+        return [n > 400, uit];
+      });
+      gelijk(kaal, [true, []], 'gerechten zonder herkenbare tekening');
       await a.p.locator('[data-weergave="dag"]').click();
       const maten = await a.p.locator('.bon-rij').evaluateAll(function (l) { return l.map(function (x) { return parseFloat(getComputedStyle(x).fontSize); }); });
       eis(Math.min.apply(null, maten) >= 14, 'kleinste letter op de bon: ' + Math.min.apply(null, maten));
@@ -387,7 +394,8 @@ const START = '€ 29,42 | € 30,43 | € 32,57';
       eis(/^Minder vers eten over/.test(t) && /Vers over nu/.test(t) && /Met dit voorstel/.test(t), 'wat er nu en straks vers overblijft: ' + t.slice(0, 400));
       gelijk(await a.bewaard(), voor, 'een voorstel bewaart niets');
       if (await a.p.locator('[data-focus="voorstel-toepassen"]').count()) {
-        eis(/in plaats van|was|wordt|wissel/i.test(t), 'welke gerechten veranderen: ' + t.slice(0, 500));
+        eis(/ wordt /.test(await a.tekst('.voorstel .wissels li')), 'welke gerechten veranderen staat er meteen');
+        gelijk(await a.p.evaluate(function () { const W = FE.plan.week; const t = function (p) { const x = W.telling(p); return [x.eetmomenten, x.porties]; }; return t(FE.app.voorstel.actief.plan); }), [15, 15], 'evenveel maaltijden en porties');
         eis(await a.p.evaluate(function () { const s = FE.app.voorstel.actief; const b = FE.app.voorstel.basis(); return FE.plan.uitleg.versOver(s.uitkomst, b.ctx.ingredienten) <= FE.plan.uitleg.versOver(b.uitkomst, b.ctx.ingredienten); }).catch(function () { return true; }), 'er blijft niet meer vers over dan eerst');
         await a.moment('zo', 'diner');
         const daarna = await a.p.locator('.koelkast-vak:visible .lade .ding:not(.weg)').evaluateAll(function (l) { return l.map(function (x) { return x.getAttribute('aria-label').replace(/\u00a0/g, ' '); }); });
@@ -637,6 +645,26 @@ const START = '€ 29,42 | € 30,43 | € 32,57';
         await a.c.close();
       }));
       eis(!fout.length, fout.join('\n'));
+    });
+
+    await stap('T42 Optimaliseer restanten op de telefoon: je komt bij het voorstel, ziet welke gerechten veranderen en Terug laat alles zoals het was', async function () {
+      const voor = await tel.bewaard();
+      await onder(tel, 'Voorraad');
+      await tel.op('restanten').tap();
+      await tel.p.locator('.vak-voorstel .voorstel').waitFor({ timeout: 30000 });
+      await tel.uitgezocht();
+      eis(await tel.p.evaluate(function () { return document.body.dataset.scherm; }) === 'menu', 'op het scherm Week');
+      await inBeeld(tel, '.voorstel h2', 'de kop van het voorstel');
+      eis(/ wordt /.test(await tel.tekst('.voorstel .wissels li')), 'welke gerechten veranderen staat er meteen');
+      gelijk(await tel.bewaard(), voor, 'nog niets bewaard');
+      await onder(tel, 'Voorraad');
+      await tel.p.locator('.tafel [data-tijddag="zo"]').tap();
+      eis(/^Zondag/.test(await tel.tekst('.tijdlabel:visible')), 'je kunt de koelkast van zondag met dit voorstel bekijken');
+      await tel.op('naar-nu').tap();
+      await onder(tel, 'Week');
+      await tel.op('voorstel-terug').tap();
+      await tel.p.locator('.vak-voorstel .voorstel').waitFor({ state: 'detached' });
+      gelijk(await tel.bewaard(), voor, 'na Terug ook niets');
     });
 
     await stap('V12 Vegen over de koelkast schuift de tijdlijn, en elke veeg kan ook met een tik', async function () {

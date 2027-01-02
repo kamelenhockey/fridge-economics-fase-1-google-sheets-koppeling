@@ -39,14 +39,15 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   const fouten = [];
   c.on('request', function (r) { const u = new URL(r.url()); if (u.hostname !== 'localhost') vragen.push({ host: u.hostname, adres: u.pathname + u.search, methode: r.method(), inhoud: r.postData() }); });
   const p = await c.newPage();
+  const scherm = function (id) { return p.locator((TELEFOON ? '#onder-' : '#naar-') + id).click(); }; // de telefoon heeft zijn knoppen onderaan
   p.on('pageerror', function (e) { fouten.push(e.message); });
   const tekst = async function (s) { return (await p.locator(s).first().innerText()).replace(/\s+/g, ' '); };
 
   await p.goto('http://localhost:' + server.address().port + MAP);
-  await p.locator('#telling').waitFor();
+  await p.locator(TELEFOON ? '#weekprijs' : '#telling').waitFor();
   eis(!vragen.length, 'Het voorbeeld vraagt niets op');
   await p.evaluate(function () { window.FE.app.naarEigen(); });
-  await p.locator('#naar-bon').click();
+  await scherm('bon');
   await p.locator('[data-focus="klap-winkel"]').click(); // Prijzen en aanbiedingen
   for (const w of ['ah', 'jumbo']) {
     await p.locator('[data-bron="' + w + '"]:is([data-soort="online"], [data-soort="fout"], [data-soort="eerder"])').waitFor({ timeout: 60000 });
@@ -85,7 +86,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   eis(!!telt && +telt[1] > 0 && +telt[2] > 0, 'Vergeleken', telt ? 'AH ' + telt[1] + ' keer het goedkoopst, Jumbo ' + telt[2] + ' keer' : '');
   await p.locator('dialog [data-focus="klaar"]').click();
 
-  await p.locator('.schermen').getByRole('button', { name: 'Weekmenu' }).click();
+  await scherm('menu');
   await p.locator('[data-focus="goedkoop"]').click();
   await p.locator('dialog .prijsgerecht').first().waitFor();
   const top = await p.locator('dialog .prijsgerecht').evaluateAll(function (l) { return l.slice(0, 3).map(function (x) { return x.querySelector('.pp strong').textContent + ' ' + x.querySelector('strong').textContent; }); });
@@ -98,7 +99,7 @@ function eis(goed, naam, wat) { if (!goed) mis++; console.log((goed ? 'geslaagd 
   eis(/€/.test(await tekst('#voorstel-bedrag')), 'Meteen een bedrag op het voorstel, zonder iets over te nemen', await tekst('#voorstel-bedrag'));
 
   await p.locator('.voorstel').getByRole('button', { name: 'Toepassen' }).click();
-  await p.locator('.schermen').getByRole('button', { name: 'Voorraad en bon' }).click();
+  await scherm('bon');
   const bon = await tekst('.bon-keuze:visible');
   eis((bon.match(/€ ?\d/g) || []).length === 3, 'Op de bon staan drie bedragen: vrij kiezen, alles bij AH en alles bij Jumbo', bon);
 

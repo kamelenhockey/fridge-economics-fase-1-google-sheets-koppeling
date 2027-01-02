@@ -78,7 +78,7 @@
     [/spinazie|boerenkool|andijvie|rucola|veldsla|sla$|paksoi/i, blad('#3f7a3a')], [/basilicum|peterselie|koriander|munt/i, blad('#5f9f45')], [/paprika|pepers/i, reep('#d2452f')], [/wokgroente|nasigroente|roerbak|italiaanse/i, function (x, y, i) { return [reep('#d2452f'), reep('#e8a33a'), erwt('#5f9f45'), munt('#ee8a3a', '#cf6a1f', '#f7ab62')][i % 4](x, y); }],
     [/kidney|bruine|zwarte bonen|chilibonen/i, boontje('#7d2b26', 3)], [/witte bonen/i, boontje('#f6ecd2', 3)], [/kikkererwt/i, erwt('#e5bf72')], [/linzen/i, erwt('#d9703a')], [/doperwt|tuinbonen|edamame/i, erwt('#6fae45')], [/maïs/i, erwt('#f4cf55')], [/sperzie|snijbonen|haricots|peultjes|asperges|sugarsnap/i, staaf('#5f8f3f')], [/prei|bosui|bleekselderij/i, munt('#d9ecae', '#6f9a45', '#f3f8dc')],
     [/champignon|paddenst/i, zwam], [/aubergine/i, munt('#efe6c8', '#55305f', '#d9cba0')], [/kool$|spruit/i, blad('#9cc46c')], [/uien|sjalot/i, uitje('#f6ead0')], [/appels|peren/i, function (x, y) { return [v('M' + (x - 6) + ' ' + (y + 2) + 'q6-10 12 0-6 3-12 0z', '#fbf1d0'), lijn('M' + (x - 6) + ' ' + (y + 2) + 'q6-10 12 0', '#c8452f', 1.9)]; }],
-    [/bananen/i, munt('#fbeeb8', '#e8cd66', '#e3cc86')], [/bessen|bramen/i, erwt('#4a4f8a')], [/aardbei|frambo|diepvriesfruit/i, erwt('#cf3b4f')], [/olijven/i, munt('#6b7f3a', '#4a5f28', '#c4472d')], [/avocado/i, function (x, y) { return [v('M' + (x - 7) + ' ' + (y + 3) + 'q7-13 14 0-7 4-14 0z', '#4f7d3a'), v('M' + (x - 5.500) + ' ' + (y + 2) + 'q5.500-9 11 0-5.500 2.500-11 0z', '#d9e58a')]; }], [/augurk/i, munt('#c3d37a', '#6f8f3a', '#dfe8a8')], [/biet/i, munt('#8a2f55', '#6b1f40', '#a8507a')]
+    [/bananen/i, munt('#fbeeb8', '#e8cd66', '#e3cc86')], [/bessen|bramen/i, erwt('#4a4f8a')], [/aardbei|frambo|diepvriesfruit/i, erwt('#cf3b4f')], [/olijven/i, munt('#6b7f3a', '#4a5f28', '#c4472d')], [/avocado/i, function (x, y) { return [v('M' + (x - 7) + ' ' + (y + 3) + 'q7-13 14 0-7 4-14 0z', '#4f7d3a'), v('M' + (x - 5.500) + ' ' + (y + 2) + 'q5.500-9 11 0-5.500 2.500-11 0z', '#d9e58a')]; }], [/augurk/i, munt('#c3d37a', '#6f8f3a', '#dfe8a8')], [/radijs/i, munt('#fffaf5', '#cf3f5e', '#f3cdd6')], [/biet/i, munt('#8a2f55', '#6b1f40', '#a8507a')]
   ];
   // Vlees, vis, ei, kaas: [patroon, aantal stukken, tekening]
   const stukkip = function (kleur, rand) { return function (x, y) { return [v('M' + (x - 7) + ' ' + (y + 1) + 'q0-6 6-5.500 8-1 8 4 0 5-7 5-7 0-7-3.500z', rand), v('M' + (x - 6.500) + ' ' + y + 'q0-5 5.500-4.500 7-1 7 3.500-1 4-6.500 4-6 0-6-3z', kleur), lijn('M' + (x - 3) + ' ' + (y - 2) + 'l6 2.500', rand, 1.100)]; }; };
@@ -177,22 +177,35 @@
       const delen = SERVIES.plank();
       [[34, -6], [63, 5]].forEach(function (p) {
         const y = p[0];
-        delen.push(groep([rh(16, y - 9, 66, 21, 10, INKT, { opacity: 0.12 }), rh(16, y - 11, 66, 21, 10, '#d9a04e'), rh(19, y - 6, 60, 10, 5, '#f6e3b8'), rh(12, y - 5, 74, 9, 4.500, '#a8482c'), lijn('M18 ' + (y - 2.500) + 'h60', '#d98a6a', 1.500), lijn('M20 ' + y + 'q5-5 10 0t10 0 10 0 10 0 10 0 8-1', '#f0c02c', 2)].concat(groenten(n, k, 50, y - 1, 24, 5).map(function (g) { return groep([g], { opacity: 0.95 }); })), draai(p[1], 50, y)));
+        delen.push(groep([rh(16, y - 9, 66, 21, 10, INKT, { opacity: 0.12 }), rh(16, y - 11, 66, 21, 10, '#d9a04e'), rh(19, y - 6, 60, 10, 5, '#f6e3b8'), rh(12, y - 5, 74, 9, 4.500, '#a8482c'), lijn('M18 ' + (y - 2.500) + 'h60', '#d98a6a', 1.500), lijn('M20 ' + y + 'q5-5 10 0t10 0 10 0 10 0 10 0 8-1', '#f0c02c', 2)].concat([27, 47, 67].map(function (x) { return groep(groenten(n, k, x, y + 5, 0.1, 1), { transform: 'translate(' + x * 0.35 + ' ' + (y + 5) * 0.35 + ') scale(.65)' }); })), draai(p[1], 50, y)));
       });
       return delen;
     },
+    deegrol: function (n) { // gehakt in een goudbruin rolletje bladerdeeg, met een bakje saus
+      const delen = SERVIES.plank();
+      [[12, 28, -5], [20, 46, 3], [11, 64, -2]].forEach(function (p) {
+        const x = p[0]; const y = p[1]; const B = 52;
+        const strepen = [10, 19, 28, 37].map(function (i) { return 'M' + (x + i) + ' ' + (y + 1) + 'l6 12'; }).join('');
+        delen.push(groep([rh(x + 1, y + 2, B + 3, 15, 7, INKT, { opacity: 0.13 }), ov(x + B + 1, y + 7, 4, 5.500, '#9a5a34'), ov(x + B + 1.500, y + 7, 2.400, 3.600, '#b9764a'), rh(x, y, B, 14, 6, '#d08f38'), rh(x + 1, y + 1, B - 2, 9, 4.500, '#e9b55c'), lijn(strepen, '#b9762a', 1.300), lijn('M' + (x + 6) + ' ' + (y + 3) + 'h34', '#f8dc9c', 1.500, { opacity: 0.8 })], draai(p[2], x + B / 2, y + 7)));
+      });
+      const saus = has(n, /ketchup|chilisaus/i) ? '#c8402a' : '#e0b030';
+      return delen.concat([c(83, 31, 9.500, '#fffdf7', { stroke: '#cfd6cc', 'stroke-width': 1.200 }), c(83, 31, 6.800, saus), lijn('M79 29q4-4 8 0', '#fff', 1.200, { opacity: 0.55 })]);
+    },
     brood: function (n, k) { // twee belegde sneetjes naast elkaar
       if (has(n, /worst/i)) return SOORT.worstbrood(n, k);
+      if (has(n, /bladerdeeg/i) && has(n, /gehakt/i)) return SOORT.deegrol(n, k);
       const wit = has(n, /wit brood|stokbrood|ciabatta|turks/i);
       const delen = SERVIES.plank();
       [[9, 29, -4], [52, 31, 5]].forEach(function (p, i) {
         const x = p[0]; const y = p[1]; const beleg = snee(x, y, 1.15, wit ? '#f9ebcb' : '#dfb67c', wit ? '#d09a50' : '#8f5a2a');
         const mx = x + 18.500; const my = y + 21;
-        if (has(n, /hummus|pindakaas|roomkaas|smeerkaas|pesto|avocado/i)) beleg.push(v(bult(mx, my, 13, k), has(n, /pindakaas/i) ? '#b5793a' : has(n, /pesto|avocado/i) ? '#a9c25a' : has(n, /hummus/i) ? '#e2c08a' : '#fffdf7'));
+        if (has(n, /hummus|pindakaas|roomkaas|smeerkaas|hüttenk|pesto|avocado/i)) beleg.push(v(bult(mx, my, 13, k), has(n, /pindakaas/i) ? '#b5793a' : has(n, /pesto|avocado/i) ? '#a9c25a' : has(n, /hummus/i) ? '#e2c08a' : '#fffdf7'));
         if (has(n, /kaas$|cheddar|emment|brie/i)) beleg.push(v('M' + (mx - 13) + ' ' + (my - 9) + 'l26-2 1 20-25 2z', '#f4cb58'), ov(mx - 5, my - 2, 2.300, 1.700, '#dba636'), ov(mx + 6, my + 4, 2.600, 1.900, '#dba636'));
         if (has(n, /^ham$|kipfiletplakken|salami|rosbief|rauwe ham/i) && !has(n, /^eieren/i)) beleg.push(v(bult(mx, my + 1, 12, k), '#eda7a0'), lijn('M' + (mx - 8) + ' ' + my + 'q8-5 16 1', '#fbd6d0', 1.400));
         const g = groenten(n.filter(function (z) { return !/uien/i.test(z); }), k, mx, my + 1, 9, 4);
         if (has(n, /^eieren/i)) beleg.push.apply(beleg, n.roer ? roerei(mx, my, k, n) : g.slice(0, 2).concat(groep(spiegelei(mx, my)))); else beleg.push.apply(beleg, g);
+        const warm = n.filter(function (z) { return !/^eieren|^ham$|plakken|salami|rosbief|rauwe ham/i.test(z); });
+        if (n.bal) beleg.push(c(mx, my + 1, 11, '#5f3520'), c(mx - 0.800, my, 9.800, '#8f5632'), ov(mx - 3.500, my - 3.500, 3.600, 2.400, '#b57a50'), lijn('M' + (mx - 9) + ' ' + (my + 6) + 'q4-4 9 0t9-1', has(n, /ketchup|chilisaus/i) ? '#c8402a' : has(n, /mayonaise|knoflook/i) ? '#f8ecc0' : '#e0b030', 2.600)); else beleg.push.apply(beleg, eiwitten(warm, k, mx, my, 8, 0.6));
         delen.push(groep(beleg, draai(p[2], mx, my)));
       });
       return delen;
@@ -216,8 +229,9 @@
     },
     taco: function (n, k) {
       const delen = SERVIES.plank();
-      [[20, 34], [46, 52], [72, 34]].forEach(function (p, i) { const x = p[0]; const y = p[1]; delen.push(groep([c(x, y, 19, '#dfae5a')].concat(groenten(n, k, x, y + 2, 12, 6), eiwitten(n, k, x, y, 10, 0.5), kazen(n, k, x, y, 9), [v('M' + (x - 19) + ' ' + (y + 2) + 'a19 19 0 0 0 38 0q-19 9-38 0z', '#f2cd80'), c(x - 7, y + 11, 1.400, '#cf9a45'), c(x + 6, y + 12, 1.600, '#cf9a45')]), draai([-14, 6, 16][i], x, y))); });
-      return delen;
+      const klein = [];
+      [[20, 34], [46, 52], [72, 34]].forEach(function (p, i) { const x = p[0]; const y = p[1]; klein.push(groep([c(x, y, 19, '#dfae5a')].concat(groenten(n, k, x, y + 2, 12, 6), eiwitten(n, k, x, y, 10, 0.5), kazen(n, k, x, y, 9), [v('M' + (x - 19) + ' ' + (y + 2) + 'a19 19 0 0 0 38 0q-19 9-38 0z', '#f2cd80'), c(x - 7, y + 11, 1.400, '#cf9a45'), c(x + 6, y + 12, 1.600, '#cf9a45')]), draai([-14, 6, 16][i], x, y))); });
+      return delen.concat(groep(klein, { transform: 'translate(7.5 6.5) scale(.87)' }));
     },
     burger: function (n, k) {
       const friet = has(n, /aardappel|friet|partjes/i);
@@ -284,7 +298,7 @@
   function hoe(r, namen) { // wat zie je als je dit op tafel zet?
     const g = [].concat(r.gerecht || [], r.ookGerecht || []);
     const is = function (x) { return g.indexOf(x) !== -1; };
-    const volgorde = ['pizza', 'quiche', 'tosti', 'burger', 'taco', 'sate', 'soep', 'stamppot', 'nasi', 'risotto', 'friet', 'pannenkoek'];
+    const volgorde = ['pizza', 'quiche', 'soep', 'tosti', 'burger', 'taco', 'sate', 'stamppot', 'nasi', 'risotto', 'friet', 'pannenkoek'];
     for (let i = 0; i < volgorde.length; i++) if (is(volgorde[i])) return volgorde[i];
     if (is('ovenschotel') || is('lasagne')) return 'ovenschotel';
     if (is('salade')) return 'salade';
@@ -306,6 +320,7 @@
     const s = hoe(r, namen);
     if (!s || !SOORT[s]) return null;
     namen.roer = /roer/i.test(r.familie || r.naam || '');
+    namen.bal = /gehaktbal/i.test(r.naam || '');
     const svg = vorm('svg', { viewBox: '0 0 100 100', class: 'plaatje', 'aria-hidden': 'true', focusable: 'false', 'data-tekening': s });
     svg.append.apply(svg, SOORT[s](namen, dobbel(r.id || r.naam || '')));
     return svg;

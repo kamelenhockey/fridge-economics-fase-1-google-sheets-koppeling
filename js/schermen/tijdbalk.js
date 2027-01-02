@@ -20,7 +20,7 @@
     const speel = el('button', { type: 'button', class: 'knop rond speel', 'data-focus': 'speel', onclick: function () { if (klok) stop(); else start(); } });
     const label = el('p', { class: 'tijdlabel', role: 'status' });
     const terug = knop('Terug naar nu', 'tekst', function () { stop(); zet(null); speel.focus(); }, { 'data-focus': 'naar-nu' });
-    const rest = knop('Optimaliseer restanten', 'klein-knop', function () { stop(); app.voorstel.restanten(); }, { 'data-focus': 'restanten' });
+    const rest = knop('Optimaliseer restanten', 'klein-knop', function () { stop(); app.voorstel.restanten(); app.naarVoorstel(); }, { 'data-focus': 'restanten' });
     const dagen = el('div', { class: 'tijddagen', role: 'group', 'aria-label': 'Dag van de tijdlijn' });
     const stappen = el('div', { class: 'tijdstappen', role: 'group', 'aria-label': 'Moment van de dag' });
     const wortel = el('div', { class: 'tijdbalk', role: 'group', 'aria-label': 'Tijdlijn van je voorraad' }, el('div', { class: 'tijdkop' }, speel, label, terug), dagen, stappen, rest);
