@@ -92,14 +92,17 @@
   /** De stappen met de juiste hoeveelheden erin. tekst(ingredientId, hoeveelheid) → "100 g penne" */
   const DEEL = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
   /** Zoals je het zegt: "½ courgette", "2 sneetjes brood", "150 g penne". i: het ingrediënt, h: { aantal, eenheid } */
+  const ENKEL = { Uien: ['ui', 'uien'], 'Rode uien': ['rode ui', 'rode uien'], Sjalotten: ['sjalot', 'sjalotten'], Bosui: ['bosui', 'bosuien'], Tomaten: ['tomaat', 'tomaten'], Cherrytomaten: ['cherrytomaat', 'cherrytomaten'], Komkommer: ['komkommer', 'komkommers'],
+    Wortels: ['wortel', 'wortels'], Aardappelen: ['aardappel', 'aardappelen'], Broccoli: ['broccoli', 'broccoli’s'], Bloemkool: ['bloemkool', 'bloemkolen'], Spitskool: ['spitskool', 'spitskolen'], Prei: ['prei', 'preien'], Venkel: ['venkel', 'venkels'], Pastinaak: ['pastinaak', 'pastinaken'] };
   function inWoorden(i, h) {
     const naam = (i && i.naam ? i.naam : 'onbekend').toLowerCase();
-    if (h.eenheid !== 'stuks' || !i || !i.stuk) return FE.reken.eenheden.alsTekst(h.aantal, h.eenheid) + ' ' + naam;
+    const stuk = i && (i.stuk || ENKEL[i.naam]);
+    if (h.eenheid !== 'stuks' || !stuk) return FE.reken.eenheden.alsTekst(h.aantal, h.eenheid) + ' ' + naam;
     const heel = Math.floor(h.aantal);
     const deel = DEEL[Math.round((h.aantal - heel) * 1000) / 1000];
     const n = deel ? (heel || '') + deel : h.aantal.toLocaleString('nl-NL', { maximumFractionDigits: 2 });
-    const woord = i.stuk[h.aantal <= 1 ? 0 : 1];
-    const zelf = i.stuk.some(function (w) { return w === naam || naam.indexOf(w) === 0; });
+    const woord = stuk[h.aantal <= 1 ? 0 : 1];
+    const zelf = !i.stuk || stuk.some(function (w) { return w === naam || naam.indexOf(w) === 0; });
     return n + '\u00a0' + woord + (zelf ? '' : ' ' + naam);
   }
 

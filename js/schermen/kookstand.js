@@ -168,9 +168,14 @@
     function nieuw(o, r, b, porties, plan, start, vast) {
       const tekst = recept.stappen(Object.assign({}, r, { stappen: plan.taken.map(function (t) { return t.tekst; }) }), porties, function (i, h) { return VAN + recept.inWoorden(b.ctx.ingredienten.get(i), h) + VAN; });
       const k = b.ctx.profiel.keuken.spullen.kookplaat;
+      // Noem je in je eigen stap een ingrediënt zonder hoeveelheid, dan zetten we die eronder. Je tekst blijft zoals jij hem schreef.
+      const erbij = function (t) {
+        const ids_ = FE.gegevens.receptlezer.genoemd(t, r.ingredienten, r.woorden, function (id) { return naamVan(b, id); });
+        return recept.hoeveelheden(r, porties).filter(function (h) { return ids_.indexOf(h.ingredientId) !== -1; }).map(function (h) { return recept.inWoorden(b.ctx.ingredienten.get(h.ingredientId), h.hoeveelheid); });
+      };
       return K.begin({ id: ids.uuid().slice(0, 13), naam: r.naam, recept: { id: r.id, versie: r.versie, variant: r.variant || null }, beeld: null, porties: porties, week: o.week || null, plek: o.plek || null, pitten: k ? k.aantal : 1,
-        nodig: recept.hoeveelheden(r, porties).map(function (h) { return [naamVan(b, h.ingredientId), alsTekst(h.hoeveelheid.aantal, h.hoeveelheid.eenheid)]; }),
-        vast: vast, plan: Object.assign({}, plan, { taken: plan.taken.map(function (t, i) { return Object.assign({}, t, { tekst: tekst[i] }); }) }), start: start }, nu());
+        nodig: recept.hoeveelheden(r, porties).map(function (h) { return [naamVan(b, h.ingredientId), alsTekst(h.hoeveelheid.aantal, h.hoeveelheid.eenheid)]; }).concat((r.los || []).map(function (x) { return [x, 'zelf bepalen']; })),
+        vast: vast, plan: Object.assign({}, plan, { taken: plan.taken.map(function (t, i) { return Object.assign({}, t, { tekst: tekst[i], erbij: r.eigen ? erbij(t.tekst) : [] }); }) }), start: start }, nu());
     }
 
     // ---------- Het scherm ----------
@@ -262,6 +267,7 @@
         el('p', { class: 'kook-teller' }, 'Stap ' + x.nr + ' van ' + s.taken.length + (x.af ? ', klaar' : '')),
         el('h3', { id: 'kook-stap', tabindex: '-1' }, x.naam),
         el('p', { class: 'kook-tekst' }, metVet(x.tekst)),
+        (x.erbij || []).length ? el('p', { class: 'kook-erbij' }, 'In totaal: ' + x.erbij.join(', ') + '.') : null,
         x.ronde > 1 ? el('p', null, 'Het past niet in één keer. Doe dit in ' + x.ronde + ' rondes; de timer telt ze samen.') : null,
         gerei.length ? el('p', { class: 'kook-gerei' }, 'Pak erbij: ' + gereiTekst(gerei).toLowerCase()) : null,
         x.af ? null : eerst.length ? el('p', { class: 'kook-wacht' }, 'Eerst nog klaar: ' + eerst.map(function (y) { return y.naam.toLowerCase(); }).join(', ') + '.')

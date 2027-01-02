@@ -49,7 +49,7 @@
   }
   function eigenIngredienten(stand) {
     return levend(stand, 'ingredient').map(function (r) {
-      return { id: r.recordId, naam: r.velden.naam, eenheid: r.velden.eenheid, bederfelijk: r.velden.bederfelijk === true };
+      return { id: r.recordId, naam: r.velden.naam, eenheid: r.velden.eenheid, bederfelijk: r.velden.bederfelijk === true, dier: r.velden.dier || null };
     });
   }
 

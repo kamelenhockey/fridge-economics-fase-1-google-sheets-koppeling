@@ -29,14 +29,38 @@
     return uit;
   }
 
+  /** Een korte titel uit de stap zelf: "Kook {Penne} in 10 minuten gaar." wordt "Kook penne". */
+  function kort(tekst) {
+    const s = tekst.replace(/\{([^}]+)\}/g, function (h, n) { return n.toLowerCase(); }).split(/[.,;:!?(]/)[0].trim();
+    const w = s.split(' ');
+    const stop = w.findIndex(function (x, i) { return i > 1 && /^(?:in|tot|met|en|op|voor|ongeveer|circa|zodat|gedurende|door|onder|\d+)$/i.test(x); });
+    const uit = (stop === -1 ? w : w.slice(0, stop)).slice(0, 6).join(' ');
+    return uit.length > 2 ? uit.charAt(0).toUpperCase() + uit.slice(1) : '';
+  }
+  /** Bij een eigen recept staat per stap hoeveel werk en wachttijd je invulde, en of hij tegelijk met de vorige kan. */
+  function eigenStappen(r) {
+    if (!(r.stappen || []).length) return null;
+    const k = r.kook || [];
+    let na = [];
+    let groep = []; // stappen die tegelijk kunnen. De stap erna wacht tot ze allemaal klaar zijn
+    return r.stappen.map(function (tekst, i) {
+      const x = k[i] || {};
+      if (i && !x.tegelijk) { na = groep; groep = []; }
+      groep.push('s' + (i + 1));
+      const naam = kort(tekst);
+      const met = x.met || [];
+      const pan = met.some(function (g) { const d = FE.gegevens.spullen.PER_ID.get(g); return !!d && !!d.pan; });
+      return { id: 's' + (i + 1), tekst: tekst, naam: naam, bezig: x.bezig == null ? null : x.bezig, wacht: x.wacht || 0, na: na, met: met, op: met.indexOf('oven') !== -1 ? 'oven' : pan ? 'pit' : null, wek: x.wacht ? naam || 'Stap ' + (i + 1) : null, timer: x.wacht || null };
+    });
+  }
   /** De taken van een uitgewerkt recept (zie recept.maak), met de tijden voor dit aantal porties. → { bron, taken } */
   function taken(r, porties, rondes) {
-    const lijst = r.kook || FE.gegevens.kookstappen.van(r);
+    const lijst = r.eigen ? eigenStappen(r) : r.kook || FE.gegevens.kookstappen.van(r);
     if (!lijst || !lijst.length || lijst.some(function (t) { return t.bezig == null; })) {
       return { bron: 'volgorde', taken: (r.stappen || []).map(function (s, i) {
         const t = lijst && lijst[i] ? lijst[i] : {};
         const timers = t.timer ? [t.timer] : tijdenIn(s);
-        return { id: 's' + (i + 1), tekst: s, naam: t.naam || 'Stap ' + (i + 1), bezig: null, wacht: null, na: i ? ['s' + i] : [], op: null, met: t.met || [], wek: null, timers: timers, ronde: 1 };
+        return { id: 's' + (i + 1), tekst: s, naam: t.naam || kort(s) || 'Stap ' + (i + 1), bezig: null, wacht: null, na: i ? ['s' + i] : [], op: null, met: t.met || [], wek: null, timers: timers, ronde: 1 };
       }) };
     }
     // Meer eters geeft meer snijden en voorbereiden. Een bak- of kooktijd wordt nooit vanzelf langer.
@@ -50,7 +74,7 @@
       if (som && rekbaar.indexOf(t) !== -1) { gezien += t.bezig; const n = Math.round(erbij * gezien / som); bezig += n - gegeven; gegeven = n; }
       const keer = rondes > 1 && r.ronde && (t.met || []).indexOf(r.ronde.in) !== -1 && (t.wek || t.wacht) ? rondes : 1;
       return { id: t.id, tekst: t.tekst, naam: t.naam || t.wek || t.id, bezig: t.wacht ? bezig : bezig * keer, wacht: (t.wacht || 0) * keer, na: t.na || [], op: t.op || null, met: t.met || [], wek: t.wek || null,
-        timers: t.wek ? [t.wacht || t.bezig] : [], ronde: keer };
+        timers: t.wek ? [t.wacht || t.bezig] : r.eigen ? tijdenIn(t.tekst) : [], ronde: keer };
     }) };
   }
 

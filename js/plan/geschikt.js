@@ -101,6 +101,7 @@
       const mis = verboden.concat(groepen).find(function (d) { return dier && dier.indexOf(d) !== -1; });
       if (mis) { zeg(verboden.indexOf(mis) !== -1 ? 'dieet' : 'uitgesloten', 'Bevat ' + naam + ' en past niet bij je keuze ' + (verboden.indexOf(mis) !== -1 ? p.dieet : 'geen ' + DIER[mis]) + '.'); return; }
       if (!verboden.length && !groepen.length) return;
+      if (!dier && r.eigen) { zeg('onbekend', 'Van ' + naam + ' is niet bekend wat erin zit. Vul dat in bij je recept.'); return; } // in je eigen recept vul je het zelf in, dus daar gokken we niet
       if (!dier) { kijk.push('Van ' + naam + ' is niet bekend wat erin zit. Kijk op de verpakking.'); return; }
       const misschien = (i.controle || []).filter(function (d) { return groepen.indexOf(d) !== -1 || (verboden.length && (d === 'stremsel' || verboden.indexOf(d) !== -1)); });
       if (misschien.length) kijk.push('Kijk op de verpakking van ' + naam + ': er kan ' + misschien.map(function (d) { return DIER[d]; }).join(' of ') + ' in zitten.');
@@ -161,6 +162,7 @@
 
     const keuken = past(r, porties, p.keuken.spullen);
     redenen.push.apply(redenen, keuken.redenen);
+    if (r.maxPorties && porties > r.maxPorties) zeg('capaciteit', 'Dit recept is geschikt voor hooguit ' + r.maxPorties + ' porties.');
     const t = recept.tijd(r, porties, keuken.rondes);
     const deel = dagdeel(m);
 

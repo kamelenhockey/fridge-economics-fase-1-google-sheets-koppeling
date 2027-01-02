@@ -20,7 +20,7 @@
       id: o.id, naam: o.naam, recept: o.recept, beeld: o.beeld || null, porties: o.porties, week: o.week || null, plek: o.plek || null, pitten: o.pitten || 1, nodig: o.nodig || [], start: start, vast: !!o.vast, gemaakt: nu, stap: 0, teller: 0, bron: o.plan.bron,
       tafel: o.plan.duur == null ? null : start + o.plan.duur * MIN, geboekt: null,
       taken: o.plan.taken.map(function (t, i) {
-        return { id: t.id, nr: i + 1, tekst: t.tekst, naam: t.naam, met: t.met, op: t.op, na: t.na, wek: t.wek, timers: t.timers, ronde: t.ronde, bezig: t.bezig, wacht: t.wacht,
+        return { id: t.id, nr: i + 1, tekst: t.tekst, naam: t.naam, met: t.met, op: t.op, na: t.na, wek: t.wek, timers: t.timers, ronde: t.ronde, erbij: t.erbij || [], bezig: t.bezig, wacht: t.wacht,
           begin: t.begin == null ? null : start + t.begin * MIN, eind: t.eind == null ? null : start + t.eind * MIN, gestart: null, af: null };
       }),
       timers: []

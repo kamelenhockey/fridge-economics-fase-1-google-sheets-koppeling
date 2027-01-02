@@ -20,6 +20,7 @@ const KLOK = '2027-01-04T17:00:00+01:00'; // maandag om vijf uur
     a.op = function (focus) { return a.p.locator('[data-focus="' + focus + '"]:visible').first(); };
     a.klik = function (focus) { return a.op(focus).click(); };
     a.tekst = async function (plek) { return recht((await a.p.locator(plek).allInnerTexts()).join('\n')).replace(/[ \t]*\n+[ \t]*/g, '\n'); };
+    a.vul = async function (focus, t) { await a.op(focus).fill(t); await a.op(focus).press('Tab'); await a.p.waitForTimeout(40); };
     a.stap = function () { return a.tekst('#kook-stap'); };
     a.hoofd = function () { return a.klik('hoofd'); };
     a.tijden = async function () { return (await a.p.locator('.kook-timers li').evaluateAll(function (l) { return l.map(function (x) { return [x.querySelector('.timernaam span').textContent, x.querySelector('strong').textContent]; }); })); };
@@ -193,6 +194,153 @@ const KLOK = '2027-01-04T17:00:00+01:00'; // maandag om vijf uur
       for (let i = 0; i < s[2]; i++) await a.hoofd();
       eis(/^Start timer/.test(await a.tekst('.kook-voet [data-focus="hoofd"]')), 'timer uit de tekst');
       gelijk(await a.tekst('.kook-teller'), 'Stap ' + (s[2] + 1) + ' van ' + s[1], 'op volgorde');
+    });
+  }
+
+  // ====================================================================================================
+  if (DEEL === 'recepten') {
+    const T34 = ['Romige pasta met courgette', 'Voor 2 personen', 'Bereidingstijd: 20 minuten', '', 'Ingrediënten', '½ courgette', '0,25 l melk', '150 g penne', 'een scheutje olie', '', 'Bereiding',
+      '1. Kook de penne in 10 minuten gaar.', '2. Snijd ½ courgette in blokjes en bak ze 5 minuten in de olie.', '3. Voeg 250 ml melk toe en laat zachtjes pruttelen.'].join('\n');
+    const boek = function (a) { return a.p.evaluate(function () { FE.schermen.receptenboek.open(FE.app); }); };
+    const eigen = function (a) { return a.stand(function () { return Array.from(FE.app.blad().stand.records.values()).filter(function (r) { return r.recordType === 'eigenrecept'; }).map(function (r) { return [r.recordId, r.velden.versies.map(function (v) { return v.versie; }), !!r.velden.gearchiveerd, r.verwijderd]; }); }); };
+
+    await stap('R01 T34 Telefoon: recept plakken, het scheutje bevestigen, voor vier plannen, kopen wat ontbreekt en koken', async function () {
+      const a = breid(await apparaat('tel-recept', Object.assign({}, TEL, { dicht: false })));
+      await a.p.getByRole('button', { name: 'Mijn eigen week' }).click();
+      await a.zaai({ artikelen: [['jumbo', 'Penne', 500, 'g', 90], ['jumbo', 'Halfvolle melk', 1000, 'ml', 120], ['jumbo', 'Olijfolie', 500, 'ml', 500]], eters: 4, menu: { 'wo-diner': 'penne-tomaat' }, voorraad: [{ naam: 'Penne', hoeveelheid: { aantal: 200, eenheid: 'g' } }], budget: 3000 });
+      await a.rustig();
+      const voor = await a.bewaard();
+      await boek(a);
+      await a.klik('nieuw-recept');
+      await a.op('plak').fill('https://www.voorbeeld.nl/recept');
+      await a.klik('lees');
+      eis(/Een link alleen kunnen we niet lezen/.test(await a.tekst('.recept-maken')), 'uitleg bij alleen een link');
+      await a.op('plak').fill(T34);
+      await a.klik('lees');
+      gelijk(await a.p.locator('.recept-bron pre').innerText(), T34, 'je eigen tekst blijft in beeld');
+      gelijk(await a.p.locator('.recept-regels li > p strong').allInnerTexts().then(function (l) { return l.map(recht); }), ['½ courgette', '250 ml halfvolle melk', '150 g penne'], 'gevonden');
+      gelijk([await a.op('porties-getal').inputValue(), await a.p.locator('[data-mist]').getAttribute('data-mist')], ['2', '1'], 'porties en één vraag');
+      eis(!(await a.op('bewaar').count()), 'nog niet op te slaan');
+      await a.foto('recept-nakijken');
+      // Halverwege stoppen: het concept staat er nog, alleen hier. Je gegevens zijn niet veranderd.
+      await a.klik('concept');
+      gelijk(await a.bewaard(), voor, 'een concept hoort niet bij je gegevens');
+      await a.p.reload(); await a.rustig();
+      await boek(a);
+      await a.p.locator('[data-concept]').click();
+      await a.klik('tik-3-10');
+      await a.klik('bewaar');
+      await a.p.getByRole('heading', { name: 'Romige pasta met courgette' }).waitFor();
+      gelijk(await a.p.locator('dialog .ingredienten li').allInnerTexts().then(function (l) { return l.map(function (x) { return recht(x).replace(/\s+/g, ' '); }); }), ['Courgette 1 stuk', 'Halfvolle melk 500 ml', 'Penne 300 g', 'Olijfolie 20 ml'], 'voor vier personen');
+      eis(/Prijs nog onbekend van courgette/.test(await a.tekst('dialog .kader')), 'de prijs van courgette is onbekend');
+      gelijk(await a.p.locator('[data-concept]').count(), 0, 'concept opgeruimd');
+      await a.klik('plan');
+      await a.klik('plek-ma-diner');
+      await a.p.locator('dialog').getByText('Snijd 1 courgette in blokjes').waitFor();
+      const bon = await a.stand(function () { const b = FE.app.voorstel.basis(); return { plan: b.plan.momenten['ma-diner'].recept, heel: b.cijfers.volledig, regels: FE.gegevens.weekmenu.bon(b.stand, b.week) }; });
+      gelijk([bon.plan.versie, bon.heel, bon.regels.ontbreekt.length >= 1, bon.regels.cent], [1, false, true, null].map(function (x, i) { return i === 3 ? bon.regels.cent : x; }), 'bon niet volledig');
+      eis(bon.regels.ontbreekt.indexOf('ingredient:courgette') !== -1, 'courgette ontbreekt: ' + bon.regels.ontbreekt);
+      // Koken voor vier, recht uit het recept.
+      await a.p.keyboard.press('Escape');
+      await a.p.evaluate(function () { FE.app.kiesScherm('vandaag'); });
+      await a.klik('zo-koken');
+      await a.klik('begin');
+      gelijk([await a.stap(), await a.tekst('.kook-erbij')], ['Kook de penne', 'In totaal: 300 g penne.'], 'hoeveelheid bij de stap');
+      eis(/^Start timer: 10 min/.test(await a.tekst('.kook-voet [data-focus="hoofd"]')), 'timer uit jouw tekst');
+      await a.klik('verder').catch(function () {});
+      await a.p.keyboard.press('ArrowRight');
+      eis(/Snijd 1 courgette in blokjes/.test(await a.tekst('.kook-tekst')), 'courgette voor vier: ' + await a.tekst('.kook-tekst'));
+      gelijk(await a.stand(function () { return document.querySelector('dialog.kook').scrollWidth <= innerWidth; }), true, 'past');
+    });
+
+    await stap('R02 Wijzigen maakt een nieuwe versie. Jij kiest of wat al gepland staat mee verandert. Wat gekookt is blijft', async function () {
+      const a = breid(await apparaat('lap-recept', LAPTOP));
+      await a.eigenWeek('Weekmenu');
+      await a.zaai({ prijzen: true, eters: 2, menu: { 'di-diner': 'ovenschotel-feta' }, budget: 4000 });
+      await a.rustig();
+      await boek(a);
+      await a.op('zoek').fill('penne met tomaten');
+      await a.p.locator('[data-recept="recept:penne-tomaat"]').click();
+      await a.klik('dupliceer');
+      eis(/Gemaakt van Penne met tomatensaus/.test(await a.tekst('.recept-maken')), 'afkomst');
+      await a.op('naam').fill('Mijn penne');
+      await a.klik('bewaar');
+      await a.p.getByRole('heading', { name: 'Mijn penne' }).waitFor();
+      for (const d of ['ma-diner', 'do-diner']) { await a.klik('plan'); await a.klik('plek-' + d); await a.op('plan').waitFor(); }
+      const id = (await eigen(a))[0][0];
+      await a.stand(async function () { const b = FE.app.blad(); const A = FE.gegevens.administratie; const v = A.kookvoorstel(b.stand, FE.app.maandag, 'ma-diner', FE.app.vandaag()); await b.voerUit(A.kook(b.stand, v, { regels: [], tekort: [], porties: v.porties, eters: v.eters }, FE.app.vandaag())); });
+      await a.klik('wijzig');
+      await a.klik('wijzig-1'); await a.vul('aantal-1', '333');
+      await a.klik('bewaar');
+      eis(/staat nog/.test(await a.tekst('.recept-maken')), 'vraag over wat gepland staat');
+      await a.klik('toekomst-nee');
+      await a.p.getByText('versie 2').waitFor();
+      const versies = function () { return a.stand(function (x) { const b = FE.app.voorstel.basis(); return ['ma-diner', 'do-diner'].map(function (m) { const r = b.plan.momenten[m].recept; return r.id === x ? r.versie : 0; }); }, id); };
+      gelijk(await versies(), [1, 1], 'gepland blijft versie 1');
+      await a.klik('wijzig'); await a.klik('wijzig-1'); await a.vul('aantal-1', '222');
+      await a.klik('bewaar'); await a.klik('toekomst-ja');
+      await a.p.getByText('versie 3').waitFor();
+      gelijk(await versies(), [1, 3], 'donderdag wel de nieuwe, wat gekookt is blijft versie 1');
+      gelijk((await gekookt(a)).map(function (x) { return [x[0], x[3]]; }), [['Mijn penne', 1]], 'historie');
+      gelijk((await eigen(a))[0].slice(1), [[1, 2, 3], false, false], 'alle versies bewaard');
+      // Verwijderen terwijl een week ernaar verwijst: archief.
+      await a.klik('verwijder'); await a.klik('verwijder-ja');
+      await a.op('zoek').fill('');
+      await a.klik('wie-eigen');
+      gelijk(await a.p.locator('dialog [data-recept="' + id + '"]').count(), 0, 'niet meer bij je recepten');
+      await a.klik('wie-archief');
+      await a.p.locator('dialog [data-recept="' + id + '"]').click();
+      await a.klik('zet-terug');
+      await a.op('wijzig').waitFor();
+      gelijk((await eigen(a))[0][2], false, 'terug');
+      gelijk(await a.stand(function () { return FE.gegevens.recepten.RECEPTEN.find(function (r) { return r.id === 'recept:penne-tomaat'; }).versie; }), 1, 'ingebouwd gerecht onveranderd');
+      await a.foto('recept-laptop');
+    });
+
+    await stap('R03 Zelf typen met een nieuw product en een eigen prijs. Zoeken, filteren, favorieten en verwijderen', async function () {
+      const a = breid(await apparaat('lap-typen', LAPTOP));
+      await a.eigenWeek('Weekmenu');
+      await a.zaai({ prijzen: true, eters: 1, menu: { 'di-diner': 'ovenschotel-feta' }, budget: 4000 });
+      await a.rustig();
+      await boek(a);
+      await a.klik('nieuw-recept'); await a.klik('typen');
+      await a.vul('naam', 'Rijst met saffraan');
+      await a.vul('naam-0', 'rijst');
+      gelijk(await a.op('naam-0').inputValue(), 'Rijst', 'herkend');
+      await a.vul('aantal-0', '75');
+      await a.klik('regel-erbij');
+      await a.vul('naam-1', 'Saffraan');
+      await a.klik('nieuw-1');
+      await a.klik('dier-niets-1');
+      await a.vul('inhoud-1', '1');
+      await a.vul('prijs-1', '4,99');
+      await a.vul('aantal-1', '0,5');
+      await a.vul('stap-0', 'Kook de rijst met de saffraan.');
+      await a.vul('bezig-0', '2');
+      await a.vul('wacht-0', '12');
+      await a.vul('notities', 'Van oma');
+      await a.vul('link', 'javascript:alert(1)');
+      await a.klik('bewaar');
+      await a.p.getByRole('heading', { name: 'Rijst met saffraan' }).waitFor();
+      const t = await a.tekst('dialog');
+      eis(/2 minuten werk, klaar na 14 minuten/.test(t) && /Van oma/.test(t) && !/Prijs nog onbekend/.test(t), 'tijd, notitie en prijs: ' + t.slice(0, 300));
+      gelijk(await a.p.locator('dialog a[href^="javascript"]').count(), 0, 'een rare link wordt geen link');
+      await a.klik('favoriet');
+      await a.p.locator('[data-focus="favoriet"][aria-pressed="true"]').waitFor();
+      await a.klik('terug'); await a.klik('wie-favoriet');
+      gelijk(await a.p.locator('dialog [data-recepten]').getAttribute('data-recepten'), '1', 'één favoriet');
+      await a.klik('wie-alle'); await a.klik('f-werk-10');
+      const klein = Number(await a.p.locator('dialog [data-recepten]').getAttribute('data-recepten'));
+      await a.klik('f-wis');
+      eis(Number(await a.p.locator('dialog [data-recepten]').getAttribute('data-recepten')) > klein && klein >= 1, 'filter werkt: ' + klein);
+      await a.klik('wie-eigen');
+      await a.p.locator('dialog [data-recept^="eigenrecept:"]').click();
+      await a.klik('verwijder');
+      eis(/verdwijnt van al je gekoppelde apparaten/.test(await a.tekst('dialog')), 'nergens gebruikt: echt weg');
+      await a.klik('verwijder-ja');
+      await a.toast('Rijst met saffraan is verwijderd');
+      gelijk((await eigen(a))[0][3], true, 'verwijderd');
+      await a.foto('recepten-lijst');
     });
   }
   await klaar();

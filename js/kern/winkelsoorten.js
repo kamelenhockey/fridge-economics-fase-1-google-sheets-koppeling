@@ -65,7 +65,7 @@
   schema.registreerType('bereiding', {
     tab: 'Historie',
     velden: {
-      week: datum.isMaandag, plek: ofLeeg(plek), eetmomentId: ofLeeg(verwijzing), datum: datum.isDatum, naam: tekst(160), receptId: ofLeeg(verwijzing), familie: ofLeeg(tekst(120)),
+      week: datum.isMaandag, plek: ofLeeg(plek), eetmomentId: ofLeeg(verwijzing), datum: datum.isDatum, naam: tekst(160), receptId: ofLeeg(verwijzing), receptversie: ofLeeg(heel(1, 100000)), familie: ofLeeg(tekst(120)),
       porties: heel(0, 60), eters: heel(0, 50), gebruikt: lijst(60, gebruik), tekort: lijst(60, gebruik), basis: lijst(60, verwijzing), eerstOp: lijst(60, verwijzing),
       vriezer: heel(0, 60), op: janee // sinds fase 5: zoveel bewaarde porties liggen in het vriesvak, en is alles wat over was weg?
     },

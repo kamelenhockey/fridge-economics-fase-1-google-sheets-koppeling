@@ -88,7 +88,7 @@
 
   schema.registreerType('eigenrecept', {
     tab: 'Recepten',
-    velden: { versies: function (w) { return Array.isArray(w) && w.length > 0 && w.length <= 200 && w.every(function (x) { return object(x) && Number.isInteger(x.versie) && tekst(160)(x.naam) && Array.isArray(x.ingredienten); }); } },
+    velden: { versies: function (w) { return Array.isArray(w) && w.length > 0 && w.length <= 200 && w.every(function (x) { return object(x) && Number.isInteger(x.versie) && tekst(160)(x.naam) && Array.isArray(x.ingredienten); }); }, gearchiveerd: janee },
     verplicht: ['versies'],
     leesbaar: function (v) { const x = v.versies[v.versies.length - 1]; return { Recept: x.naam, Receptversie: x.versie, Soort: (x.soorten || []).join(', '), Porties: x.porties }; },
     omschrijf: function (v) { return v.versies ? v.versies[v.versies.length - 1].naam : 'Eigen recept'; }

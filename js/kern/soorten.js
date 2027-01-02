@@ -48,7 +48,7 @@
 
   schema.registreerType('ingredient', {
     tab: 'Voorkeuren',
-    velden: { naam: tekst(120), eenheid: tekst(10), bederfelijk: janee },
+    velden: { naam: tekst(120), eenheid: tekst(10), bederfelijk: janee, dier: ofLeeg(function (w) { return Array.isArray(w) && w.every(function (x) { return typeof x === 'string'; }); }) }, // dier: wat erin zit, als je dat hebt ingevuld
     verplicht: ['naam', 'eenheid'],
     leesbaar: function (v) { return { Onderdeel: 'Ingrediënt', Waarde: v.naam, Toelichting: 'Rekent in ' + v.eenheid }; },
     omschrijf: function (v) { return v.naam || 'Ingrediënt'; }

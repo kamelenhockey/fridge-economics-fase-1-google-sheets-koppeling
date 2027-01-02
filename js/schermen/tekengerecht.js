@@ -296,6 +296,7 @@
   }
 
   function hoe(r, namen) { // wat zie je als je dit op tafel zet?
+    if (r.tekening && SOORT[r.tekening]) return r.tekening; // zelf gekozen bij een eigen recept
     const g = [].concat(r.gerecht || [], r.ookGerecht || []);
     const is = function (x) { return g.indexOf(x) !== -1; };
     const volgorde = ['pizza', 'quiche', 'soep', 'tosti', 'burger', 'taco', 'sate', 'stamppot', 'nasi', 'risotto', 'friet', 'pannenkoek'];
@@ -326,5 +327,5 @@
     return svg;
   }
 
-  FE.schermen.tekengerecht = { teken, hoe };
+  FE.schermen.tekengerecht = { teken, hoe, SOORTEN: Object.keys(SOORT) };
 })(FE);

@@ -94,9 +94,9 @@
   body { --kophoogte: 54px; }
   body[data-scherm="menu"] { height: 100vh; height: 100dvh; min-height: 560px; overflow: hidden; }
   #kop-week { min-width: 0; }
-  #kop-week .planner-titel { display: flex; align-items: center; gap: .6rem; }
+  #kop-week .planner-titel { display: flex; align-items: center; gap: .6rem; min-width: 0; }
   #kop-week h1 { font-size: 1.15rem; white-space: nowrap; }
-  #kop-week p { white-space: nowrap; }
+  #kop-week p { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   #kop-week .weekkiezer { order: -1; margin: 0; gap: 0; }
   #kop-week .weekkiezer .knop { width: 44px; min-height: 44px; border-color: transparent; }
   .kop .schermen { gap: 1.1rem; }

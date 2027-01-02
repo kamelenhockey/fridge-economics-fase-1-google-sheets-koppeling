@@ -1,0 +1,38 @@
+/* Eigen recepten: je tekst links, wat de app eruit haalde rechts. */
+.recept-vlak, .recept-velden { display: grid; gap: 1.1rem; min-width: 0; }
+.recept-bron pre { max-height: 40vh; margin: 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .9688rem; line-height: 1.5; color: var(--inkt-zacht); }
+.recept-maken textarea { width: 100%; font: inherit; line-height: 1.45; padding: .6rem .7rem; border: 1.5px solid var(--emaille-diep); border-radius: 10px; background: #fff; color: var(--inkt); resize: vertical; }
+.recept-maken .gekozen-kop .veld { min-width: 0; }
+.recept-maken input { min-width: 0; width: 100%; }
+.recept-maken .schakelaar input { width: auto; }
+.recept-maken .stapper input { width: 3.2rem; }
+.recept-maken [aria-invalid="true"] { border-color: #a3331d; }
+.recept-vraag { font-weight: 600; padding-left: .6rem; border-left: 4px solid var(--boter); }
+.recept-regels ul, .recept-stappen ol { list-style: none; margin: 0 0 .75rem; padding: 0; }
+.recept-regels li { display: grid; gap: .45rem; padding: .7rem 0; border-top: 1px solid #ddd8c6; }
+.recept-regels li.klopt { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15rem .6rem; }
+.recept-regels li.klopt > p { grid-column: 1; }
+.recept-regels li.klopt .regel-knoppen { grid-column: 2; grid-row: 1 / span 3; }
+.regel-bron { color: var(--inkt-zacht); font-size: .9688rem; overflow-wrap: anywhere; }
+.regel-prijs { display: block; color: var(--inkt-zacht); font-size: .9688rem; }
+.recept-mist { list-style: none; margin: .3rem 0 0; padding: 0; }
+.recept-mist .knop { text-align: left; }
+.regel-knoppen { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.regel-velden { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; align-items: end; }
+.nieuw-product { display: grid; gap: .6rem; padding: .8rem; border-radius: 12px; background: var(--emaille-licht); }
+.recept-stappen ol { counter-reset: stap; }
+.recept-stappen li { counter-increment: stap; display: grid; gap: .5rem; padding: .7rem 0 .7rem 2rem; border-top: 1px solid #ddd8c6; position: relative; }
+.recept-stappen li::before { content: counter(stap); position: absolute; left: 0; top: .7rem; font: 700 1.3rem/1.3 var(--titel); color: var(--den); }
+.stap-tijden { display: grid; grid-template-columns: repeat(2, minmax(0, 9rem)); gap: .6rem; }
+.recept-acties { display: flex; flex-wrap: wrap; gap: .5rem; }
+.recept-filters { display: grid; gap: .8rem; }
+.recept-merk { color: var(--den); font-weight: 600; }
+.plandagen { display: grid; gap: .9rem; }
+.plandagen .keuzerij { margin-top: .3rem; }
+.plandagen small { display: block; color: var(--inkt-zacht); }
+.kook-erbij { font-weight: 600; }
+@media (min-width: 1000px) {
+  .recept-vlak.met-bron { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: start; gap: 1.75rem; }
+  .recept-bron { position: sticky; top: 0; }
+  .recept-bron pre { max-height: 60vh; }
+}

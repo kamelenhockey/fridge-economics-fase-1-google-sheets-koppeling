@@ -35,7 +35,7 @@
     return Array.from(uit.values());
   }
   function eigen(stand, ookWeg) {
-    return Array.from(stand.records.values()).filter(function (r) { return r.recordType === 'eigenrecept' && r.velden.versies && (ookWeg || !r.verwijderd); }).reduce(function (uit, r) {
+    return Array.from(stand.records.values()).filter(function (r) { return r.recordType === 'eigenrecept' && r.velden.versies && (ookWeg || (!r.verwijderd && !r.velden.gearchiveerd)); }).reduce(function (uit, r) {
       return uit.concat(r.velden.versies.map(function (v) {
         return Object.assign({ familie: r.recordId, keuken: null, gerecht: 'eigen', bereiding: 'koken', smaken: [], pit: 0, mee: false, porties: 1, stappen: [], snijwerk: 0, techniek: 0,
           pitten: 0, spullen: [], handig: [], afwas: [], bewaren: 0, koud: null, koelkast: null, vooraf: null, varianten: [], beeld: { vorm: 'kom', vulling: '#efe3c2', stukjes: ['#c9a25a', '#a9cf8e'], strooi: '#9a6538' },
@@ -43,7 +43,7 @@
       }));
     }, []);
   }
-  /** Vindt ook een eigen recept dat je hebt verwijderd: weken waarin het al stond, blijven kloppen. */
+  /** Vindt ook een eigen recept dat je hebt verwijderd of gearchiveerd: weken waarin het al stond, blijven kloppen. */
   function zoeker(stand) {
     const alle = new Map(FE.gegevens.recepten.RECEPTEN.concat(eigen(stand, true)).map(function (r) { return [r.id + '@' + r.versie, r]; }));
     return function (id, versie, variant) { const r = alle.get(id + '@' + versie) || gerechten.lees(id, versie); return r ? recept.maak(r, variant) : null; };
@@ -262,12 +262,19 @@
     return invullen.zet(stand, 'smaak', soorten.smaakId(soort, waardeId), v);
   }
   /** Een nieuwe versie van je eigen recept. Eerdere weken houden de versie die je toen koos. */
-  function zetEigenRecept(stand, id, f) {
+  function zetEigenRecept(stand, id, f, houd) {
     const r = id && stand.records.get(id);
-    const oud = r && !r.verwijderd ? r.velden.versies : [];
+    let oud = (r && r.velden.versies) || [];
     const versie = oud.reduce(function (n, v) { return Math.max(n, v.versie); }, 0) + 1;
     const recordId = id || FE.kern.schema.nieuwId('eigenrecept');
-    return { recordId: recordId, versie: versie, wijzigingen: invullen.zet(stand, 'eigenrecept', recordId, { versies: oud.concat(Object.assign({}, f, { versie: versie })) }) };
+    // De geplakte tekst bewaren we alleen bij de laatste versie. Zo blijft alles in één cel van je spreadsheet passen.
+    oud = oud.map(function (v) { if (!v.brontekst) return v; const x = Object.assign({}, v); delete x.brontekst; return x; });
+    while (oud.length > 1 && JSON.stringify(oud).length > 24000) {
+      const weg = oud.findIndex(function (v, i) { return i < oud.length - 1 && !(houd && houd.has(v.versie)); }); // alleen versies waar geen week naar verwijst
+      if (weg === -1) break;
+      oud = oud.slice(0, weg).concat(oud.slice(weg + 1));
+    }
+    return { recordId: recordId, versie: versie, wijzigingen: invullen.zet(stand, 'eigenrecept', recordId, { versies: oud.concat(Object.assign({}, f, { versie: versie })), gearchiveerd: false }) };
   }
   /** Alles van je eetprofiel dat verwijderd kan worden: wensen, smaak en keukenspullen. Eigen recepten niet. */
   function profielRecords(stand) { return Array.from(stand.records.values()).filter(function (r) { return !r.verwijderd && ['eetprofiel', 'smaak', 'keukenspullen'].indexOf(r.recordType) !== -1; }); }
@@ -305,5 +312,5 @@
     }, []);
   });
 
-  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, vulBonnenAan, zetProfiel, prioriteiten, zetPrioriteiten, zetPrioriteitenTerug, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, profielRecords, winkellijsten };
+  FE.gegevens.weekmenu = { profiel, standaardStanden, recepten, eigen, zoeker, lees, nieuw, lunchplek, standen, bon, eetmomenten, context, vinger, maakBon, huidigeBon, bewaar, werkBonnenBij, vulBonnenAan, zetProfiel, prioriteiten, zetPrioriteiten, zetPrioriteitenTerug, zetKeuken, zetSmaak, zetEigenRecept, zetVinkje, profielRecords, winkellijsten };
 })(FE);
