@@ -1,6 +1,24 @@
 # Voortgang
 
-**Versie 5.0.0, fase 5 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Diezelfde dag online gezet, met akkoord van de gebruiker.**
+**Versie 6.0.0, fase 6 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Nog niet online gezet. Online staat versie 5.0.0.**
+
+## Nieuw in versie 6.0.0: eigen recepten, smaak en koken
+
+- **Start met koken.** Een schermvullende kookstand bij elk recept, op telefoon en laptop. Eén stap tegelijk, met jouw hoeveelheden, wat je erbij pakt en wat er daarna komt. Meerdere timers tegelijk, pauzeren, langer of korter, en **Ik loop 5 minuten achter**. Je kiest **Nu beginnen** of **Aan tafel om**.
+- **Timers kloppen na herladen of vergrendelen.** De app bewaart de eindtijd, alleen op het apparaat waarop je kookt. Je voorraad verandert pas na **Gekookt**.
+- **Eigen recepten.** Plak de tekst van een recept, typ het zelf of maak een eigen versie van een gerecht uit de app. De app leest de tekst op je apparaat en vraagt wat niet duidelijk is. Wijzig je een recept, dan kies je of gerechten die al gepland staan mee veranderen.
+- **Hoe was het?** Na het koken geef je een oordeel, als je wilt. De app leert er voorzichtig van. Bij **Wat heb ik van jou geleerd?** zie je waarom, en kun je elk gevolg uitzetten of alles wissen.
+- **46 vaste recepten** in plaats van 34: 24 keer avondeten, 12 keer lunch en 10 keer ontbijt. Elk recept heeft nu tijden per stap.
+
+Keuzes die ik maakte:
+
+- **De invloed van je oordeel is klein en begrensd.** Een gerecht zelf verschuift hooguit 0,2 op de smaakscore. Een keuken, soort eten of smaak telt pas mee na drie verschillende gerechten, samen hooguit 0,1. Wat je zelf instelde gaat altijd voor.
+- **Te veel afwas, te veel werk of een te kleine portie zegt niets over je smaak.** Dat telt alleen bij de inschatting van dat ene gerecht.
+- **Een kwart meer** na "te kleine portie" gebeurt pas na jouw ja, met de meerprijs erbij.
+- **Een verwijderd recept dat nog in een week staat, gaat naar je archief.** Je oude weken blijven dan kloppen.
+- **Concepten en timers blijven op het apparaat zelf.** Opgeslagen recepten, oordelen en voorkeuren gaan na koppelen naar je eigen spreadsheet, en nergens anders heen.
+
+Grenzen: er is geen alarm als de app op de achtergrond staat of je scherm op slot is. Een timer die intussen afliep, zie je direct als je terugkomt. Een link naar een recept wordt bewaard, maar niet uitgelezen. Met twaalf recepten erbij kan **Optimaliseer mijn week** een ander menu voorstellen dan in 5.0.0. Je bestaande weken blijven gelijk.
 
 ## Nieuw in versie 5.0.0: de koelkast
 
@@ -216,6 +234,8 @@ Daar kwamen geschatte inhouden bij, omdat die bij AH ontbraken. De prijzen komen
 
 ## Wat werkt
 
+In fase 6 gebouwd: de kookstand met timers, eigen recepten met versies en archief, beoordelingen, en leren van je smaak.
+
 In fase 5 gebouwd: de getekende koelkast, de tijdlijn, **Optimaliseer restanten**, de indeling voor laptop en telefoon, **Vandaag**, restbakjes in de vriezer, en **Recepten**.
 
 In fase 4 gebouwd:
@@ -230,7 +250,7 @@ In fase 4 gebouwd:
 - **Mijn weken**: wat je echt betaalde, kookte en opmaakte, per week, maand, drie maanden of eigen periode.
 - **Restjes**: per product dat overblijft één gerecht, met wat je er nog bij koopt.
 - Bewaart je browser niets, dan zegt de app dat en werkt ze die keer gewoon door, met een reservekopie.
-- 34 vaste recepten, en 149 basisgerechten met vrije plekken.
+- 46 vaste recepten, en 149 basisgerechten met vrije plekken.
 - **Comfortfood**: jij kiest op hoeveel avonden.
 - **Lekker**: wat je graag eet en wat je liever niet eet. Je weekmenu houdt er rekening mee.
 
@@ -238,7 +258,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. Daar staat versie 5.0.0. Een volgende fase begint met 5.0.0.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. Daar staat versie 5.0.0. Versie 6.0.0 zit in de ZIP van fase 6 en gaat pas online na een akkoord van de gebruiker. Fase 7 begint met 6.0.0.
 
 ## Hoe je het opent
 
@@ -248,6 +268,41 @@ De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in
 ## Tests
 
 "Testbron" is een nagebouwde Google op de computer van de bouwer. Ook KoopWizer en de prijslijst zijn in de tests nagebouwd, met verzonnen prijzen. Alleen `tests/e2e/live.js` gebruikt de echte bronnen. "iPhone-emulatie" is Chromium op telefoonformaat, geen echte iPhone en geen Safari.
+
+### Echt uitgevoerd voor versie 6.0.0, 2 januari 2027
+
+| Wat | Uitkomst | Bron |
+|---|---|---|
+| `tests/index.html`: 242 tests, in de tijdzones New York, Amsterdam, Tokyo en Kiritimati | 242 geslaagd in elke tijdzone | Testbron, Chromium |
+| `tests/prijslezer.test.mjs` | 18 van 18 geslaagd | Zelfgemaakte pagina's |
+| Nieuw: `tests/e2e/koken.js`: kookstand 5, eigen recepten 3, smaak 3, twee apparaten 3, hele week 1 | 15 van 15 geslaagd, zonder scriptfouten | Testbron, Chromium met iPhone-emulatie |
+| De bestaande schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js`, `lekker.js` en `keukenscherm.js`, samen ook synchroniseren, wachtrij en offline uit fase 1 | Alles geslaagd, na de aanpassingen hieronder | Testbron, Chromium met iPhone-emulatie |
+| `tests/e2e/live.js`, laptopformaat en telefoonformaat | Alles geslaagd. Een hele week voor 1 persoon: € 29,16 vrij kiezen, € 31,70 alles bij AH en € 33,14 alles bij Jumbo | Echte prijzen, Chromium |
+| Versie 5.0.0 gebruiken met Google, daarna 6.0.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets | Testbron met een opgeslagen echte prijslijst, Chromium |
+| Een tweede apparaat dat nog op 5.0.0 staat | Leest je week, een wijziging daar komt over, en je oordelen, recepten en porties blijven heel. Ook als vaste test: LE06 | Testbron, Chromium |
+| 15 bewust ingebouwde fouten in de nieuwe code | Alle 15 gemerkt | Chromium |
+
+| Opdracht fase 6 | Uitkomst |
+|---|---|
+| T34: recept plakken, scheutje bevestigen, vier porties geven 1 courgette, 500 ml melk en 300 g penne, daarna voorraad, aankoop, versie, kookstappen en een onbekende prijs | Geslaagd (T34, R01, R02, R03) |
+| T35: drie keer dezelfde smaak lekker gevonden, uitzetten en herstellen, afwas raakt de smaak niet, een blokkering wint | Geslaagd (T35, L01, L02, L03) |
+| T38: twee timers, één op pauze, vijf minuten achter, herladen terwijl Google uitvalt, één boeking | Geslaagd (T38, K01, K02) |
+| T59: recept en voorkeur op de laptop, koken en beoordelen op de telefoon, verwijderen terwijl de laptop offline is | Geslaagd (G01, G02, G03) met de testbron. Met je echte spreadsheet: externe controle nodig |
+| Verzamelingstest: unieke ID's, aantallen, hoeveelheden, demoproducten, stapvolgorde, tijden, apparatuur en tekeningen | Geslaagd (V01, V02, V03, KO01, KO02) |
+| Eén hele week van invoer tot historische bon | Geslaagd (H01) |
+
+De nummers K, L, R, G en H hierboven staan in `koken.js`. De andere schermtests gebruiken soms dezelfde letters.
+
+Gevonden en hersteld tijdens het testen: het venster van een maaltijd van vandaag opende niet, een nieuw product met een eigen prijs werd niet bewaard, de volgende stap wachtte niet op alles wat tegelijk liep, en **Recepten** rekende met je profiel in plaats van met de eters van die week.
+
+**Bestaande tests die ik aanpaste**, omdat er recepten bij kwamen:
+
+- `tests/plan.test.js`: telt nu 46 recepten.
+- `week.js` W08: zet naast kipfilet ook kipdijfilet op nooit. Er is nu een gerecht met kipdij.
+- `winkel.js` P08: de aanbieding in de proef is nu sperziebonen in plaats van spitskool.
+- `lekker.js` K02: bij de gewone stand kiest de app nu een goedkoper menu zonder lasagne. Ik rekende na dat dit echt beter scoort. De proef controleert nu kip bij de gewone stand, en kip en lasagne als de prijs minder zwaar telt.
+
+Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet. Zie "Controle van fase 6" in `README.md`.
 
 ### Echt uitgevoerd voor versie 5.0.0, 2 januari 2027
 
@@ -286,203 +341,9 @@ Gevonden en hersteld tijdens het testen: de laptoppagina kon ver naar een leeg s
 
 Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet.
 
-### Echt uitgevoerd voor versie 4.9.0, 2 januari 2027
+### Eerdere versies
 
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| `tests/index.html`: 196 tests, in de tijdzones Amsterdam, New York en Tokyo | 196 geslaagd in elke tijdzone | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
-| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 19 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de prijslijsten die nu online staan, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 28,20 vrij kiezen, € 30,49 alles bij AH en € 32,12 alles bij Jumbo | Echte prijzen, Chromium |
-| Kiest de app met dezelfde schuiven nog hetzelfde menu als versie 4.8.0? | Ja, in elke proef | Echte prijzen, Node |
-| Wanneer verandert het menu als je schuift? | Met kosten op 80 tot 100 vaak niet, vanaf ongeveer 60 wel | Echte prijzen, Node |
-| Versie 4.8.0 gebruiken met Google, daarna 4.9.0 op hetzelfde adres zetten | Alle gegevens, het menu, het bedrag en de schuiven van die week gelijk. Openen schrijft niets | Testbron met echte prijzen, Chromium |
-| Een tweede apparaat dat nog op 4.8.0 staat | Rekent met je nieuwe prioriteiten, en een wijziging daar komt over | Testbron met echte prijzen, Chromium |
-| Het tabblad op 320, 390 en 1280 punten breed | Niets te breed, geen scriptfouten | Testbron, Chromium |
-| 26 bewust ingebouwde fouten in de nieuwe code | Alle 26 gemerkt. Voor drie ervan zijn de tests eerst strenger gemaakt | Chromium |
-
-Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet.
-
-### Echt uitgevoerd voor versie 4.8.0, 1 januari 2027
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| Hoeveel vleesvervangers staan er tussen de eerste 40 gerechten? | Eerst 11 bij avondeten en 10 bij comfortfood. Nu 0, ook bij ontbijt en lunch | Echte prijzen, Node |
-| Hoe vaak komt vlees of vis langs? 1, 2, 3 en 4 personen, met 3, 5 en 7 avonden | Alle 12 keer minstens het gekozen aantal: 11 keer precies, 1 keer een avond meer. Ook steeds drie avonden comfortfood | Echte prijzen, Node |
-| `tests/index.html`: 194 tests, in de tijdzones Amsterdam, New York en Tokyo | 194 geslaagd in elke tijdzone | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
-| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 14 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de lijsten die nu online staan, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 28,20 vrij kiezen, € 30,49 alles bij AH en € 31,92 alles bij Jumbo | Echte prijzen, Chromium |
-| Is er nog een goedkopere week door op twee dagen hetzelfde te eten? 12 proeven | Nee, in geen van de 12 | Verzonnen prijzen, Node |
-| Hoe lang zoeken duurt | 2,5 seconde voor zeven avonden. Dat was 1,9 in versie 4.7.0 | Echte prijzen, Chromium op de computer van de bouwer |
-| Versie 4.7.0 gebruiken met Google, daarna 4.8.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets. Een vegaburger in het menu blijft staan, maar doet bij een nieuw voorstel niet meer mee | Testbron met echte prijzen, Chromium |
-| Een tweede apparaat dat nog op 4.7.0 staat | Leest dezelfde gegevens, en een wijziging daar komt over | Testbron met echte prijzen, Chromium |
-| **Lekker**, **Goedkope gerechten** en een voorstel op 320, 390 en 1280 punten breed | Niets te breed, geen scriptfouten | Echte prijzen, Chromium |
-| 17 bewust ingebouwde fouten in de nieuwe regels | Alle 17 gemerkt | Chromium |
-
-Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet. De gerechten zijn niet gekookt en prijzen in een echte winkel zijn niet bekeken.
-
-### Echt uitgevoerd voor versie 4.7.0, 1 januari 2027
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| 16.443 vullingen nagerekend, uit alle 149 basisgerechten | Elk gerecht heeft bekende ingrediënten, stappen, een tijd en spullen | Computer van de bouwer |
-| Alle 5.927 gerechten van versie 4.5.0 | Bestaan nog, met dezelfde naam en hoeveelheden. Bij gerechten met rodekool zijn twee stappen sinds versie 4.6.0 duidelijker opgeschreven | Computer van de bouwer |
-| `tests/index.html`: 191 tests, in de tijdzones Amsterdam, New York en Tokyo | 191 geslaagd in elke tijdzone | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
-| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 11 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de lijsten die nu online staan, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 28,66 vrij kiezen, € 30,18 alles bij AH en € 30,19 alles bij Jumbo | Echte prijzen, Chromium |
-| Hoe vaak komt comfortfood langs? 1, 2, 3 en 4 personen, met 2, 3 en 5 avonden | Alle 12 keer precies het gekozen aantal avonden | Echte prijzen, Node |
-| Hoe lang zoeken duurt | 1,9 seconde voor zeven avonden, 6,5 seconden voor een hele week met drie maaltijden per dag | Echte prijzen, Chromium op de computer van de bouwer |
-| Versie 4.6.0 gebruiken met Google, daarna 4.7.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets | Testbron met echte prijzen, Chromium |
-| Een tweede apparaat dat nog op 4.6.0 staat | Leest dezelfde gegevens, toont ook een nieuw gerecht bij naam, en een wijziging daar komt over | Testbron met echte prijzen, Chromium |
-| 12 bewust ingebouwde fouten in de nieuwe regels | Alle 12 gemerkt | Chromium |
-
-Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet. De gerechten zijn niet gekookt en prijzen in een echte winkel zijn niet bekeken.
-
-### Nagekeken na het online zetten van versie 4.6.0, 1 januari 2027
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| De taak **Prijzen van AH en Jumbo** met de nieuwe schappen | Gelukt. Jumbo stond er na 14 minuten, AH na 28. De lijsten hebben 2.935 pakken voor 398 ingrediënten bij AH en 2.753 pakken voor 397 ingrediënten bij Jumbo | GitHub |
-| Start de taak ook vanzelf? | Ja, op 31 december om 20.58 uur en op 1 januari om 13.56 uur. Beide keren gelukt | GitHub |
-| De echte website met een lege browser, laptopformaat en telefoonformaat | Versie 4.6.0 met de nieuwe lijsten. Een hele week voor 1 persoon kwam uit op € 22,28, in ruim 4 seconden. Geen scriptfouten | Echte website, Chromium met iPhone-emulatie |
-
-### Echt uitgevoerd voor versie 4.6.0, 31 december 2026
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| Alle schappen lezen met de nieuwe regels | Jumbo 138 van 138 schappen, AH 88 van 88. Van de 398 ingrediënten hebben er 398 bij AH en 397 bij Jumbo een prijs | Echte bronnen, computer van de bouwer |
-| Welk product hoort bij welk ingrediënt | De nieuwe koppelingen met de hand nagelezen en de regels aangepast tot er geen verkeerde meer opvielen | Echte lijsten |
-| Alle 67.333 vullingen van de basisgerechten nagerekend | Elk gerecht heeft bekende ingrediënten, stappen, een tijd en spullen. Alle 5.927 gerechten van versie 4.5.0 bestaan nog, met dezelfde naam | Computer van de bouwer |
-| `tests/index.html`: 189 tests, in de tijdzones Amsterdam, New York en Tokyo | 189 geslaagd in elke tijdzone | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
-| Alle schermtests: `run.js`, `bon.js`, `week.js`, `winkel.js` en `lekker.js` | 26, 13, 41, 44 en 8 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de lijsten die net waren gelezen, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 22,28 vrij kiezen, € 22,61 alles bij AH en € 26,35 alles bij Jumbo | Echte prijzen, Chromium |
-| Dezelfde test met de lijsten die nu online staan, nog van versie 4.5.0 | 13 van 14. De app werkt en maakt een week voor € 26,47. Mislukt is alleen de eis dat er prijzen voor minstens 380 ingrediënten zijn: het zijn er 136, tot GitHub de nieuwe schappen heeft gelezen | Echte prijzen, telefoonformaat |
-| Hoe lang zoeken duurt | 1,6 seconde voor zeven avonden, 6,4 seconden voor een hele week met drie maaltijden per dag | Echte prijzen, Node op de computer van de bouwer |
-| Versie 4.5.0 gebruiken met Google, daarna 4.6.0 op hetzelfde adres zetten | Alle gegevens, het menu en het bedrag gelijk. Openen schrijft niets. Wat je in 4.5.0 lekker vond, staat op je lijstje | Testbron met echte prijzen, Chromium |
-| Een tweede apparaat dat nog op 4.5.0 staat | Leest dezelfde gegevens, toont het weekmenu, en een wijziging daar komt over. Je lijstje blijft staan | Testbron met echte prijzen, Chromium |
-| Alle schermen op 320, 360, 390 en 1280 punten breed | Niets te breed, geen scriptfouten | Chromium |
-| 14 bewust ingebouwde fouten in de nieuwe regels | 6 meteen gemerkt. Voor de andere 8 zijn de tests strenger gemaakt, nu worden ze alle 14 gemerkt | Chromium |
-
-Niet uitgevoerd: Safari, een echte iPhone, je echte Google Sheet en de taak bij GitHub met de nieuwe schappen. De gerechten zijn niet gekookt en prijzen in een echte winkel zijn niet bekeken.
-
-### Echt uitgevoerd voor versie 4.5.0, 31 december 2026
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| Alle schappen met eten lezen met het nieuwe leesprogramma | Jumbo 62 van 62 schappen, AH 72 van 72. Alle 136 ingrediënten hebben bij beide winkels een prijs. In de aanbieding: 34 pakken bij Jumbo en 41 bij AH | Echte bronnen, computer van de bouwer |
-| Welk product hoort bij welk ingrediënt | De gekoppelde producten met de hand nagelezen en de regels aangepast tot er geen verkeerde meer opvielen | Echte lijsten |
-| `tests/index.html`: 184 tests, met de klok van Amsterdam, New York en Tokyo | 184 geslaagd | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 16 van 16 geslaagd | Zelfgemaakte pagina's |
-| Alle schermtests: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 44 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de lijsten die net waren gelezen, laptopformaat en telefoonformaat | 14 van 14, twee keer. Een hele week met drie maaltijden per dag voor 1 persoon: € 26,49 vrij kiezen, € 27,07 alles bij AH en € 32,49 alles bij Jumbo | Echte prijzen, Chromium |
-| 30 willekeurige prijslijsten: kiezen op prijs tegen alleen de vaste recepten | Elke keer goedkoper | Verzonnen prijzen, Chromium |
-| Hoe lang zoeken duurt | 0,7 seconde voor zeven avonden, 4,0 seconden voor een hele week met drie maaltijden per dag | Echte prijzen, Chromium op de computer van de bouwer |
-| Versie 4.3.0 gebruiken met prijzen van Jumbo, daarna 4.5.0 op hetzelfde adres zetten | Alle 150 gegevens gelijk. Openen en nieuwe prijzen schrijven niets. De 92 oude prijzen tellen niet meer mee en zijn met één tik op te ruimen. De eigen prijs blijft | Testbron met echte prijzen, Chromium |
-| De echte website met een lege browser, laptopformaat en telefoonformaat, na het online zetten | Versie 4.5.0, 1.231 prijzen van AH en 1.103 van Jumbo. **Goedkope gerechten** werkt en een hele week kwam uit op € 26,49, in 5 seconden. Geen scriptfouten | Echte website, Chromium met iPhone-emulatie |
-| 44 bewust ingebouwde fouten in lezen, koppelen, kiezen en rekenen | 33 meteen gemerkt. Voor 6 zijn de tests strenger gemaakt, nu ook gemerkt. 2 zaten in overbodige regels, die zijn weggehaald. 3 veranderen niets aan de uitkomst: dat zijn dubbele controles | Chromium en Node |
-
-Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet. Prijzen in een echte winkel zijn niet bekeken en de gerechten zijn niet gekookt.
-
-### Echt uitgevoerd voor versie 4.4.0, 31 december 2026
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| Prijslijst van Jumbo vergeleken met Jumbo.com, tien uur later | 86 van 90 gelijk, 4 intussen veranderd. Drie van die vier zes keer opnieuw opgehaald, steeds de nieuwe prijs | Echte productpagina's |
-| De taak van versie 4.3.0 bij GitHub | 93 van 93 prijzen van Jumbo, 88 van 91 van AH | Echte bronnen, GitHub |
-| De website met een lege browser geopend en de prijzen overgenomen | 88 prijzen van AH en 93 van Jumbo | Echte website, Chromium met iPhone-emulatie |
-| `prijzen/bewaar.sh`: eerste keer, niets nieuws, twee winkels tegelijk en een onbereikbare server | Werkt, beide lijsten goed bewaard en `main` onveranderd | Lokaal, niet bij GitHub |
-| `tests/index.html`: 176 tests, ook met de klok van New York en Tokyo | 176 geslaagd | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 18 van 18 geslaagd | Zelfgemaakte pagina's |
-| Alle schermtests: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 44 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de lijsten van GitHub, laptopformaat en telefoonformaat | 13 van 13, twee keer. Een hele week kwam uit op € 24,52 met vrij kiezen, € 25,88 alles bij AH en € 32,02 alles bij Jumbo | Echte prijzen, Chromium |
-| Versie 4.3.0 gebruiken met alleen Jumbo, daarna 4.4.0 op hetzelfde adres zetten | Gegevens gelijk, openen schrijft niets. De melding vond precies de 4 veranderde prijzen en de nieuwe van AH. Na overnemen € 13,54 vrij kiezen, € 14,40 bij AH en € 14,52 bij Jumbo | Testbron met echte prijzen, Chromium |
-| 22 bewust ingebouwde fouten in de nieuwe onderdelen | 18 meteen gemerkt. Voor 3 zijn de tests strenger gemaakt. De laatste zat in een overbodige regel, die is weggehaald. Nu alle 22 gemerkt | Chromium en Node |
-
-Niet uitgevoerd: de nieuwe taak bij GitHub zelf (dat kan pas als deze versie online staat), Safari, een echte iPhone en je echte Google Sheet. Prijzen in een echte winkel zijn niet bekeken.
-
-### Echt uitgevoerd voor versie 4.3.0, 31 december 2026
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| `prijzen/lees-ah.mjs`: de hele lijst van AH | 91 van de 91 prijzen gelezen, alle inhouden kloppen. De site gaf bij ongeveer de helft van de vragen eerst een storing (502). Opnieuw proberen hielp | Echte pagina's van AH Prijsindex |
-| Nieuwe producten van Jumbo (brood, chilimix, boemboe) | 3 van 3 gelezen | Echte productpagina's van Jumbo |
-| Prijzen van AH vergeleken met een andere uitlezing van ah.nl | 19 van 22 op de cent gelijk, zie hierboven | Echte prijzen |
-| `tests/index.html`: 174 tests, ook met de klok van New York en Tokyo | 174 geslaagd | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: de twee leesprogramma's | 17 van 17 geslaagd | Zelfgemaakte pagina's |
-| `tests/e2e/winkel.js zoeken`: beide winkels, een week later, één of twee lijsten kapot, twee gekoppelde apparaten, overstap | 6 van 6 geslaagd | Vaste voorbeeldlijsten, Chromium met iPhone-emulatie |
-| Alle andere schermtests herhaald: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 36 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de twee lijsten die net waren gelezen, laptopformaat en telefoonformaat | 13 van 13, twee keer. Een hele week kwam uit op € 24,52 met vrij kiezen, € 25,88 alles bij AH en € 31,76 alles bij Jumbo. AH was bij 16 producten het goedkoopst, Jumbo bij 17 | Echte prijzen, Chromium |
-| Versie 4.2.0 gebruiken met prijzen van Jumbo, daarna 4.3.0 op hetzelfde adres zetten | Gegevens gelijk, openen schrijft niets. Na **Haal prijzen op** staan er 93 prijzen van Jumbo en 89 van AH, en blijft de eigen prijs staan | Testbron met echte prijzen, Chromium |
-| 41 bewust ingebouwde fouten in lezen, vergelijken en overnemen | 37 meteen gemerkt. Voor de andere 4 zijn de tests strenger gemaakt, nu alle 41 | Chromium en Node |
-
-Niet uitgevoerd: de prijzen van AH ophalen bij GitHub zelf, Safari, een echte iPhone en je echte Google Sheet. De taak leest AH pas als deze versie online staat.
-
-### Echt uitgevoerd voor versie 4.2.0, 31 december 2026
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| `prijzen/lees-jumbo.mjs`: de hele lijst op Jumbo.com | 92 van de 92 prijzen gelezen, 4 lopende aanbiedingen, ongeveer 4 minuten | Echte productpagina's van Jumbo |
-| Die prijzen vergeleken met een aparte uitlezing van een dag eerder | 88 van de 88 gelijk. De andere 4 zaten niet in die uitlezing | Echte prijzen van Jumbo |
-| `tests/index.html`: 173 tests, ook met de klok van New York en Tokyo | 173 geslaagd | Testbron, Chromium |
-| `tests/prijslezer.test.mjs`: het leesprogramma (nieuw) | 8 van 8 geslaagd | Zelfgemaakte pagina's |
-| `tests/e2e/winkel.js zoeken`: week zonder prijzen, een week later, lijst kapot of te laat, twee gekoppelde apparaten, overstap | 6 van 6 geslaagd | Vaste voorbeeldlijst, Chromium met iPhone-emulatie |
-| Alle andere schermtests herhaald: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 36 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js` met de lijst die net was gelezen, laptopformaat en telefoonformaat | 10 van 10, twee keer. Een hele week kwam uit op € 23,99 bij Jumbo | Echte prijzen, Chromium |
-| Versie 4.1.0 gebruiken met prijzen van KoopWizer, daarna 4.2.0 op hetzelfde adres zetten | Gegevens gelijk, openen schrijft niets. Na **Haal prijzen op** zijn alle oude prijzen vervangen of weg, en staat de eigen prijs er nog | Testbron, Chromium |
-| De opdrachten uit `.github/workflows/prijzen.yml`, drie keer achter elkaar in een lege proefopslag | Tak gemaakt, bijgewerkt, en bij een fout bleef de vorige lijst staan. `main` veranderde niet | Lokaal, niet bij GitHub |
-| 34 bewust ingebouwde fouten in lezen en overnemen | 28 meteen gemerkt. Voor 3 zijn de tests strenger gemaakt. De andere 3 zaten in overbodige regels, die zijn weggehaald | Chromium en Node |
-
-Na het online zetten, dezelfde dag: de taak bij GitHub las 92 van de 92 prijzen en zette ze op de tak `prijzen`, en de website geeft versie 4.2.0. Niet uitgevoerd: Safari, een echte iPhone en je echte Google Sheet.
-
-Fouten die tijdens het testen boven kwamen en zijn hersteld:
-
-- De app wees productpagina's met hoofdletters in het nummer af (nu test W12).
-- Een richtprijs uit versie 4.1 zonder link werd aangezien voor een eigen schatting en bleef staan (nu test W16).
-- Bij een product dat niet in de lijst staat, ontbrak de naam in de melding (nu test P10).
-
-### Echt uitgevoerd voor versie 4.1.0, 30 december 2026
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| `tests/index.html`: 173 tests, ook met de klok van New York en Tokyo | 173 geslaagd | Testbron, Chromium |
-| `tests/e2e/winkel.js zoeken`: week zonder prijzen, alle recepten met wachttijd, limiet, geen internet, twee gekoppelde apparaten (nieuw) | 5 van 5 geslaagd | Vaste voorbeeldantwoorden, Chromium met iPhone-emulatie |
-| Alle andere schermtests herhaald: `run.js`, `bon.js`, `week.js` en `winkel.js` | 26, 13, 41 en 36 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js`: de echte KoopWizer, nu ook met **Zoek prijzen**, op laptopformaat en telefoonformaat | 10 van 10, twee keer. Voor 29 van de 29 producten een prijs: 58 prijzen, waarvan 34 richtprijzen. Daarna een voorstel met een bedrag | Echte prijsbron, Chromium |
-| Alle recepten met de echte KoopWizer | 52 van de 52 producten bij beide winkels, 59 zoekvragen, met één keer wachten ongeveer 70 seconden | Echte prijsbron, Chromium |
-| 17 bewust ingebouwde fouten in het zoeken en kiezen | 16 gemerkt, waarvan één nadat de test strenger was gemaakt. De andere veranderde niets aan de uitkomst, omdat een tweede controle hem opving | Chromium |
-
-Niet uitgevoerd: Safari, een echte iPhone, je website en je echte Google Sheet. Dat is stap P in `README.md`.
-
-### Echt uitgevoerd voor versie 4.0.0
-
-| Wat | Uitkomst | Bron |
-|---|---|---|
-| Tests van fase 1 tot en met 3 vóór de eerste wijziging | alles geslaagd | Testbron, Chromium |
-| `tests/index.html`: 170 tests, ook met de klok van New York en Tokyo | 170 geslaagd | Testbron, Chromium |
-| `tests/e2e/winkel.js kopen`: kopen, koken, terugdraaien, Mijn weken, toetsenbord | 7 van 7 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/winkel.js prijzen`: prijsbron, één product opzoeken, plakken, offline, geblokkeerd | 8 van 8 geslaagd | Vaste voorbeeldantwoorden, Chromium |
-| `tests/e2e/winkel.js voorraad`: invoer, voorraadcontrole, plannen veranderd, restjes, browser zonder opslag | 6 van 6 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/winkel.js lijst`: winkellijsten, kopiëren, delen, afdrukken | 9 van 9 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/winkel.js samen`: kopen en koken op twee apparaten | 6 van 6 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| `tests/e2e/live.js`: de echte KoopWizer, op laptopformaat en telefoonformaat, 30 december 2026 | 8 van 8, twee keer | Echte prijsbron, Chromium |
-| Schermtests van fase 1, 2 en 3 herhaald (`run.js`, `bon.js`, `week.js`) | 19 en 7, 13, en 18, 13 en 10 geslaagd | Testbron, Chromium met iPhone-emulatie |
-| Fase 3 echt gebruiken, daarna fase 4 op hetzelfde adres zetten | Gegevens, ID's, menu, budget en koppeling gelijk. Openen schrijft niets in de Sheet. De eerste aankoop komt in hetzelfde bestand | Testbron, Chromium |
-| 25 bewust ingebouwde fouten in de nieuwe rekenbestanden | 23 gemerkt, waarvan vier pas nadat de tests strenger waren gemaakt. De andere twee veranderden niets aan de uitkomst, omdat een tweede controle ze opving | Chromium |
-| Drie keer 45 seconden willekeurig tikken en schuiven, 984 handelingen | geen scriptfouten, niets buiten beeld | Chromium |
-| De eerste vijf stappen van "Controle van fase 4" uit `README.md` | kloppen op iPhone-formaat | Chromium met iPhone-emulatie |
-| 1134 aanvragen uit de tests vergeleken met de officiële API-beschrijving van Google (Drive en Sheets) | geen afwijkingen | Officiële beschrijving |
-
-Fouten die tijdens het testen boven kwamen en zijn hersteld:
-
-- Typte je een bedrag en tikte je meteen op een knop, dan ging die tik verloren (nu tests K04, V01 en V03).
-- **Ongedaan maken** was niet aan te tikken als er nog een venster openstond (nu test K02).
-- "Gekopieerd" bleef staan terwijl een volgende keer kopiëren was geweigerd (nu test L03).
-- De tabel **Je voorraad en je plan** was op een telefoon niet te lezen.
-- De echte antwoorden van KoopWizer hadden andere velden dan de samenvatting waar de eerste versie op was gebouwd. Een prijs kan daar voor twee pakken samen gelden. De app rekent dat nu goed uit en vraagt om controle als de folder het niet duidelijk zegt (nu test W13).
-- "Kies gerechten" stond er nog als alles al gekocht en gekookt was.
+De uitgebreide testverslagen van 4.0.0 tot en met 4.9.0 staan in de geschiedenis van dit bestand op GitHub. Alle tests van toen bestaan nog en draaiden voor 6.0.0 opnieuw mee.
 
 ### Uitkomst per opdracht
 
@@ -572,13 +433,21 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 3. **De prijzen van Jumbo hangen af van hoe hun pagina's eruitzien.** Verandert Jumbo de site, dan faalt de taak en blijven de vorige prijzen staan, met hun dag erbij. `prijzen/lees-jumbo.mjs` moet dan worden aangepast. Hun robots.txt staat productoverzichten toe en de zoekfunctie niet. Het programma zoekt dus niet. KoopWizer, nu alleen nog voor folders, noemt de eigen voorwaarden een concept. De folder zegt vaak niet of een prijs voor één pak geldt, daarom vraagt elke opgehaalde aanbieding om jouw controle.
 4. **Het zoeken naar een weekmenu is snel maar niet volledig.** De app zegt daarom "voordeligste gevonden" en nooit "laagst mogelijke".
 5. **Voedingswaarden zijn afgeronde schattingen.** Heb je een allergie, lees dan het etiket.
-6. **De begeleide kookstand en je oordeel na het koken** komen in fase 6. De knop **Gekookt** werkt al.
+6. **Er is geen alarm op de achtergrond.** Een website mag dat op een iPhone niet beloven. Geluid en **Houd het scherm aan** werken alleen terwijl de app open is, en alleen als je browser het kan.
 7. **Eén week exporteren** komt in fase 7. De volledige reservekopie werkt.
 8. **Mixacties** kent de rekenmotor wel, het invulvenster nog niet.
 9. **Toegang geldt ongeveer een uur.** Daarna is één tik op "Opnieuw verbinden" nodig.
 10. Safari en Firefox zijn niet door de bouwer getest. De iPhone-tests zijn een emulatie in Chromium.
 
 ## Voor de volgende fase
+
+### Koken, eigen recepten en smaak
+
+- `js/plan/koken.js` maakt van een recept een planning: één kok, het aantal pitten van je keuken en één oven. `js/plan/kooksessie.js` is de toestand tijdens het koken, met eindtijden in plaats van aftellers. Die staat alleen in `opslag.zetInstelling`.
+- `js/gegevens/kookstappen.js` heeft de stappen met tijden van alle vaste recepten. Een nieuw recept zonder die tijden werkt ook: dan houdt de kookstand de volgorde aan. V01, V02, KO01 en KO02 controleren nieuwe recepten.
+- `js/gegevens/receptlezer.js` leest geplakte tekst. `eigenrecepten.js` maakt er een recept van en regelt versies, archief en plannen. Een versie waar een week naar verwijst, wordt nooit opgeruimd.
+- `js/plan/leren.js` rekent uit wat je oordelen betekenen. Dat wordt nooit bewaard, alleen de oordelen zelf. `js/gegevens/oordelen.js` leest en schrijft ze.
+- Nieuw in de opslag, schemaversie blijft 1: soort `beoordeling` op tabblad Recepten, met een kenmerk dat uit de maaltijd volgt. Velden die mogen ontbreken: `receptversie` bij een bereiding, `gearchiveerd` bij een eigen recept, `leren` in je profiel en `dier` bij een ingrediënt. Bij `smaak` zijn er de soorten `negeer` en `portie`.
 
 ### De koelkast en de tijdlijn
 
@@ -588,7 +457,6 @@ Niet uitgevoerd door de bouwer, want daarvoor is jouw account, toestel of websit
 - Een `bereiding` kreeg twee velden die mogen ontbreken: `vriezer` (porties in het vriesvak) en `op` (restjes weg). De schemaversie blijft 1. Zonder die velden staat een bakje in de koelkast. Een apparaat met 4.9.0 laat ze staan.
 - De tekeningen zijn code: `tekenkast.js`, `tekenproduct.js` en `tekengerecht.js` in `js/schermen/`. Ze werken dus zonder internet. Een nieuw recept heeft een `beeld` nodig. `keukenscherm.js` merkt het als een tekening leeg is.
 - `css/scene.css` is de laptop, `css/telefoon.css` de telefoon, `css/koelkast.css` de koelkast zelf.
-- Fase 6, de kookstand, kan beginnen bij de bereiding op **Vandaag** (`js/schermen/vandaag.js`) en in `js/schermen/dagweergave.js`.
 
 ### Aankopen, koken en historie
 
@@ -714,6 +582,25 @@ Gekozen regels: bij ongelijke prijzen krijgt het goedkoopste exemplaar de kortin
 
 ## Gewijzigde bestanden
 
+### Van 5.0.0 naar 6.0.0
+
+Vervallen: geen. De spreadsheet is niet van vorm veranderd.
+
+| Bestand | Wat |
+|---|---|
+| Nieuw: `js/plan/` koken, kooksessie, leren | Planning van stappen, timers, en leren van oordelen |
+| Nieuw: `js/gegevens/` kookstappen, extra-recepten, receptlezer, eigenrecepten, oordelen | Tijden per stap, twaalf recepten erbij, geplakte tekst lezen, versies en beoordelingen |
+| Nieuw: `js/schermen/` kookstand, eigenrecept, beoordeling | De nieuwe schermen |
+| Nieuw: `css/` kook, recept, oordeel | Vormgeving |
+| Nieuw: `tests/` koken.test.js, eigenrecept.test.js, oordeel.test.js, `tests/e2e/koken.js` | Tests van fase 6 |
+| `index.html`, `sw.js`, `js/app.js`, `js/naamruimte.js` | Nieuwe bestanden laden en versie 6.0.0 |
+| `js/plan/` geschikt, meten, recept, zoeken | Smaak die leert, grotere porties, en eigen recepten waar iets van onbekend is |
+| `js/kern/` plansoorten, soorten, winkelsoorten | De nieuwe velden en de soort `beoordeling` |
+| `js/gegevens/` administratie, keuken, recepten, weekdemo, weekmenu | Receptversie bij het koken, archief, en voorbeeldprijzen voor de nieuwe recepten |
+| `js/schermen/` aankoop, balk, dagweergave, maaltijd, meer, receptenboek, smaak, tekengerecht, vandaag, weekmenu, weken, `css/scene.css` | Knoppen voor koken en beoordelen, en **Recepten** met zoeken en filters |
+| `tests/index.html`, `tests/plan.test.js`, `tests/e2e/` lekker, week, winkel | Zie "Bestaande tests die ik aanpaste" |
+| `README.md`, `VOORTGANG.md` | Bijgewerkt en ingekort |
+
 ### Van 4.9.0 naar 5.0.0
 
 Vervallen: `fonts/gabarito.woff2`, `fonts/LICENTIE-Gabarito.txt`, `img/koelkast.svg` en `img/voorraad.svg`. De app gebruikt ze niet meer. De spreadsheet is niet van vorm veranderd.
@@ -736,193 +623,10 @@ Vervallen: `fonts/gabarito.woff2`, `fonts/LICENTIE-Gabarito.txt`, `img/koelkast.
 
 Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmanifest`, `js/google/`, `js/sync/`, `js/reken/`, `js/prijzen/` en `prijzen/`.
 
-### Van 4.8.0 naar 4.9.0
-
-Vervallen: geen bestanden. Er zijn ook geen nieuwe bestanden. De spreadsheet is niet van vorm veranderd.
-
-| Bestand | Wat |
-|---|---|
-| `js/schermen/prioriteiten.js` | De zeven schuiven, nu voor het tabblad. Loslaten bewaart |
-| `js/schermen/smaak.js`, `css/smaak.css` | Het hele tabblad **Prioriteiten**, met de gele balk onderin |
-| `js/schermen/voorstel.js` | Een voorstel gaat mee als je op het tabblad iets verandert |
-| `js/schermen/` weekmenu, cijfers, profiel | Knoppen die naar het nieuwe tabblad gaan. De oude plek met schuiven is weg |
-| `js/gegevens/weekmenu.js` | Prioriteiten voor elke week of voor één week bewaren, en terugzetten |
-| `js/plan/` uitleg, wensen | Wat je wint bij een ander menu, en kortere uitleg bij de schuiven |
-| `js/app.js`, `index.html`, `css/plan.css`, `js/gegevens/demo.js` | De naam van het tabblad, en bewaren als je meteen weggaat |
-| `sw.js`, `js/naamruimte.js` | Versie 4.9.0 |
-| `tests/` plan, weekmenu en `tests/e2e/` lekker, week, winkel | O15, Z28 en K14 tot en met K18 zijn nieuw. De tests van de schuiven gebruiken nu het tabblad |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.7.0 naar 4.8.0
-
-Vervallen: geen bestanden. De spreadsheet is niet van vorm veranderd. Je keuzes voor vlees, vis en vleesvervangers staan bij je eetprofiel.
-
-| Bestand | Wat |
-|---|---|
-| `js/kern/plansoorten.js`, `js/plan/wensen.js` | De twee nieuwe keuzes, en welke producten vleesvervangers zijn |
-| `js/plan/` kansen, meten, zoeken | Vleesvervangers weglaten, avonden met vlees of vis meetellen en langer doorzoeken |
-| `js/gegevens/` demo, weekmenu | Waar de planner uit kiest. Het voorbeeld blijft zoals het was |
-| `js/schermen/` goedkoop, maaltijd, smaak, weekmenu | De keuzes op **Lekker**, de schakelaar en de regel bij het voorstel |
-| `sw.js`, `js/naamruimte.js` | Versie 4.8.0 |
-| `tests/` plan, weekmenu en `tests/e2e/lekker.js` | Z26, Z27, O14 en K11 tot en met K13 zijn nieuw. Z25 meet nu alleen comfortfood |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.6.0 naar 4.7.0
-
-Vervallen: geen bestanden. De spreadsheet is niet van vorm veranderd. Je keuze voor comfortfood staat bij je eetprofiel.
-
-| Bestand | Wat |
-|---|---|
-| `js/gegevens/comfort-gerechten.js` (nieuw) | 37 nieuwe basisgerechten, en welke gerechten als comfortfood tellen |
-| `js/gegevens/gerechten.js`, `js/gegevens/lekker.js` | Nieuwe gerechten laden, hun namen en zoekwoorden |
-| `js/kern/plansoorten.js`, `js/plan/` kansen, meten, wensen, zoeken | Het aantal avonden bewaren en er een weekmenu bij zoeken |
-| `js/schermen/` goedkoop, smaak, weekmenu | De keuze op **Lekker**, de schakelaar en de regel bij het voorstel |
-| `index.html`, `sw.js`, `js/naamruimte.js` | Nieuw bestand en versie 4.7.0 |
-| `tests/` index, plan en `tests/e2e/` lekker, winkel | Z24, Z25 en K08 tot en met K10 zijn nieuw |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.5.0 naar 4.6.0
-
-Vervallen: geen bestanden. De gegevens en de spreadsheet zijn niet van vorm veranderd. Versie 4.5.0 kan de gegevens gewoon lezen, maar toont van een nieuw gerecht alleen de naam.
-
-| Bestand | Wat |
-|---|---|
-| `js/gegevens/meer-gerechten.js` (nieuw) | 70 nieuwe basisgerechten en hun vrije plekken |
-| `js/gegevens/lekker.js`, `js/schermen/smaak.js`, `css/smaak.css` (nieuw) | Het tabblad **Lekker** |
-| `js/gegevens/` ingredienten, gerechten, recepten, woorden | Van 136 naar 398 ingrediënten, herkend bij het typen, en duidelijkere kookstappen |
-| `prijzen/regels.mjs`, `prijzen/koppel.mjs`, `prijzen/lees-jumbo.mjs`, `prijzen/lees-ah.mjs` | Meer schappen en regels voor elk nieuw ingrediënt |
-| `.github/workflows/prijzen.yml` | Langer de tijd, want er zijn meer schappen |
-| `js/plan/` geschikt, kansen, meten, planner, rangschik, vanavond, week, wensen, zoeken | De dagregel, je lijstje en goedkopere weken |
-| `js/prijzen/` cache, prijslijst | Lijsten van beide versies bruikbaar, en de juiste melding als ophalen misgaat |
-| `js/schermen/` goedkoop, kassabon, keuken, lijst, overdracht, proef, profiel, velden, weekmenu | Rustiger schermen met delen die je openklapt |
-| `index.html`, `js/app.js`, `sw.js`, `js/naamruimte.js`, `css/` plan, tafel, winkel | Nieuwe bestanden, vierde tabblad, uiterlijk en versie 4.6.0 |
-| `tests/` index, plan, winkel, prijslezer en `tests/e2e/` lekker en lijsten (nieuw), live, opzet, week, winkel | Z19 tot en met Z23 en K01 tot en met K07 van `lekker.js` zijn nieuw |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.4.0 naar 4.5.0
-
-Vervallen: `js/gegevens/prijszoek.js`, `prijzen/producten.json` en `prijzen/producten-ah.json`. De spreadsheet is niet van vorm veranderd. Een oudere versie toont de naam van een nieuw gerecht, maar niet het recept.
-
-| Bestand | Wat |
-|---|---|
-| `prijzen/regels.mjs`, `prijzen/koppel.mjs` (nieuw) | Welk product hoort bij welk ingrediënt |
-| `prijzen/lees-jumbo.mjs`, `prijzen/lees-ah.mjs`, `prijzen/lijst.mjs` | Alle schappen met eten in plaats van vaste producten |
-| `.github/workflows/prijzen.yml` | Start ook meteen als het leesprogramma verandert |
-| `js/gegevens/gerechten.js` (nieuw) | 42 basisgerechten met vrije plekken |
-| `js/gegevens/prijslaag.js` (nieuw) | Alle prijzen, met die van jou erbovenop |
-| `js/plan/kansen.js` (nieuw) | Van prijs naar gerecht |
-| `js/schermen/goedkoop.js` (nieuw) | Het scherm **Goedkope gerechten** |
-| `js/gegevens/ingredienten.js` | Van 52 naar 136 ingrediënten |
-| `js/plan/` geschikt, meten, planner, rangschik, veranderd, week, zoeken | Kiezen uit veel meer gerechten, en hooguit twee keer hetzelfde avondeten |
-| `js/gegevens/` aanbiedingen, administratie, invullen, weekmenu en `js/prijzen/prijslijst.js`, `js/app.js` | Prijzen tellen vanzelf mee |
-| `js/schermen/` prijszoeker (herschreven), aanbiedingen, aankoop, budgetten, kassabon, keuken, lijst, maaltijd, profiel, voorstel, vragen, weekmenu | Alle prijzen bekijken, en de teksten |
-| `index.html`, `css/winkel.css`, `sw.js`, `js/naamruimte.js` | Nieuwe bestanden, uiterlijk en versie 4.5.0 |
-| `tests/` index, plan, winkel, prijslezer en `tests/e2e/` opzet, week, winkel, live | Z02b, Z14 tot en met Z18, W20 en W21 zijn nieuw. P08 tot en met P14 zijn herschreven |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.3.0 naar 4.4.0
-
-Vervallen: geen bestanden. De spreadsheet is niet van vorm veranderd. Nieuw is de bron `winkel` bij een prijs. Oudere versies tonen die als eigen prijs.
-
-| Bestand | Wat |
-|---|---|
-| `.github/workflows/prijzen.yml` | Vier keer per dag, en een eigen taak per winkel |
-| `prijzen/bewaar.sh` (nieuw) | Zet de lijst van één winkel op de tak `prijzen`, ook als de andere winkel net iets bewaarde |
-| `prijzen/lijst.mjs`, `prijzen/lees-ah.mjs`, `prijzen/lees-jumbo.mjs` | Stoppen op tijd en bewaren wat er dan is |
-| `js/gegevens/prijszoek.js`, `js/gegevens/aanbiedingen.js` | Jouw prijs per pak, en wat er veranderd is |
-| `js/gegevens/administratie.js`, `js/schermen/aankoop.js` | De prijs van jouw winkel onthouden |
-| `js/prijzen/prijslijst.js`, `js/app.js` | Kijken of de lijst veranderd is, en onthouden wat je oversloeg |
-| `js/schermen/` prijszoeker, aanbiedingen, keuken, lijst, weekmenu | De melding en de nieuwe regels in het venster |
-| `css/winkel.css`, `sw.js`, `js/naamruimte.js` | Uiterlijk en versie 4.4.0 |
-| `tests/winkel.test.js`, `tests/prijslezer.test.mjs`, `tests/e2e/` opzet, winkel, live | W18, W19, P13 en P14 zijn nieuw. K04 zet de nieuwe schakelaar uit |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.2.0 naar 4.3.0
-
-Vervallen: geen bestanden. De gegevens en de spreadsheet zijn niet van vorm veranderd.
-
-| Bestand | Wat |
-|---|---|
-| `prijzen/producten-ah.json` (nieuw) | De 91 vaste producten van AH |
-| `prijzen/lees-ah.mjs` (nieuw) | Leest de prijzen van AH bij AH Prijsindex |
-| `prijzen/lijst.mjs` (nieuw) | Wat de twee leesprogramma's delen |
-| `prijzen/lees-jumbo.mjs`, `prijzen/producten.json` | Gebruikt `lijst.mjs`. Drie voordeliger producten, twee vervallen |
-| `.github/workflows/prijzen.yml` | Leest nu ook AH. De taak heet **Prijzen van AH en Jumbo** |
-| `js/prijzen/prijslijst.js`, `js/gegevens/prijszoek.js` | Twee lijsten, en welke winkel het goedkoopst is |
-| `js/schermen/prijszoeker.js` | Venster met AH en Jumbo naast elkaar |
-| `js/schermen/` aanbiedingen, kassabon, lijst en `js/gegevens/` aanbiedingen, lezen | Bron en week bij de prijs, en "stapelen voor" herkend |
-| `css/winkel.css`, `sw.js`, `js/naamruimte.js` | Uiterlijk en versie 4.3.0 |
-| `tests/winkel.test.js`, `tests/prijslezer.test.mjs`, `tests/e2e/` opzet, winkel, live | W12 en W14 tot en met W17 en P08 tot en met P12 voor twee winkels |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.1.0 naar 4.2.0
-
-Vervallen: geen bestanden. Het zoeken bij KoopWizer is uit de code gehaald. De gegevens en de spreadsheet zijn niet van vorm veranderd.
-
-| Bestand | Wat |
-|---|---|
-| `prijzen/producten.json` (nieuw) | De 92 vaste producten van Jumbo |
-| `prijzen/lees-jumbo.mjs` (nieuw) | Leest de prijzen op de productpagina's |
-| `.github/workflows/prijzen.yml` (nieuw) | Draait dat elke ochtend en bewaart de uitkomst op de tak `prijzen` |
-| `js/prijzen/prijslijst.js` (nieuw) | Haalt de lijst op in de app |
-| `tests/prijslezer.test.mjs` (nieuw) | Test het leesprogramma |
-| `js/gegevens/prijszoek.js`, `js/schermen/prijszoeker.js` | Opnieuw geschreven voor de nieuwe lijst |
-| `js/prijzen/` koopwizer, cache | Alleen nog folderaanbiedingen |
-| `js/gegevens/` aanbiedingen, overdracht | Nieuwe bron `jumbo`, oude prijzen vervangen, zoeklink naar de winkel |
-| `js/schermen/` aanbiedingen, kassabon, lijst, vragen en `js/reken/winkels.js` | De dag van de prijs op de bon, teksten en de link naar de winkel |
-| `js/app.js`, `css/winkel.css`, `index.html`, `sw.js`, `js/naamruimte.js` | Nieuw bestand, opgeruimd, versie 4.2.0 |
-| `tests/winkel.test.js`, `tests/index.html`, `tests/e2e/` opzet, winkel, live | W12 en W14 tot en met W16 en P07 tot en met P12 vernieuwd |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van 4.0.0 naar 4.1.0
-
-Vervallen: geen. De gegevens en de spreadsheet zijn niet van vorm veranderd.
-
-| Bestand | Wat |
-|---|---|
-| `js/gegevens/prijszoek.js` (nieuw) | Per ingrediënt: zoekwoorden, wat past en welk pak we kiezen |
-| `js/schermen/prijszoeker.js` (nieuw) | Het venster **Prijzen zoeken** en de knop |
-| `js/prijzen/` koopwizer, cache | Merk en productnaam lezen, veel producten na elkaar zoeken |
-| `js/gegevens/aanbiedingen.js` | Bewaart de dag waarop de prijs is gezien |
-| `js/app.js` | Bewaart je keuze voordat het scherm verandert |
-| `js/schermen/` weekmenu, keuken, lijst, aanbiedingen, kassabon en `js/reken/bontekst.js` | De knop, en "richtprijs" op de bon |
-| `css/winkel.css`, `index.html`, `sw.js`, `js/naamruimte.js` | Uiterlijk, nieuwe bestanden, versie 4.1.0 |
-| `tests/winkel.test.js`, `tests/index.html`, `tests/e2e/` winkel, live | Nieuwe tests W14 tot en met W16 en P08 tot en met P11 |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-### Van fase 3 naar 4.0.0
-
-**Vervallen: geen.**
-
-**Nieuw**
-
-| Bestand | Waarvoor |
-|---|---|
-| `js/prijzen/` koopwizer, cache, winkelkoppeling | Aanbiedingen ophalen en bewaren, en de plek voor een latere winkelkoppeling |
-| `js/gegevens/` administratie, historie, aanbiedingen, lezen, woorden, overdracht | Kopen, koken, Mijn weken, plakken en de winkellijsten |
-| `js/kern/winkelsoorten.js`, `js/opslag/geheugen.js` | De nieuwe soorten gegevens, en doorwerken als de browser niets bewaart |
-| `js/reken/grens.js`, `js/plan/veranderd.js`, `js/plan/restgerecht.js` | Voorraadvraag, week aanpassen en restjes |
-| `js/schermen/` aankoop, aanbiedingen, afdruk, controle, invoer, lijst, overdracht, overzicht, veranderd, weken | De nieuwe schermen |
-| `css/winkel.css` | Uiterlijk van lijst, aankoop, historie en afdruk |
-| `tests/winkel.test.js`, `tests/e2e/` winkel, zaai, live | Nieuwe tests |
-
-**Gewijzigd**
-
-| Bestand | Wat |
-|---|---|
-| `index.html`, `sw.js`, `js/naamruimte.js`, `js/app.js` | Versie 4.0.0, nieuwe bestanden, prijzen ophalen bij je eigen week |
-| `js/gegevens/` ingredienten, recepten, invullen, keuken, weekdemo, weekmenu | Acht recepten erbij, afdelingen, voorraad na kopen en koken |
-| `js/kern/` geld, soorten en `js/opslag/db.js` | Geschatte voorraad, extra velden, werken zonder opslag |
-| `js/reken/` acties, mand, voorraad, winkels | Geschatte voorraad en de grens daarvan. De uitkomsten van fase 2 zijn gelijk |
-| `js/plan/` prijzer, uitleg, week, zoeken | Wat al gekookt is, blijft staan. Betaald bedrag telt mee in het budget |
-| `js/schermen/` balk, budgetten, dom, keuken, maaltijd, meer, velden, voorraad, voorstel, vragen, week, weekmenu | Nieuwe knoppen en vensters, en tikken na typen gaat niet meer verloren |
-| `tests/index.html`, `tests/start.js`, `tests/raamwerk.js`, `tests/kern.test.js`, `tests/plan.test.js`, `tests/e2e/` opzet, bon, week | Nieuwe tests laden en bestaande tests bij de nieuwe schermen |
-| `README.md`, `VOORTGANG.md` | Bijgewerkt |
-
-Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmanifest`, `js/google/` en `js/sync/`.
+De lijsten van oudere versies staan in de geschiedenis van dit bestand op GitHub.
 
 ## Eerstvolgende stap
 
-1. "Controle van fase 5" in `README.md`, op je eigen laptop en iPhone.
-2. Daarna fase 6: de kookstand. Die begint met versie 5.0.0.
+1. "Controle van fase 6" in `README.md`, op je eigen laptop en iPhone.
+2. Daarna fase 7. Die begint met versie 6.0.0. De extra weekback-up hoort daarbij.
 3. Nog open van eerder: stap P, G, O, L en D in `README.md`, en een berichtje naar de maker van AH Prijsindex.

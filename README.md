@@ -1,6 +1,6 @@
 # Fridge Economics
 
-Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 5.0.0, fase 5 van 7.
+Je weekmenu binnen je budget, met de voordeligste kassabon bij AH en Jumbo, op je laptop en je iPhone. Dit is versie 6.0.0, fase 6 van 7.
 
 De app rekent in je browser. Je gegevens staan op je apparaat en, na koppelen, in één privéspreadsheet in je eigen Google Drive. Er is geen server, abonnement of betaalde dienst nodig. De app kent van alles wat ze in gerechten gebruikt de prijzen bij AH en Jumbo, en kiest je gerechten op die prijzen. De prijzen van Jumbo komen vier keer per dag van Jumbo.com, die van Albert Heijn elke week van AH Prijsindex.
 
@@ -23,7 +23,7 @@ De app kijkt eerst wat er nu goedkoop is bij AH en Jumbo, en zoekt daar gerechte
 - **Laat de app je hele week kiezen.** Tik op **Optimaliseer mijn week**. De app kiest uit ruim 70.000 gerechten met de prijzen en aanbiedingen van nu, en let ook op hele pakken, je voorraad en je prioriteiten.
 - **Kies zelf uit wat nu goedkoop is.** Tik op **Goedkope gerechten**. Je ziet avondeten, lunch of ontbijt met de prijs per persoon, het goedkoopst eerst. Is een gerecht goedkoop door een aanbieding, dan staat die erbij. Tik op een gerecht, kijk wat elk ingrediënt kost en in welke winkel, en zet het op een dag.
 
-Die duizenden gerechten zijn 149 basisgerechten met vrije plekken, zoals "Roerbak met …, … en …", en 34 vaste recepten. Die 34 vind je bij **Meer**, **Recepten**. Is prei in de Bonus, dan wordt het een roerbak met prei. De app kookt met 398 ingrediënten: groente, aardappelen, vlees, vis, kaas, zuivel, pasta, rijst, sauzen, pesto, kruiden en meer.
+Die duizenden gerechten zijn 149 basisgerechten met vrije plekken, zoals "Roerbak met …, … en …", en 46 vaste recepten. Die 46 vind je bij **Meer**, **Recepten**. Is prei in de Bonus, dan wordt het een roerbak met prei. De app kookt met 398 ingrediënten: groente, aardappelen, vlees, vis, kaas, zuivel, pasta, rijst, sauzen, pesto, kruiden en meer.
 
 ### Je week plannen
 
@@ -146,6 +146,28 @@ Met **Afdrukken** maak je een lijst op papier of een PDF, met je menu erbij.
 - Eet je ergens anders, komen er gasten of heb je minder tijd? Tik onder **Meer keuzes** op **Mijn plannen zijn veranderd**. Je ziet voor en na naast elkaar en past alles in één keer toe.
 - Bij **Mijn weken** zie je wat je echt betaalde, kookte en opmaakte. De verschillende voordelen staan apart, want samen opgeteld klopt het niet.
 
+### De kookstand
+
+Tik bij een maaltijd of een recept op **Start met koken**. Je ziet één stap tegelijk, met de hoeveelheden voor jouw porties. Kies **Nu beginnen** of **Aan tafel om**, dan rekent de app terug.
+
+- Er kunnen meerdere timers tegelijk lopen. Je kunt ze pauzeren, een minuut langer of korter zetten, of stoppen.
+- Loop je uit, tik dan op **Ik loop 5 minuten achter**. Alleen wat daarvan afhangt schuift op. Een bak- of kooktijd wordt nooit vanzelf langer.
+- Sluit je de app of vergrendel je je telefoon, dan klopt de tijd nog als je terugkomt. **Een alarm terwijl de app dicht is, kan niet.** Zet daarom zo nodig **Houd het scherm aan** aan.
+- Op je laptop blader je met de pijltjestoetsen. De spatiebalk zet de gekozen timer op pauze of laat hem weer lopen.
+- Kijken en doorlopen verandert niets. Pas met **Gekookt** gaat er iets van je voorraad af.
+
+### Je eigen recepten
+
+Ga naar **Meer**, **Recepten**, **Nieuw recept**. Plak de tekst van een website of kies **Zelf typen**. De app zet de ingrediënten, tijden en stappen klaar en vraagt wat niet duidelijk is, zoals hoeveel "een scheutje" is. Is iets nog niet af, dan bewaar je het als concept, op dat apparaat.
+
+Een gerecht uit de app pas je aan met **Maak mijn eigen versie**. Wijzig je later een eigen recept, dan kies je of geplande maaltijden mee veranderen. Wat je al kookte, blijft zoals het was. Weet de app iets niet, zoals een prijs of voedingswaarde, dan staat dat erbij.
+
+### Hoe was het?
+
+Na **Gekookt** vraagt de app hoe het was. Je mag dat overslaan en later doen bij **Mijn weken**. Met **Nooit meer voorstellen** blokkeer je alleen dat gerecht, geen ingrediënten.
+
+Bij **Prioriteiten**, **Wat heb ik van jou geleerd?** zie je wat de app uit je oordelen opmaakt en door welke maaltijden. Je kunt elk gevolg uitzetten, alles wissen, of **Leer van mijn beoordelingen** uitzetten. Dit gebeurt op je apparaat. Je oordelen staan na koppelen alleen in je eigen spreadsheet.
+
 ## De website online zetten met GitHub Pages
 
 Je doet dit één keer. Het duurt ongeveer tien minuten. De code wordt openbaar zichtbaar, maar er staan geen gegevens van jou in.
@@ -185,6 +207,22 @@ AH Prijsindex is gratis en van een hobbyist. Stuur de maker een berichtje dat je
 
 Safari en het icoon hebben elk hun eigen opslag. Koppel daarom in het icoon zelf. Lukt het Google-venster daar niet, lees dan "Als het icoon niet wil koppelen" onderaan.
 
+## Controle van fase 6
+
+Schrijf op wat je ziet. Stap 1 tot en met 6 kan in het voorbeeld, zonder Google. De kolom "Bij de bouwer" is gezien in Chromium, met het voorbeeld of een nagebouwde Google.
+
+| Nr | Wat je doet | Wat je hoort te zien | Bij de bouwer | Bij jou |
+|---|---|---|---|---|
+| 1 (T38) | iPhone: open een maaltijd, kies **Start met koken** en start twee timers. Zet er één op pauze. Vergrendel je telefoon een minuut en kom terug | De ene timer liep door en staat een minuut lager. De andere staat nog op dezelfde tijd. Je bent nog bij dezelfde stap | Geslaagd in emulatie, met herladen | |
+| 2 | iPhone: zet tijdens het koken het geluid en **Houd het scherm aan** aan. Laat een timer aflopen met de app open | Je hoort een signaal en het scherm blijft aan. Kan je iPhone dat niet, dan zegt de app het. Noteer wat er gebeurt | Externe controle nodig | |
+| 3 (T38) | Loop een gerecht door en kies **Gekookt**. Kijk bij **Voorraad** | De ingrediënten gingen er één keer af. Vóór **Gekookt** veranderde er niets | Geslaagd | |
+| 4 (T34) | **Meer**, **Recepten**, **Nieuw recept**: plak een echt recept van een website die je vaak gebruikt | Naam, porties, ingrediënten en stappen staan goed, of de app vraagt ernaar. Noteer regels die fout gingen | Geslaagd met nagemaakte recepten in verschillende stijlen | |
+| 5 (T35) | Kies na het koken **Heerlijk, vaker maken**. Ga daarna naar **Prioriteiten**, **Wat heb ik van jou geleerd?** | Je oordeel staat erbij, met wat het doet. Zet het uit en weer aan | Geslaagd | |
+| 6 | Laptop: open de kookstand en gebruik de pijltjes en de spatiebalk | Bladeren door de stappen, en de gekozen timer pauzeert en loopt weer | Geslaagd | |
+| 7 (T59) | Eigen week met Google: bewaar een eigen recept op je laptop. Open het op je iPhone, kook het en geef een oordeel | Op je laptop staan recept, **Gekookt** en je oordeel, elk één keer. Een timer loopt alleen op je iPhone | Geslaagd met nagebouwde Google | |
+| 8 (T59) | Zet het internet van je laptop uit. Verwijder het recept op je iPhone. Zet het internet weer aan | Het recept is op je laptop weg uit **Recepten**. Bij **Mijn weken** staat de maaltijd er nog | Geslaagd met nagebouwde Google | |
+| 9 | Eigen week: kijk of alles van 5.0.0 er nog is | Menu, lijst, budget, voorraad en prioriteiten zijn gelijk | Geslaagd met nagebouwde Google | |
+
 ## Controle van fase 5
 
 Schrijf op wat je ziet. Stap 1 tot en met 7 doe je in het voorbeeld, zonder Google. Zet het eerst terug met **Meer**, **Herstel het voorbeeld**. De kolom "Bij de bouwer" is gezien in Chromium, met het voorbeeld of een nagebouwde Google.
@@ -196,7 +234,7 @@ Schrijf op wat je ziet. Stap 1 tot en met 7 doe je in het voorbeeld, zonder Goog
 | 3 (T41) | Kies onder de koelkast **zo**. Kies daarna **Terug naar nu** | Zondag staat er "verwacht". Terug bij nu staat er weer 300 g yoghurt | Geslaagd | |
 | 4 (T42) | Kies **Optimaliseer restanten** en lees wat verandert. Kies **Terug** | Een lijst met gerechten die wisselen, van € 29,42 naar € 16,18, en wat er vers overblijft. Na **Terug** is alles als eerst | Geslaagd | |
 | 5 (T22) | Kies **Mijn prioriteiten**, zet **Weinig kookwerk** op 100 en kies **Terug** | De bon blijft in beeld. Na **Terug** zijn je week en je voorraad gelijk gebleven | Geslaagd | |
-| 6 | **Meer**, **Recepten** | 34 recepten met elk een eigen tekening. Noteer welke je niet herkent | Bekeken | |
+| 6 | **Meer**, **Recepten** | 46 recepten met elk een eigen tekening. Noteer welke je niet herkent | Bekeken | |
 | 7 (T43) | iPhone: open **Vandaag**, kies **Gekookt** en bevestig. Kies daarna **Ongedaan maken** | De voorraad gaat omlaag en komt terug | Geslaagd in emulatie | |
 | 8 (T43) | iPhone: wijzig een hoeveelheid met het toetsenbord open | Het veld en **Bewaar** blijven in beeld. Het scherm springt niet en zoomt niet in | Externe controle nodig | |
 | 9 (T65) | iPhone, **Lijst**: tik op **Albert Heijn · Mijn lijst**, ga terug en tik op **Jumbo · Je lijstjes** | Steeds alleen die ene winkel. Terug in de app staat je lijst er nog, op dezelfde plek | Externe controle nodig | |
@@ -213,7 +251,7 @@ Schrijf op wat je ziet. De eerste vijf doe je in het voorbeeld, ook zonder Googl
 | 3 (T10) | Tik weer op het avondeten van maandag en op **Draai terug** | Penne staat weer op 200 g. Al betaald blijft € 29,42 | |
 | 4 (T12) | Herstel het voorbeeld. Tik bij **Boodschappen** op **Afdrukken** en kijk in het voorbeeld van de printer. Annuleer daarna | Lijst per winkel met samen € 29,42 en een menu met ontbijt, lunch en avondeten. Geen knoppen | |
 | 5 (T37) | **Weekmenu**, **Meer keuzes**, **Mijn plannen zijn veranderd**, **Ik eet ergens anders**, kies woensdag avondeten en tik op **Laat zien wat er verandert**. Tik op **Toepassen** en daarna op **Ongedaan maken** | Voor en na: weektotaal van € 29,42 naar € 24,09, zonder couscous en kipfilet. Na ongedaan maken staat alles er weer | |
-| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 5.0.0, fase 5 van 7" | |
+| 6 | Laptop, eigen week: kijk of alles van versie 3 er nog is | Je menu, lijst, budget, voorraad en prijzen staan er. Bij **Meer** staat "Versie 6.0.0, fase 6 van 7" | |
 | 7 (T11) | Eigen week, **Voorraad en bon**, **Prijzen en aanbiedingen**, **Plak aanbiedingen**. Plak de vier regels onder deze tabel, vul de dagen van deze week in, lees en bewaar | Vier prijzen. Staat het product in je menu, dan verandert de bon | |
 | 8 (T61, T64) | iPhone, **Boodschappen**: klap onder de lijst van AH **Kopieer of deel deze lijst** open, tik op **Kopieer AH-lijst** en plak in Notities. Doe hetzelfde bij Jumbo met **Deel Jumbo-lijst** | Alleen de producten van die winkel. Het gedeelde bericht eindigt met de link naar Jumbo | |
 | 9 (T63) | iPhone: klap onderaan **Open je boodschappenlijstje** open. Tik op **Albert Heijn · Mijn lijst** en op **Jumbo · Je lijstjes** | Je lijst bij de winkel, in Safari of in de app. Noteer welke van de twee. In Fridge Economics is niets veranderd | |

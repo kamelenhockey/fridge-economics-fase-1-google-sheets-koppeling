@@ -144,4 +144,43 @@
     await p.doe(O.bewaar(p.stand(), x, 'prima', []));
     t.gelijk([O.vraag(p.stand(), VANDAAG, new Set()), O.bewaar(p.stand(), x, 'prima', [])], [null, []], 'twee keer hetzelfde zeggen verandert niets');
   });
+
+  test('LE06', 'Een oudere appversie leest de week gewoon, schrijft erin en laat je beoordelingen, versies, archief en voorkeuren heel', async function (t) {
+    const google = maakTestGoogle(), klok = maakKlok(), wie = { permissionId: '111', email: 'anne@test.invalid' };
+    const nieuw = await maakApparaat(google, 'laptop', { account: wie, klok: klok });
+    const oud = await maakApparaat(google, 'telefoon', { account: wie, klok: klok });
+    const sync = async function (a) { await a.verbinding.planner.nu(); await a.rust(); };
+    await nieuw.verbind(); await nieuw.verbinding.maak(); await oud.verbind();
+    const p = { stand: function () { return nieuw.blad.stand; }, doe: function (l) { return nieuw.blad.voerUit(l); } };
+    const x = await geef(p, 'nasi-groente', 'heerlijk', ['portie']);
+    await p.doe(O.zetGroter(p.stand(), 'recept:nasi-groente', 'Nasi', true));
+    await p.doe(weekmenu.zetProfiel(p.stand(), { leren: false }));
+    const e = weekmenu.zetEigenRecept(p.stand(), null, { naam: 'Mijn soep', ingredienten: [] });
+    await p.doe(e.wijzigingen);
+    await p.doe(invullen.zet(p.stand(), 'eigenrecept', e.recordId, { gearchiveerd: true }));
+    const wat = function (a) { return [x, e.recordId, soorten.beoordelingId(x), 'eetprofiel:mijn'].map(function (id) { const r = a.blad.stand.records.get(id); return r && r.velden; }); };
+    const voor = JSON.parse(JSON.stringify(wat(nieuw)));
+    t.gelijk([voor[0].receptversie, voor[1].gearchiveerd, voor[2].oordeel, voor[3].leren], [1, true, 'heerlijk', false], 'de nieuwe velden staan erin');
+    await sync(nieuw);
+    const T = FE.kern.schema.TYPES, weg = T.beoordeling, velden = [['bereiding', 'receptversie'], ['eigenrecept', 'gearchiveerd'], ['eetprofiel', 'leren']].map(function (v) { return [T[v[0]].velden, v[1], T[v[0]].velden[v[1]]]; });
+    t.waar(velden.every(function (v) { return v[2]; }), 'de velden heten nog zo');
+    delete T.beoordeling;
+    velden.forEach(function (v) { delete v[0][v[1]]; });
+    try {
+      await sync(oud); // rekent nu als versie 5.0.0
+      t.waar(oud.blad.stand.onbekend >= 1 && !oud.blad.stand.records.get(soorten.beoordelingId(x)), 'de oude app kent geen beoordelingen');
+      t.gelijk(oud.blad.stand.records.get(x).velden.naam, voor[0].naam);
+      await oud.blad.voerUit(weekmenu.zetProfiel(oud.blad.stand, { kookzin: 'rustig' }));
+      await oud.blad.zetBudget(WEEK, 4200);
+      await sync(oud);
+      t.gelijk(oud.blad.werkruimte.pauze || null, null);
+    } finally { T.beoordeling = weg; velden.forEach(function (v) { v[0][v[1]] = v[2]; }); }
+    await sync(nieuw);
+    await oud.blad.vernieuw(); // en nu krijgt ook de telefoon de nieuwe app
+    [nieuw, oud].forEach(function (a) {
+      const na = wat(a);
+      t.gelijk([na[0], na[1], na[2], na[3].leren, na[3].kookzin, a.week().budgetCent], [voor[0], voor[1], voor[2], false, 'rustig', 4200]);
+    });
+    t.gelijk(O.lijst(oud.blad.stand).length, 1, 'nog steeds één beoordeling');
+  });
 })();

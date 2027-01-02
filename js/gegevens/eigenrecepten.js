@@ -5,7 +5,7 @@
 (function (FE) {
   'use strict';
 
-  const { soorten, hoeveelheid, ids, schema } = FE.kern;
+  const { soorten, hoeveelheid, ids } = FE.kern;
   const { invullen, weekmenu, receptlezer } = FE.gegevens;
   const { naarBasis, rond } = FE.reken.eenheden;
   const W = FE.plan.week;
