@@ -80,6 +80,16 @@ const gelijk = function (a, b, wat) { eis(JSON.stringify(a) === JSON.stringify(b
     await a.knop('Alleen avondeten').click();
     await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
     await a.rust();
+    eis(/^Van je lijstje: .*kip/.test(await a.tekst('.voorstel [data-lekker]')), 'met de gewone prioriteiten: ' + await a.tekst('.voorstel [data-lekker]'));
+    await a.klik('voorstel-terug');
+    // Lasagne is een stuk duurder. Telt de prijs minder zwaar, dan komt alles van je lijstje erin.
+    await a.scherm('Prioriteiten');
+    await a.p.locator('#prio-kosten').fill('40');
+    await a.rust();
+    await a.scherm('Weekmenu');
+    if (!(await a.p.locator('#voorstel-bedrag').count())) await a.knop('Alleen avondeten').click();
+    await a.p.locator('#voorstel-bedrag').waitFor({ timeout: 40000 });
+    await a.rust();
     const zin = await a.tekst('.voorstel [data-lekker]');
     eis(/^Van je lijstje: /.test(zin) && /kip/.test(zin) && /lasagne/.test(zin), zin);
     await a.klik('voorstel-toepassen');

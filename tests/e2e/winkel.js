@@ -451,7 +451,7 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
 
     await stap('P08 De app haalt vanzelf alle prijzen op en kiest daarmee de gerechten. Je hoeft niets over te nemen, en er gaat niets over jou mee', async function () {
       const a = winkelt(breid(await apparaat('telefoon', telefoon)));
-      a.prijslijst = function (w) { return { json: lijst(w, { actie: { jumbo: 'Spitskool', ah: 'Penne' }, tekst: 'voor 0,20' }), ms: 1500 }; };
+      a.prijslijst = function (w) { return { json: lijst(w, { actie: { jumbo: 'Sperziebonen', ah: 'Penne' }, tekst: 'voor 0,20' }), ms: 1500 }; };
       gelijk([a.lijstvragen.length, await a.p.locator('[data-focus="goedkoop"], [data-focus="zoek-prijzen"]').count()], [0, 0], 'in de voorbeeldweek wordt niets opgehaald');
       await a.eigen('Weekmenu');
       await a.p.evaluate(function () { return FE.app.wijzig(function (blad) { return blad.voerUit(FE.gegevens.weekmenu.zetProfiel(blad.stand, { comfort: 0 })); }); }); // comfortfood heeft eigen proeven (K08 t/m K10)
@@ -464,13 +464,13 @@ const SAMEN = 'Albert Heijn\n2 × Passata 200 g\nhttps://www.ah.nl/mijnlijst\n\n
       const bedrag = cent(await a.tekst('#voorstel-bedrag'));
       const t = await a.tekst('.voorstel');
       eis(!/duurder|nu €|wisselen/.test(t) && /Bekijk \d+ gekozen maaltijden/.test(t), 'er stond nog niets, dus geen vergelijking: ' + t);
-      eis(bedrag > 0 && !/nog niet bekend/.test(t) && /Met € \d+,\d\d voordeel uit aanbiedingen: .*Proef spitskool bij Jumbo/i.test(t), 'een echt bedrag, met de aanbieding erin: ' + t.slice(0, 500));
+      eis(bedrag > 0 && !/nog niet bekend/.test(t) && /Met € \d+,\d\d voordeel uit aanbiedingen: .*Proef sperziebonen bij Jumbo/i.test(t), 'een echt bedrag, met de aanbieding erin: ' + t.slice(0, 500));
       await a.foto('op-prijs-voorstel');
       await a.klik('voorstel-toepassen');
       await a.toast('Weekmenu bijgewerkt');
       const drie = await a.drie();
       eis(drie[0] === bedrag && drie[1] > bedrag && drie[2] > bedrag, 'drie echte bedragen, en vrij kiezen is het goedkoopst: ' + drie);
-      eis((await a.p.evaluate(function () { return JSON.stringify(FE.gegevens.weekmenu.lees(FE.app.eigen.stand, FE.app.maandag)); })).includes('Spitskool'.toLowerCase()), 'de spitskool uit de aanbieding staat op het menu');
+      eis((await a.p.evaluate(function () { return JSON.stringify(FE.gegevens.weekmenu.lees(FE.app.eigen.stand, FE.app.maandag)); })).includes('sperziebonen'), 'de sperziebonen uit de aanbieding staat op het menu');
       const bon = await a.tekst('.vak-bon');
       eis(new RegExp('€ \\d+,\\d\\d goedkoper dan alles bij ' + (drie[1] < drie[2] ? 'AH' : 'Jumbo')).test(bon) && /Prijzen van AH volgens AH Prijsindex, uit de week van maandag 4 jan\./.test(bon) && /Prijzen van Jumbo\.com van dinsdag 5 jan\./.test(bon), bon.slice(-700));
       gelijk(await a.eigenPrijzen(), [], 'er staan geen winkelprijzen in je eigen gegevens');

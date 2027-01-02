@@ -117,12 +117,12 @@
       const r = m.wat === 'maken' && m.recept ? b.ctx.zoek(m.recept.id, m.recept.versie, m.recept.variant) : null;
       const geweest = m.datum < b.vandaag;
       const fouten = b.fouten.filter(function (f) { return f.id === id && f.code !== 'gerecht'; });
-      if (m.klaar) return [gedaan(b, m, r), m.wat === 'maken' && m.resten.length ? el('p', { class: 'klein' }, 'Hier hoort nog bij: ' + m.resten.map(W.naamVan).join(' en ') + '.') : null, m.wat === 'maken' && r ? oordeel(b, r) : null];
+      if (m.klaar) return [gedaan(b, m, r), m.wat === 'maken' && m.resten.length ? el('p', { class: 'klein' }, 'Hier hoort nog bij: ' + m.resten.map(W.naamVan).join(' en ') + '.') : null];
       const kan = W.datumVan(b.week, 'ma-ontbijt') <= b.vandaag; // koken bevestigen kan zodra de week is begonnen
       return [
         geweest ? el('p', { class: 'kader' }, 'Deze dag is geweest. Hij telt niet meer mee op de bon.' + (r ? ' Heb je dit wel gemaakt? Tik dan op Gekookt.' : '')) : null,
         kan && ((m.wat === 'maken' && r) || (m.wat === 'rest' && m.van)) || m.datum === b.vandaag ? el('div', { class: 'knoppen' },
-          m.wat === 'maken' && r && kan ? FE.schermen.kookstand.startknop(app, { week: b.week, plek: id, recept: m.recept, porties: W.porties(b.plan, id) }, 'hoofd', 'koken-knop', w.sluit) : null,
+          m.wat === 'maken' && r && kan ? FE.schermen.kookstand.startknop(app, { week: b.week, plek: id, recept: m.recept, porties: W.porties(b.plan, id) }, 'hoofd', 'koken-knop', function () { w.sluit(); }) : null,
           m.wat === 'maken' && r && kan ? knop('Gekookt', '', function () { FE.schermen.aankoop.koken(app, b.week, id, function () { gevolgTekst = ''; w.teken(true); }); }, { 'data-focus': 'gekookt-knop' }) : null,
           m.wat === 'rest' && m.van && kan ? knop('Restje gegeten', 'hoofd', function () { FE.schermen.aankoop.restje(app, b.week, id).then(function () { w.teken(true); }); }, { 'data-focus': 'gegeten-knop' }) : null,
           m.datum === b.vandaag && (m.wat === 'maken' || m.wat === 'rest') ? knop('Mijn plannen zijn veranderd', '', function () { w.sluit(); FE.schermen.veranderd.open(app, id); }, { 'data-focus': 'veranderd' }) : null) : null,

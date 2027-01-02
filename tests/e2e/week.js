@@ -243,7 +243,7 @@ const recht = function (s) { return s.replace(/\u00a0/g, ' ').trim(); };
       await a.p.locator('dialog[open]').getByRole('button', { name: /^Mijn smaak & keuken/ }).click();
       await a.klik('deel-dieet');
       await a.p.getByLabel('Zoek een ingrediënt').fill('kip');
-      await a.p.getByRole('combobox', { name: 'Kipfilet', exact: true }).selectOption('nooit');
+      for (const n of ['Kipfilet', 'Kipdijfilet']) { await a.p.getByRole('combobox', { name: n, exact: true }).selectOption('nooit'); await a.p.waitForTimeout(80); }
       await a.foto('nooit');
       await a.sluit();
       eis(/Woensdag|kip/i.test(await a.tekst('.fout-melding')), 'melding');

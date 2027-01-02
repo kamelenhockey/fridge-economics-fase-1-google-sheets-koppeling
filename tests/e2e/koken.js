@@ -22,6 +22,7 @@ const KLOK = '2027-01-04T17:00:00+01:00'; // maandag om vijf uur
     a.tekst = async function (plek) { return recht((await a.p.locator(plek).allInnerTexts()).join('\n')).replace(/[ \t]*\n+[ \t]*/g, '\n'); };
     a.vul = async function (focus, t) { await a.op(focus).fill(t); await a.op(focus).press('Tab'); await a.p.waitForTimeout(40); };
     a.stap = function () { return a.tekst('#kook-stap'); };
+    a.dlg = function (n) { return a.p.locator('dialog[open]').last().getByRole('button', { name: n, exact: true }); };
     a.hoofd = function () { return a.klik('hoofd'); };
     a.tijden = async function () { return (await a.p.locator('.kook-timers li').evaluateAll(function (l) { return l.map(function (x) { return [x.querySelector('.timernaam span').textContent, x.querySelector('strong').textContent]; }); })); };
     a.later = async function (s) { await a.p.clock.fastForward(s * 1000); await a.p.waitForTimeout(40); };
@@ -426,6 +427,7 @@ const KLOK = '2027-01-04T17:00:00+01:00'; // maandag om vijf uur
       await a.klik('vond-lekker'); await a.klik('reden-portie');
       const nodig = function () { return a.stand(function () { const b = FE.app.voorstel.basis(); return b.uitkomst.behoefte.find(function (x) { return x.ingredientId === 'ingredient:penne'; }).nodig || b.uitkomst.behoefte.find(function (x) { return x.ingredientId === 'ingredient:penne'; }).totaal; }); };
       const voor = await nodig();
+      await a.p.locator('.oordeelvraag .kader').waitFor();
       await a.foto('te-kleine-portie');
       eis(/Dat kost voor 2 personen ongeveer € \d,\d\d meer/.test(recht(await a.tekst('.oordeelvraag .kader'))), 'meerprijs: ' + await a.tekst('.oordeelvraag .kader'));
       await a.klik('portie-ja');
@@ -463,6 +465,158 @@ const KLOK = '2027-01-04T17:00:00+01:00'; // maandag om vijf uur
       await a.stand(async function () { const b = FE.app.blad(); await b.voerUit(FE.gegevens.weekmenu.zetSmaak(b.stand, 'recept', 'recept:penne-tomaat', 'Penne', 'nooit', null)); FE.app.toon(); });
       const weg = await a.stand(function () { const b = FE.app.voorstel.basis(); return FE.plan.zoeken.mogelijkheden(b.plan, 'do-diner', b.ctx).filter(function (x) { return x.r.id === 'recept:penne-tomaat' && x.b.ok; }).length; });
       gelijk(weg, 0, 'geblokkeerd, hoe hoog de score ook was');
+    });
+  }
+
+
+  // ====================================================================================================
+  if (DEEL === 'samen') {
+    const lap = breid(await apparaat('laptop-samen', LAPTOP));
+    const tel = breid(await apparaat('telefoon-samen', TEL));
+    const sluit = async function (a) { while (await a.p.locator('dialog[open]').count()) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(60); } };
+    /** Synchroniseert. Na herladen heeft de app geen toegang meer: dan eerst opnieuw verbinden, zoals een gebruiker doet. */
+    const nu = async function (a) {
+      await sluit(a);
+      await a.knop('Meer').first().click();
+      await a.p.getByRole('button', { name: /^Google Sheets/ }).click();
+      const b = a.p.getByRole('button', { name: /^(Nu synchroniseren|Opnieuw verbinden)$/ }).last();
+      await b.click();
+      await a.p.waitForTimeout(400);
+      await sluit(a); await a.verstuurd(); await a.rustig();
+    };
+    const kijk = function (a) {
+      return a.stand(function () {
+        const s = FE.app.blad().stand; const rs = Array.from(s.records.values()); const van = function (t) { return rs.filter(function (r) { return r.recordType === t && !r.verwijderd; }); };
+        return { actief: FE.gegevens.weekmenu.recepten(s).filter(function (r) { return r.eigen; }).map(function (r) { return r.naam + ' v' + r.versie; }), archief: FE.gegevens.eigenrecepten.archief(s).map(function (r) { return r.naam; }),
+          oordelen: van('beoordeling').map(function (r) { return [r.velden.naam, r.velden.oordeel, r.velden.redenen]; }), gekookt: van('bereiding').map(function (r) { return [r.velden.naam, r.velden.porties, r.velden.receptversie]; }),
+          keuken: FE.gegevens.weekmenu.profiel(s).voorkeur.keuken, geblokkeerd: FE.gegevens.oordelen.geblokkeerd(s).map(function (x) { return x.naam; }), verschillen: s.verschillen.length };
+      });
+    };
+    const SOEP = 'Snelle tomatensoep\nVoor 2 personen\n\nIngrediënten\n500 g passata\n1 ui\n\nBereiding\n1. Fruit 1 ui 3 minuten.\n2. Voeg 500 g passata toe en kook 10 minuten.';
+
+    await stap('G01 T59 Laptop: eigen recept en een smaakvoorkeur. De telefoon ziet ze, kookt en beoordeelt. Alles telt één keer', async function () {
+      await lap.p.getByRole('button', { name: 'Mijn eigen week' }).click();
+      await lap.zaai({ prijzen: true, eters: 2, menu: { 'wo-diner': 'nasi-groente' }, voorraad: [{ naam: 'Passata', hoeveelheid: { aantal: 500, eenheid: 'g' } }, { naam: 'Uien', hoeveelheid: { aantal: 500, eenheid: 'g' } }], budget: 4000 });
+      await lap.rustig();
+      await lap.p.evaluate(function () { FE.schermen.receptenboek.open(FE.app); });
+      await lap.klik('nieuw-recept'); await lap.op('plak').fill(SOEP); await lap.klik('lees'); await lap.klik('bewaar');
+      await lap.p.getByRole('heading', { name: 'Snelle tomatensoep' }).waitFor();
+      await lap.klik('plan'); await lap.klik('plek-ma-diner'); await lap.p.waitForTimeout(150);
+      await sluit(lap);
+      await lap.stand(async function () { const b = FE.app.blad(); await b.voerUit(FE.gegevens.weekmenu.zetSmaak(b.stand, 'keuken', 'italiaans', 'Italiaans', 'favoriet')); FE.app.toon(); });
+      await lap.knop('Koppel Google Sheets').first().click();
+      await lap.knop('Kies mijn Google-account').click();
+      await lap.knop('Maak mijn privéspreadsheet').click();
+      await lap.dlg('Zet mijn gegevens in Google').click();
+      await lap.status('Bijgewerkt om');
+      await sluit(lap); await lap.verstuurd();
+
+      await tel.p.getByRole('button', { name: 'Mijn eigen week' }).click();
+      await tel.knop('Koppel Google Sheets').first().click();
+      await tel.knop('Kies mijn Google-account').click();
+      await tel.status('Bijgewerkt om');
+      await sluit(tel); await tel.rustig();
+      const t = await kijk(tel);
+      gelijk([t.actief, t.keuken], [['Snelle tomatensoep v1'], { italiaans: 'favoriet' }], 'recept en voorkeur op de telefoon');
+      await tel.p.evaluate(function () { FE.app.kiesScherm('vandaag'); });
+      await tel.klik('zo-koken'); await tel.klik('begin');
+      await tel.hoofd(); // start de timer van 3 minuten
+      gelijk((await tel.tijden()).length, 1, 'timer loopt op de telefoon');
+      await nu(lap);
+      gelijk([await lap.stand(function () { return [document.querySelectorAll('.kook-timers li').length, FE.schermen.kookstand.bezig ? !!FE.schermen.kookstand.bezig(FE.app) : false]; }), await lap.stand(function () { return Array.from(FE.app.blad().stand.records.values()).filter(function (r) { return /timer|kooksessie/.test(r.recordType); }).length; })], [[0, false], 0], 'de laptop weet niets van de timer');
+      await lap.later(600);
+      gelijk(await lap.p.locator('.kook-timers li').count(), 0, 'hij gaat daar dus ook niet af');
+    });
+
+    await stap('G02 T59 Gekookt en beoordeeld op de telefoon. Na herladen en synchroniseren blijft het één bereiding en één beoordeling', async function () {
+      await tel.stand(function () { return FE.app.blad().opslag.leesInstelling('kooksessie').catch(function () { return null; }); });
+      for (let i = 0; i < 6 && !(await tel.op('hoofd').innerText()).match(/^Gekookt/); i++) { await tel.klik('verder').catch(function () {}); await tel.p.keyboard.press('ArrowRight'); await tel.p.waitForTimeout(60); }
+      await tel.hoofd();
+      await tel.dlg('Gekookt').click();
+      await tel.p.locator('dialog .oordeelvraag').waitFor();
+      await tel.p.locator('dialog [data-focus="vond-heerlijk"]').click(); await tel.p.locator('dialog [data-focus="reden-portie"]').click();
+      await tel.p.waitForTimeout(100);
+      await tel.p.reload(); await tel.rustig();
+      await nu(tel); await nu(lap);
+      const l = await kijk(lap); const t = await kijk(tel);
+      gelijk([l.gekookt, l.oordelen, l.verschillen], [[['Snelle tomatensoep', 2, 1]], [['Snelle tomatensoep', 'heerlijk', ['portie']]], 0], 'laptop');
+      gelijk([t.gekookt, t.oordelen], [l.gekookt, l.oordelen], 'telefoon gelijk');
+      await tel.p.reload(); await tel.rustig(); await nu(tel); await nu(lap);
+      gelijk((await kijk(lap)).oordelen.length, 1, 'nog steeds één');
+      // Verbeteren op de laptop komt terug op de telefoon.
+      await lap.p.evaluate(function () { FE.schermen.beoordeling.vraag(FE.app, Array.from(FE.app.blad().stand.records.values()).find(function (r) { return r.recordType === 'bereiding'; }).recordId); });
+      await lap.klik('vond-lekker'); await lap.p.waitForTimeout(100);
+      await nu(lap); await nu(tel);
+      gelijk((await kijk(tel)).oordelen, [['Snelle tomatensoep', 'lekker', ['portie']]], 'verbeterd');
+    });
+
+    await stap('G03 T59 Recept weg op de telefoon terwijl de laptop offline is. Daarna blijft het weg, en de bereiding blijft in de historie', async function () {
+      await lap.zetOffline(true);
+      await tel.p.evaluate(function () { const r = FE.gegevens.weekmenu.recepten(FE.app.blad().stand).find(function (x) { return x.eigen; }); FE.schermen.receptenboek.open(FE.app, { id: r.id }); });
+      await tel.klik('verwijder'); await tel.klik('verwijder-ja'); await tel.p.waitForTimeout(150);
+      await nu(tel);
+      gelijk((await kijk(lap)).actief, ['Snelle tomatensoep v1'], 'de offline laptop weet het nog niet');
+      await lap.stand(async function () { const b = FE.app.blad(); await b.voerUit(FE.gegevens.weekmenu.zetSmaak(b.stand, 'keuken', 'mexicaans', 'Mexicaans', 'favoriet')); FE.app.toon(); });
+      await lap.p.reload(); await lap.rustig();
+      await lap.zetOffline(false);
+      await nu(lap); await nu(tel); await nu(lap);
+      for (const a of [lap, tel]) {
+        const x = await kijk(a);
+        gelijk([x.actief, x.archief, x.gekookt, x.oordelen.length, x.keuken], [[], ['Snelle tomatensoep'], [['Snelle tomatensoep', 2, 1]], 1, { italiaans: 'favoriet', mexicaans: 'favoriet' }], a.naam || 'apparaat');
+      }
+      await lap.p.evaluate(function () { FE.schermen.weken.open(FE.app); });
+      await lap.klik('week-2027-01-04');
+      eis(/Snelle tomatensoep, 2 porties/.test(await lap.tekst('dialog')), 'nog steeds in Mijn weken');
+    });
+  }
+
+  // ====================================================================================================
+  if (DEEL === 'week') {
+    await stap('H01 Eén hele week van invoer tot historische bon: plannen, kopen, zeven keer koken, restje eten en beoordelen', async function () {
+      const a = breid(await apparaat('lap-week', LAPTOP));
+      await a.eigenWeek('Weekmenu');
+      await a.zaai({ prijzen: true, eters: 2, menu: { 'ma-diner': 'kip-citroen-tijm', 'di-diner': 'shakshuka', 'wo-diner': 'penne-tomaat', 'do-diner': 'tacos-gehakt', 'vr-diner': 'linzendahl', 'za-diner': 'ovenschotel-feta', 'zo-lunch': 'nasi-groente', 'do-lunch': { velden: { wat: 'rest', van: 'wo-diner', eters: 2 } } }, budget: 9000 }).catch(function (e) { throw new Error('zaaien: ' + e.message); });
+      await a.rustig();
+      const b0 = await a.stand(function () { const b = FE.app.voorstel.basis(); return { n: FE.plan.week.lijst(b.plan).filter(function (m) { return m.wat === 'maken'; }).map(function (m) { return m.id; }), cent: b.cijfers.cent, heel: b.cijfers.volledig }; });
+      gelijk([b0.n.length, b0.heel], [7, true], 'zeven gerechten, alle prijzen bekend');
+      await a.p.evaluate(function () { FE.schermen.aankoop.kopen(FE.app); });
+      await a.klik('bevestig');
+      await a.toast('Aankoop bewaard');
+      const g1 = await a.stand(function () { const b = FE.app.voorstel.basis(); return [b.ctx.betaald, b.cijfers.cent]; });
+      gelijk(g1, [b0.cent, 0], 'precies de bon betaald, niets meer te kopen');
+      for (let i = 0; i < b0.n.length; i++) {
+        const plek = b0.n[i];
+        await a.stand(async function (x) {
+          const A = FE.gegevens.administratie; const b = FE.app.blad(); const v = A.kookvoorstel(b.stand, FE.app.maandag, x, FE.app.vandaag());
+          if (v.tekort.length) throw new Error(x + ' komt tekort: ' + v.tekort.map(function (t) { return t.ingredientId; }));
+        }, plek);
+        await a.p.evaluate(function (x) { FE.schermen.maaltijd.open(FE.app, x); }, plek);
+        await a.klik('gekookt-knop');
+        await a.dlg('Gekookt').click();
+        await a.p.locator('.oordeelvraag').first().waitFor();
+        await a.klik(['vond-heerlijk', 'vond-lekker', 'vond-prima', 'vond-lekker', 'vond-liever', 'vond-heerlijk', 'vond-lekker'][i]);
+        await a.p.waitForTimeout(60);
+        if (plek === 'do-diner') { // het restje van woensdag is voor de lunch van donderdag
+          while (await a.p.locator('dialog[open]').count()) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(40); }
+          await a.p.evaluate(function () { FE.schermen.maaltijd.open(FE.app, 'do-lunch'); });
+          await a.klik('gegeten-knop');
+          await a.p.locator('dialog .oordeelvraag').waitFor();
+        }
+        while (await a.p.locator('dialog[open]').count()) { await a.p.keyboard.press('Escape'); await a.p.waitForTimeout(40); }
+        if (i < 6) { await a.c.clock.fastForward(24 * 3600 * 1000); await a.p.waitForTimeout(150); await a.p.reload(); await a.rustig(); }
+      }
+      // Volgende week: de bon van deze week is nu historie en verandert niet meer.
+      await a.c.clock.fastForward(4 * 24 * 3600 * 1000); await a.p.reload(); await a.rustig();
+      await a.p.evaluate(function () { FE.schermen.weken.open(FE.app); });
+      await a.klik('week-2027-01-04');
+      const t = await a.tekst('dialog details[data-week="2027-01-04"]');
+      const euro = '€ ' + (b0.cent / 100).toFixed(2).replace('.', ',');
+      eis(t.indexOf('Echt betaald\n' + euro) !== -1 || t.replace(/\n/g, ' ').indexOf('Echt betaald ' + euro) !== -1, 'historische bon ' + euro + ': ' + t.slice(0, 400));
+      gelijk((t.match(/Draai terug/g) || []).length, 7, 'zeven keer gekookt');
+      const s = await a.stand(function () { const h = FE.gegevens.historie.week(FE.app.blad().stand, '2027-01-04', '2027-01-04', '2027-01-10'); return [h.bereidingen.length, h.gegeten.length, h.betaaldCent, h.bereidingen.every(function (x) { return x.perPortieCent != null || x.onbekend.length > 0; }), FE.gegevens.oordelen.lijst(FE.app.blad().stand).length]; });
+      gelijk(s, [7, 1, b0.cent, true, 7], 'historie en beoordelingen');
+      await a.stand(function (e) { return e; }, null);
+      await a.foto('hele-week');
     });
   }
 
