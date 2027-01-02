@@ -1,6 +1,6 @@
 # Voortgang
 
-**Versie 5.0.0, fase 5 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Nog niet online gezet. Online staat versie 4.9.0.**
+**Versie 5.0.0, fase 5 van 7. Status: gebouwd en getest met de testbron en met de echte prijzen van beide winkels, op 2 januari 2027. Diezelfde dag online gezet, met akkoord van de gebruiker.**
 
 ## Nieuw in versie 5.0.0: de koelkast
 
@@ -238,7 +238,7 @@ Uit fase 1 tot en met 3, onveranderd: weekmenu, prioriteiten, budgetten vergelij
 
 ## Waar het project staat
 
-De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. De ZIP bevat versie 5.0.0. Online staat nog 4.9.0. Een volgende fase begint met 5.0.0.
+De hoofdversie staat in de GitHub-repository, branch `main`, met `index.html` in de hoofdmap. Alles op `main` wordt meteen gepubliceerd. De prijzen komen op een aparte tak `prijzen`, zodat `main` alleen verandert als er een nieuwe versie is. Daar staat versie 5.0.0. Een volgende fase begint met 5.0.0.
 
 ## Hoe je het opent
 
@@ -923,7 +923,6 @@ Ongewijzigd: `config.js` met je client-ID, `GOOGLE-SHEETS.md`, `manifest.webmani
 
 ## Eerstvolgende stap
 
-1. Versie 5.0.0 bekijken en beslissen of hij online mag.
-2. "Controle van fase 5" in `README.md`, op je eigen laptop en iPhone.
-3. Daarna fase 6: de kookstand. Die begint met versie 5.0.0.
-4. Nog open van eerder: stap P, G, O, L en D in `README.md`, en een berichtje naar de maker van AH Prijsindex.
+1. "Controle van fase 5" in `README.md`, op je eigen laptop en iPhone.
+2. Daarna fase 6: de kookstand. Die begint met versie 5.0.0.
+3. Nog open van eerder: stap P, G, O, L en D in `README.md`, en een berichtje naar de maker van AH Prijsindex.
