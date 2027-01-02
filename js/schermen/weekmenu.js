@@ -355,7 +355,7 @@
     }
     function extra(b, plan, m, a) {
       const r = m.recept ? b.ctx.zoek(m.recept.id, m.recept.versie, m.recept.variant) : null;
-      return dagweergave.bij(b, plan, m, r, { alleenKijken: !!a, vast: function (aan) { v.bewaar(W.zet(v.basis().plan, m.id, { vast: aan }), { tekst: aan ? 'Staat vast' : 'Mag weer wisselen' }); }, wissel: function () { FE.schermen.maaltijd.open(app, m.id, { deel: 'wissel' }); } });
+      return dagweergave.bij(b, plan, m, r, { app: app, alleenKijken: !!a, vast: function (aan) { v.bewaar(W.zet(v.basis().plan, m.id, { vast: aan }), { tekst: aan ? 'Staat vast' : 'Mag weer wisselen' }); }, wissel: function () { FE.schermen.maaltijd.open(app, m.id, { deel: 'wissel' }); } });
     }
     /** Een maaltijd of een product op een dag in de strook neerleggen, kan als daar nog iets open staat. */
     function opDag(d) { const b = v.basis(); return b.plan ? W.lijst(b.plan).filter(function (m) { return W.DAGEN[W.dagVan(m.id)] === d && m.wat !== 'elders'; }) : []; }

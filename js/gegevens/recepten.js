@@ -1,6 +1,6 @@
 /*
-  De vaste recepten. Hier staat de eerste reeks: vijf ontbijten, zes lunches en twaalf avondmaaltijden. De tweede reeks staat in meer-recepten.js.
-  Samen zijn het er 7, 9 en 18. Elk recept heeft een vast ID en een versienummer.
+  De vaste recepten. Hier staat de eerste reeks: vijf ontbijten, zes lunches en twaalf avondmaaltijden. De andere reeksen staan in meer-recepten.js en extra-recepten.js.
+  Samen zijn het er 10, 12 en 24. Hoe lang elke stap duurt, staat in kookstappen.js. Elk recept heeft een vast ID en een versienummer.
   Verandert een recept, maak dan een nieuwe versie en laat de oude staan. Een bewaarde week noemt namelijk de versie.
 
   porties       waarvoor de hoeveelheden gelden
@@ -275,5 +275,5 @@
     }
   ];
 
-  FE.gegevens.recepten = { RECEPTEN: RECEPTEN.concat(FE.gegevens.meerRecepten.REEKS) };
+  FE.gegevens.recepten = { RECEPTEN: RECEPTEN.concat(FE.gegevens.meerRecepten.REEKS, FE.gegevens.extraRecepten.REEKS) };
 })(FE);

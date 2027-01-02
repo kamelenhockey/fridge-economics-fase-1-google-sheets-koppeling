@@ -28,6 +28,8 @@
     if (app.nieuweVersie) {
       return balk('', 'Er is een nieuwe versie van de app. Je gegevens blijven bewaard.', knop('Vernieuwen', 'hoofd', app.vernieuwApp));
     }
+    const kook = app.kook.stand();
+    if (kook) return balk(kook.let_op ? 'waarschuwing' : '', kook.tekst, knop('Verder koken', 'hoofd', app.kook.open, { 'data-focus': 'balk-koken' }));
     if (app.demoOpen) {
       return balk('', 'Dit is een voorbeeld met verzonnen prijzen en boodschappen.', [
         knop('Mijn eigen week', 'hoofd', app.naarEigen),

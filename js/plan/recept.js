@@ -90,6 +90,19 @@
   }
 
   /** De stappen met de juiste hoeveelheden erin. tekst(ingredientId, hoeveelheid) → "100 g penne" */
+  const DEEL = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+  /** Zoals je het zegt: "½ courgette", "2 sneetjes brood", "150 g penne". i: het ingrediënt, h: { aantal, eenheid } */
+  function inWoorden(i, h) {
+    const naam = (i && i.naam ? i.naam : 'onbekend').toLowerCase();
+    if (h.eenheid !== 'stuks' || !i || !i.stuk) return FE.reken.eenheden.alsTekst(h.aantal, h.eenheid) + ' ' + naam;
+    const heel = Math.floor(h.aantal);
+    const deel = DEEL[Math.round((h.aantal - heel) * 1000) / 1000];
+    const n = deel ? (heel || '') + deel : h.aantal.toLocaleString('nl-NL', { maximumFractionDigits: 2 });
+    const woord = i.stuk[h.aantal <= 1 ? 0 : 1];
+    const zelf = i.stuk.some(function (w) { return w === naam || naam.indexOf(w) === 0; });
+    return n + '\u00a0' + woord + (zelf ? '' : ' ' + naam);
+  }
+
   function stappen(r, porties, tekst) {
     const per = new Map(hoeveelheden(r, porties).map(function (x) { return [x.ingredientId, x.hoeveelheid]; }));
     return (r.stappen || []).map(function (s) {
@@ -97,5 +110,5 @@
     });
   }
 
-  FE.plan.recept = { maak, manieren, hoeveelheden, tijd, voeding, stappen };
+  FE.plan.recept = { maak, manieren, hoeveelheden, tijd, voeding, stappen, inWoorden };
 })(FE);

@@ -184,18 +184,24 @@
    * plek: 'ma-diner' of het ID van een los eetmoment.
    * → { id, week, plek, eetmomentId, naam, receptId, familie, porties, eters, regels: [{ partijId, ingredientId, naam, aantal, eenheid }], tekort: [...], basis: [ingredientId] } of null
    */
-  function kookvoorstel(stand, week, plek, vandaag) {
+  function kookvoorstel(stand, week, plek, vandaag, o) {
     const alle = keuken.ingredienten(stand);
     const ing = new Map(alle.map(function (i) { return [i.id, i]; }));
-    const uit = { id: soorten.bereidingId(week, plek), week: week, plek: null, eetmomentId: null, receptId: null, familie: null };
+    const uit = { id: soorten.bereidingId(week, plek), week: week, plek: null, eetmomentId: null, receptId: null, receptversie: null, familie: null };
     let vraag;
-    if (W.IDS.indexOf(plek) !== -1) {
+    if (o && o.recept) {
+      // Los gekookt, zonder plek in je weekmenu: uit het receptenboek.
+      const r = weekmenu.zoeker(stand)(o.recept.id, o.recept.versie, o.recept.variant);
+      if (!r) return null;
+      Object.assign(uit, { naam: r.naam, receptId: r.id, receptversie: r.versie, familie: r.familie, porties: o.porties, eters: Math.min(o.porties, o.eters || o.porties) });
+      vraag = { id: 'nu', datum: vandaag, naam: r.naam, porties: null, eters: null, ingredienten: recept.hoeveelheden(r, o.porties) };
+    } else if (W.IDS.indexOf(plek) !== -1) {
       const plan = weekmenu.lees(stand, week);
       const m = plan && W.moment(plan, plek);
       const r = m && m.wat === 'maken' && m.recept ? weekmenu.zoeker(stand)(m.recept.id, m.recept.versie, m.recept.variant) : null;
       if (!r) return null;
-      const n = W.porties(plan, plek);
-      Object.assign(uit, { plek: plek, naam: r.naam, receptId: r.id, familie: r.familie, porties: n, eters: W.eters(plan, m) });
+      const n = (o && o.porties) || W.porties(plan, plek);
+      Object.assign(uit, { plek: plek, naam: r.naam, receptId: r.id, receptversie: r.versie, familie: r.familie, porties: n, eters: Math.min(n, W.eters(plan, m)) });
       vraag = { id: 'nu', datum: vandaag, naam: r.naam, porties: null, eters: null, ingredienten: recept.hoeveelheden(r, n) };
     } else {
       const m = keuken.eetmomenten(stand).find(function (x) { return x.id === plek; });
@@ -231,7 +237,7 @@
     if (waarde(stand, v.id)) return [];
     const schoon = function (x) { return { partijId: x.partijId, ingredientId: x.ingredientId, aantal: x.aantal, eenheid: x.eenheid }; };
     return invullen.zet(stand, 'bereiding', v.id, {
-      week: v.week, plek: v.plek, eetmomentId: v.eetmomentId, datum: dag, naam: v.naam, receptId: v.receptId, familie: v.familie, porties: f.porties == null ? v.porties : f.porties, eters: f.eters == null ? v.eters : f.eters,
+      week: v.week, plek: v.plek, eetmomentId: v.eetmomentId, datum: dag, naam: v.naam, receptId: v.receptId, receptversie: v.receptversie, familie: v.familie, porties: f.porties == null ? v.porties : f.porties, eters: f.eters == null ? v.eters : f.eters,
       gebruikt: (f.regels || v.regels).filter(function (x) { return x.aantal > 0; }).map(schoon), tekort: (f.tekort || v.tekort).filter(function (x) { return x.aantal > 0; }).map(schoon), basis: v.basis,
       eerstOp: Array.from(new Set(v.partijen.filter(function (p) { return p.eerstOp && (f.regels || v.regels).some(function (x) { return x.partijId === p.id && x.aantal > 0; }); }).map(function (p) { return p.ingredientId; }))) });
   }

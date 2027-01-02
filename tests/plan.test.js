@@ -369,7 +369,7 @@
     const u = bon(p, ctx);
     t.gelijk([W.telling(p).eetmomenten, W.telling(p).porties, W.controles(p, ctx.zoek, ctx)], [15, 15, []]);
     t.waar(u.manden.vrij.volledig && u.manden.ah.volledig && u.manden.jumbo.volledig && u.manden.vrij.cent <= D.BUDGET, 'binnen budget: ' + u.manden.vrij.cent);
-    t.gelijk([RECEPTEN.length, W.SOORTEN.map(function (s) { return RECEPTEN.filter(function (r) { return r.soorten[0] === s; }).length; })], [34, [7, 9, 18]]);
+    t.gelijk([RECEPTEN.length, W.SOORTEN.map(function (s) { return RECEPTEN.filter(function (r) { return r.soorten[0] === s; }).length; })], [46, [10, 12, 24]]);
     const bekend = Object.keys(D.CATALOGUS).map(ing);
     RECEPTEN.forEach(function (r) {
       recept.manieren(r).forEach(function (x) {
@@ -447,7 +447,7 @@
   test('Z05', 'De planner plant alleen restjes als jij dat goedvindt, en kookt dan voor beide maaltijden', async function (t) {
     const p = plan({ 'ma-diner': kook(null), 'di-lunch': kook(null) });
     const kies = function (restjes) {
-      const pl = planner.maak(p, omgeving({ profiel: { restjes: restjes } }), wensen.BEGIN);
+      const pl = planner.maak(p, omgeving({ recepten: EERSTE, profiel: { restjes: restjes } }), wensen.BEGIN);
       zoeken.ineens(pl.bereid());
       return pl.kies(nul({ kookwerk: 100 }));
     };

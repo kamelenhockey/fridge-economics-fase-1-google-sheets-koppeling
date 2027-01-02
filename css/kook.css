@@ -1,0 +1,72 @@
+/* De kookstand: één stap groot in beeld, de knoppen onder je duim. */
+dialog.kook {
+  width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: var(--papier); overflow: hidden;
+}
+dialog.kook[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.kook-kop { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: calc(.7rem + env(safe-area-inset-top, 0px)) 1rem .6rem; background: var(--den); color: #fff; }
+.kook-kop h2 { font-size: 1.15rem; line-height: 1.2; }
+.kook-tafel { font-weight: 600; color: var(--boter); }
+.kook-kop .knop { flex: none; min-height: 44px; margin-right: -.5rem; color: #fff; }
+.kook-kop :focus-visible { outline-color: var(--boter); }
+.kook-voortgang { height: 8px; background: var(--emaille); }
+.kook-voortgang div { height: 100%; background: var(--boter); transition: width .3s; }
+
+.kook-midden { display: flex; flex-direction: column; gap: 1.25rem; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1rem 1.5rem; }
+.kook-stap { display: grid; align-content: start; gap: .7rem; }
+.kook-stap h3 { font: 700 1.6rem/1.12 var(--titel); overflow-wrap: anywhere; }
+.kook-teller { color: var(--inkt-zacht); font-weight: 600; margin-bottom: -.5rem; }
+.kook-tekst { font-size: 1.3rem; line-height: 1.45; max-width: 34em; overflow-wrap: anywhere; }
+.kook-tekst strong { background: linear-gradient(transparent 62%, var(--boter) 62%, var(--boter) 92%, transparent 92%); }
+.kook-gerei { color: var(--inkt-zacht); }
+.kook-wacht { padding: .6rem .9rem; border-radius: 10px; background: var(--emaille-licht); font-weight: 600; }
+.kook-hierna { color: var(--inkt-zacht); padding-top: .7rem; border-top: 1px solid var(--lijn); }
+.kook-hierna b { color: var(--inkt); }
+.kook-hierna:empty { display: none; }
+.kook-stap.af .kook-tekst { color: var(--inkt-zacht); }
+.kook-melding { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem 1rem; padding: .6rem .9rem; border-radius: 10px; background: var(--boter-licht); }
+.kook-melding p { flex: 1 1 14rem; }
+
+.kook-zij { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.kook-timers { display: grid; gap: .6rem; }
+.kook-timers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem .8rem; padding: .6rem .8rem .7rem; border-radius: 6px 16px 16px 16px; background: var(--boter); }
+.kook-timers li.pauze { background: var(--boter-licht); box-shadow: inset 0 0 0 1.5px var(--boter); }
+.kook-timers li.af { background: var(--tomaat-licht); box-shadow: inset 0 0 0 2px var(--tomaat); }
+.timernaam { display: grid; min-height: 44px; align-content: center; padding: 0; border: 0; background: none; text-align: left; font-weight: 700; line-height: 1.2; cursor: pointer; overflow-wrap: anywhere; }
+.timernaam[aria-pressed="true"] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.timernaam small { font-size: .9375rem; font-weight: 400; }
+.kook-timers strong { font: 700 2.1rem/1 var(--tekst); font-variant-numeric: tabular-nums; }
+.kook-timers li.af strong { color: var(--tomaat); font-size: 1.6rem; }
+.timerknoppen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; }
+.timerknoppen .knop { flex: 1 1 auto; min-width: 48px; padding: .3rem .6rem; background: var(--papier); }
+.timerknoppen .knop.hoofd { background: var(--den); }
+
+.kook-opties { display: grid; gap: .5rem; }
+.kook-opties > .knop { justify-self: start; }
+.eigen-timer { display: grid; grid-template-columns: minmax(0, 1fr) 6rem auto; gap: .5rem; align-items: end; }
+.eigen-timer input { width: 100%; }
+.kook-lijst { margin: 0; padding: 0; list-style: none; }
+.kook-lijst button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 48px; padding: .3rem .5rem; border: 0; border-bottom: 1px solid var(--lijn); background: none; text-align: left; cursor: pointer; }
+.kook-lijst button[aria-current] { background: var(--emaille-licht); font-weight: 700; }
+.kook-lijst small { font-size: .9375rem; color: var(--inkt-zacht); font-variant-numeric: tabular-nums; }
+
+.kook-voet { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; padding: .6rem .8rem calc(.7rem + var(--veilig-onder)); background: var(--muur); border-top: 1px solid var(--lijn); }
+.kook-voet .knop { min-height: 58px; }
+.kook-voet .knop.hoofd { font-size: 1.15rem; grid-column: 2; }
+.kook-pijl { padding: .3rem .7rem; }
+.kook-bij { grid-column: 1 / -1; display: grid; justify-items: center; }
+.kook-bij .knop { min-height: 44px; }
+.alleen-breed { display: none; }
+
+@media (min-width: 860px) {
+  .alleen-breed { display: block; }
+  .kook-kop { padding: 1rem 2.5rem; align-items: center; }
+  .kook-kop h2 { font-size: 1.5rem; }
+  .kook-midden { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 3rem; padding: 2.5rem; align-items: start; }
+  .kook-stap { gap: 1.1rem; }
+  .kook-stap h3 { font-size: 2.6rem; }
+  .kook-tekst { font-size: 1.75rem; line-height: 1.4; max-width: 30em; }
+  .kook-stap > p:not(.kook-tekst) { font-size: 1.1rem; }
+  .kook-voet { grid-template-columns: auto minmax(0, 26rem) auto; justify-content: center; padding: .9rem 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .kook-voortgang div { transition: none; } }

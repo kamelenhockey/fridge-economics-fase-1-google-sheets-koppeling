@@ -122,7 +122,8 @@
       return [
         geweest ? el('p', { class: 'kader' }, 'Deze dag is geweest. Hij telt niet meer mee op de bon.' + (r ? ' Heb je dit wel gemaakt? Tik dan op Gekookt.' : '')) : null,
         kan && ((m.wat === 'maken' && r) || (m.wat === 'rest' && m.van)) || m.datum === b.vandaag ? el('div', { class: 'knoppen' },
-          m.wat === 'maken' && r && kan ? knop('Gekookt', 'hoofd', function () { FE.schermen.aankoop.koken(app, b.week, id, function () { gevolgTekst = ''; w.teken(true); }); }, { 'data-focus': 'gekookt-knop' }) : null,
+          m.wat === 'maken' && r && kan ? FE.schermen.kookstand.startknop(app, { week: b.week, plek: id, recept: m.recept, porties: W.porties(b.plan, id) }, 'hoofd', 'koken-knop', w.sluit) : null,
+          m.wat === 'maken' && r && kan ? knop('Gekookt', '', function () { FE.schermen.aankoop.koken(app, b.week, id, function () { gevolgTekst = ''; w.teken(true); }); }, { 'data-focus': 'gekookt-knop' }) : null,
           m.wat === 'rest' && m.van && kan ? knop('Restje gegeten', 'hoofd', function () { FE.schermen.aankoop.restje(app, b.week, id).then(function () { w.teken(true); }); }, { 'data-focus': 'gegeten-knop' }) : null,
           m.datum === b.vandaag && (m.wat === 'maken' || m.wat === 'rest') ? knop('Mijn plannen zijn veranderd', '', function () { w.sluit(); FE.schermen.veranderd.open(app, id); }, { 'data-focus': 'veranderd' }) : null) : null,
         keuzerij('Wat doe je?', WAAR, m.wat, function (x) { kiesWat(m, x); }, 'wat'),
@@ -339,7 +340,7 @@
           return el('button', { type: 'button', class: 'optie', 'aria-pressed': String((x.variant || null) === (r.variant || null)), disabled: !o.ok, 'data-focus': 'variant-' + x.variant, onclick: function () { pas(W.kies(b.plan, id, x, b.ctx)); } }, el('span', null, el('strong', null, x.naam), o.ok ? null : el('small', null, o.redenen[0].tekst)));
         }))) : null,
         el('section', null, el('h3', null, 'Nodig'), el('ul', { class: 'ingredienten' }, recept.hoeveelheden(r, n).map(function (x) { return el('li', null, el('span', null, naam(x.ingredientId)), el('span', { class: 'getal' }, alsTekst(x.hoeveelheid.aantal, x.hoeveelheid.eenheid))); }))),
-        r.stappen.length ? el('section', null, el('h3', null, 'Zo maak je het'), el('ol', null, recept.stappen(r, n, function (i, h) { return alsTekst(h.aantal, h.eenheid) + ' ' + naam(i).toLowerCase(); }).map(function (s) { return el('li', null, s); }))) : null,
+        r.stappen.length ? el('section', null, el('h3', null, 'Zo maak je het'), el('ol', null, recept.stappen(r, n, function (i, h) { return recept.inWoorden(b.ctx.ingredienten.get(i), h); }).map(function (s) { return el('li', null, s); }))) : null,
         r.spullen.length ? el('p', { class: 'klein' }, 'Spullen: ' + r.spullen.map(function (s) { return PER_ID.get(s[0]).naam.toLowerCase(); }).join(', ') + '.' + (r.handig.length ? ' Handig, niet nodig: ' + r.handig.map(function (s) { return PER_ID.get(s).naam.toLowerCase(); }).join(', ') + '.' : '')) : null,
         el('p', { class: 'klein' }, 'Voedingswaarden zijn schattingen. Bij een allergie: lees altijd zelf de verpakking.')];
     }

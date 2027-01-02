@@ -35,7 +35,7 @@
     }));
   }
 
-  /** Alles wat je bij één maaltijd kunt doen zonder de week kwijt te raken. o: { vast(aan), wissel(), teken() } */
+  /** Alles wat je bij één maaltijd kunt doen zonder de week kwijt te raken. o: { app, vast(aan), wissel() } */
   function bij(b, plan, m, r, o) {
     if (!r || m.wat !== 'maken') return null;
     const s = 'bereid-' + m.id;
@@ -46,6 +46,7 @@
     const redenen = FE.schermen.maaltijd.redenen(b, r, true).slice(0, 3);
     return el('div', { class: 'maal-bij' },
       kan ? el('div', { class: 'maal-knoppen' },
+        b.week <= b.vandaag ? FE.schermen.kookstand.startknop(o.app, { week: b.week, plek: m.id, recept: m.recept, porties: W.porties(plan, m.id) }, 'klein-knop', 'koken-' + m.id) : null,
         el('button', { type: 'button', class: 'knop klein-knop vastknop', 'aria-pressed': String(!!m.vast), 'data-focus': 'vast-' + m.id, 'aria-label': (m.vast ? 'Maak los: ' : 'Zet vast: ') + r.naam.toLowerCase(), title: m.vast ? 'Staat vast, tik om los te maken' : 'Zet vast', onclick: function () { o.vast(!m.vast); } }, slot(m.vast)),
         knop('Wissel', 'klein-knop', o.wissel, { 'data-focus': 'wissel-' + m.id, 'aria-label': 'Wissel ' + r.naam.toLowerCase() })) : null,
       r.stappen.length ? el('details', { open: open.has(s), ontoggle: klap(s) }, el('summary', { 'data-focus': s }, 'Bereiding'), bereiding(b, plan, m, r)) : null,
@@ -55,10 +56,9 @@
   /** Wat je nodig hebt en hoe je het maakt, voor het aantal porties van deze maaltijd. */
   function bereiding(b, plan, m, r) {
     const n = W.porties(plan, m.id);
-    const naam = function (i) { return (b.ctx.ingredienten.get(i) || { naam: 'onbekend' }).naam.toLowerCase(); };
     return el('div', { class: 'bereiding' },
-      el('p', null, el('strong', null, 'Voor ' + n + (n === 1 ? ' portie: ' : ' porties: ')), recept.hoeveelheden(r, n).map(function (x) { return alsTekst(x.hoeveelheid.aantal, x.hoeveelheid.eenheid) + ' ' + naam(x.ingredientId); }).join(', ') + '.'),
-      el('ol', null, recept.stappen(r, n, function (i, h) { return alsTekst(h.aantal, h.eenheid) + ' ' + naam(i); }).map(function (x) { return el('li', null, x); })));
+      el('p', null, el('strong', null, 'Voor ' + n + (n === 1 ? ' portie: ' : ' porties: ')), recept.hoeveelheden(r, n).map(function (x) { return recept.inWoorden(b.ctx.ingredienten.get(x.ingredientId), x.hoeveelheid); }).join(', ') + '.'),
+      el('ol', null, recept.stappen(r, n, function (i, h) { return recept.inWoorden(b.ctx.ingredienten.get(i), h); }).map(function (x) { return el('li', null, x); })));
   }
 
   /** "5 diners · 8 porties · meestal snel" */

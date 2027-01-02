@@ -47,11 +47,10 @@
       const r = s.gerecht;
       const n = b.ctx.profiel.eters;
       const t = recept.tijd(r, 1);
-      const naam = function (i) { return (b.ctx.ingredienten.get(i) || { naam: 'onbekend' }).naam.toLowerCase(); };
       return { titel: r.naam, delen: [knop('Terug naar de recepten', 'tekst', function () { s.gerecht = null; w.teken(true); }, { 'data-focus': 'terug' }),
         el('div', { class: 'gekozen-kop' }, plaatje(r.beeld, r), el('p', null, t.actief == null ? 'Tijd onbekend' : t.actief + ' minuten werk, klaar na ' + t.totaal + ' minuten')),
         el('section', null, el('h3', null, 'Voor ' + n + (n === 1 ? ' persoon' : ' personen')), el('ul', { class: 'ingredienten' }, recept.hoeveelheden(r, n).map(function (h) { return el('li', null, el('span', null, (b.ctx.ingredienten.get(h.ingredientId) || { naam: 'Onbekend' }).naam), el('span', { class: 'getal' }, alsTekst(h.hoeveelheid.aantal, h.hoeveelheid.eenheid))); }))),
-        r.stappen.length ? el('section', null, el('h3', null, 'Zo maak je het'), el('ol', null, recept.stappen(r, n, function (i, h) { return alsTekst(h.aantal, h.eenheid) + ' ' + naam(i); }).map(function (x) { return el('li', null, x); }))) : null] };
+        r.stappen.length ? el('section', null, el('h3', null, 'Zo maak je het'), el('ol', null, recept.stappen(r, n, function (i, h) { return recept.inWoorden(b.ctx.ingredienten.get(i), h); }).map(function (x) { return el('li', null, x); }))) : null] };
     }
   }
 

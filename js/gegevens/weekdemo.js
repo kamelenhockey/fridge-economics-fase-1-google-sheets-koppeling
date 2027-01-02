@@ -75,7 +75,21 @@
     'Spekblokjes': [['ah', 250, 299], ['jumbo', 250, 289]],
     'Doperwten': [['ah', 450, 139, 'diepvries'], ['jumbo', 450, 129, 'diepvries']],
     'Satésaus': [['ah', 300, 249], ['jumbo', 300, 239]],
-    'Sperziebonen': [['ah', 400, 199], ['jumbo', 400, 189]]
+    'Sperziebonen': [['ah', 400, 199], ['jumbo', 400, 189]],
+    'Kipdijfilet': [['ah', 300, 379], ['ah', 600, 719], ['jumbo', 320, 385]],
+    'Citroenen': [['ah', 1, 55, 'los'], ['ah', 4, 179, 'net'], ['jumbo', 1, 52, 'los'], ['jumbo', 4, 169, 'net']],
+    'Tijm': [['ah', 12, 119], ['jumbo', 15, 109]],
+    'Chorizo': [['ah', 200, 289], ['jumbo', 225, 299]],
+    'Gnocchi': [['ah', 500, 149], ['jumbo', 400, 135], ['jumbo', 800, 245]],
+    'Champignons': [['ah', 250, 129], ['ah', 400, 199], ['jumbo', 250, 125], ['jumbo', 500, 219]],
+    'Risottorijst': [['ah', 500, 219], ['jumbo', 400, 199]],
+    'Parmezaanse kaas': [['ah', 100, 259, 'geraspt'], ['ah', 200, 479, 'stuk'], ['jumbo', 150, 359, 'stuk']],
+    'Boter': [['ah', 250, 239], ['jumbo', 250, 229]],
+    'Komijn': [['ah', 40, 119], ['jumbo', 35, 99]],
+    'Paprikapoeder': [['ah', 45, 105], ['jumbo', 40, 99]],
+    'Pindakaas': [['ah', 350, 249], ['ah', 600, 389], ['jumbo', 350, 235]],
+    'Tonijn': [['ah', 110, 149, 'blik'], ['ah', 330, 399, 'drie blikken'], ['jumbo', 110, 139, 'blik']],
+    'Roomkaas': [['ah', 200, 189], ['jumbo', 200, 179]]
   };
   // winkel, naam, regel, ingrediënten, kaart, hooguit zo vaak, t/m welke dag van de week
   const ACTIES = [

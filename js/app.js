@@ -16,6 +16,7 @@
     weergave: 'dag', // hoe zie je je weekmenu: 'dag' voor dag of de hele 'week'? Hoort bij dit apparaat.
     koelkast: null,  // de getekende koelkast met de tijdlijn. Er is er één, die verhuist mee, zie js/schermen/koelkast.js
     samenhang: null, // welk product heb je nu aangewezen? zie js/schermen/samenhang.js
+    kook: null,      // de kookstand met je stappen en timers, zie js/schermen/kookstand.js
     prio: null,      // de zeven regelaars, zie js/schermen/prioriteiten.js
     sleepProduct: null, // het ingrediënt dat je nu naar een dag sleept
     pasta: false,    // het kleine rekenvoorbeeld met pasta, op de plek van 'Voorraad en bon'
@@ -121,6 +122,7 @@
         app.pasta = false;
         app.kiesWeek(r[0] || datum.maandagVan(datum.vandaag()));
         herstelPlek();
+        app.kook.lees();
         app.prijzen.ververs(false); // alleen als wat we hebben te oud is. De app wacht hier niet op.
         app.kijkPrijzen(false);
       });
@@ -132,6 +134,7 @@
       app.pasta = false;
       await FE.gegevens.demo.zorgVoor(app.demo);
       app.kiesWeek(FE.gegevens.weekdemo.WEEK);
+      app.kook.lees();
     },
     herstelDemo: async function () {
       tafel.herstelPasta();
@@ -239,6 +242,7 @@
   async function start() {
     app.samenhang = FE.schermen.samenhang.maak(app);
     app.koelkast = FE.schermen.koelkast.maak(app);
+    app.kook = FE.schermen.kookstand.maak(app);
     menuscherm = FE.schermen.weekmenu.maak(app);
     vandaagscherm = FE.schermen.vandaag.maak(app);
     weekscherm = FE.schermen.week.maak(app);

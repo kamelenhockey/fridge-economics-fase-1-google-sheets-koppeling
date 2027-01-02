@@ -38,8 +38,9 @@
           kan ? el('p', { class: 'klein' }, [t.actief == null ? null : t.actief + ' min werk', t.totaal == null ? null : 'klaar na ' + t.totaal + ' min', n + (n === 1 ? ' portie' : ' porties')].filter(Boolean).join(', ')) : null)),
         kan && r.stappen.length ? el('details', { class: 'zo-bereiding' }, el('summary', { 'data-focus': 'zo-bereiding' }, 'Bekijk de bereiding'), dagweergave.bereiding(b, b.plan, m, r)) : null,
         el('div', { class: 'knoppen' },
-          kan && m.datum <= b.vandaag ? knop('Gekookt', 'hoofd', kook, { 'data-focus': 'zo-gekookt', 'aria-label': r.naam + ' is gekookt' }) : null,
-          knop(r ? 'Bekijk of wissel' : 'Kies een gerecht', kan && m.datum <= b.vandaag ? '' : 'hoofd', function () { FE.schermen.maaltijd.open(app, m.id); }, { 'data-focus': 'zo-maaltijd' }),
+          kan ? FE.schermen.kookstand.startknop(app, { week: b.week, plek: m.id, recept: bron.recept, porties: n }, 'hoofd', 'zo-koken') : null,
+          kan && m.datum <= b.vandaag ? knop('Gekookt', '', kook, { 'data-focus': 'zo-gekookt', 'aria-label': r.naam + ' is gekookt' }) : null,
+          knop(r ? 'Bekijk of wissel' : 'Kies een gerecht', kan ? '' : 'hoofd', function () { FE.schermen.maaltijd.open(app, m.id); }, { 'data-focus': 'zo-maaltijd' }),
           knop('Wat kan ik nu maken?', 'tekst', function () { FE.schermen.vanavond.open(app); }, { 'data-focus': 'zo-vanavond' }))].filter(Boolean));
     }
 

@@ -124,8 +124,9 @@
   function gegeten(stand, week, plek) { const r = stand.records.get(soorten.gegetenId(week, plek)); return r && !r.verwijderd ? r : null; }
 
   /** plek: 'ma-diner' of het kenmerk van een los eetmoment */
-  function koken(app, week, plek, klaar) {
-    const v = administratie.kookvoorstel(app.blad().stand, week, plek, app.vandaag());
+  /** o: { porties, recept }. Alleen uit de kookstand: daar kun je meer porties gemaakt hebben, of een recept dat niet in je week staat. */
+  function koken(app, week, plek, klaar, o) {
+    const v = administratie.kookvoorstel(app.blad().stand, week, plek, app.vandaag(), o);
     if (!v) { toast('Kies eerst een gerecht met ingrediënten.'); return; }
     if (gekookt(app.blad().stand, week, plek)) { toast('Dit heb je al gekookt.'); return; }
     const naarVeld = function (x) { return Object.assign({ tekst: hoeveelheid.getal(x.aantal) }, x); };
@@ -162,7 +163,7 @@
       bezig = false;
       if (!ok) return;
       w.sluit();
-      if (klaar) klaar();
+      if (klaar) klaar(v.id);
       toast(n ? v.naam + ' gekookt' : 'Dit stond er al.', n ? 'Ongedaan maken' : null, function () { terug(app, [v.id], null, v.naam + ' staat weer op je menu'); });
     }
   }
